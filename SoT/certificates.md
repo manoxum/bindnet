@@ -1,10 +1,14 @@
 # Gestão de certificados (`services/backend/certificates.go`)
 
 Substitui o antigo `services/worker/cert-proxy` (removido). A emissão
-de certificados agora é sempre uma ação explícita, disparada por
-request HTTP autenticado no painel — **não existe mais emissão
-automática por SNI, nem nada escutando nas portas 80/443**. Isso é uma
-mudança de comportamento intencional, não um efeito colateral.
+de certificados normalmente é uma ação explícita, disparada por
+request HTTP autenticado no painel. Não existe emissão automática por SNI;
+o Nginx UI termina TLS nas portas 80/443.
+
+Exceção no arranque: os certificados ausentes dos quatro serviços internos
+são provisionados automaticamente usando a CA existente, conforme
+[edge-and-ca-page.md](edge-and-ca-page.md). Certificados existentes e a CA
+não são substituídos por esse provisionamento.
 
 Regras:
 

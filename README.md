@@ -244,11 +244,28 @@ Resumo das mais relevantes:
 As regras de resolução automática de canal/banda do hotspot estão
 detalhadas em [SoT/hotspot-radio.md](SoT/hotspot-radio.md).
 
+## Domínios locais automáticos
+
+Ao iniciar a versão atualizada do stack, o backend cria automaticamente os
+sites e certificados HTTPS ausentes, usando a CA local da instalação:
+
+- Painel: **https://admin.bindnet.local.com**
+- Portal: **https://bindnet.local.com**
+- Nginx UI: **https://nginx.local.com**
+- Console MinIO: **https://minio.local.com**
+
+Os quatro nomes resolvem pelo DNS Bindnet sem cadastro manual. Sites e
+certificados existentes são preservados. O arranque aguarda o Nginx UI e
+recarrega sua configuração após `nginx -t`, sem reiniciar os serviços de rede.
+Cada dispositivo precisa usar o DNS Bindnet e instalar a CA da instalação
+para acessar sem avisos. A página **http://bindnet.local.com/ca** orienta a
+instalação. Nginx UI e MinIO mantêm seus próprios logins.
+
 ## Confiando na CA local (HTTPS sem avisos)
 
 A gestão de certificados agora é feita pelo painel de gestão web
-(`services/backend`), não mais por um proxy público anônimo — nada
-escuta mais nas portas 80/443. Para baixar a CA:
+(`services/backend`), não mais por um proxy público anônimo — o Nginx UI
+termina HTTPS nas portas 80/443. Para baixar a CA:
 
 1. Acesse o painel (`http://<ip-do-host>:9090`) e faça login.
 2. Vá em "Certificados" e clique em "Baixar CA" ou, no próprio servidor

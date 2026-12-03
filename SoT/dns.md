@@ -8,6 +8,12 @@ customizados fora da imagem oficial.
 
 Regras:
 
+- Os nomes `bindnet.local.com`, `admin.bindnet.local.com`, `nginx.local.com`
+  e `minio.local.com` pertencem sempre ao nó local, antes das rotas de peers
+  e independentemente dos TLDs do operador. Usam as mesmas views locais.
+  O arranque configura as rotas do resolved pelo worker, sem reiniciar DNS
+  ou hotspot (ver [edge-and-ca-page.md](edge-and-ca-page.md)).
+
 - `DNS_LOCAL_TLDS` define os TLDs tratados como locais (padrão
   `local,test,example`). Cada entrada pode ser um TLD simples
   (`local`) ou um **sufixo com vários labels tratado como TLD local**

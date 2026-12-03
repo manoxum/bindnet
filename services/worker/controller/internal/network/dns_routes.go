@@ -53,7 +53,10 @@ func SyncHostDNSRoutes(config map[string]string) error {
 }
 
 func hostDNSRouteDomains(config map[string]string) []string {
-	seen := map[string]bool{}
+	seen := map[string]bool{
+		"~bindnet.local.com": true, "~admin.bindnet.local.com": true,
+		"~nginx.local.com": true, "~minio.local.com": true,
+	}
 	for _, key := range []string{"DNS_LOCAL_TLDS", "DOMAINS"} {
 		for _, raw := range strings.FieldsFunc(config[key], func(r rune) bool {
 			return r == ',' || r == ';' || r == ' '

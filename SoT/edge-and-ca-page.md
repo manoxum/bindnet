@@ -1,18 +1,17 @@
 # Serviço `nginx-ui`
 
-- Interface administrativa para configurar sites, exposta só em `9080`
-  (porta administrativa) — não há mais proxy público nas portas 80/443
-  na frente dela.
+- Interface administrativa para configurar sites, disponível na porta `9080`
+  e em `https://nginx.local.com`. O próprio Nginx termina TLS nas portas
+  públicas 80/443 e encaminha a UI para `127.0.0.1:9000`.
 - Não monta `/var/run/docker.sock`: essa capacidade fica exclusivamente
   no `worker`. O container define `NGINX_UI_IGNORE_DOCKER_SOCKET=true`
   para a instalação do Nginx UI aceitar esse desenho de segurança.
 - Estado (configuração de sites, dados da UI, arquivos servidos) é
-  persistido nos volumes externos `nginx_config`, `nginx_ui_data` e
+  persistido nos volumes gerenciados pelo Compose `nginx_config`, `nginx_ui_data` e
   `www_data`. O backend também monta `nginx_config` e `nginx_ui_data`
   com escrita para importar os certificados emitidos no painel Bindnet
-  para a lista do `nginx-ui`. Esses volumes **não** são gerenciados pelo
-  `docker-compose.yml` (são `external: true`) e precisam existir antes
-  do primeiro `docker compose up` (ver README).
+  para a lista do `nginx-ui`. Esses volumes são preservados entre implantações; nunca devem ser apagados
+  para aplicar configurações de sites.
 
 ## Serviço `gateway` (`services/gateway/`)
 
@@ -109,3 +108,44 @@ aplicá-la. O upstream usa variável e o resolvedor Docker; no modo
 `letsencrypt`, o bloco HTTP conserva a rota de desafio em `127.0.0.1:9180`.
 Os caminhos de certificado exibidos são ilustrativos: esta rota não emite
 certificados, não cria sites e não publica domínios.
+
+## Endereços HTTPS dos serviços locais
+
+- `https://bindnet.local.com`: portal; no próprio servidor redireciona para o painel.
+- `https://admin.bindnet.local.com`: painel administrativo Bindnet.
+- `https://nginx.local.com`: administração Nginx UI, mantendo seu login.
+- `https://minio.local.com`: console MinIO na porta interna 9001, mantendo seu login.
+
+O backend provisiona esses endereços automaticamente em cada arranque,
+sem configuração manual, em `internal/localservices`. Reutiliza a CA persistida
+e emite somente certificados ausentes: um com SANs `bindnet.local.com` e
+`admin.bindnet.local.com`, e um por serviço restante. Certificados já existentes
+são reutilizados; revogados, expirados ou incompatíveis exigem revisão pelo
+operador e não são reemitidos silenciosamente. Não existe emissão por SNI.
+
+O backend usa os volumes já compartilhados para importar certificados pelo
+fluxo existente e criar os sites ausentes em `sites-available` com links
+relativos em `sites-enabled`. Não precisa de login ou token Nginx UI: funciona
+também durante o primeiro arranque. O provisionamento aguarda a inicialização
+do banco do Nginx UI, repetindo falhas a cada 10 segundos sem bloquear a API.
+Configurações ativas que já atendam um dos nomes, inclusive em outro arquivo
+ou por wildcard, são preservadas. Arquivos existentes não são sobrescritos e
+sites desativados pelo operador não são reativados. Conflitos que deixem algum
+endereço sem HTTPS precisam de revisão no Nginx UI.
+
+Os destinos usam os nomes privados `gateway:80`, `minio:9001` e, dentro do
+próprio Nginx UI, `127.0.0.1:9000`, sem depender do nome do projeto ou estágio.
+`services/gateway/*nginx-ui-site.conf` continuam como referências manuais;
+a geração usada no arranque está em `internal/localservices/sites.go`.
+HTTP redireciona para HTTPS no Nginx UI e MinIO; o portal conserva HTTP para
+bootstrap e download da CA. WebSockets e a cadeia X-Forwarded-For são mantidos.
+
+A rota interna fixa `POST /edge/activate` do worker executa `nginx -t` antes de
+`nginx -s reload` no serviço `nginx-ui`; só depois sincroniza as rotas DNS do
+host, preservando as zonas do operador. Não aceita comandos ou caminhos.
+Não inicia/reinicia containers, não liga o hotspot nem altera a placa Wi-Fi.
+O DNS reconhece os quatro nomes como locais mesmo sem `local.com` nos TLDs e
+sem anúncio de peer. As rotas `~bindnet.local.com`, `~admin.bindnet.local.com`,
+`~nginx.local.com` e `~minio.local.com` são mantidas no resolved a cada aplicação.
+Clientes precisam usar o DNS Bindnet e confiar na CA da instalação; o download
+público está em `http://bindnet.local.com/ca`. Os serviços mantêm seus logins.

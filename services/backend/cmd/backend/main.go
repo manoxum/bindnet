@@ -18,6 +18,7 @@ import (
 	"bindnet/backend/internal/dns"
 	"bindnet/backend/internal/hotspot"
 	"bindnet/backend/internal/hotspot/store"
+	"bindnet/backend/internal/localservices"
 	"bindnet/backend/internal/pangolin"
 	"bindnet/backend/internal/platform/config"
 	"bindnet/backend/internal/platform/db"
@@ -115,6 +116,9 @@ func main() {
 	cert.RegisterIntegrationRoutes(mux, admin, database, ca, auditClient)
 	publication.RegisterRoutes(mux, admin)
 
+	go localservices.Start(context.Background(), database, worker, func(name string, domains []string) error {
+		return cert.EnsureLocalServiceCertificate(database, ca, name, domains)
+	})
 	go tunnels.StartConnectorReconciliationLoop(context.Background())
 	go hotspot.AutoStartHotspotOnBoot(database, worker, auditClient)
 	go hotspot.StartHotspotReconciliationLoop(database, worker, auditClient, 15*time.Second)

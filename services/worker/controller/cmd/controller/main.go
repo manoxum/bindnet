@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 
 	"bindnet/worker/internal/compose"
+	"bindnet/worker/internal/edge"
 	"bindnet/worker/internal/hotspot"
 	"bindnet/worker/internal/network"
 	"bindnet/worker/internal/peer"
@@ -48,6 +49,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	compose.RegisterContainerRoutes(mux)
+	edge.RegisterRoutes(mux)
 	tunnel.RegisterRoutes(mux)
 	hotspot.RegisterServiceRoutes(mux)
 	hotspot.RegisterClientRoutes(mux)

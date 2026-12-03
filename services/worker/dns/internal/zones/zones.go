@@ -36,6 +36,11 @@ const (
 // For decide como resolver um nome. Alem da zona/tipo, devolve o proximo
 // salto quando kind == Remote - so nesse caso o valor e significativo.
 func For(fqdn string, cfg *core.Config) (zone string, kind Kind, nextHop string) {
+	// Os quatro serviços desta instalação sempre pertencem ao nó local.
+	switch strings.TrimSuffix(strings.ToLower(fqdn), ".") {
+	case "bindnet.local.com", "admin.bindnet.local.com", "nginx.local.com", "minio.local.com":
+		return fqdn, Local, ""
+	}
 	labels := dns.SplitDomainName(fqdn)
 	if len(labels) == 0 {
 		return fqdn, None, ""
