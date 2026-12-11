@@ -24,12 +24,41 @@ func StartHotspotUsageSamplingLoop(db *sql.DB, worker *workerapi.Client, creditT
 	ctx := context.Background()
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
-	for range ticker.C {
-		sampleHotspotUsageOnce(ctx, db, worker, creditTrace, speedHistory)
+	var gate usageSamplingGate
+	for now := range ticker.C {
+		if !gate.due(now) {
+			continue
+		}
+		gate.observe(now, sampleHotspotUsageOnce(ctx, db, worker, creditTrace, speedHistory))
 	}
 }
 
-func sampleHotspotUsageOnce(ctx context.Context, db *sql.DB, worker *workerapi.Client, creditTrace *store.CreditTraceClient, speedHistory *deviceSpeedHistoryStore) {
+// usageSamplingIdleRecheck e de quanto em quanto tempo a amostragem volta
+// a perguntar pelo hotspot enquanto ele esta parado (ou o worker nao
+// responde). Cada pergunta custa ao worker tres processos "docker"
+// (ps/inspect/exec) mais um script dentro do contentor; a 1s isso
+// mantinha o dockerd ocupado o tempo todo sem haver nada para medir.
+const usageSamplingIdleRecheck = 5 * time.Second
+
+// usageSamplingGate so deixa passar um tick depois do intervalo de
+// repouso quando a ultima amostra encontrou o hotspot parado. Com o
+// hotspot no ar nao ha repouso: cada tick amostra, como antes.
+type usageSamplingGate struct {
+	idleUntil time.Time
+}
+
+func (g *usageSamplingGate) due(now time.Time) bool { return !now.Before(g.idleUntil) }
+
+func (g *usageSamplingGate) observe(now time.Time, running bool) {
+	if running {
+		g.idleUntil = time.Time{}
+		return
+	}
+	g.idleUntil = now.Add(usageSamplingIdleRecheck)
+}
+
+// sampleHotspotUsageOnce devolve se o hotspot estava no ar.
+func sampleHotspotUsageOnce(ctx context.Context, db *sql.DB, worker *workerapi.Client, creditTrace *store.CreditTraceClient, speedHistory *deviceSpeedHistoryStore) bool {
 	var status struct {
 		Running bool `json:"running"`
 	}
@@ -38,7 +67,7 @@ func sampleHotspotUsageOnce(ctx context.Context, db *sql.DB, worker *workerapi.C
 		// dispara a cada tick desta amostragem curta, o que inundaria o
 		// log sem trazer nada novo - StartHotspotReconciliationLoop ja
 		// loga o mesmo tipo de falha na sua propria cadencia (15s).
-		return
+		return false
 	}
 
 	if err := reconcileGlobalUsage(db, worker, speedHistory); err != nil {
@@ -47,11 +76,11 @@ func sampleHotspotUsageOnce(ctx context.Context, db *sql.DB, worker *workerapi.C
 
 	iface, err := store.HotspotWifiInterface(ctx, db)
 	if err != nil {
-		return
+		return true
 	}
 	clients, err := liveHotspotClients(ctx, worker, iface)
 	if err != nil {
-		return
+		return true
 	}
 
 	for _, client := range clients {
@@ -59,6 +88,7 @@ func sampleHotspotUsageOnce(ctx context.Context, db *sql.DB, worker *workerapi.C
 			log.Printf("[backend] amostragem de trafego do dispositivo %s falhou: %v", client.MAC, err)
 		}
 	}
+	return true
 }
 
 // reconcileGlobalUsage e o equivalente global de reconcileDeviceUsage -
