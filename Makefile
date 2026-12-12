@@ -19,78 +19,78 @@ check-launcher:
 	@python3 -m unittest discover -s scripts/desktop/tests -p '*_test.py'
 
 build:
-	@./bin/promote build
+	@kaxf promote build
 
 build-dev:
-	@./bin/promote build --dev
+	@kaxf promote build --dev
 
 run-dev: dev
 
 dev:
-	@./bin/promote dev
+	@kaxf promote dev
 
 watch:
-	@./bin/promote watch
+	@kaxf promote watch
 
 watch-backend:
-	@./bin/promote watch backend
+	@kaxf promote watch backend
 
 watch-frontend:
-	@./bin/promote watch frontend
+	@kaxf promote watch frontend
 
 watch-worker:
-	@./bin/promote watch worker
+	@kaxf promote watch worker
 
 watch-dns:
-	@./bin/promote watch dns-provider
+	@kaxf promote watch dns-provider
 
 run:
-	@./bin/promote run
+	@kaxf promote run
 
 run-infra:
-	@./bin/promote run infra
+	@kaxf promote run infra
 
 run-deploy:
-	@./bin/promote run deploy
+	@kaxf promote run deploy
 
 run-service:
-	@./bin/promote run service
+	@kaxf promote run service
 
 run-local:
-	@./bin/promote run service
+	@kaxf promote run service
 
 run-all:
-	@./bin/promote run *
+	@kaxf promote run *
 
 stop:
-	@./bin/promote stop
+	@kaxf promote stop
 
 stop-infra:
-	@./bin/promote stop infra
+	@kaxf promote stop infra
 
 stop-deploy:
-	@./bin/promote stop deploy
+	@kaxf promote stop deploy
 
 stop-service:
-	@./bin/promote stop service
+	@kaxf promote stop service
 
 stop-local:
-	@./bin/promote stop service
+	@kaxf promote stop service
 
 stop-all:
-	@./bin/promote stop *
+	@kaxf promote stop *
 
 publish:
-	@./bin/promote publish
+	@kaxf promote publish
 
 republish:
-	@./bin/promote republish
+	@kaxf promote republish
 
 dist:
-	@./bin/promote dist
+	@kaxf promote dist
 
 check:
-	@./bin/promote check all
+	@kaxf promote check all
 
 help:
 	@echo "Available targets:"
