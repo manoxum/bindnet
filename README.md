@@ -460,3 +460,5 @@ Recursos têm edição de destino, proxy, autenticação, acesso e manutenção.
 Chaves e credenciais ficam no PostgreSQL. As migrations preservam a integração
 anterior como conta principal. Consulte pré-requisitos, limitações e operação
 em [SoT/pangolin.md](SoT/pangolin.md).
+
+Configuração unificada: [`kaxf.yml`](kaxf.yml); binários e compatibilidade de promoção: [guia KXF](docs/kxf-binaries.md).
