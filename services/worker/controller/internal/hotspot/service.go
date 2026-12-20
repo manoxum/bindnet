@@ -68,7 +68,11 @@ func handleHotspotServiceAction(action string) http.HandlerFunc {
 			// discordarem - foi exatamente essa janela que expos o bug do
 			// NetworkManager brigando pela placa com o hostapd (ver
 			// unmanageWifiInterface em internal/network).
-			unmanageWifiInterfaceIfIdle(config["WIFI_INTERFACE"], config["INTERNET_INTERFACE"], config["WIFI_AP_MODE"])
+			if err := unmanageWifiInterfaceIfIdle(config["WIFI_INTERFACE"], config["INTERNET_INTERFACE"], config["WIFI_AP_MODE"]); err != nil {
+				log.Printf("[worker] erro ao preparar interfaces do hotspot: %v", err)
+				http.Error(w, err.Error(), http.StatusBadGateway)
+				return
+			}
 		}
 
 		// startReason distingue "o operador clicou Iniciar no painel" de
@@ -104,7 +108,7 @@ func handleHotspotServiceAction(action string) http.HandlerFunc {
 //     checar seria uma corrida real (confirmado ao vivo - pegar a placa
 //     momentaneamente sem associacao durante uma reconexao fazia
 //     desgerenciar, travando-a desconectada PARA SEMPRE). Alem de nao
-//     desgerenciar, RE-gerencia (ManageWifiInterface, idempotente): sem
+//     desgerenciar, RE-gerencia (PrepareConcurrentWifiInterface): sem
 //     isso, trocar de um modo que desgerenciou a placa (ex.: Ethernet para
 //     Wi-Fi com a placa ociosa) para Wi-Fi para Wi-Fi deixava o drop-in
 //     orfao e a placa presa "unmanaged", e o hotspot esperava uma
@@ -136,23 +140,20 @@ func handleHotspotServiceAction(action string) http.HandlerFunc {
 // try_create_ap (segundos). Nesse caso o AP sobe --no-virt com a placa
 // ainda gerenciada - o watchdog de beacon (watchdog.sh) derruba/retenta se
 // houver briga, e o NetworkManager reassociando devolve o caminho
-// preservado na tentativa seguinte. Falha/ausencia de iface nunca bloqueia
-// o start.
-func unmanageWifiInterfaceIfIdle(wifiInterface, internetInterface, apMode string) {
+// preservado na tentativa seguinte. Falhas de preparacao bloqueiam o start
+// para nao subir com o NetworkManager disputando a interface do AP.
+func unmanageWifiInterfaceIfIdle(wifiInterface, internetInterface, apMode string) error {
 	if wifiInterface == "" {
-		return
+		return nil
 	}
 	if wifiInterface == internetInterface || apMode == "virtual" || network.InterfaceAssociated(wifiInterface) {
-		if err := network.ManageWifiInterface(wifiInterface); err != nil {
-			log.Printf("[worker] aviso: falha ao garantir %s gerenciada no NetworkManager: %v", wifiInterface, err)
-		} else {
-			log.Printf("[worker] placa %s mantida gerenciada no NetworkManager (associacao Wi-Fi cliente preservada para o hotspot)", wifiInterface)
+		if err := network.PrepareConcurrentWifiInterface(wifiInterface); err != nil {
+			return err
 		}
-		return
+		log.Printf("[worker] placa %s mantida gerenciada no NetworkManager; ap0 reservada para o hotspot", wifiInterface)
+		return nil
 	}
-	if err := network.UnmanageWifiInterface(wifiInterface); err != nil {
-		log.Printf("[worker] aviso: falha ao desgerenciar %s no NetworkManager: %v", wifiInterface, err)
-	}
+	return network.UnmanageWifiInterface(wifiInterface)
 }
 
 func handleHotspotServiceStatus(w http.ResponseWriter, _ *http.Request) {
