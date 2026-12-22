@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import {
+  allAddresses,
   metricCards,
   neighborRows,
   nodeTone,
@@ -38,7 +39,7 @@ export function BindnetDetailPage() {
   const data = mesh.data;
   const node = data?.nodes.find((candidate) => candidate.id === id);
 
-  usePageHeader({ title: node?.name ?? "Servidores Bindnet", description: node?.address });
+  usePageHeader({ title: node?.name ?? "Servidores Bindnet", description: node ? allAddresses(node).join(", ") : undefined });
 
   const forgetRoute = useMutation({
     mutationFn: (domain: string) => api.del(`/dns/routes/${domain}`),
@@ -52,7 +53,7 @@ export function BindnetDetailPage() {
   const unlinkPeer = useMutation({
     mutationFn: () => {
       if (!node) throw new Error("Servidor Bindnet não encontrado.");
-      return unlinkPeerAddress(data?.config, node.address);
+      return unlinkPeerAddress(data?.config, allAddresses(node));
     },
     onSuccess: () => {
       toast.success("Servidor desvinculado.");
@@ -101,7 +102,7 @@ export function BindnetDetailPage() {
             </div>
             <div className="min-w-0">
               <h1 className="truncate text-2xl font-semibold">{node.name}</h1>
-              <p className="truncate text-sm text-muted-foreground">{node.address}</p>
+              <p className="truncate text-sm text-muted-foreground">{allAddresses(node).join(", ")}</p>
             </div>
           </div>
           {node.kind === "direct" && (
@@ -165,7 +166,7 @@ export function BindnetDetailPage() {
         open={unlinkOpen}
         onOpenChange={setUnlinkOpen}
         title="Desvincular servidor"
-        description={`Remover ${node.address} dos peers diretos e aplicar a configuração de DNS agora.`}
+        description={`Remover ${allAddresses(node).join(", ")} dos peers diretos e aplicar a configuração de DNS agora.`}
         confirmLabel="Desvincular"
         variant="destructive"
         pending={unlinkPeer.isPending}

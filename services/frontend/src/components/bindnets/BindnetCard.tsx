@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import {
+  allAddresses,
   formatSeen,
   nodePath,
   nodeTone,
@@ -48,7 +49,7 @@ export function BindnetCardGrid({ nodes, data, isLoading, onUnlink }: BindnetCar
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{node.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{node.address}</p>
+                    <p className="truncate text-xs text-muted-foreground">{node.kind === "direct" ? allAddresses(node).join(", ") : node.address}</p>
                   </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground transition group-hover:translate-x-0.5" />

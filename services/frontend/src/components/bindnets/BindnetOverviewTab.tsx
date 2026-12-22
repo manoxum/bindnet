@@ -1,5 +1,5 @@
 import { Clock, Fingerprint, Globe2, Network, Radar, Tag, type LucideIcon } from "lucide-react";
-import { formatSeen, nodeLabel, type BindnetNode, type metricCards } from "@/lib/mesh";
+import { allAddresses, formatSeen, nodeLabel, type BindnetNode, type metricCards } from "@/lib/mesh";
 
 interface BindnetOverviewTabProps {
   node: BindnetNode;
@@ -23,7 +23,12 @@ function OverviewItem({ icon: Icon, label, value }: { icon: LucideIcon; label: s
 export function BindnetOverviewTab({ node, metrics }: BindnetOverviewTabProps) {
   const domains = node.domains?.length ? node.domains.join(", ") : "sem domínio anunciado";
   const fingerprint = node.fingerprint || "ainda não informado";
-  const endpoint = node.port ? `${node.host ?? node.address}:${node.port}` : node.host || node.address;
+  const endpoint =
+    node.kind === "direct"
+      ? allAddresses(node).join(", ")
+      : node.port
+        ? `${node.host ?? node.address}:${node.port}`
+        : node.host || node.address;
 
   return (
     <div className="space-y-4">

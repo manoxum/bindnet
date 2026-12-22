@@ -80,6 +80,20 @@ Regras:
   encontrado e salvar. A busca manual grava apenas candidatos em
   `discover_peers`; a malha efetiva continua sendo exclusivamente os
   peers diretos salvos no Postgres (`discover_configured_peers`).
+- **Identidade de um servidor é o fingerprint, não o IP**: o mesmo nó
+  pode responder à busca em vários endereços (LAN, hotspot próprio,
+  outra placa). `discover_peers` guarda uma linha por endereço, mas
+  `GET /api/dns/peers` e `POST /api/dns/peers/search` devolvem um item
+  por fingerprint (`address` principal + `addresses` com todos), e
+  descartam o próprio nó (fingerprint local). Peers sem fingerprint
+  ficam um por endereço. O nome (`DISCOVER_NODE_NAME`) nunca junta
+  servidores: dois fingerprints com o mesmo nome são dois servidores, e
+  o painel avisa. Um servidor some da lista de candidatos se qualquer
+  um dos seus endereços (ou o seu fingerprint) já for peer direto, e o
+  painel recusa adicionar outro IP de um servidor já configurado. Na
+  lista de servidores, peers diretos configurados com o mesmo
+  fingerprint aparecem como um só nó, e desvinculá-lo remove todos os
+  seus endereços.
 - Para peers fora da LAN, o operador adiciona manualmente endereços
   `host:porta` do `DISCOVER_PORT`.
 - A troca de rotas acontece só com os peers efetivamente presentes em

@@ -18,6 +18,7 @@ import (
 
 type discoveredPeer struct {
 	Address     string   `json:"address"`
+	Addresses   []string `json:"addresses,omitempty"`
 	NodeName    string   `json:"nodeName"`
 	Fingerprint string   `json:"fingerprint,omitempty"`
 	Source      string   `json:"source"`
@@ -48,8 +49,7 @@ func RegisterDNSPeerRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sq
 			peer.Domains = parsePeerList(domains)
 			peers = append(peers, peer)
 		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(peers)
+		writeGroupedPeers(w, r.Context(), db, peers)
 	}))
 
 	mux.HandleFunc("POST /api/dns/peers/search", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
@@ -64,10 +64,21 @@ func RegisterDNSPeerRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sq
 		}
 		username, _ := auth.SessionUser(r, admin)
 		audit.Record(r.Context(), "discover_peers_scanned", username, map[string]any{"count": len(peers)})
-
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(peers)
+		writeGroupedPeers(w, r.Context(), db, peers)
 	}))
+}
+
+// writeGroupedPeers responde com um item por servidor (ver
+// groupDiscoveredPeers). discover_peers continua com uma linha por endereco,
+// porque replaceConfiguredPeerAddresses copia o fingerprint pelo endereco.
+func writeGroupedPeers(w http.ResponseWriter, ctx context.Context, db *sql.DB, peers []discoveredPeer) {
+	localFingerprint, err := loadLocalNodeFingerprint(ctx, db)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(groupDiscoveredPeers(peers, localFingerprint))
 }
 
 func replaceDiscoveredPeers(ctx context.Context, db *sql.DB, peers []discoveredPeer) error {

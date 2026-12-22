@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { unlinkPeerAddress, useMeshData, type BindnetNode } from "@/lib/mesh";
+import { allAddresses, unlinkPeerAddress, useMeshData, type BindnetNode } from "@/lib/mesh";
 import { AddBindnetFab } from "@/components/bindnets/AddBindnetFab";
 import { BindnetList } from "@/components/bindnets/BindnetList";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -17,7 +17,7 @@ export function BindnetsPage() {
   const nodes = data?.nodes ?? [];
 
   const unlinkPeer = useMutation({
-    mutationFn: (node: BindnetNode) => unlinkPeerAddress(data?.config, node.address),
+    mutationFn: (node: BindnetNode) => unlinkPeerAddress(data?.config, allAddresses(node)),
     onSuccess: () => {
       toast.success("Servidor desvinculado.");
       setUnlinkTarget(null);
@@ -31,14 +31,14 @@ export function BindnetsPage() {
   return (
     <div className="space-y-6">
       <BindnetList nodes={nodes} data={data} isLoading={mesh.isLoading} onUnlink={setUnlinkTarget} />
-      <AddBindnetFab config={data?.config} />
+      <AddBindnetFab config={data?.config} nodes={nodes} />
       <ConfirmDialog
         open={!!unlinkTarget}
         onOpenChange={(open) => !open && setUnlinkTarget(null)}
         title="Desvincular servidor"
         description={
           unlinkTarget
-            ? `Remover ${unlinkTarget.address} dos peers diretos e aplicar a configuração de DNS agora.`
+            ? `Remover ${allAddresses(unlinkTarget).join(", ")} dos peers diretos e aplicar a configuração de DNS agora.`
             : undefined
         }
         confirmLabel="Desvincular"

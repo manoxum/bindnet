@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import {
+import { allAddresses,
   formatSeen,
   nodePath,
   nodeTone,
@@ -47,7 +47,7 @@ export function BindnetTable({ nodes, data, emptyMessage, onUnlink }: BindnetTab
                   {node.name}
                 </Link>
               </TableCell>
-              <TableCell className="text-muted-foreground">{node.address}</TableCell>
+              <TableCell className="text-muted-foreground">{node.kind === "direct" ? allAddresses(node).join(", ") : node.address}</TableCell>
               <TableCell>
                 <Badge variant="outline" className={cn("border", nodeTone(node.kind))}>
                   {nodeLabel(node.kind)}

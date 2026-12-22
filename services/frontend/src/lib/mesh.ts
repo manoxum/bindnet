@@ -1,87 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { Globe2, Network, Route } from "lucide-react";
 import { api } from "@/lib/api";
+import type { BindnetNode, BindnetNodeKind, DiscoveredPeer, DiscoveredServer, DiscoverRoute, LocalBindnetNode, MeshData } from "./meshTypes";
+import { buildNodes, isLocalRoute } from "./meshNodes";
+import { joinPeers, nodeHasHost, normalizePeerAddress, splitPeers } from "./peerAddress";
 
-export interface DiscoveredPeer {
-  address: string;
-  nodeName: string;
-  fingerprint?: string;
-  source: string;
-  lastSeenAt: string;
-  domains?: string[];
-}
+export type * from "./meshTypes";
+export { buildNodes } from "./meshNodes";
+export { allAddresses, joinPeers, nodeHasHost, normalizePeerAddress, peerHost, peerPort, splitPeers } from "./peerAddress";
 
-export interface DiscoverRoute {
-  domain: string;
-  owner: string;
-  ownerFingerprint?: string;
-  nextHop: string;
-  distance: number;
-  source: string;
-  state: string;
-  lastSeenAt: string;
-}
-
-export interface DiscoveredServer {
-  name: string;
-  zone: string;
-  source: string;
-  kind: string;
-  file?: string;
-}
-
-export interface LocalBindnetNode {
-  nodeName: string;
-  fingerprint?: string;
-  domains: string[];
-  port: string;
-}
-
-export type BindnetNodeKind = "local" | "direct" | "inferred";
-
-export interface BindnetNode {
-  id: string;
-  name: string;
-  address: string;
-  host?: string;
-  port?: string;
-  fingerprint?: string;
-  domains?: string[];
-  kind: BindnetNodeKind;
-  source: string;
-  lastSeenAt?: string;
-}
-
-export interface MeshData {
-  config: Record<string, string>;
-  localNode: LocalBindnetNode;
-  peers: DiscoveredPeer[];
-  routes: DiscoverRoute[];
-  localServices: DiscoveredServer[];
-  nodes: BindnetNode[];
-}
-
-export function splitPeers(raw?: string) {
-  return (raw ?? "")
-    .split(/[,\s;]+/)
-    .map((peer) => peer.trim())
-    .filter(Boolean);
-}
-
-export function joinPeers(peers: string[]) {
-  return peers.join(",");
-}
-
-export function normalizePeerAddress(value: string) {
-  return value.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
-}
-
-export async function unlinkPeerAddress(config: Record<string, string> | undefined, address: string) {
-  const target = normalizePeerAddress(address);
+/** Remove dos peers diretos todos os endereços do servidor (mesmo fingerprint). */
+export async function unlinkPeerAddress(config: Record<string, string> | undefined, address: string | string[]) {
+  const targets = new Set((Array.isArray(address) ? address : [address]).map(normalizePeerAddress).filter(Boolean));
   const peers = splitPeers(config?.DISCOVER_CONFIGURED_PEERS);
-  const remaining = peers.filter((peer) => normalizePeerAddress(peer) !== target);
+  const remaining = peers.filter((peer) => !targets.has(normalizePeerAddress(peer)));
 
-  if (!target || remaining.length === peers.length) {
+  if (targets.size === 0 || remaining.length === peers.length) {
     throw new Error("Este Bindnet não está vinculado manualmente.");
   }
 
@@ -93,124 +27,13 @@ export function remoteRouteMode(config?: Record<string, string>) {
   return config?.DISCOVER_REMOTE_ROUTES === "manual" ? "manual" : "auto";
 }
 
-export function peerHost(address: string) {
-  return address.includes(":") ? address.split(":")[0] : address;
-}
-
-export function peerPort(address: string) {
-  const parts = address.split(":");
-  return parts.length > 1 ? parts[parts.length - 1] : "";
-}
-
 export function nodePath(id: string) {
   return `/bindnets/${encodeURIComponent(id)}`;
-}
-
-function unique(values: Array<string | undefined>) {
-  return [...new Set(values.map((value) => value?.trim()).filter(Boolean) as string[])];
-}
-
-function isLocalRoute(route: DiscoverRoute, localName: string, localFingerprint?: string) {
-  if (localFingerprint && route.ownerFingerprint === localFingerprint) return true;
-  return route.owner === localName || route.source === "self";
 }
 
 export function remoteRoutes(data: MeshData) {
   const localName = data.localNode.nodeName || data.config.DISCOVER_NODE_NAME || "este-servidor";
   return data.routes.filter((route) => !isLocalRoute(route, localName, data.localNode.fingerprint));
-}
-
-export function buildNodes(
-  config: Record<string, string>,
-  peers: DiscoveredPeer[],
-  routes: DiscoverRoute[],
-  localServices: DiscoveredServer[],
-  localNode: LocalBindnetNode,
-): BindnetNode[] {
-  const localName = localNode.nodeName?.trim() || config.DISCOVER_NODE_NAME?.trim() || "este-servidor";
-  const nodes = new Map<string, BindnetNode>();
-  const peerByAddress = new Map(peers.map((peer) => [normalizePeerAddress(peer.address), peer]));
-  const directByHost = new Map<string, BindnetNode>();
-
-  nodes.set("local", {
-    id: "local",
-    name: localName,
-    address: `127.0.0.1:${localNode.port || config.DISCOVER_PORT || "8531"}`,
-    host: "127.0.0.1",
-    port: localNode.port || config.DISCOVER_PORT || "8531",
-    fingerprint: localNode.fingerprint,
-    domains: unique([...(localNode.domains ?? []), ...localServices.map((service) => service.name)]),
-    kind: "local",
-    source: "self",
-  });
-
-  for (const address of splitPeers(config.DISCOVER_CONFIGURED_PEERS)) {
-    const normalized = normalizePeerAddress(address);
-    const meta = peerByAddress.get(normalized);
-    const node: BindnetNode = {
-      id: `peer:${address}`,
-      name: meta?.nodeName || address,
-      address,
-      host: peerHost(address),
-      port: peerPort(address),
-      fingerprint: meta?.fingerprint,
-      domains: meta?.domains,
-      kind: "direct",
-      source: "manual",
-      lastSeenAt: meta?.lastSeenAt,
-    };
-    nodes.set(node.id, node);
-    directByHost.set(peerHost(address), node);
-  }
-
-  for (const route of routes) {
-    if (isLocalRoute(route, localName, localNode.fingerprint)) continue;
-    const direct = directByHost.get(peerHost(route.source));
-    if (!direct || route.distance !== 1) continue;
-    if (direct.name === direct.address && route.owner) {
-      direct.name = route.owner;
-    }
-    if (!direct.fingerprint && route.ownerFingerprint) {
-      direct.fingerprint = route.ownerFingerprint;
-    }
-    direct.domains = unique([...(direct.domains ?? []), route.domain]);
-    direct.lastSeenAt = direct.lastSeenAt || route.lastSeenAt;
-  }
-
-  const directFingerprints = new Set(
-    [...directByHost.values()].map((node) => node.fingerprint).filter(Boolean) as string[],
-  );
-  const directNames = new Set([...directByHost.values()].map((node) => node.name).filter(Boolean));
-
-  for (const route of routes) {
-    if (!route.owner || isLocalRoute(route, localName, localNode.fingerprint)) continue;
-    if (route.ownerFingerprint && directFingerprints.has(route.ownerFingerprint)) continue;
-    if (directNames.has(route.owner)) continue;
-    const id = route.ownerFingerprint ? `owner:${route.ownerFingerprint}` : `owner:${route.owner}`;
-    if (!nodes.has(id)) {
-      nodes.set(id, {
-        id,
-        name: route.owner,
-        address: route.nextHop ? `via ${route.nextHop}` : "rota aprendida",
-        host: route.nextHop || peerHost(route.source),
-        fingerprint: route.ownerFingerprint,
-        domains: [route.domain],
-        kind: "inferred",
-        source: route.distance <= 1 ? "rota direta" : "rota indireta",
-        lastSeenAt: route.lastSeenAt,
-      });
-    } else {
-      const node = nodes.get(id);
-      if (node) {
-        node.domains = unique([...(node.domains ?? []), route.domain]);
-      }
-    }
-  }
-
-  return [...nodes.values()].sort((a, b) => {
-    const order = { local: 0, direct: 1, inferred: 2 };
-    return order[a.kind] - order[b.kind] || a.name.localeCompare(b.name);
-  });
 }
 
 export function useMeshData() {
@@ -262,7 +85,7 @@ export function serviceRowsForNode(node: BindnetNode, data: MeshData) {
   const routes = data.routes.filter((route) => {
     if (node.fingerprint && route.ownerFingerprint === node.fingerprint) return true;
     if (!node.fingerprint && route.owner === node.name) return true;
-    return node.kind === "direct" && peerHost(route.source) === peerHost(node.address) && route.distance === 1;
+    return node.kind === "direct" && nodeHasHost(node, route.source) && route.distance === 1;
   });
 
   return routes.map((route) => ({
@@ -276,7 +99,7 @@ export function serviceRowsForNode(node: BindnetNode, data: MeshData) {
 export function routesViaNode(node: BindnetNode, routes: DiscoverRoute[]) {
   if (node.kind !== "direct") return [];
   return routes.filter((route) => {
-    if (peerHost(route.source) !== peerHost(node.address)) return false;
+    if (!nodeHasHost(node, route.source)) return false;
     if (node.fingerprint && route.ownerFingerprint === node.fingerprint) return false;
     return route.owner !== node.name;
   });
