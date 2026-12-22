@@ -17,7 +17,11 @@ func EnsureLocalServiceCertificate(db *sql.DB, ca *localCA, name string, domains
 	err := db.QueryRow(`SELECT id, certificate_pem, private_key_pem, expires_at, revoked_at FROM certificates
  WHERE name=$1 ORDER BY created_at DESC LIMIT 1`, name).Scan(&id, &certificatePEM, &privateKeyPEM, &expiry, &revoked)
 	if err == sql.ErrNoRows {
-		issued, err := issueCertificateWithSync(db, ca, name, domains, 2, "years", false)
+		// Sem ":=" aqui: um err novo neste bloco deixava o de fora com
+		// sql.ErrNoRows e a primeira emissao falhava sempre, mesmo com o
+		// certificado ja gravado.
+		var issued *certificateResponse
+		issued, err = issueCertificateWithSync(db, ca, name, domains, 2, "years", false)
 		if err != nil {
 			return err
 		}

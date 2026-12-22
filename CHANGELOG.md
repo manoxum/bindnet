@@ -9,6 +9,7 @@
 - A malha passa a ter vários canais por peer: ao adicionar um servidor encontrado, todos os seus IPs são registados; o nó local escolhe o canal principal (mantém o atual, senão o mais rápido) e cada rota guarda todos os canais, com o DNS a passar ao seguinte quando um não responde (o que falhou fica no fim durante 30s); o painel permite adicionar canais e mostra o canal em uso.
 - A aba Serviços do nó local tem pesquisa pelo nome do serviço ou pelo nome exposto na malha.
 - Corrigido o erro `open /nginx-config/sites-enabled/...: no such file or directory` ao expor um serviço (e no provisionamento dos sites locais): os symlinks absolutos do nginx-ui passam a ser seguidos dentro da montagem do backend.
+- Corrigido "falha ao emitir o certificado ...: sql: no rows in result set" na primeira exposição de um nome (e no provisionamento dos sites locais): a emissão do certificado devolvia um erro antigo por sombreamento de variável, apesar de o certificado ter sido gravado.
 - Serviços do tipo zona (`*.serviço`) também podem ser expostos, manual ou automaticamente: `nome.zona` e `*.nome.zona`, com cada subdomínio levado ao subdomínio correspondente do serviço.
 - Novo: expor um serviço local na malha com um nome à escolha (`<nome>.<zona da malha>`), com certificado da CA local e site nginx gerado e validado; exposição automática opcional de cada serviço sob um TLD local como `<subdomínio>.<zona da malha>`.
 
