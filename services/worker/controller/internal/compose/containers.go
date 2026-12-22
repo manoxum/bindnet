@@ -16,7 +16,7 @@ import (
 var allowedContainers = map[string]bool{
 	"hotspot":      true,
 	"dns-provider": true,
-	"nginx-ui":     true,
+	"nginx":        true,
 	"postgres":     true,
 	"mongo":        true,
 	"minio":        true,

@@ -1,50 +1,39 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { allAddresses, unlinkPeerAddress, useMeshData, type BindnetNode } from "@/lib/mesh";
+import { useMeshData, type BindnetNode } from "@/lib/mesh";
+import { usePairingMutations } from "@/lib/pairing";
 import { AddBindnetFab } from "@/components/bindnets/AddBindnetFab";
 import { BindnetList } from "@/components/bindnets/BindnetList";
+import { PairingInbox } from "@/components/bindnets/PairingInbox";
 import { usePageHeader } from "@/hooks/usePageHeader";
 
 export function BindnetsPage() {
-  usePageHeader({ title: "Servidores Bindnet", description: "Nós, serviços e rotas descobertos pela malha." });
+  usePageHeader({ title: "Servidores Bindnet", description: "Emparelhamentos, serviços e rotas da malha." });
 
-  const queryClient = useQueryClient();
-  const [unlinkTarget, setUnlinkTarget] = useState<BindnetNode | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<BindnetNode | null>(null);
   const mesh = useMeshData();
+  const { end } = usePairingMutations();
   const data = mesh.data;
   const nodes = data?.nodes ?? [];
 
-  const unlinkPeer = useMutation({
-    mutationFn: (node: BindnetNode) => unlinkPeerAddress(data?.config, allAddresses(node)),
-    onSuccess: () => {
-      toast.success("Servidor desvinculado.");
-      setUnlinkTarget(null);
-      queryClient.invalidateQueries({ queryKey: ["dns", "config"] });
-      queryClient.invalidateQueries({ queryKey: ["dns", "routes"] });
-      queryClient.invalidateQueries({ queryKey: ["bindnets", "mesh"] });
-    },
-    onError: (error) => toast.error(error instanceof Error ? error.message : "Falha ao desvincular servidor"),
-  });
-
   return (
     <div className="space-y-6">
-      <BindnetList nodes={nodes} data={data} isLoading={mesh.isLoading} onUnlink={setUnlinkTarget} />
-      <AddBindnetFab config={data?.config} nodes={nodes} />
+      <PairingInbox />
+      <BindnetList nodes={nodes} data={data} isLoading={mesh.isLoading} onUnlink={setRevokeTarget} />
+      <AddBindnetFab pairings={data?.pairings} />
       <ConfirmDialog
-        open={!!unlinkTarget}
-        onOpenChange={(open) => !open && setUnlinkTarget(null)}
-        title="Desvincular servidor"
+        open={!!revokeTarget}
+        onOpenChange={(open) => !open && setRevokeTarget(null)}
+        title="Terminar emparelhamento"
         description={
-          unlinkTarget
-            ? `Remover ${allAddresses(unlinkTarget).join(", ")} dos peers diretos e aplicar a configuração de DNS agora.`
+          revokeTarget
+            ? `O emparelhamento com ${revokeTarget.name} deixa de valer já deste lado (rotas, túneis e acessos param) e o outro Bindnet é avisado.`
             : undefined
         }
-        confirmLabel="Desvincular"
+        confirmLabel="Terminar"
         variant="destructive"
-        pending={unlinkPeer.isPending}
-        onConfirm={() => unlinkTarget && unlinkPeer.mutate(unlinkTarget)}
+        pending={end.isPending}
+        onConfirm={() => revokeTarget?.pairing && end.mutate(revokeTarget.pairing.id, { onSuccess: () => setRevokeTarget(null) })}
       />
     </div>
   );

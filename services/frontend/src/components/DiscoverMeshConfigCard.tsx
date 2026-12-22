@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SelectNative } from "@/components/ui/select-native";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { api, ApiError } from "@/lib/api";
 
@@ -15,7 +14,6 @@ export function DiscoverMeshConfigCard() {
   const queryClient = useQueryClient();
   const [domains, setDomains] = useState("");
   const [nodeName, setNodeName] = useState("");
-  const [remoteRoutes, setRemoteRoutes] = useState("auto");
 
   const config = useQuery<Record<string, string>>({
     queryKey: ["dns", "config"],
@@ -26,7 +24,6 @@ export function DiscoverMeshConfigCard() {
     if (config.data) {
       setDomains(config.data.DOMAINS ?? "");
       setNodeName(config.data.DISCOVER_NODE_NAME ?? "");
-      setRemoteRoutes(config.data.DISCOVER_REMOTE_ROUTES === "manual" ? "manual" : "auto");
     }
   }, [config.data]);
 
@@ -35,7 +32,6 @@ export function DiscoverMeshConfigCard() {
       api.patch("/dns/config", {
         DOMAINS: domains,
         DISCOVER_NODE_NAME: nodeName,
-        DISCOVER_REMOTE_ROUTES: remoteRoutes,
       }),
     onSuccess: () => {
       toast.success("Malha de descoberta salva. Clique em 'Aplicar' para reiniciar o DNS com os novos valores.");
@@ -56,12 +52,12 @@ export function DiscoverMeshConfigCard() {
         <CardTitle>Malha de descoberta (discover mode)</CardTitle>
         <CardDescription>
           Domínios que participam do roteamento por próximo salto entre servidores Bindnet. Nomes locais
-          (anunciados pelo nginx-ui) resolvem normalmente; nomes de outro servidor são encaminhados para o
-          próximo salto conhecido.
+          (anunciados pelo nginx-ui) resolvem normalmente; nomes de um Bindnet emparelhado são encaminhados
+          diretamente a ele (sem trânsito por terceiros).
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="domains">DOMAINS (zonas da malha)</Label>
             <Input id="domains" placeholder="ex.: dev" value={domains} onChange={(e) => setDomains(e.target.value)} />
@@ -74,13 +70,6 @@ export function DiscoverMeshConfigCard() {
               value={nodeName}
               onChange={(e) => setNodeName(e.target.value)}
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="remoteRoutes">Vizinhos remotos</Label>
-            <SelectNative id="remoteRoutes" value={remoteRoutes} onChange={(e) => setRemoteRoutes(e.target.value)}>
-              <option value="auto">Pegar automaticamente</option>
-              <option value="manual">Adicionar à mão</option>
-            </SelectNative>
           </div>
         </div>
         <div className="flex gap-2">

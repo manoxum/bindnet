@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { Server, ServerCog, Unplug } from "lucide-react";
+import { PairingStatusBadge } from "@/components/bindnets/PairingStatusBadge";
+import { isOpenPairing } from "@/lib/pairing";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -49,21 +51,25 @@ export function BindnetTable({ nodes, data, emptyMessage, onUnlink }: BindnetTab
               </TableCell>
               <TableCell className="text-muted-foreground">{node.kind === "direct" ? allAddresses(node).join(", ") : node.address}</TableCell>
               <TableCell>
-                <Badge variant="outline" className={cn("border", nodeTone(node.kind))}>
-                  {nodeLabel(node.kind)}
-                </Badge>
+                {node.pairing ? (
+                  <PairingStatusBadge pairing={node.pairing} />
+                ) : (
+                  <Badge variant="outline" className={cn("border", nodeTone(node.kind))}>
+                    {nodeLabel(node.kind)}
+                  </Badge>
+                )}
               </TableCell>
               <TableCell className="max-w-48 truncate text-muted-foreground">{domains}</TableCell>
               <TableCell>{services}</TableCell>
               <TableCell className="text-muted-foreground">{formatSeen(node.lastSeenAt)}</TableCell>
               <TableCell className="text-right">
-                {node.kind === "direct" && (
+                {node.pairing && isOpenPairing(node.pairing) && (
                   <Button
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-destructive"
                     onClick={() => onUnlink(node)}
-                    aria-label={`Desvincular ${node.name}`}
+                    aria-label={`Terminar emparelhamento com ${node.name}`}
                   >
                     <Unplug className="h-3.5 w-3.5" />
                   </Button>

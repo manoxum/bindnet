@@ -150,8 +150,8 @@ class Runtime:
             time.sleep(2)
         raise RuntimeError(
             f"O endereço {ADMIN_URL} não ficou pronto: {reason}\n"
-            "Confirme DNS local, site/certificado no nginx-ui e confiança na CA. "
-            f"Para configurar, aceda a http://127.0.0.1:{self.frontend_port}. "
+            "Confirme DNS local, site/certificado no nginx de borda e confiança na CA. "
+            f"Para configurar, aceda a http://10.91.0.1:{self.frontend_port} (só neste computador). "
             "Os serviços iniciados permanecem em execução."
         )
 

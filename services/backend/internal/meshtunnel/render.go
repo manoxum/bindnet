@@ -31,13 +31,11 @@ func render(tunnel Tunnel) string {
 	fmt.Fprintf(&body, "# Gerado pelo Bindnet: tunel local para %s (%s) pelos canais %s; gateway: %s.\n# Nao editar a mao: e refeito a partir das rotas da malha.\n",
 		tunnel.Domain, tunnel.Owner, strings.Join(tunnel.Hops, ", "), orNone(tunnel.Gateway))
 	if len(tunnel.Hops) > 0 {
-		for _, port := range []string{"80", "443"} {
-			fmt.Fprintf(&body, "upstream bindnet_tunnel_%s_%s {\n", id, port)
-			for _, hop := range tunnel.Hops {
-				fmt.Fprintf(&body, "    server %s:%s max_fails=1 fail_timeout=30s;\n", hop, port)
-			}
-			body.WriteString("}\n")
+		fmt.Fprintf(&body, "upstream bindnet_tunnel_%s_443 {\n", id)
+		for _, hop := range tunnel.Hops {
+			fmt.Fprintf(&body, "    server %s:443 max_fails=1 fail_timeout=30s;\n", hop)
 		}
+		body.WriteString("}\n")
 	}
 	for _, tls := range []bool{false, true} {
 		body.WriteString("server {\n")
@@ -52,12 +50,12 @@ func render(tunnel Tunnel) string {
 			fmt.Fprintf(&body, "    resolver 127.0.0.11 valid=30s ipv6=off;\n    resolver_timeout 5s;\n    set $bindnet_gateway %s;\n", tunnel.Gateway)
 		}
 		if len(tunnel.Hops) == 0 {
-			body.WriteString("    location / {\n" + gatewayProxy(tunnel.Gateway) + "    }\n}\n")
+			body.WriteString("    location / {\n" + gatewayProxy(tunnel) + "    }\n}\n")
 			continue
 		}
-		body.WriteString("    location / {\n" + directProxy(id, tls))
+		body.WriteString("    location / {\n" + directProxy(id, tunnel))
 		if tunnel.Gateway != "" {
-			body.WriteString("        error_page 502 504 = @bindnet_gateway;\n    }\n    location @bindnet_gateway {\n" + gatewayProxy(tunnel.Gateway))
+			body.WriteString("        error_page 502 504 = @bindnet_gateway;\n    }\n    location @bindnet_gateway {\n" + gatewayProxy(tunnel))
 		}
 		body.WriteString("    }\n}\n")
 	}
@@ -71,13 +69,16 @@ func orNone(value string) string {
 	return value
 }
 
-// directProxy reparte o pedido pelos canais diretos do no remoto.
-func directProxy(id string, tls bool) string {
-	upstream := fmt.Sprintf("        proxy_pass http://bindnet_tunnel_%s_80;\n", id)
-	if tls {
-		upstream = fmt.Sprintf("        proxy_pass https://bindnet_tunnel_%s_443;\n        proxy_ssl_server_name on;\n        proxy_ssl_name $host;\n        proxy_ssl_verify off;\n", id)
+// directProxy reparte o pedido pelos canais diretos do no remoto, sempre
+// em HTTPS (o token do emparelhamento nunca passa em claro), verificando o
+// certificado com a CA que o outro no enviou no emparelhamento.
+func directProxy(id string, tunnel Tunnel) string {
+	verify := "        proxy_ssl_verify off;\n"
+	if tunnel.PeerCA != "" {
+		verify = fmt.Sprintf("        proxy_ssl_verify on;\n        proxy_ssl_verify_depth 3;\n        proxy_ssl_trusted_certificate %s;\n", tunnel.PeerCA)
 	}
-	return upstream + `        proxy_http_version 1.1;
+	upstream := fmt.Sprintf("        proxy_pass https://bindnet_tunnel_%s_443;\n        proxy_ssl_server_name on;\n        proxy_ssl_name $host;\n", id) + verify
+	return upstream + tokenHeader(tunnel) + `        proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -96,9 +97,10 @@ func directProxy(id string, tls bool) string {
 // encaminha pelo Host do proprio recurso, por isso o nome pedido segue em
 // X-Bindnet-Host e o site do gateway do outro lado escolhe o servico por
 // ele. O certificado do gateway e publico e e verificado.
-func gatewayProxy(gateway string) string {
+func gatewayProxy(tunnel Tunnel) string {
+	gateway := tunnel.Gateway
 	authority := strings.TrimPrefix(gateway, "https://")
-	return fmt.Sprintf(`        proxy_pass $bindnet_gateway;
+	return tokenHeader(tunnel) + fmt.Sprintf(`        proxy_pass $bindnet_gateway;
         proxy_ssl_server_name on;
         proxy_ssl_name %s;
         proxy_ssl_verify on;
@@ -115,4 +117,13 @@ func gatewayProxy(gateway string) string {
         proxy_read_timeout 300s;
         proxy_buffering off;
 `, gatewayHost(gateway), authority)
+}
+
+// tokenHeader envia o token do emparelhamento ao outro no (que o confere
+// no auth_request do site exposto ou do gateway).
+func tokenHeader(tunnel Tunnel) string {
+	if tunnel.Token == "" {
+		return ""
+	}
+	return fmt.Sprintf("        proxy_set_header X-Bindnet-Pairing %s;\n", tunnel.Token)
 }

@@ -5,10 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { useSetupStatus } from "@/hooks/useSetupStatus";
 import { useFinishSetup, setupErrorMessage } from "@/components/setup/useSetupMutations";
 import type { ConfigForm } from "@/components/hotspot/hotspot-schema";
+import type { SetupSystemData } from "@/components/setup/SetupSystemStep";
 
 interface SetupStatusStepProps {
   hotspotData?: ConfigForm;
+  areas?: string[];
   dnsTlds?: string[];
+  system?: SetupSystemData;
   onDone: () => void;
   onBack: () => void;
 }
@@ -19,13 +22,13 @@ const serviceLabels: Record<string, string> = {
   minio: "MinIO",
 };
 
-export function SetupStatusStep({ hotspotData, dnsTlds, onDone, onBack }: SetupStatusStepProps) {
+export function SetupStatusStep({ hotspotData, areas, dnsTlds, system, onDone, onBack }: SetupStatusStepProps) {
   const { data, isLoading } = useSetupStatus();
   const finishSetup = useFinishSetup();
 
   async function handleFinish() {
     try {
-      await finishSetup.mutateAsync({ hotspot: hotspotData, dnsTlds });
+      await finishSetup.mutateAsync({ hotspot: hotspotData, areas, dnsTlds, system });
       toast.success("Configuração salva e aplicada com sucesso.");
       onDone();
     } catch (error) {
@@ -37,7 +40,7 @@ export function SetupStatusStep({ hotspotData, dnsTlds, onDone, onBack }: SetupS
     <Card>
       <CardHeader>
         <CardTitle>Status dos serviços</CardTitle>
-        <CardDescription>Conectividade dos serviços já configurados via .env.</CardDescription>
+        <CardDescription>Conectividade dos serviços de dados (credenciais do .env).</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         {isLoading && <p className="text-sm text-muted-foreground">Verificando...</p>}

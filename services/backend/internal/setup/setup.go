@@ -9,6 +9,7 @@ import (
 	"bindnet/backend/internal/auth"
 	"bindnet/backend/internal/hotspot/store"
 	"bindnet/backend/internal/platform/config"
+	"bindnet/backend/internal/settings"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -24,8 +25,13 @@ type setupServiceStatus struct {
 }
 
 type setupStatusResponse struct {
-	HotspotConfigured bool                          `json:"hotspotConfigured"`
-	Services          map[string]setupServiceStatus `json:"services"`
+	HotspotConfigured bool `json:"hotspotConfigured"`
+	// SetupCompleted libera o painel: o assistente foi concluido (fuso
+	// horario e malha de descoberta) ou a instalacao ja tinha hotspot
+	// configurado antes deste passo existir.
+	SetupCompleted bool                          `json:"setupCompleted"`
+	Timezone       string                        `json:"timezone"`
+	Services       map[string]setupServiceStatus `json:"services"`
 }
 
 func RegisterSetupRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, audit *audit.Client) {
@@ -38,8 +44,11 @@ func RegisterSetupRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.
 			hotspotConfigured = false
 		}
 
+		completed, _ := settings.Get(ctx, db, settings.KeySetupCompleted)
 		response := setupStatusResponse{
 			HotspotConfigured: hotspotConfigured,
+			SetupCompleted:    completed == "true" || hotspotConfigured,
+			Timezone:          settings.Timezone(ctx, db),
 			Services: map[string]setupServiceStatus{
 				"postgres": pingPostgres(ctx, db),
 				"mongo":    pingMongo(ctx, audit),
@@ -48,6 +57,31 @@ func RegisterSetupRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(response)
+	}))
+
+	// Conclui o assistente: grava o fuso horario (que saiu do .env) e marca
+	// o setup como feito. Hotspot, DNS e malha sao gravados pelas rotas
+	// proprias antes desta chamada.
+	mux.HandleFunc("POST /api/setup/complete", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Timezone string `json:"timezone"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req); err != nil {
+			http.Error(w, "pedido invalido", http.StatusBadRequest)
+			return
+		}
+		if !settings.ValidTimezone(req.Timezone) {
+			http.Error(w, "fuso horario invalido", http.StatusBadRequest)
+			return
+		}
+		if err := settings.Save(r.Context(), db, map[string]string{settings.KeyTimezone: req.Timezone, settings.KeySetupCompleted: "true"}); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		settings.ApplyTimezone(r.Context(), db)
+		user, _ := auth.SessionUser(r, admin)
+		audit.Record(r.Context(), "setup_completed", user, map[string]any{"timezone": req.Timezone})
+		w.WriteHeader(http.StatusNoContent)
 	}))
 }
 

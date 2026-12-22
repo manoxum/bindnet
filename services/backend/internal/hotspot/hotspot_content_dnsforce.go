@@ -26,6 +26,7 @@ func contentPlansInUse(db *sql.DB) (bool, error) {
 	err := db.QueryRow(`
 		SELECT EXISTS (SELECT 1 FROM hotspot_profiles WHERE content_plan_id IS NOT NULL)
 		    OR EXISTS (SELECT 1 FROM hotspot_device_limits WHERE content_plan_id IS NOT NULL)
+		    OR EXISTS (SELECT 1 FROM hotspot_content_schedules WHERE enabled)
 	`).Scan(&exists)
 	return exists, err
 }

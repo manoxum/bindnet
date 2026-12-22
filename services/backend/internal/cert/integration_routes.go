@@ -21,7 +21,9 @@ func RegisterIntegrationRoutes(mux *http.ServeMux, admin *auth.Administrator, db
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"service":"bindnet","version":1}`))
+		// version 2: sites geridos pelo Bindnet e verificacao DNS (o
+		// KaxaFirme passa a publicar pela API em vez de docker exec).
+		_, _ = w.Write([]byte(`{"service":"bindnet","version":2,"capabilities":["certificates","sites","dns-check"]}`))
 	})
 	mux.HandleFunc("POST /api/integrations/v1/certificates", func(w http.ResponseWriter, r *http.Request) {
 		tokenID, ok := requireIntegrationToken(w, r, db)

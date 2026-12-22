@@ -136,8 +136,8 @@ func RegisterCertificateRoutes(mux *http.ServeMux, admin *auth.Administrator, db
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		if err := removeCertificateFromNginxUI(name); err != nil {
-			http.Error(w, "certificado revogado no Bindnet, mas falhou ao remover do nginx-ui: "+err.Error(), http.StatusInternalServerError)
+		if err := removeCertificateFromNginx(name); err != nil {
+			http.Error(w, "certificado revogado no Bindnet, mas falhou ao remover do nginx: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
 		audit.Record(r.Context(), "certificate_revoked", username, map[string]any{"id": id, "name": name})
@@ -166,8 +166,8 @@ func RegisterCertificateRoutes(mux *http.ServeMux, admin *auth.Administrator, db
 			return
 		}
 		if !nameInUse {
-			if err := removeCertificateFromNginxUI(name); err != nil {
-				http.Error(w, "falhou ao limpar certificado no nginx-ui: "+err.Error(), http.StatusInternalServerError)
+			if err := removeCertificateFromNginx(name); err != nil {
+				http.Error(w, "falhou ao limpar certificado no nginx: "+err.Error(), http.StatusInternalServerError)
 				return
 			}
 		}

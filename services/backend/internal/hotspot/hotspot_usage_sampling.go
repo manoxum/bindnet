@@ -129,6 +129,7 @@ func reconcileDeviceUsage(ctx context.Context, db *sql.DB, worker *workerapi.Cli
 		return err
 	}
 	speedHistory.record(mac, deltaDown, deltaUp, time.Now())
+	dailyUsage.add(mac, deltaDown, deltaUp)
 
 	// Consumo da sessao e o trafego real do dispositivo, independente
 	// do LimitType (ver hotspot_sessions.go) - debitar credito ou

@@ -3,18 +3,18 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 export default defineConfig(() => {
-  const apiTarget = process.env.VITE_DEV_API_TARGET ?? "http://127.0.0.1:8090";
+  const apiTarget = process.env.VITE_DEV_API_TARGET ?? "http://10.91.0.1:8090";
 
   return {
     server: {
       host: "::",
       port: 9090,
-      // Nomes servidos via nginx-ui (proxy reverso na frente do dev
+      // Nomes servidos via nginx de borda (proxy reverso na frente do dev
       // server, ver services/gateway/nginx-ui-site.conf
-      // no container nginx-ui) - sem isso o Vite bloqueia com 403
+      // no nginx de borda) - sem isso o Vite bloqueia com 403
       // "Blocked request" por causa da protecao contra DNS rebinding,
       // que rejeita qualquer Host header fora da allowlist.
-      allowedHosts: ["bindnet.local.com", "admin.bindnet.local.com"],
+      allowedHosts: ["bindnet.local.com", "admin.bindnet.local.com", "nginx.local.com"],
       proxy: {
         "/api": {
           target: apiTarget,

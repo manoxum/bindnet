@@ -2,6 +2,7 @@ package discover
 
 import (
 	"testing"
+	"time"
 
 	"bindnet/dns-provider/internal/core"
 )
@@ -15,24 +16,47 @@ func TestDiscoverURLForDirectAndGatewayPeers(t *testing.T) {
 	}
 }
 
-func TestOwnRoutesCarryLocalGateway(t *testing.T) {
-	cfg := &core.Config{DomainZones: map[string]bool{"xcosta.bnet.com": true}, NodeName: "Daniel", Fingerprint: "fp-local", Routes: core.NewTable()}
+func TestOfferedRoutesOnlyOfferedOwnNames(t *testing.T) {
+	cfg := &core.Config{DomainZones: map[string]bool{"xcosta.bnet.com": true}, NginxHosts: map[string]bool{"api.xcosta.bnet.com": true}, NodeName: "Daniel", Fingerprint: "fp-local", Routes: core.NewTable()}
 	cfg.SetGateway("https://daniel.example.org")
-	routes := advertisedRoutesFor(cfg, "", "")
-	if len(routes) != 1 || routes[0].OwnerGateway != "https://daniel.example.org" {
-		t.Fatalf("own route without gateway: %+v", routes)
+	cfg.SetExposed([]string{"flowcore.xcosta.bnet.com"})
+	cfg.Routes.Replace(map[string]core.Route{"ana.bnet.com": {Domain: "ana.bnet.com", Owner: "Ana", Distance: 1, Source: "10.0.0.9:8531"}})
+	routes := offeredRoutes(cfg, core.Pairing{OfferEnabled: true, OfferServices: []string{"flowcore.xcosta.bnet.com"}})
+	if len(routes) != 1 || routes[0].Domain != "flowcore.xcosta.bnet.com" || routes[0].OwnerGateway != "https://daniel.example.org" {
+		t.Fatalf("offeredRoutes = %+v", routes)
+	}
+	if routes := offeredRoutes(cfg, core.Pairing{OfferEnabled: false, OfferServices: []string{"flowcore.xcosta.bnet.com"}}); len(routes) != 0 {
+		t.Fatalf("sem oferta nada sai: %+v", routes)
 	}
 }
 
-func TestSplitHorizonByRequesterFingerprint(t *testing.T) {
-	cfg := &core.Config{DomainZones: map[string]bool{}, NodeName: "Daniel", Routes: core.NewTable()}
-	cfg.Routes.Replace(map[string]core.Route{
-		"ahmed.bnet.com": {Domain: "ahmed.bnet.com", Owner: "Ahmed", Source: "https://ahmed.example.org", ViaFingerprint: "fp-ahmed", Distance: 1},
-		"ana.bnet.com":   {Domain: "ana.bnet.com", Owner: "Ana", Source: "10.0.0.9:8531", ViaFingerprint: "fp-ana", Distance: 1},
+func TestOfferedByPeerRejectsTransitAndUnoffered(t *testing.T) {
+	p := core.Pairing{PeerFingerprint: "fp-ahmed", PeerOfferServices: []string{"flowcore.ahmed.bnet.com"}}
+	got := offeredByPeer(p, []advertisedRoute{
+		{Domain: "flowcore.ahmed.bnet.com", OwnerFingerprint: "fp-ahmed"},
+		{Domain: "outro.ahmed.bnet.com", OwnerFingerprint: "fp-ahmed"},
+		{Domain: "ana.bnet.com", OwnerFingerprint: "fp-ana", Distance: 1},
+		{Domain: "flowcore.ahmed.bnet.com", OwnerFingerprint: "fp-falso"},
 	})
-	routes := advertisedRoutesFor(cfg, "172.18.0.5", "fp-ahmed")
-	if len(routes) != 1 || routes[0].Domain != "ana.bnet.com" {
-		t.Fatalf("route learned from the requester was sent back: %+v", routes)
+	if len(got) != 1 || got[0].Domain != "flowcore.ahmed.bnet.com" || got[0].OwnerFingerprint != "fp-ahmed" {
+		t.Fatalf("offeredByPeer = %+v", got)
+	}
+}
+
+func TestSignedRequestVerifies(t *testing.T) {
+	p := core.Pairing{ID: "id-1", SharedKey: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"}
+	req, err := signedRequest("https://ahmed.example.org", "/discover/routes", p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if req.URL.Path != "/_bindnet/discover/routes" {
+		t.Fatalf("path = %s", req.URL.Path)
+	}
+	if err := core.VerifyRequest(p.SharedKey, "GET", "/discover/routes", req.Header.Get(core.HeaderTimestamp), req.Header.Get(core.HeaderSignature), nil, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if err := core.VerifyRequest(p.SharedKey, "GET", "/discover/info", req.Header.Get(core.HeaderTimestamp), req.Header.Get(core.HeaderSignature), nil, time.Now()); err == nil {
+		t.Fatal("assinatura de outro caminho aceite")
 	}
 }
 

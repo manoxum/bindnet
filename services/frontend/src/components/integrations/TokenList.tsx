@@ -47,7 +47,11 @@ export function TokenList({
               {item.prefix}…
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Validade: {new Date(item.expiresAt).toLocaleDateString()} · Último
+              Validade:{" "}
+              {new Date(item.expiresAt).getUTCFullYear() >= 9999
+                ? "vitalício (revogável)"
+                : new Date(item.expiresAt).toLocaleDateString()}{" "}
+              · Último
               uso:{" "}
               {item.lastUsedAt
                 ? new Date(item.lastUsedAt).toLocaleString()

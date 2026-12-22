@@ -1,22 +1,12 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Eye, KeyRound, Wifi } from "lucide-react";
+import { wifiQrValue } from "@/lib/wifi-qr";
 
 interface HotspotWifiQrProps {
   ssid: string;
   password: string;
   open: boolean;
-}
-
-// Formato padrao de QR Wi-Fi (lido por Android/iOS): "nopass" pula o
-// campo de senha inteiro - diferente de WPA com senha vazia, que a
-// maioria dos leitores rejeita ou trata como rede protegida quebrada.
-function wifiQrValue(ssid: string, password: string, open: boolean) {
-  const escape = (value: string) => value.replace(/([\\;,:"])/g, "\\$1");
-  if (open) {
-    return `WIFI:T:nopass;S:${escape(ssid)};;`;
-  }
-  return `WIFI:T:WPA;S:${escape(ssid)};P:${escape(password)};;`;
 }
 
 // Cartão do QR de conexão Wi-Fi: moldura e textos seguem o tema (dark:),

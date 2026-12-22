@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { HotspotSummaryActions } from "@/components/hotspot/HotspotSummaryActions";
 import { HotspotWifiQr } from "@/components/hotspot/HotspotWifiQr";
+import { HotspotGuestScreenDialog } from "@/components/hotspot/HotspotGuestScreenDialog";
 import {
   HotspotInterfaceQuickSwitch,
   type InterfaceQuickSwitchOption,
@@ -126,7 +127,12 @@ export function HotspotSummaryCard({
         />
       </CardHeader>
       <CardContent className="flex flex-col gap-4 pt-5 lg:flex-row lg:items-stretch lg:justify-between">
-        {ssid && (open || password) && <HotspotWifiQr ssid={ssid} password={password} open={open} />}
+        {ssid && (open || password) && (
+          <div className="flex flex-col gap-2">
+            <HotspotWifiQr ssid={ssid} password={password} open={open} />
+            <HotspotGuestScreenDialog ssid={ssid} password={password} open={open} />
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:w-auto lg:shrink-0">
           <ConfigItem icon={Wifi} label="SSID" value={ssid} />
           <HotspotInterfaceQuickSwitch

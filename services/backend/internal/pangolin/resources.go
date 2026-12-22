@@ -5,6 +5,7 @@ import (
 	"net"
 	"regexp"
 	"strings"
+	"time"
 )
 
 type Target struct {
@@ -29,6 +30,8 @@ type Resource struct {
 	SSO         bool     `json:"sso"`
 	Managed     bool     `json:"managed"`
 	Targets     []Target `json:"targets"`
+	// ExpiresAt marca um link de pre-visualizacao (removido ao expirar).
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 }
 
 type Domain struct {

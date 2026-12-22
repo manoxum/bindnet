@@ -24,7 +24,7 @@ type ScanError = "insecure-context" | "camera-unavailable" | null;
 // antes de tentar (em vez de deixar o erro generico do getUserMedia
 // aparecer) e oferecemos abrir bindnet.local.com via HTTPS num
 // navegador completo - dominio com certificado da CA local, exposto
-// pelo nginx-ui (ver services/gateway/nginx-ui-site.conf) e resolvido automaticamente pelo
+// pelo nginx de borda (ver services/gateway/nginx-ui-site.conf) e resolvido automaticamente pelo
 // dns-provider por cair em DNS_LOCAL_TLDS (RULE.md, secao
 // dns-provider). O usuario precisa aceitar manualmente o aviso de
 // certificado nao confiavel uma vez; dai em diante a camera funciona.

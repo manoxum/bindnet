@@ -9,8 +9,8 @@ Diretrizes para qualquer agente trabalhando neste repositório. Leia também
 `bindnet` é um stack Docker Compose que roda **em uma máquina física
 real**, controlando hardware de verdade: cria um hotspot Wi-Fi
 (`hotspot`), assume a placa Wi-Fi do host tirando-a do NetworkManager,
-serve DNS split-horizon (`dns-provider`), expõe uma UI de administração
-(`nginx-ui`), e tem um painel de gestão web próprio (`services/frontend`
+serve DNS split-horizon (`dns-provider`), termina HTTPS no nginx de borda
+(`nginx`, única porta publicada: 80/443 — substituiu o `nginx-ui`), e tem um painel de gestão web próprio (`services/frontend`
 + `services/backend` + `services/worker`) para operar tudo isso sem
 shell — incluindo emitir/gerenciar certificados TLS assinados por uma
 CA local própria, armazenada no PostgreSQL. O stack também inclui
@@ -37,7 +37,7 @@ máquina do usuário da rede Wi-Fi ou da internet.
   `services/worker` — iniciar/parar/aplicar hotspot/DNS pelo painel tem
   o mesmo risco que rodar os comandos direto): isso pode derrubar a
   conexão de rede que outras pessoas/dispositivos estão usando agora.
-  `nginx-ui`, `worker`, `backend`, `frontend`, `postgres`, `mongo`,
+  `nginx`, `worker`, `backend`, `frontend`, `postgres`, `mongo`,
   `minio` e `migration` têm menor risco, mas ainda assim confirme.
 - **Nunca edite ou apague os volumes Docker persistentes do stack**
   (`nginx_config`, `nginx_ui_data`, `www_data`,

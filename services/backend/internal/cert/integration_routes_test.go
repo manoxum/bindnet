@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"regexp"
 	"testing"
+
+	_ "modernc.org/sqlite"
 )
 
 func TestIntegrationTokenScope(t *testing.T) {

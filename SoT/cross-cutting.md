@@ -18,5 +18,6 @@
   existentes.
 - Serviços que dependem de estado de rede do host (`hotspot`,
   `dns-provider`, `worker`) usam `network_mode: host`; os demais
-  (`nginx-ui`, `cert-proxy`, `backend`, `frontend`) ficam isolados na
-  rede Docker `proxy`.
+  (`nginx`, `backend`, `gateway`) ficam isolados na
+  rede Docker `proxy`; o `frontend` usa `network_mode: host` mas escuta
+  só em `10.91.0.1`. Só o `nginx` publica portas (80/443).

@@ -62,23 +62,3 @@ func PersistRoutes(ctx context.Context, db *sql.DB, routes []core.Route) error {
 	}
 	return tx.Commit()
 }
-
-func LoadConfiguredPeers(ctx context.Context, db *sql.DB) ([]string, error) {
-	rows, err := db.QueryContext(ctx, `
-		SELECT address FROM discover_configured_peers ORDER BY address
-	`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var peers []string
-	for rows.Next() {
-		var peer string
-		if err := rows.Scan(&peer); err != nil {
-			return nil, err
-		}
-		peers = append(peers, peer)
-	}
-	return peers, rows.Err()
-}

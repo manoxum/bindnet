@@ -1,0 +1,88 @@
+import { useState } from "react";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PairingTermsFields, type TermsState } from "@/components/bindnets/PairingTermsFields";
+import { isValidPeerAddress } from "@/lib/mesh";
+import { expiryFromHours, usePairingMutations } from "@/lib/pairing";
+
+interface PairingRequestDialogProps {
+  initialAddress: string;
+  /** Outros endereços do servidor encontrado na busca (só informativo). */
+  channels: string[];
+  peerName?: string;
+  onClose: () => void;
+}
+
+// Pedido de emparelhamento: o outro Bindnet só entra na malha depois de o
+// aceitar no painel dele, com os termos do lado dele.
+export function PairingRequestDialog({ initialAddress, channels, peerName, onClose }: PairingRequestDialogProps) {
+  const { request } = usePairingMutations();
+  const [address, setAddress] = useState(initialAddress);
+  const [error, setError] = useState("");
+  const [terms, setTerms] = useState<TermsState>({ offerEnabled: false, offerServices: [], consume: true, validityHours: 24 * 30 });
+
+  const submit = () => {
+    if (!isValidPeerAddress(address)) return setError("Use host:porta (rede) ou o endereço do gateway Pangolin (https://dominio).");
+    if (!terms.offerEnabled && !terms.consume) return setError("Escolha uma direção: oferecer, usar, ou ambos.");
+    if (terms.offerEnabled && terms.offerServices.length === 0) return setError("Escolha os serviços que oferece.");
+    setError("");
+    request.mutate(
+      {
+        address: address.trim(),
+        offerEnabled: terms.offerEnabled,
+        offerServices: terms.offerEnabled ? terms.offerServices : [],
+        consume: terms.consume,
+        expiresAt: expiryFromHours(terms.validityHours),
+      },
+      { onSuccess: onClose },
+    );
+  };
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-end bg-background/70 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
+      <div className="max-h-[90vh] w-full overflow-y-auto rounded-lg border bg-card p-5 shadow-xl sm:max-w-lg">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h2 className="font-semibold">Pedir emparelhamento</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {peerName ? `${peerName} tem de aceitar o pedido.` : "O outro Bindnet tem de aceitar o pedido."}
+            </p>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="pairing-address">Endereço do Bindnet</Label>
+            <Input
+              id="pairing-address"
+              autoFocus={!initialAddress}
+              placeholder="10.0.0.2:8531 ou https://bindnet.exemplo.com"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+            />
+            {channels.length > 1 && (
+              <p className="text-xs text-muted-foreground">Outros canais deste servidor: {channels.filter((item) => item !== address).join(", ")}.</p>
+            )}
+            <p className="text-xs text-muted-foreground">
+              Na mesma rede, IP e porta da descoberta. À distância, o túnel Pangolin que o outro Bindnet escolheu como entrada.
+            </p>
+          </div>
+          <PairingTermsFields value={terms} onChange={setTerms} peerName={peerName || "O outro Bindnet"} />
+          {error && <p className="text-sm text-destructive">{error}</p>}
+        </div>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button onClick={submit} disabled={request.isPending}>
+            {request.isPending ? "A enviar..." : "Enviar pedido"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

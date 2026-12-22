@@ -66,3 +66,32 @@ func TestDisabledSiteIsNotReenabled(t *testing.T) {
 		t.Fatal("site desativado foi reativado")
 	}
 }
+
+func TestUpgradeLegacyNginxUISite(t *testing.T) {
+	root := t.TempDir()
+	legacy := legacySites[0]
+	if err := install(root, legacy); err != nil {
+		t.Fatal(err)
+	}
+	var current site
+	for _, s := range sites {
+		if s.name == legacy.name {
+			current = s
+		}
+	}
+	upgraded, err := upgradeLegacy(root, current)
+	if err != nil || !upgraded {
+		t.Fatalf("site legado não atualizado: %v", err)
+	}
+	content, _ := os.ReadFile(filepath.Join(root, "sites-available", legacy.name))
+	if strings.Contains(string(content), "127.0.0.1:9000") || !strings.Contains(string(content), "http://gateway:80") {
+		t.Fatalf("conteúdo inesperado: %s", content)
+	}
+	path := filepath.Join(root, "sites-available", legacy.name)
+	if err := os.WriteFile(path, []byte("editado"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if upgraded, _ := upgradeLegacy(root, current); upgraded {
+		t.Fatal("site editado pelo operador sobrescrito")
+	}
+}

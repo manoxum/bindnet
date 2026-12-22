@@ -13,7 +13,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   if (isError || !data) {
     return <Navigate to="/login" replace />;
   }
-  if (setupStatus.data && !setupStatus.data.hotspotConfigured && location.pathname !== "/setup") {
+  if (setupStatus.data && !setupStatus.data.setupCompleted && location.pathname !== "/setup") {
     return <Navigate to="/setup" replace />;
   }
   return <>{children}</>;

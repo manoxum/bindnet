@@ -7,7 +7,7 @@ import (
 )
 
 // certificatePaths segue o layout do nginx-ui usado pela sincronizacao de
-// certificados (cert.nginxUICertificatePaths): /etc/nginx/ssl/<nome>/.
+// certificados (cert.nginxCertificatePaths): /etc/nginx/ssl/<nome>/.
 func certificatePaths(fqdn string) (string, string) {
 	dir := "/etc/nginx/ssl/" + fqdn
 	return dir + "/server.crt", dir + "/server.key"
@@ -20,6 +20,8 @@ func certificatePaths(fqdn string) (string, string) {
 // wildcard (servico do tipo zona): atende fqdn e *.fqdn e leva cada
 // subdominio para o mesmo subdominio do servico (app.flowcore.xcosta.bnet.com
 // -> app.flowcore.local.com).
+// So este computador e os Bindnets emparelhados a quem o nome foi oferecido
+// passam (auth_request, ver authz.go).
 // fqdn e service ja chegam validados (so [a-z0-9.-]).
 func render(fqdn, service string, originTLS, wildcard bool) string {
 	serverName := fqdn
@@ -66,7 +68,8 @@ func render(fqdn, service string, originTLS, wildcard bool) string {
 		fmt.Fprintf(&body, "    server_name %s;\n    client_max_body_size 128m;\n", serverName)
 		body.WriteString(hostLine)
 		body.WriteString("    set $exposure_connection close;\n    if ($http_upgrade != \"\") { set $exposure_connection upgrade; }\n")
-		body.WriteString("    location / {\n" + location + "    }\n}\n")
+		body.WriteString(AuthorizeLocation("$host", false))
+		body.WriteString("    location / {\n" + authorizeDirectives + location + "    }\n}\n")
 	}
 	return body.String()
 }

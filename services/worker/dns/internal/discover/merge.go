@@ -39,8 +39,8 @@ func pollOnce(cfg *core.Config) {
 		previous[route.Domain] = route
 	}
 
-	peers := effectivePeers(cfg)
-	probes := probeChannels(peers, cfg.Fingerprint)
+	peers, pairings := pairedPeers(cfg)
+	probes := probeChannels(peers, pairings)
 	for _, probe := range probes {
 		if probe.Err != nil {
 			log.Printf("[dns-provider] aviso: falha ao consultar peer de descoberta %s: %v", probe.Address, probe.Err)
@@ -52,35 +52,12 @@ func pollOnce(cfg *core.Config) {
 		if choice.Fingerprint != "" && choice.Fingerprint == cfg.Fingerprint {
 			continue // o proprio no configurado como peer por engano
 		}
-		mergeAdvertised(cfg, updated, choice.Address, choice.Fingerprint, choice.Routes, choice.Hops)
+		mergeAdvertised(cfg, updated, choice.Address, choice.Fingerprint, offeredByPeer(pairings[choice.Address], choice.Routes), choice.Hops)
 	}
 
 	markStaleOrCarryOver(previous, updated, peers)
 	cfg.Routes.Replace(updated)
 	persistSnapshot(cfg, updated)
-}
-
-// effectivePeers devolve apenas os peers configurados pelo operador no
-// banco. A busca de novos peers e uma acao explicita do painel; nenhum
-// servidor entra na malha so por ter sido visto na rede.
-func effectivePeers(cfg *core.Config) []string {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	configured, err := store.LoadConfiguredPeers(ctx, cfg.DB)
-	if err != nil {
-		log.Printf("[dns-provider] aviso: falha ao carregar peers configurados: %v", err)
-		return nil
-	}
-	seen := map[string]bool{}
-	var peers []string
-	for _, peer := range configured {
-		if seen[peer] {
-			continue
-		}
-		seen[peer] = true
-		peers = append(peers, peer)
-	}
-	return peers
 }
 
 // mergeAdvertised aplica as rotas anunciadas por um peer no mapa "updated"

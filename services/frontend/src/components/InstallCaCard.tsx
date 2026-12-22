@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Download, HardDriveDownload, ShieldCheck } from "lucide-react";
+import { HardDriveDownload, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { api, ApiError } from "@/lib/api";
 import {
@@ -13,6 +13,7 @@ import {
   windowsQuickCommand,
 } from "@/components/ca-install/ca-install-commands";
 import { InstallCaManualPanel } from "@/components/ca-install/InstallCaManualPanel";
+import { CaMobileQrPanel } from "@/components/ca-install/CaMobileQrPanel";
 import { InstallCaQuickCommandPanel } from "@/components/ca-install/InstallCaQuickCommandPanel";
 
 type Os = "windows" | "macos" | "linux" | "mobile";
@@ -21,7 +22,7 @@ const osLabels: Record<Os, string> = {
   windows: "Windows",
   macos: "macOS",
   linux: "Linux",
-  mobile: "Android / iOS",
+  mobile: "Telemóvel (QR)",
 };
 
 type BrowserTrustResult = {
@@ -129,23 +130,7 @@ export function InstallCaCard({ caUrl, installLocal: install, caName }: InstallC
           </div>
         )}
 
-        {os === "mobile" && (
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p>
-              <strong>Android:</strong> baixe a CA abaixo e vá em Configurações &gt; Segurança &gt; Criptografia e
-              credenciais &gt; Instalar um certificado &gt; Certificado de CA.
-            </p>
-            <p>
-              <strong>iOS:</strong> baixe a CA abaixo, instale o perfil quando solicitado, depois vá em
-              Configurações &gt; Geral &gt; Sobre &gt; Configurações de confiança de certificado e ative confiança
-              total para a CA do Bindnet.
-            </p>
-            <a href={downloadUrl} download className={buttonVariants({ variant: "outline" })}>
-              <Download className="mr-2 h-4 w-4" />
-              Baixar CA
-            </a>
-          </div>
-        )}
+        {os === "mobile" && <CaMobileQrPanel caUrl={caUrl} downloadUrl={downloadUrl} />}
       </CardContent>
     </Card>
   );

@@ -9,10 +9,13 @@ import {
   type IntegrationToken,
 } from "@/components/integrations/TokenList";
 import { TokenIssueDialog } from "@/components/integrations/TokenIssueDialog";
+import { ApplicationsTab } from "@/components/integrations/ApplicationsTab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export function IntegrationsPage() {
   usePageHeader({
-    title: "API Token",
-    description: "Gira o acesso de aplicações externas à API do Bindnet.",
+    title: "Integrações",
+    description:
+      "Aplicações compatíveis e acesso de aplicações externas à API do Bindnet.",
   });
   const qc = useQueryClient();
   const query = useQuery({
@@ -44,41 +47,50 @@ export function IntegrationsPage() {
     }
   }
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">API Token</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Emita tokens independentes, acompanhe o uso e revogue acessos
-            individualmente.
-          </p>
+    <Tabs defaultValue="applications" className="space-y-5">
+      <TabsList>
+        <TabsTrigger value="applications">Aplicações</TabsTrigger>
+        <TabsTrigger value="tokens">API Token</TabsTrigger>
+      </TabsList>
+      <TabsContent value="applications">
+        <ApplicationsTab />
+      </TabsContent>
+      <TabsContent value="tokens" className="space-y-5">
+        <div className="flex flex-col gap-4 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">API Token</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Emita tokens independentes, acompanhe o uso e revogue acessos
+              individualmente.
+            </p>
+          </div>
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="mr-2" size={16} />
+            Emitir token
+          </Button>
         </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="mr-2" size={16} />
-          Emitir token
-        </Button>
-      </div>
-      {(error || query.isError) && (
-        <p role="alert" className="text-sm text-destructive">
-          {error || "Não foi possível carregar os tokens."}
+        {(error || query.isError) && (
+          <p role="alert" className="text-sm text-destructive">
+            {error || "Não foi possível carregar os tokens."}
+          </p>
+        )}
+        {query.isLoading ? (
+          <p className="text-sm text-muted-foreground">A carregar tokens...</p>
+        ) : (
+          <TokenList
+            items={query.data ?? []}
+            busy={busy}
+            onRevoke={(item) => void revoke(item)}
+          />
+        )}
+        <p className="text-xs text-muted-foreground">
+          Os tokens autorizam a API de certificados. Não autorizam operações de
+          hotspot ou rede.
         </p>
-      )}
-      {query.isLoading ? (
-        <p className="text-sm text-muted-foreground">A carregar tokens...</p>
-      ) : (
-        <TokenList
-          items={query.data ?? []}
-          busy={busy}
-          onRevoke={(item) => void revoke(item)}
-        />
-      )}
-      <p className="text-xs text-muted-foreground">
-        Os tokens autorizam a API de certificados. Não autorizam operações de
-        hotspot ou rede.
-      </p>
-      {open && (
-        <TokenIssueDialog onClose={() => setOpen(false)} onIssued={refresh} />
-      )}
-    </div>
+        {open && (
+          <TokenIssueDialog onClose={() => setOpen(false)} onIssued={refresh} />
+        )}
+      </TabsContent>
+    </Tabs>
   );
 }

@@ -7,6 +7,8 @@
 package main
 
 import (
+	"bindnet/backend/internal/apps"
+	"bindnet/backend/internal/nginxsites"
 	"context"
 	"log"
 	"net/http"
@@ -21,6 +23,7 @@ import (
 	"bindnet/backend/internal/hotspot/store"
 	"bindnet/backend/internal/localservices"
 	"bindnet/backend/internal/meshtunnel"
+	"bindnet/backend/internal/pairing"
 	"bindnet/backend/internal/pangolin"
 	"bindnet/backend/internal/platform/config"
 	"bindnet/backend/internal/platform/db"
@@ -47,20 +50,21 @@ func main() {
 	defer database.Close()
 
 	// Traz para panel_config o que ainda estiver no ambiente do container
-	// (CA_COMMON_NAME, NGINX_UI_*). Roda antes de LoadOrImportCA de
+	// (CA_COMMON_NAME). Roda antes de LoadOrImportCA de
 	// proposito: numa instalacao nova, o CN importado aqui e o que a CA
 	// recem-gerada vai usar. Depois disso o painel e a fonte de verdade e
 	// essas variaveis podem sair do .env.
 	if err := settings.ImportFromEnv(context.Background(), database); err != nil {
 		log.Printf("[backend] aviso: falha ao importar configuracao do painel do ambiente: %v", err)
 	}
+	settings.ApplyTimezone(context.Background(), database)
 
 	ca, err := cert.LoadOrImportCA(database)
 	if err != nil {
 		log.Fatalf("[backend] erro ao preparar CA local: %v", err)
 	}
-	if err := cert.SyncIssuedCertificatesToNginxUI(database); err != nil {
-		log.Printf("[backend] falha no sync inicial de certificados com nginx-ui: %v", err)
+	if err := cert.SyncIssuedCertificatesToNginx(database); err != nil {
+		log.Printf("[backend] falha no sync inicial de certificados com o nginx: %v", err)
 	}
 
 	auditClient, err := audit.Open()
@@ -114,19 +118,37 @@ func main() {
 	dns.RegisterDNSRecordRoutes(mux, admin, database, auditClient)
 	dns.RegisterLocalTLDRoutes(mux, admin, database, auditClient)
 	cert.RegisterCertificateRoutes(mux, admin, database, ca, worker, auditClient)
-	cert.RegisterNginxUIRoutes(mux, admin)
 	cert.RegisterIntegrationRoutes(mux, admin, database, ca, auditClient)
 	publication.RegisterRoutes(mux, admin)
 
 	ensureCertificate := func(name string, domains []string) error {
 		return cert.EnsureLocalServiceCertificate(database, ca, name, domains)
 	}
+	nginxSites := nginxsites.NewManager(database, worker)
+	nginxsites.RegisterRoutes(mux, admin, nginxSites, auditClient)
+	applications := apps.NewService(apps.Options{
+		DB: database, Worker: worker, Sites: nginxSites, EnsureCert: ensureCertificate, CAPEM: ca.CertificatePEM,
+		IssueToken: func(ctx context.Context, name string) (string, string, error) {
+			return cert.IssuePermanentIntegrationToken(ctx, database, name)
+		},
+		Revoke: func(ctx context.Context, id string) error { return cert.RevokeIntegrationToken(ctx, database, id) },
+	})
+	apps.RegisterRoutes(mux, admin, applications, auditClient)
 	exposures := exposure.NewService(database, worker, ensureCertificate)
 	exposure.RegisterRoutes(mux, admin, exposures, auditClient)
 	go exposures.StartAutoLoop(context.Background(), time.Minute)
 	meshTunnels := meshtunnel.NewService(database, worker, ensureCertificate)
 	meshtunnel.RegisterRoutes(mux, admin, meshTunnels)
 	tunnels.SetMeshGateway(meshTunnels)
+	pairings := pairing.NewService(database, ca.CertificatePEM, func() {
+		if err := meshTunnels.Reconcile(context.Background()); err != nil {
+			log.Printf("[backend] tuneis da malha apos mudanca de emparelhamento: %v", err)
+		}
+	})
+	meshTunnels.SetPairings(pairings)
+	pairing.RegisterRoutes(mux, admin, pairings, auditClient)
+	go pairings.StartSyncLoop(context.Background(), 30*time.Second)
+	go exposures.StartRefreshLoop(context.Background(), 5*time.Minute)
 	go meshTunnels.StartLoop(context.Background(), 20*time.Second)
 	go localservices.Start(context.Background(), database, worker, ensureCertificate)
 	go tunnels.StartConnectorReconciliationLoop(context.Background())
@@ -134,6 +156,7 @@ func main() {
 	go hotspot.StartHotspotReconciliationLoop(database, worker, auditClient, 15*time.Second)
 	go hotspot.StartHotspotUsageSamplingLoop(database, worker, creditTrace, speedHistory, time.Second)
 	go hotspot.StartContentBlocklistSyncLoop(database, 24*time.Hour)
+	registerFeatures(featureDeps{mux: mux, admin: admin, db: database, worker: worker, audit: auditClient, caPEM: ca.CertificatePEM, edge: nginxSites, siteCerts: cert.NewSiteCertificates(database, ca)})
 
 	port := config.Getenv("BACKEND_PORT", "8090")
 	log.Println("[backend] ouvindo em :" + port)

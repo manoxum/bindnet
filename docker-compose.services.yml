@@ -6,7 +6,7 @@ services:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-migration-${STAGE:-main}-${VERSION:-latest}
     restart: "no"
     environment:
-      TZ: ${TZ:-Africa/Sao_Tome}
+      TZ: ${TZ:-}
       DATABASE_URL: postgres://${POSTGRES_USER:-bindnet}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-bindnet}?sslmode=disable
     depends_on:
       postgres:
@@ -130,7 +130,7 @@ services:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-backend-${STAGE:-main}-${VERSION:-latest}
     restart: unless-stopped
     environment:
-      TZ: ${TZ:-Africa/Sao_Tome}
+      TZ: ${TZ:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       BACKEND_PORT: ${BACKEND_PORT:-8090}
@@ -148,24 +148,29 @@ services:
       HOTSPOT_CREDIT_TRACE_RETENTION_DAYS: ${HOTSPOT_CREDIT_TRACE_RETENTION_DAYS:-180}
       MINIO_HOST: minio
       MINIO_PORT: "9000"
+      # Partilha de ficheiros (Servicos -> Ficheiros) guarda no bucket
+      # bindnet-files com as credenciais raiz do MinIO do stack.
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       BINDNET_OUI_DB_PATH: ${BINDNET_OUI_DB_PATH:-/usr/local/share/bindnet/oui.csv}
-      NGINX_UI_URL: ${NGINX_UI_URL:-http://nginx-ui:9000}
       # Porta do endpoint de descoberta, so para o painel exibir/montar o
       # endereco deste no (GET /api/dns/node) - quem escuta nela e o
       # dns-provider, nao o backend.
       DISCOVER_PORT: ${DISCOVER_PORT:-8531}
-      # CA_COMMON_NAME e NGINX_UI_USERNAME/PASSWORD nao aparecem aqui de
-      # proposito: sao editados no painel (Configuracoes) e vivem na tabela
-      # panel_config. settings.ImportFromEnv continua no codigo so para
-      # migrar instalacoes que ainda tenham esses valores no ambiente.
+      # CA_COMMON_NAME e TZ (fuso de operacao) sao editados no painel e
+      # vivem na tabela panel_config; settings.ImportFromEnv so migra uma
+      # vez o que ainda estiver no ambiente de instalacoes antigas.
     expose:
       - "8090"
+    # Publicado SO no gateway da bridge "proxy" (10.91.0.1), nunca em
+    # 0.0.0.0: e por ai que o frontend (network_mode: host) e os sites do
+    # nginx (auth_request da malha) chegam ao backend. Fora do host, o
+    # painel so e acessivel pelo nginx de borda (80/443).
     ports:
-      - "${BACKEND_PORT:-8090}:8090"
+      - "10.91.0.1:${BACKEND_PORT:-8090}:8090"
     volumes:
       - admin_data:/data
       - cert_proxy_data:/certproxy-data:ro
-      - nginx_ui_data:/nginx-ui-data
       - nginx_config:/nginx-config
       - worker_ipc:/run/bindnet-admin
     depends_on:
@@ -194,22 +199,77 @@ services:
     environment:
       FRONTEND_PORT: ${FRONTEND_PORT:-9090}
       BACKEND_PORT: ${BACKEND_PORT:-8090}
+      # Escuta so no gateway da bridge "proxy": o gateway (nginx interno)
+      # chega aqui; LAN e hotspot nao (zero exposicao de portas).
+      FRONTEND_LISTEN_ADDR: 10.91.0.1
     depends_on:
       - backend
 
+  # Migracao one-shot do nginx de borda, antes do nginx em cada "up"
+  # (services/nginx/bindnet-nginx-migrate.sh): retira pelo worker o
+  # container orfao do antigo nginx-ui (que ainda ocupa 80/443), passa os
+  # proxy_pass com nomes fixos a resolucao por pedido e poe em quarentena
+  # um site que ainda impeca o "nginx -t" - um site partido nunca derruba
+  # todo o HTTPS. Mesma imagem do nginx; nao monta docker.sock.
+  nginx-migrate:
+    image: ${DOCKERHUB:-zootakuxy}/private:bindnet-nginx-${STAGE:-main}-${VERSION:-latest}
+    build:
+      context: ./services/nginx
+      dockerfile: Dockerfile
+    restart: "no"
+    entrypoint: ["/usr/local/bin/bindnet-nginx-migrate"]
+    volumes:
+      - nginx_config:/etc/nginx
+      - worker_ipc:/run/bindnet-admin
+    networks:
+      proxy:
+      wnet:
+    depends_on:
+      worker:
+        condition: service_started
+
+  # Nginx de borda: UNICO servico com portas publicadas no host (80/443).
+  # Substitui o nginx-ui (removido); mesma arvore /etc/nginx no volume
+  # nginx_config, gerida pelo backend (sites/certificados) e pelo
+  # KaxaFirme (publicacoes). Gestao web em https://nginx.local.com.
+  nginx:
+    image: ${DOCKERHUB:-zootakuxy}/private:bindnet-nginx-${STAGE:-main}-${VERSION:-latest}
+    build:
+      context: ./services/nginx
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - nginx_config:/etc/nginx
+      - www_data:/var/www
+    depends_on:
+      nginx-migrate:
+        condition: service_completed_successfully
+    networks:
+      proxy:
+      wnet:
+        aliases:
+          - "${STAGE:-main}.nginx.bindnet.wnet"
+          # Alias antigo: sites e integracoes que ainda chamem o nginx-ui.
+          - "${STAGE:-main}.nginx-ui.bindnet.wnet"
+
   # gateway: decide qual servico interno atende cada dominio do Bindnet.
-  # O nginx-ui termina o TLS e repassa bindnet.local.com e
-  # admin.bindnet.local.com para ca pela rede wnet (alias abaixo); daqui
+  # O nginx de borda termina o TLS e repassa bindnet.local.com,
+  # admin.bindnet.local.com e nginx.local.com para ca pela rede wnet; daqui
   # o roteamento por Host escolhe entre portal cativo e painel de
   # administracao. Ver services/gateway/nginx.conf.template.
   #
-  # Fica nas DUAS redes de proposito: "wnet" e por onde o nginx-ui o
+  # Fica nas DUAS redes de proposito: "wnet" e por onde o nginx o
   # alcanca por nome, e "proxy" e por onde ele alcanca o host
   # (10.91.0.1), ja que frontend e backend rodam com network_mode: host
   # e nao tem nome de servico Docker.
   #
   # Sem "ports:": o gateway nao e exposto ao host nem a rede do hotspot.
-  # A unica porta publica continua sendo a do nginx-ui (80/443).
+  # A unica porta publica continua sendo a do nginx de borda (80/443).
   gateway:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-gateway-${STAGE:-main}-${VERSION:-latest}
     build:
@@ -238,6 +298,7 @@ networks:
 
 volumes:
   nginx_config:
+  www_data:
   nginx_ui_data:
   cert_proxy_data:
   admin_data:

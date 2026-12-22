@@ -3,7 +3,8 @@ import { Globe2, Network, Route } from "lucide-react";
 import { api } from "@/lib/api";
 import type { BindnetNode, BindnetNodeKind, DiscoveredPeer, DiscoveredServer, DiscoverRoute, LocalBindnetNode, MeshData } from "./meshTypes";
 import { buildNodes, isLocalRoute } from "./meshNodes";
-import { joinPeers, nodeHasHost, normalizePeerAddress, splitPeers } from "./peerAddress";
+import { nodeHasHost } from "./peerAddress";
+import type { Pairing } from "./pairing";
 
 export type * from "./meshTypes";
 export { buildNodes } from "./meshNodes";
@@ -19,24 +20,6 @@ export {
   splitPeers,
 } from "./peerAddress";
 
-/** Remove dos peers diretos todos os endereços do servidor (mesmo fingerprint). */
-export async function unlinkPeerAddress(config: Record<string, string> | undefined, address: string | string[]) {
-  const targets = new Set((Array.isArray(address) ? address : [address]).map(normalizePeerAddress).filter(Boolean));
-  const peers = splitPeers(config?.DISCOVER_CONFIGURED_PEERS);
-  const remaining = peers.filter((peer) => !targets.has(normalizePeerAddress(peer)));
-
-  if (targets.size === 0 || remaining.length === peers.length) {
-    throw new Error("Este Bindnet não está vinculado manualmente.");
-  }
-
-  await api.patch("/dns/config", { DISCOVER_CONFIGURED_PEERS: joinPeers(remaining) });
-  await api.post("/dns/apply");
-}
-
-export function remoteRouteMode(config?: Record<string, string>) {
-  return config?.DISCOVER_REMOTE_ROUTES === "manual" ? "manual" : "auto";
-}
-
 export function nodePath(id: string) {
   return `/bindnets/${encodeURIComponent(id)}`;
 }
@@ -50,16 +33,17 @@ export function useMeshData() {
   return useQuery<MeshData>({
     queryKey: ["bindnets", "mesh"],
     queryFn: async () => {
-      const [config, peers, routes, localServices, localNode] = await Promise.all([
+      const [config, peers, pairings, routes, localServices, localNode] = await Promise.all([
         api.get<Record<string, string>>("/dns/config"),
         api.get<DiscoveredPeer[]>("/dns/peers"),
+        api.get<Pairing[]>("/mesh/pairings"),
         api.get<DiscoverRoute[]>("/dns/routes"),
         api.get<DiscoveredServer[]>("/dns/discovered-servers"),
         api.get<LocalBindnetNode>("/dns/node"),
       ]);
       // Os sites gerados pela exposição na malha não são serviços próprios.
       const services = localServices.filter((service) => !service.file?.includes("bindnet-expose-"));
-      return { config, localNode, peers, routes, localServices: services, nodes: buildNodes(config, peers, routes, services, localNode) };
+      return { config, localNode, peers, pairings, routes, localServices: services, nodes: buildNodes(config, pairings, routes, services, localNode) };
     },
     refetchInterval: 10000,
   });

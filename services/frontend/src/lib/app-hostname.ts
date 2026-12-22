@@ -1,5 +1,8 @@
 export const PORTAL_HOSTNAME = "bindnet.local.com";
 export const ADMIN_HOSTNAME = "admin.bindnet.local.com";
+// Gestao do nginx de borda (substitui o antigo nginx-ui): mesma superficie
+// administrativa, aberta direto na pagina Nginx.
+export const NGINX_HOSTNAME = "nginx.local.com";
 
 export type AppSurface = "portal" | "admin" | "unknown";
 
@@ -14,7 +17,7 @@ export function effectiveHostname(): string {
     ?.trim()
     .toLowerCase();
   if (injected && !injected.startsWith("__") && injected !== "_") {
-    const known = [PORTAL_HOSTNAME, ADMIN_HOSTNAME];
+    const known = [PORTAL_HOSTNAME, ADMIN_HOSTNAME, NGINX_HOSTNAME];
     if (known.includes(injected)) return injected;
   }
   return window.location.hostname;
@@ -25,6 +28,12 @@ export function appSurfaceForHostname(hostname: string): AppSurface {
 
   if (normalizedHostname === PORTAL_HOSTNAME) return "portal";
   if (normalizedHostname === ADMIN_HOSTNAME) return "admin";
+  if (normalizedHostname === NGINX_HOSTNAME) return "admin";
   if (developmentAdminHosts.has(normalizedHostname)) return "admin";
   return "unknown";
+}
+
+// Pagina inicial da superficie administrativa para o hostname atual.
+export function adminHomePath(hostname: string): string {
+  return hostname.trim().toLowerCase() === NGINX_HOSTNAME ? "/nginx" : "/";
 }

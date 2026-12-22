@@ -58,7 +58,7 @@ export function IssueCertificateForm({
           {...register("name")}
         />
         <p id={`${fieldId}-certificate-name-help`} className="text-xs text-muted-foreground">
-          Nome usado para identificar o certificado no Bindnet e no nginx-ui.
+          Nome usado para identificar o certificado no Bindnet e no nginx de borda.
         </p>
         {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
       </div>

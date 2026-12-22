@@ -1,39 +1,14 @@
 services:
-  nginx-ui:
-    image: uozi/nginx-ui:v2.4.0
-    restart: unless-stopped
-    environment:
-      TZ: ${TZ:-Africa/Sao_Tome}
-      NGINX_UI_IGNORE_DOCKER_SOCKET: "true"
-    ports:
-      - "${NGINX_UI_PORT:-9080}:9000"
-      - "443:443"
-      - "80:80"
-    expose:
-      - "9000"
-    volumes:
-      - nginx_config:/etc/nginx
-      - nginx_ui_data:/etc/nginx-ui
-      - www_data:/var/www
-
-    networks:
-      proxy:
-      wnet:
-        aliases:
-          - "${STAGE:-main}.nginx-ui.bindnet.wnet"
-
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      TZ: ${TZ:-Africa/Sao_Tome}
+      TZ: ${TZ:-UTC}
       POSTGRES_USER: ${POSTGRES_USER:-bindnet}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-bindnet}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "${POSTGRES_PORT:-9054}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bindnet} -d ${POSTGRES_DB:-bindnet}"]
       interval: 5s
@@ -50,7 +25,7 @@ services:
     image: mongo:7
     restart: unless-stopped
     environment:
-      TZ: ${TZ:-Africa/Sao_Tome}
+      TZ: ${TZ:-UTC}
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-bindnet}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
       MONGO_INITDB_DATABASE: ${MONGO_DB:-bindnet}
@@ -68,7 +43,7 @@ services:
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
-      TZ: ${TZ:-Africa/Sao_Tome}
+      TZ: ${TZ:-UTC}
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     expose:
@@ -109,6 +84,7 @@ networks:
 
 volumes:
   nginx_config:
+  # Legado do nginx-ui (removido): sem uso, mantido para nao apagar dados.
   nginx_ui_data:
   www_data:
   cert_proxy_data:

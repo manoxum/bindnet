@@ -21,18 +21,18 @@ type discoveredServer struct {
 	File   string `json:"file,omitempty"`
 }
 
-// NginxConfigRoot e onde o backend ve a configuracao do nginx-ui.
+// NginxConfigRoot e onde o backend ve a configuracao do nginx de borda.
 func NginxConfigRoot() string {
 	return config.Getenv("NGINX_CONFIG_PATH", nginxConfigPath)
 }
 
-// NginxHosts devolve os server_name concretos (sem curinga) do nginx-ui.
+// NginxHosts devolve os server_name concretos (sem curinga) do nginx de borda.
 func NginxHosts(root string) []string {
 	hosts, _ := NginxNames(root)
 	return hosts
 }
 
-// NginxNames separa os nomes do nginx-ui em hosts concretos e zonas curinga
+// NginxNames separa os nomes do nginx de borda em hosts concretos e zonas curinga
 // (*.zona). Um nome declarado das duas formas conta como zona.
 func NginxNames(root string) (hosts, zones []string) {
 	for _, server := range discoveredServersFromNginx(root) {

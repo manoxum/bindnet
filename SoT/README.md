@@ -15,11 +15,14 @@ correspondente na mesma alteração.
 | [hotspot-recovery.md](hotspot-recovery.md) | encerramento, watchdog e auto-recuperação |
 | [hotspot-control.md](hotspot-control.md) | comandos do painel para iniciar, parar e recuperar rede |
 | [hotspot-clients.md](hotspot-clients.md) | dispositivos, vouchers, portal cativo e avisos |
+| [lan-tools.md](lan-tools.md) | inventário, Wake-on-LAN, simulação de rede, captura de pacotes e estatísticas |
 | [content-and-isolation.md](content-and-isolation.md) | isolamento de clientes e políticas de conteúdo |
 | [dns.md](dns.md) | DNS split-horizon, TLDs locais e descoberta |
+| [pairing.md](pairing.md) | emparelhamento mútuo entre Bindnets, termos e revogação |
 | [pangolin.md](pangolin.md) | túneis Pangolin Cloud, API e conectores locais |
 | [certificates.md](certificates.md) | CA local e gestão de certificados |
-| [edge-and-ca-page.md](edge-and-ca-page.md) | nginx-ui, gateway e página pública da CA |
+| [edge-and-ca-page.md](edge-and-ca-page.md) | nginx de borda, gateway e página pública da CA |
+| [edge-nginx-and-apps.md](edge-nginx-and-apps.md) | zero exposição de portas, gestão do nginx, aplicações integradas e setup inicial |
 | [data.md](data.md) | PostgreSQL, MongoDB, Redis, MinIO e migrations |
 | [admin-panel.md](admin-panel.md) | responsabilidades do painel, backend e worker |
 | [cross-cutting.md](cross-cutting.md) | regras que atravessam todo o stack |

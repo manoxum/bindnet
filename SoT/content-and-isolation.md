@@ -162,3 +162,57 @@ precedência device→perfil, igual aos limites — ver
   DNS). O bloqueio de domínio depende do cliente usar o resolver local
   (garantido pelo reforço de DNS acima).
 
+
+## Filtro DNS global: anúncios e rastreadores (`services/backend/internal/dnsfilter`, `services/worker/dns/internal/blocklist/global.go`)
+
+Página **DNS e conteúdo → Filtros**. Ao contrário dos planos acima (que
+só valem para clientes do hotspot com plano vinculado), o filtro global
+vale para **qualquer cliente que pergunte ao `dns-provider`** por um
+domínio público.
+
+- Configuração numa linha única de `dns_global_filter` (migração
+  `20261222191000_dns_global_filter`): `enabled` (desligado por omissão),
+  categorias a bloquear (slugs de `hotspot_content_categories`; por
+  omissão `ads` e a nova `tracking`, da The Block List Project), domínios
+  extra a bloquear e domínios que nunca são bloqueados. O backend recusa
+  categorias desconhecidas, domínios inválidos e listas com mais de 5000
+  entradas.
+- O `dns-provider` lê o filtro no mesmo poll do conteúdo: `updated_at`
+  entra na assinatura, por isso guardar no painel aplica em segundos, sem
+  reiniciar nada. Desligado, nenhuma categoria extra é carregada para a
+  memória.
+- Ordem da decisão: o **permitir** explícito do plano do dispositivo
+  vence tudo; depois o bloqueio do plano (ou a sua política padrão);
+  por fim o filtro global, onde a lista de exceções vence a de
+  bloqueio. O filtro global nunca bloqueia por omissão. O bloqueio
+  responde `NXDOMAIN` e só se aplica a domínios encaminhados ao DNS
+  público; os domínios locais e da malha nunca passam por ele.
+- Abrangência: clientes do hotspot (o gateway é o seu DNS) e aparelhos da
+  LAN configurados para usar o IP deste servidor como DNS (view
+  peer/LAN). O próprio host só envia ao `dns-provider` os domínios
+  locais, por isso a sua navegação pública não é filtrada.
+
+## Controlo parental por horário (`services/backend/internal/hotspot/hotspot_content_schedule*.go`)
+
+- Um **horário** (`hotspot_content_schedules`, migração
+  `20261222193000_content_schedules`) diz: nos dias escolhidos, entre
+  `start_minute` e `end_minute` (fuso de operação das Configurações), o
+  alvo usa o plano `plan_id`. O alvo é um perfil (`target_type=profile`)
+  ou um dispositivo (`device`, MAC). Se `end <= start`, a janela atravessa
+  a meia-noite, e a parte depois da meia-noite conta como do dia
+  anterior (ex.: «seg-sex 22:00–07:00» cobre a madrugada de terça a
+  sábado).
+- Precedência no plano efetivo (`effectiveContentPlanID`): horário ativo
+  do dispositivo → horário ativo do perfil → plano fixo do dispositivo →
+  plano fixo do perfil. Entre vários horários ativos para o mesmo alvo,
+  vale o mais antigo.
+- «Sem internet» cria (uma vez) o plano `Sem internet (horário)`, com
+  política padrão `block` e sem regras: durante a janela todos os
+  domínios públicos respondem `NXDOMAIN`. É bloqueio por DNS: ligações
+  diretas a um IP continuam a funcionar.
+- Não há temporizador próprio: a viragem da janela é aplicada pelo ciclo
+  de reconciliação do hotspot (15 s), que republica o mapa IP→plano. Cada
+  alteração de horário reaplica o conteúdo na hora. Um horário ligado
+  conta como «plano em uso», por isso ativa o reforço de DNS (`:53`
+  forçado, DoH/DoT bloqueados).
+- Aplica-se só a clientes do hotspot (os perfis e os MAC são do hotspot).

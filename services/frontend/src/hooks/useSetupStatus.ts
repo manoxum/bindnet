@@ -8,6 +8,9 @@ export interface SetupServiceStatus {
 
 export interface SetupStatus {
   hotspotConfigured: boolean;
+  /** Assistente concluído (ou instalação anterior já com hotspot). */
+  setupCompleted: boolean;
+  timezone: string;
   services: Record<"postgres" | "mongo" | "minio", SetupServiceStatus>;
 }
 

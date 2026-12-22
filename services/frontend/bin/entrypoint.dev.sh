@@ -17,4 +17,4 @@ else
   echo "[frontend-dev] node_modules up to date, skipping npm install"
 fi
 
-exec npm run dev -- --host 0.0.0.0 --port "${FRONTEND_PORT:-9090}"
+exec npm run dev -- --host "${FRONTEND_LISTEN_ADDR:-10.91.0.1}" --port "${FRONTEND_PORT:-9090}"

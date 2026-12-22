@@ -17,7 +17,7 @@ func splitList(value string) []string {
 
 // loadRemoteRoutes le as rotas da malha publicadas pelo dns-provider.
 func loadRemoteRoutes(ctx context.Context, db *sql.DB) ([]remoteRoute, error) {
-	rows, err := db.QueryContext(ctx, `SELECT domain, owner, next_hop, COALESCE(array_to_string(next_hops, ','), ''), owner_gateway, source, state FROM discover_routes`)
+	rows, err := db.QueryContext(ctx, `SELECT domain, owner, COALESCE(owner_fingerprint, ''), next_hop, COALESCE(array_to_string(next_hops, ','), ''), owner_gateway, source, state FROM discover_routes`)
 	if err != nil {
 		return nil, err
 	}
@@ -26,7 +26,7 @@ func loadRemoteRoutes(ctx context.Context, db *sql.DB) ([]remoteRoute, error) {
 	for rows.Next() {
 		var route remoteRoute
 		var hops string
-		if err := rows.Scan(&route.Domain, &route.Owner, &route.NextHop, &hops, &route.Gateway, &route.Source, &route.State); err != nil {
+		if err := rows.Scan(&route.Domain, &route.Owner, &route.OwnerFP, &route.NextHop, &hops, &route.Gateway, &route.Source, &route.State); err != nil {
 			return nil, err
 		}
 		route.NextHops = splitList(hops)

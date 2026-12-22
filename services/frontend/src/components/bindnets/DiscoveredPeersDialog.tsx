@@ -1,24 +1,22 @@
 import { Radar, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { allAddresses, type DiscoveredPeer } from "@/lib/mesh";
+import { pairingStatusLabel } from "@/lib/pairing";
 import { duplicatedNames, type DiscoveryCandidate } from "@/lib/peerCandidates";
 import { EmptyState } from "@/components/bindnets/EmptyState";
 
 interface DiscoveredPeersDialogProps {
   candidates: DiscoveryCandidate[];
   loading: boolean;
-  addingChannels: boolean;
-  onAddChannels: (addresses: string[]) => void;
   scanning: boolean;
   onClose: () => void;
   onRescan: () => void;
   onSelect: (peer: DiscoveredPeer) => void;
 }
 
-// Um cartão por servidor encontrado: os vários IPs do mesmo servidor
-// (mesmo fingerprint) aparecem juntos e são todos registados como canais.
-// Servidor já vinculado: os IPs que faltam entram como canais extra. O nó
-// local usa o canal que responde e passa ao seguinte quando um cai.
+// Um cartão por servidor encontrado (os vários IPs do mesmo fingerprint
+// juntos). Selecionar abre o pedido de emparelhamento: o outro lado tem de
+// aceitar. Servidores com emparelhamento aberto aparecem com o estado.
 export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
   const { candidates, loading, scanning, onClose, onRescan, onSelect } = props;
   const sameName = duplicatedNames(candidates.map((candidate) => candidate.peer));
@@ -41,7 +39,7 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
           <EmptyState label="Nenhum novo Bindnet encontrado." />
         ) : (
           <div className="space-y-2">
-            {candidates.map(({ peer, linked, missing }) => {
+            {candidates.map(({ peer, pairing }) => {
               const addresses = allAddresses(peer);
               return (
                 <div
@@ -51,7 +49,9 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                   <div className="min-w-0 space-y-1">
                     <p className="truncate text-sm font-medium">
                       {peer.nodeName || peer.address}
-                      {linked && <span className="ml-2 text-xs font-normal text-sky-600 dark:text-sky-400">já vinculado</span>}
+                      {pairing && (
+                        <span className="ml-2 text-xs font-normal text-sky-600 dark:text-sky-400">{pairingStatusLabel(pairing)}</span>
+                      )}
                     </p>
                     {peer.domains && peer.domains.length > 0 && (
                       <p className="truncate text-xs text-muted-foreground">{peer.domains.join(", ")}</p>
@@ -75,9 +75,7 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                           title={
                             address === peer.gateway
                               ? "Gateway Pangolin: caminho para quando este Bindnet estiver fora da rede"
-                              : linked && missing.includes(address)
-                                ? "Canal novo"
-                                : "Canal"
+                              : "Canal"
                           }
                         >
                           {address}
@@ -85,13 +83,9 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                       ))}
                     </div>
                   </div>
-                  {linked ? (
-                    <Button size="sm" className="shrink-0" disabled={props.addingChannels} onClick={() => props.onAddChannels(missing)}>
-                      Adicionar {missing.length === 1 ? "canal" : "canais"}
-                    </Button>
-                  ) : (
+                  {!pairing && (
                     <Button size="sm" className="shrink-0" onClick={() => onSelect(peer)}>
-                      Selecionar
+                      Pedir emparelhamento
                     </Button>
                   )}
                 </div>

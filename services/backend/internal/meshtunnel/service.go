@@ -12,6 +12,7 @@ import (
 
 	"bindnet/backend/internal/dns"
 	"bindnet/backend/internal/exposure"
+	"bindnet/backend/internal/pairing"
 	"bindnet/backend/internal/workerapi"
 )
 
@@ -21,6 +22,7 @@ type Service struct {
 	worker     *workerapi.Client
 	root       string
 	ensureCert func(name string, domains []string) error
+	pairings   *pairing.Service
 	mu         sync.Mutex
 }
 
@@ -57,8 +59,12 @@ func (s *Service) Reconcile(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	paired, err := s.withPairings(ctx, desiredTunnels(routes, s.scope(config)), routes)
+	if err != nil {
+		return err
+	}
 	desired := map[string]Tunnel{}
-	for _, tunnel := range desiredTunnels(routes, s.scope(config)) {
+	for _, tunnel := range paired {
 		desired[tunnel.Domain] = tunnel
 	}
 	current := map[string]Tunnel{}

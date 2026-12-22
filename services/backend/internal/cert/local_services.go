@@ -50,5 +50,5 @@ func EnsureLocalServiceCertificate(db *sql.DB, ca *localCA, name string, domains
 			return fmt.Errorf("certificado %s não cobre %s", name, domain)
 		}
 	}
-	return syncCertificateToNginxUI(db, name, domains, certificatePEM, privateKeyPEM)
+	return syncCertificateToNginx(db, name, domains, certificatePEM, privateKeyPEM)
 }

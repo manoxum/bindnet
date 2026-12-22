@@ -13,9 +13,11 @@ import (
 	"os"
 	"path/filepath"
 
+	"bindnet/worker/internal/capture"
 	"bindnet/worker/internal/compose"
 	"bindnet/worker/internal/edge"
 	"bindnet/worker/internal/hotspot"
+	"bindnet/worker/internal/lan"
 	"bindnet/worker/internal/network"
 	"bindnet/worker/internal/peer"
 	"bindnet/worker/internal/shaping"
@@ -55,6 +57,8 @@ func main() {
 	hotspot.RegisterClientRoutes(mux)
 	hotspot.RegisterFingerprintRoutes(mux)
 	network.RegisterRoutes(mux)
+	lan.RegisterRoutes(mux)
+	capture.RegisterRoutes(mux, capture.NewManager(), shaping.ResolveAPInterface)
 	peer.RegisterRoutes(mux)
 	trust.RegisterRoutes(mux)
 	shaping.RegisterShapingRoutes(mux)

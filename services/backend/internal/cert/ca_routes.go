@@ -37,6 +37,9 @@ func registerCARoutes(mux *http.ServeMux, admin *auth.Administrator, ca *localCA
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		serveCertificate(w, ca.CertificatePEM, "bindnet-local-ca.crt")
 	})
+	mux.HandleFunc("GET /api/mesh/ca.mobileconfig", func(w http.ResponseWriter, _ *http.Request) {
+		serveMobileconfig(w, ca.CertificatePEM, ca.Cert.Subject.CommonName)
+	})
 	mux.HandleFunc("POST /api/certificates/ca/install-local", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		username, _ := auth.SessionUser(r, admin)
 		var req installLocalCARequest

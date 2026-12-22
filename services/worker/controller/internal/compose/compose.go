@@ -241,3 +241,8 @@ func ResolveRunningIface(containerID, iface string) string {
 	}
 	return iface
 }
+
+// ProjectName devolve o nome do projeto Compose deste stack.
+func ProjectName() string {
+	return composeProjectName
+}

@@ -22,11 +22,11 @@ import (
 // pedido sai do servidor e chega ao browser na mesma origem. Sem sessao,
 // como /api/mesh/ca, para os comandos de instalacao rapida funcionarem
 // noutros dispositivos. So vai a hosts que este no ja conhece como peers
-// (configurados ou canais das rotas da malha) e so ao caminho fixo da CA.
+// (emparelhados ou canais das rotas da malha) e so ao caminho fixo da CA.
 
 const defaultRemotePanelPort = 8090
 
-// knownPeerHosts devolve os IPs/hosts dos peers configurados e dos canais
+// knownPeerHosts devolve os canais e gateways dos emparelhamentos ativos e os canais
 // das rotas da malha.
 func knownPeerHosts(ctx context.Context, db *sql.DB) (map[string]bool, error) {
 	hosts := map[string]bool{}
@@ -43,7 +43,8 @@ func knownPeerHosts(ctx context.Context, db *sql.DB) (map[string]bool, error) {
 			hosts[strings.ToLower(value)] = true
 		}
 	}
-	rows, err := db.QueryContext(ctx, `SELECT address FROM discover_configured_peers
+	rows, err := db.QueryContext(ctx, `SELECT unnest(channels) FROM mesh_pairings WHERE state = 'active'
+UNION SELECT peer_gateway FROM mesh_pairings WHERE state = 'active' AND peer_gateway <> ''
 UNION SELECT next_hop FROM discover_routes
 UNION SELECT unnest(next_hops) FROM discover_routes
 UNION SELECT owner_gateway FROM discover_routes WHERE owner_gateway <> ''`)

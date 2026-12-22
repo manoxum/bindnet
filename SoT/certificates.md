@@ -32,8 +32,8 @@ Regras:
   domínios/IPs) — todos os itens viram
   SAN (Subject Alternative Name) de um único certificado; o primeiro
   item normalizado é o domínio/CN primário, salvo na coluna `domain`;
-  `name` identifica a linha nas listagens e na importação para o
-  `nginx-ui`. Não pode haver dois certificados ativos com o mesmo
+  `name` identifica a linha nas listagens e o diretório
+  `/etc/nginx/ssl/<nome>/` no nginx de borda. Não pode haver dois certificados ativos com o mesmo
   nome. Um item pode ser um domínio curinga (`*.mydomain`) —
   cobre o caso de emitir um certificado para `*.mydomain` junto com
   `app.mydomain`, `app2.mydomain` etc. em uma única emissão. Sempre
@@ -47,16 +47,14 @@ Regras:
   seu nome amigável, gera uma chave e um certificado completamente
   novos com os novos `domains`/período de validade e move a versão
   anterior para os revogados. O material novo substitui o anterior no
-  `nginx-ui`; eliminar definitivamente a versão antiga não remove esse
+  nginx de borda; eliminar definitivamente a versão antiga não remove esse
   material enquanto a nova versão com o mesmo nome continuar ativa.
-- Após persistir no Postgres, o backend importa o certificado para o
-  `nginx-ui`, para que ele apareça em
-  `/#/certificates/list?search={}`. Se as credenciais do `nginx-ui`
-  estiverem definidas no painel (Configurações, tabela `panel_config`:
-  `NGINX_UI_USERNAME`/`NGINX_UI_PASSWORD`), usa a API `/api/certs`;
-  caso contrário, grava os PEMs em `/etc/nginx/ssl/<nome>/`
-  e registra a linha correspondente (com todos os SANs em `domains`) no
-  `database.db` do `nginx-ui` via os volumes compartilhados.
+- Após persistir no Postgres, o backend grava os PEMs em
+  `/etc/nginx/ssl/<nome>/server.crt|server.key` (volume `nginx_config`,
+  escrita atômica, chave com modo `0600`), que os sites do nginx de
+  borda referenciam. No arranque, todos os certificados ativos são
+  regravados (cobre um volume recriado e a migração do antigo
+  `nginx-ui`, cujo `database.db`/API deixaram de ser usados).
 - Cada domínio/IP é normalizado antes de emitir: minúsculas, sem
   porta, sem `.` final; o primeiro rótulo pode ser `*` (curinga); se
   algum rótulo restante não passar numa validação básica de caracteres
@@ -67,11 +65,10 @@ Regras:
   deleta a linha** — o certificado revogado continua aparecendo na
   listagem dedicada de revogados do Bindnet, com status "revogado", e
   sai da lista principal de certificados emitidos. A mesma chamada
-  remove o certificado da lista do `nginx-ui` e limpa os PEMs importados
-  em `/etc/nginx/ssl/<nome>/`.
+  apaga os PEMs em `/etc/nginx/ssl/<nome>/`.
 - `DELETE /api/certificates/{id}/permanent` elimina definitivamente
   uma linha **somente se ela já estiver revogada**; certificados ativos
-  precisam passar primeiro pela revogação para sair do `nginx-ui`.
+  precisam passar primeiro pela revogação para sair do nginx de borda.
 - `GET /api/certificates/ca` e `GET /api/certificates/{id}/download`
   servem os PEMs para download e exigem sessão autenticada, igual às
   demais rotas de `/api/certificates/*`. **Exceção deliberada**:
@@ -137,6 +134,50 @@ certificado ativo emitido pelo mesmo token, com validade e SANs compatíveis.
 Certificados externos a esta API não têm chaves privadas exportadas por ela.
 O vínculo entre certificado e token fica em `panel_config`; as ações são
 auditadas com o identificador do token. Revogar um token não revoga certificados.
+
+## API de integração v2: sites geridos pelo Bindnet
+
+`/status` devolve `version: 2` e `capabilities: ["certificates","sites","dns-check"]`.
+Com `sites`, a aplicação integrada (KaxaFirme) deixa de escrever no nginx de borda
+por `docker exec`: pede o site e o Bindnet faz o resto
+(`internal/integrationsites`). Todas as rotas exigem o Bearer `bnet_`.
+
+- `PUT /api/integrations/v1/sites/{ref}`: `ref` é o id da publicação na aplicação.
+  O corpo (`domains`, `alias`, `port`, `ssl` none|bindnet, `forceHttps`, limites
+  numéricos, `websocket`, `routes` com perfis http/sse/websocket/static/upload e
+  `wildcard` opcional) é validado e o Bindnet gera o site `kxf-<ref>`. Nunca aceita
+  nginx cru nem diretivas livres, nem rotas para outro destino. Também recusa um
+  alias IP ou um serviço do próprio Bindnet, domínios do painel
+  (`bindnet.local.com`, `admin.…`, `nginx.local.com`) e curingas sobre um TLD
+  (`*.local.com`). Um domínio que já seja `server_name` de outro site ativo dá
+  409. O site é gravado pelo mesmo `nginxsites.Manager` da página Nginx, com
+  `nginx -t` e reversão, e sob o `flock` `.kxf-publication.lock`, que é o mesmo das
+  versões do KaxaFirme que ainda escrevem por `docker exec`. A resposta traz o site,
+  a configuração gerada e a verificação DNS.
+- `DELETE /api/integrations/v1/sites/{ref}` remove o site, o registo e o certificado.
+- `GET /api/integrations/v1/sites` lista os sites do token.
+- `POST /api/integrations/v1/dns-check` recebe `{domains, service?, stack?}`.
+  Diz, por domínio, se resolve para este Bindnet: sob um TLD local
+  (`DNS_LOCAL_TLDS`/`local_dns_tlds`) ou sob uma entrada de `DOMAINS`, que o
+  `dns-provider` anuncia pelo `server_name`. Fora disso precisa de DNS público.
+  Devolve também as zonas locais e a sugestão `<serviço>.<stack>.<zona>`. Não há
+  registo DNS a criar: o `server_name` do site já é o registo.
+
+Certificados: com `ssl: bindnet`, o site usa um certificado da CA local com o
+nome `kxf-<ref>`. Com `wildcard: "*.<base>"`, usa o certificado `kxf-wild-<base>`,
+partilhado pelos sites da stack e removido com o último deles. Validade de 1 ano,
+em `/etc/nginx/ssl/<nome>/`. Um ciclo de 12 em 12 horas reemite os que têm menos
+de 30 dias e recarrega o nginx. Trocar os domínios também reemite. As versões
+anteriores ficam revogadas.
+
+Sites antigos: um ficheiro cuja primeira linha seja `# kaxafirme-publication:<ref>`
+é adotado no primeiro `PUT` ou `DELETE` dessa publicação. O Bindnet desativa-o,
+grava o novo site e apaga o antigo. As pastas `ssl/kxf-<sha256>` e
+`ssl/kaxafirme-<id>` que já nenhum site referencia são apagadas.
+
+Registo em `integration_sites`, que entra nas cópias de segurança. Revogar um token
+não apaga os seus sites, que continuam a funcionar. Uma aplicação emparelhada de
+novo (outro token) pode retomá-los, porque o token anterior já não é válido.
 
 Os padrões `bnet_[A-Za-z0-9_-]{43}` e `kxf_[A-Za-z0-9_-]{43}` também estão
 configurados em `.gitleaks.toml`. O hook `.githooks/pre-commit` bloqueia segredos

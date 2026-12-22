@@ -29,11 +29,18 @@ type Tunnel struct {
 	// nenhum canal direto responde, ou sempre, quando nao ha canal direto.
 	Gateway string   `json:"gateway,omitempty"`
 	Names   []string `json:"names,omitempty"`
+	// Pairing e o emparelhamento com o dono; Token vai no cabecalho
+	// X-Bindnet-Pairing e PeerCA (caminho no nginx) verifica o TLS dos
+	// canais diretos. Nunca saem na API.
+	Pairing string `json:"pairing,omitempty"`
+	Token   string `json:"-"`
+	PeerCA  string `json:"-"`
 }
 
 type remoteRoute struct {
 	Domain   string
 	Owner    string
+	OwnerFP  string
 	NextHop  string
 	NextHops []string
 	Gateway  string

@@ -54,9 +54,11 @@ server {
 }
 
 # --- Painel de administracao -------------------------------------------
+# nginx.local.com e a mesma superficie administrativa: o frontend abre a
+# pagina de gestao do nginx (substituto do antigo nginx-ui) por hostname.
 server {
     listen 80;
-    server_name admin.bindnet.local.com;
+    server_name admin.bindnet.local.com nginx.local.com;
 
     location /api/ {
         proxy_pass http://bindnet_backend;

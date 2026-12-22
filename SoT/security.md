@@ -11,6 +11,51 @@ recuperação aprovada e verificável. A lista completa de cuidados e as regras
 funcionais relacionadas permanecem em [data.md](data.md),
 [certificates.md](certificates.md) e [cross-cutting.md](cross-cutting.md).
 
+Os serviços expostos na malha só respondem a Bindnets emparelhados (token
+por emparelhamento, verificado por `auth_request`), também na LAN; o
+emparelhamento é mútuo e revogável a qualquer momento por qualquer lado
+([pairing.md](pairing.md)).
+
 Somente `services/worker` tem capacidades equivalentes a root no host. Novas
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
 nunca disponibilize execução arbitrária por API.
+
+## Segredos de integrações do painel
+
+- O token do bot do Telegram (`notify_config.telegram_token`) fica só no
+  Postgres. A API nunca o devolve ao browser (só `telegramConfigured`);
+  enviar um token vazio mantém o guardado. Os erros de envio não incluem
+  o URL do Telegram, porque este leva o token.
+- O URL de um tópico ntfy público funciona como segredo fraco: quem o
+  souber lê os avisos. Use um nome de tópico difícil de adivinhar ou um
+  servidor ntfy próprio.
+
+## Partilha de ficheiros sem login
+
+- `GET /api/files/s/{token}`, `GET /api/files/box/{token}` e
+  `POST /api/files/box/{token}` são públicos por desenho. A proteção é o
+  token aleatório de 192 bits (validado como 48 hex antes de tocar no
+  banco) e, nas caixas, a expiração e o limite de 200 ficheiros.
+- Nomes enviados são reduzidos ao nome base, sem controlo nem caminhos. A
+  chave no MinIO leva um prefixo aleatório, e o download vai sempre como
+  `attachment` com `nosniff`, para um ficheiro HTML enviado não correr no
+  domínio do portal.
+
+## Cópias de segurança
+
+- Um token de integração (`bnet_`) emite certificados e, desde a API v2, publica
+  sites no nginx de borda: só a partir de campos validados (sem nginx cru, sem alias
+  IP nem serviços do Bindnet, sem domínios do painel, sem tomar domínios de outros
+  sites). Cada site fica ligado ao token que o criou e cada alteração é auditada
+  (`integration_site_saved` e `integration_site_deleted`). Ver
+  [certificates.md](certificates.md#api-de-integração-v2-sites-geridos-pelo-bindnet).
+- Uma cópia contém a chave privada da CA, tokens de integração, segredos
+  do Pangolin e vouchers. Por isso nunca sai em claro: AES-256-GCM com
+  chave PBKDF2 a partir de uma frase-passe de pelo menos 12 caracteres.
+- A frase-passe das cópias automáticas, a senha WebDAV e o client secret
+  e refresh token do Google ficam em `backup_config`. A API nunca os
+  devolve: só informa que estão definidos, e um campo vazio mantém o
+  valor. Assim, as cópias automáticas protegem contra fugas no destino,
+  **não** contra quem tenha a base de dados (que já tem a CA em claro).
+- O Google Drive usa o scope `drive.file`: o Bindnet só vê os ficheiros
+  que ele próprio criou, nunca o resto do Drive.

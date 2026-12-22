@@ -7,7 +7,7 @@ Regras:
   `/usr/local/share/ca-certificates`, `/etc/ssl/certs`,
   `network_mode: host`). Sua API interna (servida só via socket Unix
   em `worker_ipc`, sem porta TCP) opera com uma lista fechada de
-  serviços permitidos (`hotspot`, `dns-provider`, `nginx-ui`,
+  serviços permitidos (`hotspot`, `dns-provider`, `nginx`,
   `postgres`, `mongo`, `minio`) e ações específicas via
   `docker compose --project-name bindnet` — nunca executa comando
   arbitrário vindo do backend. O `worker` não depende de `hotspot` nem
@@ -79,6 +79,40 @@ Regras:
   padrão para os protocolos de rede desses bancos — diferente do caso
   HMAC-SHA256, que a stdlib já resolve bem.
 
+## Áreas de trabalho e navegação
+
+- O menu está agrupado por área: **Geral** (Dashboard), **Rede local**,
+  **DNS e conteúdo**, **Desenvolvimento**, **Malha Bindnet**,
+  **Serviços** e **Sistema** (Configurações, cópias de segurança). Os
+  grupos Geral e Sistema estão sempre visíveis.
+- O primeiro passo do setup inicial pergunta em que áreas o operador vai
+  trabalhar; o passo do hotspot só aparece se «Rede local» for escolhida.
+  Em Configurações → Áreas de trabalho pode ativar ou desativar áreas a
+  qualquer momento.
+- A escolha fica em `panel_config.PANEL_AREAS` (IDs `network`, `content`,
+  `dev`, `mesh`, `services`, separados por vírgula; o backend recusa IDs
+  desconhecidos). Vazio significa todas as áreas, para que instalações
+  anteriores a esta chave continuem a ver o painel inteiro.
+- Desativar uma área só a esconde do menu: nada é parado nem apagado, e
+  as rotas continuam acessíveis por URL direta.
+
+## Aplicação instalável (PWA)
+
+- A superfície administrativa pode ser instalada como app (Android,
+  desktop; no iOS via «Adicionar ao ecrã principal»): `manifest.webmanifest`,
+  ícones em `public/icons/` e `public/sw.js`.
+- O manifest e o service worker são ligados só pelo bundle administrativo
+  (`src/lib/pwa.ts`); o portal cativo nunca oferece «instalar app».
+- O service worker nunca guarda `/api/*` (o estado tem de ser sempre ao
+  vivo). Navegação é rede primeiro, com o último `index.html` como
+  reserva sem rede; `/assets/*` (com hash) é cache primeiro.
+- Exige contexto seguro: HTTPS em `admin.bindnet.local.com` com a CA
+  local confiada (ou `localhost`). Sem isso o painel funciona igual,
+  mas não é instalável. `sw.js` e o manifest são servidos com
+  `Cache-Control: no-cache`.
+- Notificações push ainda não existem (precisam de chaves VAPID e de
+  acesso a um serviço push na internet).
+
 ## Túneis Pangolin
 
 A área administrativa `/tunnels` integra Pangolin Cloud pela Integration API
@@ -92,3 +126,17 @@ num único modal (site + recurso + alvo DNS local nginx + container Newt) e
 configuração de recursos em abas. O limite entre capacidades da API e do painel
 Pangolin, inclusive o fallback de namespaces após HTTP 404, está documentado
 em [pangolin.md](pangolin.md).
+
+## Navegação por cards (sem menu lateral)
+
+- O painel deixou de ter menu lateral e menu móvel. A rota `/` é a
+  página **Início** (`pages/Home.tsx`): as funcionalidades das áreas
+  ativas aparecem em cards agrupados por área (`nav-items.ts`, onde cada
+  item tem `description`), com pesquisa sem acentos, «Acesso recente» (as
+  últimas 4 páginas, guardadas no `localStorage`) e um atalho para ativar
+  mais áreas nas Configurações.
+- O Dashboard passou a **Visão geral**, em `/overview`.
+- O cabeçalho mostra a marca (volta ao Início), o botão «Início» e o
+  caminho «Grupo › Página» (`nav-match.ts`). A descrição da página fica
+  por cima do conteúdo.
+- `nginx.local.com` continua a abrir direto em `/nginx`.

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
@@ -66,6 +67,10 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, w
 	s.register(mux, "PATCH /api/tunnels/resources/{id}/destination", s.updateDestination)
 	s.register(mux, "DELETE /api/tunnels/resources/{id}", s.deleteResource)
 	s.register(mux, "PUT /api/tunnels/resources/{id}/mesh-gateway", s.useAsMeshGateway)
+	s.register(mux, "PUT /api/tunnels/resources/{id}/expiry", s.setResourceExpiry)
+	if db != nil {
+		go s.RunExpiryLoop(context.Background(), time.Minute)
+	}
 	return s
 }
 

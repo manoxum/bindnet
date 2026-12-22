@@ -1,8 +1,8 @@
-// Monta a lista de nós da malha: o local, os peers diretos configurados e os
-// nós aprendidos por rota. Um servidor é identificado pelo fingerprint, não
-// pelo IP: vários endereços configurados do mesmo servidor viram um só nó.
-import type { BindnetNode, DiscoveredPeer, DiscoveredServer, DiscoverRoute, LocalBindnetNode } from "./meshTypes";
-import { normalizePeerAddress, peerHost, peerPort, splitPeers } from "./peerAddress";
+// Monta a lista de nós da malha: o local, um por emparelhamento e os nós
+// aprendidos por rota. Só emparelhamentos ativos trocam rotas e serviços.
+import type { BindnetNode, DiscoveredServer, DiscoverRoute, LocalBindnetNode } from "./meshTypes";
+import type { Pairing } from "./pairing";
+import { peerHost, peerPort } from "./peerAddress";
 
 export function unique(values: Array<string | undefined>) {
   return [...new Set(values.map((value) => value?.trim()).filter(Boolean) as string[])];
@@ -13,76 +13,43 @@ export function isLocalRoute(route: DiscoverRoute, localName: string, localFinge
   return route.owner === localName || route.source === "self";
 }
 
-function directNodes(config: Record<string, string>, peers: DiscoveredPeer[]) {
-  const peerByAddress = new Map<string, DiscoveredPeer>();
-  for (const peer of peers) {
-    for (const address of [...(peer.addresses?.length ? peer.addresses : [peer.address]), ...(peer.gateway ? [peer.gateway] : [])]) {
-      peerByAddress.set(normalizePeerAddress(address), peer);
-    }
-  }
-  return splitPeers(config.DISCOVER_CONFIGURED_PEERS).map((address): BindnetNode => {
-    const meta = peerByAddress.get(normalizePeerAddress(address));
+// Um nó por emparelhamento (ativo, pendente ou terminado): o cartão mostra
+// o estado real e permite revogar ou remover o registo.
+function pairingNodes(pairings: Pairing[]): BindnetNode[] {
+  return pairings.map((pairing): BindnetNode => {
+    const addresses = unique([...pairing.channels, pairing.peerGateway]);
+    const address = addresses[0] ?? pairing.peerFingerprint;
     return {
-      id: `peer:${address}`,
-      name: meta?.nodeName && meta.nodeName !== meta.address ? meta.nodeName : address,
+      id: `pairing:${pairing.id}`,
+      name: pairing.peerName || address,
       address,
-      addresses: [address],
+      addresses,
       host: peerHost(address),
       port: peerPort(address),
-      fingerprint: meta?.fingerprint,
-      domains: meta?.domains,
+      fingerprint: pairing.peerFingerprint,
+      domains: [...pairing.peerOfferServices],
       kind: "direct",
-      source: "manual",
-      lastSeenAt: meta?.lastSeenAt,
+      source: "emparelhamento",
+      lastSeenAt: pairing.lastContactAt,
+      pairing,
     };
   });
 }
 
-// Completa nome/fingerprint/domínios dos peers diretos com as rotas que cada
-// um anuncia como dono (distância 1 vinda do seu IP).
-function enrichFromRoutes(nodes: BindnetNode[], routes: DiscoverRoute[], localName: string, localFingerprint?: string) {
-  const byHost = new Map(nodes.map((node) => [peerHost(node.address), node]));
+// Junta aos nós as rotas que cada dono anuncia (mesmo fingerprint).
+function enrichFromRoutes(nodes: BindnetNode[], routes: DiscoverRoute[]) {
   for (const route of routes) {
-    if (isLocalRoute(route, localName, localFingerprint) || route.distance !== 1) continue;
-    // O canal em uso pode ser outro endereço do mesmo servidor (IP ou URL do
-    // gateway Pangolin): todos os canais da rota identificam o nó.
-    for (const channel of unique([route.source, ...(route.nextHops ?? [])])) {
-      const direct = byHost.get(peerHost(channel));
-      if (direct) enrichNode(direct, route);
+    for (const node of nodes) {
+      if (!route.ownerFingerprint || route.ownerFingerprint !== node.fingerprint || node.pairing?.status !== "active") continue;
+      node.domains = unique([...(node.domains ?? []), route.domain]);
+      node.lastSeenAt = node.lastSeenAt || route.lastSeenAt;
     }
   }
-}
-
-function enrichNode(direct: BindnetNode, route: DiscoverRoute) {
-  if (direct.name === direct.address && route.owner) direct.name = route.owner;
-  if (!direct.fingerprint && route.ownerFingerprint) direct.fingerprint = route.ownerFingerprint;
-  direct.domains = unique([...(direct.domains ?? []), route.domain]);
-  direct.lastSeenAt = direct.lastSeenAt || route.lastSeenAt;
-}
-
-// Funde peers diretos com o mesmo fingerprint (o mesmo servidor configurado
-// por mais de um IP). O primeiro endereço configurado dá o id do nó.
-function mergeSameServer(nodes: BindnetNode[]) {
-  const merged: BindnetNode[] = [];
-  const byFingerprint = new Map<string, BindnetNode>();
-  for (const node of nodes) {
-    const existing = node.fingerprint ? byFingerprint.get(node.fingerprint) : undefined;
-    if (!existing) {
-      merged.push(node);
-      if (node.fingerprint) byFingerprint.set(node.fingerprint, node);
-      continue;
-    }
-    existing.addresses = unique([...(existing.addresses ?? []), ...(node.addresses ?? [])]);
-    existing.domains = unique([...(existing.domains ?? []), ...(node.domains ?? [])]);
-    if (existing.name === existing.address && node.name !== node.address) existing.name = node.name;
-    existing.lastSeenAt = existing.lastSeenAt || node.lastSeenAt;
-  }
-  return merged;
 }
 
 export function buildNodes(
   config: Record<string, string>,
-  peers: DiscoveredPeer[],
+  pairings: Pairing[],
   routes: DiscoverRoute[],
   localServices: DiscoveredServer[],
   localNode: LocalBindnetNode,
@@ -103,9 +70,8 @@ export function buildNodes(
     source: "self",
   });
 
-  const direct = directNodes(config, peers);
-  enrichFromRoutes(direct, routes, localName, localNode.fingerprint);
-  const directs = mergeSameServer(direct);
+  const directs = pairingNodes(pairings);
+  enrichFromRoutes(directs, routes);
   for (const node of directs) nodes.set(node.id, node);
 
   const directFingerprints = new Set(directs.map((node) => node.fingerprint).filter(Boolean) as string[]);

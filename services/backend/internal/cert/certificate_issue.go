@@ -85,8 +85,8 @@ func issueCertificateWithSync(db *sql.DB, ca *localCA, name string, rawDomains [
 	log.Printf("[backend] certificado %s emitido para %s (%d dominio(s)/IP(s))", name, primary, len(domains))
 
 	if syncNginx {
-		if err := syncCertificateToNginxUI(db, name, domains, string(certPEM), string(keyPEM)); err != nil {
-			log.Printf("[backend] falha ao carregar certificado %s no nginx-ui: %v", name, err)
+		if err := syncCertificateToNginx(db, name, domains, string(certPEM), string(keyPEM)); err != nil {
+			log.Printf("[backend] falha ao carregar certificado %s no nginx: %v", name, err)
 		}
 	}
 

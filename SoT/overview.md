@@ -20,8 +20,10 @@ O `bindnet` provê, para uma rede local doméstica/pequeno escritório:
    demanda (via painel de gestão), para permitir HTTPS sem avisos de
    certificado durante desenvolvimento. Não há mais proxy público nas
    portas 80/443 — a emissão é sempre uma ação explícita do usuário.
-4. Uma UI (`nginx-ui`) para administrar sites, acessível só pela porta
-   administrativa `9080`.
+4. Um nginx de borda (`nginx`), única porta publicada (80/443), com os
+   sites geridos pelo painel em `https://nginx.local.com` e pelo
+   KaxaFirme; aplicações compatíveis integram-se com um clique
+   (ver [edge-nginx-and-apps.md](edge-nginx-and-apps.md)).
 5. Um painel web (`services/frontend` + `services/backend` +
    `services/worker`) para gerenciar hotspot/DNS e emitir/gerenciar
    certificados TLS, sem depender de shell/`.env` manual.

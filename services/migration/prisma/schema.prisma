@@ -784,6 +784,8 @@ model PangolinAccountResource {
   resourceId Int @map("resource_id")
   siteId Int @map("site_id")
   localDomain String @default("") @map("local_domain")
+  // Validade de um link de pre-visualizacao (NULL = permanente).
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz
 
   @@unique([accountId,resourceId],map:"pangolin_account_resources_remote_idx")
   @@index([accountId,siteId],map:"pangolin_account_resources_site_idx")
@@ -840,4 +842,247 @@ model MeshGateway {
   updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz
 
   @@map("mesh_gateway")
+}
+
+// Emparelhamento entre Bindnets: pedido, aceitacao, ofertas de cada lado,
+// validade e revogacao (ver services/backend/internal/pairing).
+model MeshPairing {
+  id                String    @id @db.Uuid
+  role              String    @default("issuer")
+  state             String    @default("pending_out")
+  peerFingerprint   String    @default("") @map("peer_fingerprint")
+  peerName          String    @default("") @map("peer_name")
+  channels          String[]  @default([])
+  peerGateway       String    @default("") @map("peer_gateway")
+  peerCa            String    @default("") @map("peer_ca")
+  privateKey        String    @default("") @map("private_key")
+  publicKey         String    @default("") @map("public_key")
+  peerPublicKey     String    @default("") @map("peer_public_key")
+  sharedKey         String    @default("") @map("shared_key")
+  offerEnabled      Boolean   @default(false) @map("offer_enabled")
+  offerServices     String[]  @default([]) @map("offer_services")
+  peerOfferEnabled  Boolean   @default(false) @map("peer_offer_enabled")
+  peerOfferServices String[]  @default([]) @map("peer_offer_services")
+  expiresAt         DateTime? @map("expires_at") @db.Timestamptz
+  peerExpiresAt     DateTime? @map("peer_expires_at") @db.Timestamptz
+  lastContactAt     DateTime? @map("last_contact_at") @db.Timestamptz
+  lastError         String    @default("") @map("last_error")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@index([peerFingerprint])
+  @@map("mesh_pairings")
+}
+
+// Aplicacoes compativeis integradas automaticamente (Integracoes ->
+// Aplicacoes): dominio local, site nginx e token de integracao.
+model AppIntegration {
+ appId String @id @map("app_id")
+ container String @default("")
+ domain String
+ tokenId String @default("") @map("token_id")
+ status String @default("integrated")
+ lastError String @default("") @map("last_error")
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@map("app_integrations")
+}
+
+// Inventario de dispositivos da rede local (tabela ARP do host).
+model LanDevice {
+ mac String @id
+ name String @default("")
+ vendor String @default("")
+ lastIp String @default("") @map("last_ip")
+ lastInterface String @default("") @map("last_interface")
+ firstSeenAt DateTime @default(now()) @map("first_seen_at") @db.Timestamptz
+ lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz
+ @@index([lastSeenAt], map: "lan_devices_last_seen_idx")
+ @@map("lan_devices")
+}
+
+// Filtro DNS global (anuncios/rastreadores para todos os clientes).
+model DnsGlobalFilter {
+ id Int @id @default(1)
+ enabled Boolean @default(false)
+ blockCategories String @default("ads,tracking") @map("block_categories")
+ blockDomains String @default("") @map("block_domains")
+ allowDomains String @default("") @map("allow_domains")
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@map("dns_global_filter")
+}
+
+// Registo de consultas DNS (configuracao, linha unica).
+model DnsQueryLogConfig {
+ id Int @id @default(1)
+ enabled Boolean @default(false)
+ retentionHours Int @default(24) @map("retention_hours")
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@map("dns_query_log_config")
+}
+
+// Registo de consultas DNS (gravado em lotes pelo dns-provider).
+model DnsQueryLog {
+ id BigInt @id @default(autoincrement())
+ at DateTime @default(now()) @db.Timestamptz
+ clientIp String @default("") @map("client_ip")
+ view String @default("")
+ name String @default("")
+ qtype String @default("")
+ rcode String @default("")
+ kind String @default("")
+ durationMs Int @default(0) @map("duration_ms")
+ @@index([at], map: "dns_query_log_at_idx")
+ @@map("dns_query_log")
+}
+
+// Controlo parental por horario: plano de conteudo aplicado numa janela.
+model HotspotContentSchedule {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ name String @default("")
+ targetType String @default("profile") @map("target_type")
+ targetId String @default("") @map("target_id")
+ planId String @map("plan_id") @db.Uuid
+ days String @default("1,2,3,4,5,6,7")
+ startMinute Int @default(1320) @map("start_minute")
+ endMinute Int @default(420) @map("end_minute")
+ enabled Boolean @default(true)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@index([targetType, targetId], map: "hotspot_content_schedules_target_idx")
+ @@map("hotspot_content_schedules")
+}
+
+// Simulacao de rede ma (netem) temporaria por dispositivo do hotspot.
+model HotspotDeviceImpairment {
+ mac String @id
+ delayMs Int @default(0) @map("delay_ms")
+ jitterMs Int @default(0) @map("jitter_ms")
+ lossPercent Float @default(0) @map("loss_percent")
+ rateKbit Int @default(0) @map("rate_kbit")
+ expiresAt DateTime @map("expires_at") @db.Timestamptz
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@map("hotspot_device_impairments")
+}
+
+// Consumo diario por dispositivo do hotspot.
+model HotspotDeviceDailyUsage {
+ id BigInt @id @default(autoincrement())
+ mac String @default("")
+ day DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+ downloadBytes BigInt @default(0) @map("download_bytes")
+ uploadBytes BigInt @default(0) @map("upload_bytes")
+ @@unique([mac, day], map: "hotspot_device_daily_usage_mac_day_idx")
+ @@index([day], map: "hotspot_device_daily_usage_day_idx")
+ @@map("hotspot_device_daily_usage")
+}
+
+// Canais de notificacao e alertas (linha unica).
+model NotifyConfig {
+ id Int @id @default(1)
+ ntfyUrl String @default("") @map("ntfy_url")
+ telegramToken String @default("") @map("telegram_token")
+ telegramChatId String @default("") @map("telegram_chat_id")
+ alertNewDevice Boolean @default(false) @map("alert_new_device")
+ alertDailyUsageMb Int @default(0) @map("alert_daily_usage_mb")
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@map("notify_config")
+}
+
+// Alvos do monitor de disponibilidade.
+model MonitorTarget {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ name String @default("")
+ kind String @default("http")
+ target String @default("")
+ intervalSeconds Int @default(60) @map("interval_seconds")
+ enabled Boolean @default(true)
+ status String @default("unknown")
+ lastError String @default("") @map("last_error")
+ latencyMs Int @default(0) @map("latency_ms")
+ checkedAt DateTime? @map("checked_at") @db.Timestamptz
+ changedAt DateTime? @map("changed_at") @db.Timestamptz
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@map("monitor_targets")
+}
+
+// Viragens de estado do monitor.
+model MonitorEvent {
+ id BigInt @id @default(autoincrement())
+ targetId String @map("target_id") @db.Uuid
+ at DateTime @default(now()) @db.Timestamptz
+ status String @default("")
+ error String @default("")
+ @@index([targetId, at(sort: Desc)], map: "monitor_events_target_at_idx")
+ @@map("monitor_events")
+}
+
+// Caixas de rececao de ficheiros (link/QR de envio sem login).
+model FileDropBox {
+ id String @id
+ name String @default("")
+ expiresAt DateTime @map("expires_at") @db.Timestamptz
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@map("file_drop_boxes")
+}
+
+// Ficheiros partilhados (conteudo no MinIO).
+model SharedFile {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ name String @default("")
+ sizeBytes BigInt @default(0) @map("size_bytes")
+ contentType String @default("application/octet-stream") @map("content_type")
+ objectKey String @default("") @map("object_key")
+ shareToken String? @unique @map("share_token")
+ boxId String @default("") @map("box_id")
+ downloads Int @default(0)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@index([boxId], map: "shared_files_box_idx")
+ @@map("shared_files")
+}
+
+// Configuracao das copias de seguranca (linha unica; segredos so no banco).
+model BackupConfig {
+ id Int @id @default(1)
+ scheduleEnabled Boolean @default(false) @map("schedule_enabled")
+ intervalHours Int @default(24) @map("interval_hours")
+ keepCount Int @default(7) @map("keep_count")
+ passphrase String @default("")
+ localEnabled Boolean @default(true) @map("local_enabled")
+ webdavUrl String @default("") @map("webdav_url")
+ webdavUser String @default("") @map("webdav_user")
+ webdavPassword String @default("") @map("webdav_password")
+ gdriveClientId String @default("") @map("gdrive_client_id")
+ gdriveClientSecret String @default("") @map("gdrive_client_secret")
+ gdriveRefreshToken String @default("") @map("gdrive_refresh_token")
+ gdriveAccount String @default("") @map("gdrive_account")
+ lastRunAt DateTime? @map("last_run_at") @db.Timestamptz
+ lastError String @default("") @map("last_error")
+ @@map("backup_config")
+}
+
+// Copias enviadas a cada destino (retencao).
+model BackupRun {
+ id BigInt @id @default(autoincrement())
+ destination String @default("")
+ name String @default("")
+ ref String @default("")
+ sizeBytes BigInt @default(0) @map("size_bytes")
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@index([destination, createdAt(sort: Desc)], map: "backup_runs_destination_idx")
+ @@map("backup_runs")
+}
+
+// Sites publicados por aplicacoes integradas pela API do Bindnet.
+model IntegrationSite {
+ name String @id
+ ref String @default("")
+ tokenId String @default("") @map("token_id")
+ domains String[] @default([])
+ ssl String @default("none")
+ spec Json @default("{}")
+ certName String @default("") @map("cert_name")
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@index([tokenId], map: "integration_sites_token_idx")
+ @@map("integration_sites")
 }

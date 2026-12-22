@@ -2,7 +2,7 @@
 
 Stack Docker Compose de infraestrutura de rede local: hotspot Wi-Fi
 compartilhado, DNS split-horizon para domínios locais, uma UI para
-administrar sites (`nginx-ui`), e um painel web próprio
+administrar sites (nginx de borda, gerido pelo painel em `nginx.local.com`), e um painel web próprio
 (`services/frontend` + `services/backend` + `services/worker`) para
 gerenciar hotspot/DNS e emitir/gerenciar certificados TLS assinados por
 uma CA local, sem precisar mexer em shell/`.env` manualmente. O painel
@@ -33,21 +33,21 @@ arquivos provisionado para uso futuro (MinIO).
                     │  locais, 3 views      │  container/hotspot
                     └───────────────────────┘
 
-                    ┌───────────────┐   painel de gestão web
-                    │  nginx-ui     │◄──┐ (login, hotspot, DNS, certificados)
-                    │  :9080 admin  │   │
+                    ┌───────────────┐   unica porta publica: 80/443
+                    │  nginx (borda)│◄──┐ admin.bindnet.local.com, bindnet.
+                    │  80 / 443     │   │ local.com, nginx.local.com, apps
                     └───────────────┘   │
                                         │
       ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌───────────────────────────┐
       │ frontend │──►│ backend  │──►│  worker  │   │ postgres/mongo/minio/redis│
-      │  :9090   │   │  :8090   │   │ (socket) │   │  (rede interna)           │
+      │10.91.0.1 │   │10.91.0.1 │   │ (socket) │   │  (rede interna, sem porta)│
       └──────────┘   └────┬─────┘   └──────────┘   └───────────────────────────┘
                           │              ▲
                           └──────────────┘
                      backend fala com postgres/mongo direto (rede "proxy");
                      dns-provider fala com postgres/redis por IP fixo (nao
-                     enxerga a DNS do Docker em network_mode:host); nada
-                     escuta em 80/443
+                     enxerga a DNS do Docker em network_mode:host); so o
+                     nginx de borda publica portas (80/443)
 ```
 
 - **hotspot** (`services/worker/hotspot/`) — cria o ponto de acesso
@@ -56,19 +56,25 @@ arquivos provisionado para uso futuro (MinIO).
 - **dns-provider** (`services/worker/dns/`) — servidor DNS Go próprio
   (não usa CoreDNS): resolve TLDs locais (`DNS_LOCAL_TLDS`) de forma
   diferente conforme quem pergunta (host/container/hotspot, ver
-  [SoT/edge-and-ca-page.md](SoT/edge-and-ca-page.md)), usa `server_name` declarados no nginx-ui como
+  [SoT/edge-and-ca-page.md](SoT/edge-and-ca-page.md)), usa `server_name` declarados no nginx de borda como
   anúncios locais, trata zonas concretas de discover (`DOMAINS`, ex.:
   `costa.bnet`) como domínios locais anunciados aos peers, e roteia
   domínios remotos conhecidos por próximo salto entre servidores
   Bindnet vizinhos cadastrados no Postgres pelo painel: domínio local resolve
   normalmente, domínio remoto conhecido é encaminhado (proxy real) para
   o próximo salto, e o resto é encaminhado para DNS público.
-- **nginx-ui** — interface de administração para configurar sites,
-  acessível só pela porta administrativa `:9080` (nada mais faz proxy
-  público nas portas 80/443 neste stack). Não recebe
-  `/var/run/docker.sock`; a checagem correspondente da instalação é
-  desativada por variável de ambiente porque controle Docker fica só no
-  `worker`.
+- **nginx** (`services/nginx/`) — nginx de borda (imagem oficial
+  Debian), **único serviço com portas publicadas (80/443)**. Substituiu o
+  antigo `nginx-ui`: usa o mesmo volume `nginx_config`; os sites são
+  geridos pela página **Nginx** do painel (`https://nginx.local.com`:
+  listar, editar, ativar/desativar, validar com `nginx -t`) e pelas
+  publicações do KaxaFirme. Não recebe `/var/run/docker.sock`; validar e
+  recarregar passa pelo `worker` (`/edge/activate`, `/edge/check`).
+- **nginx-migrate** — job one-shot que corre antes do `nginx` em cada deploy:
+  remove pelo `worker` o container órfão do antigo `nginx-ui` (que ocupava
+  80/443), passa `proxy_pass` com nomes fixos a resolução por pedido e põe em
+  quarentena sites que impeçam o `nginx -t`. Ver
+  [SoT/edge-nginx-and-apps.md](SoT/edge-nginx-and-apps.md).
 - **worker** (`services/worker/controller/`) — único serviço com
   acesso privilegiado ao host (`docker.sock`, NetworkManager,
   `network_mode: host`); orquestra hotspot/dns-provider e expõe uma
@@ -145,10 +151,10 @@ arquivos provisionado para uso futuro (MinIO).
 
 ## Subindo os serviços
 
-### UI de administração (sem mexer na rede/Wi-Fi do host)
+### Nginx de borda (sem mexer na rede/Wi-Fi do host)
 
 ```bash
-docker compose up -d nginx-ui
+docker compose up -d nginx
 ```
 
 ### Hotspot Wi-Fi completo (hotspot + DNS split-horizon)
@@ -179,8 +185,8 @@ antes do `backend` subir (o Compose já garante essa ordem via
 docker compose up -d postgres mongo minio migration worker backend frontend
 ```
 
-Depois de subir, acesse `http://<ip-do-host>:9090` (porta configurável
-via `FRONTEND_PORT`) e entre com `ADMIN_USERNAME`/`ADMIN_PASSWORD`
+Depois de subir, acesse **https://admin.bindnet.local.com** (pelo nginx
+de borda; nenhuma outra porta é publicada) e entre com `ADMIN_USERNAME`/`ADMIN_PASSWORD`
 definidos no `.env`. Se essas variáveis mudarem e o `backend` iniciar
 novamente, o hash persistido do usuário administrador é atualizado
 automaticamente. Pelo painel dá para ligar/desligar o
@@ -225,21 +231,20 @@ Resumo das mais relevantes:
 | `HOTSPOT_GATEWAY` | não | `192.168.12.1` | IP do hotspot na rede local |
 | `HOTSPOT_DNS_FALLBACKS` | não | `1.1.1.1,8.8.8.8` | DNS públicos entregues depois do gateway Bindnet no DHCP, para navegação continuar se o `dns-provider` reiniciar |
 | `HOST_SOURCE_CIDR` | não | vazio | IP/CIDR da interface LAN onde o `dns-provider` escuta consultas encaminhadas por peers Bindnet |
-| `DNS_LOCAL_TLDS` | não | `local,test,example` | TLDs resolvidos como locais pelo `dns-provider` |
+| `DNS_LOCAL_TLDS` | não | `local.com,local,test,example` | TLDs resolvidos como locais pelo `dns-provider` |
 | `DOMAINS` | não | vazio | TLDs/raízes amplas ou zonas concretas que participam do discover mode; zonas concretas como `costa.bnet` são anunciadas como locais |
 | `DISCOVER_REMOTE_ROUTES` | não | `auto` | `auto` aprende vizinhos remotos anunciados pelo peer direto; `manual` exige adicionar esses vizinhos pelo painel |
 | `DISCOVER_NODE_NAME` | não | hostname do container | nome deste servidor na malha de descoberta |
 | `DISCOVER_PORT` | não | `8531` | porta HTTP onde este nó expõe sua tabela de rotas aos peers |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | sim (criação/atualização) | — | credenciais do painel web |
-| `BACKEND_PORT` | não | `8090` | porta da API do painel (`backend`) |
-| `FRONTEND_PORT` | não | `9090` | porta da interface web do painel (`frontend`) |
+| `BACKEND_PORT` | não | `8090` | porta interna da API (publicada só em `10.91.0.1`, a bridge `proxy`) |
+| `FRONTEND_PORT` | não | `9090` | porta interna do frontend (escuta só em `10.91.0.1`) |
 | `PORTAL_HOST_REDIRECT_ENABLED` | não | `true` | redireciona a raiz do portal ao painel somente no próprio host |
-| `POSTGRES_PORT` | não | `9054` | porta local publicada para manutenção do Postgres |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | sim | — | credenciais do banco principal (dados de certificados) |
 | `MONGO_USER` / `MONGO_PASSWORD` / `MONGO_DB` | sim | — | credenciais da trilha de auditoria do painel |
 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | sim | — | credenciais do MinIO (provisionado, sem uso ainda) |
 | `CA_COMMON_NAME` | não | `Bindnet Local Development CA` | nome (CN) da CA local, só na primeira geração |
-| `TZ` | não | `Africa/Sao_Tome` | timezone dos containers |
+| `TZ` | não | `UTC` | só sobrepõe o fuso dos containers; o fuso de operação é pedido no setup inicial (tabela `panel_config`) |
 
 As regras de resolução automática de canal/banda do hotspot estão
 detalhadas em [SoT/hotspot-radio.md](SoT/hotspot-radio.md).
@@ -251,23 +256,48 @@ sites e certificados HTTPS ausentes, usando a CA local da instalação:
 
 - Painel: **https://admin.bindnet.local.com**
 - Portal: **https://bindnet.local.com**
-- Nginx UI: **https://nginx.local.com**
+- Gestão do nginx: **https://nginx.local.com**
 - Console MinIO: **https://minio.local.com**
 
 Os quatro nomes resolvem pelo DNS Bindnet sem cadastro manual. Sites e
-certificados existentes são preservados. O arranque aguarda o Nginx UI e
+certificados existentes são preservados. O arranque aguarda o nginx de borda e
 recarrega sua configuração após `nginx -t`, sem reiniciar os serviços de rede.
+A zona local padrão é `local.com` (`DNS_LOCAL_TLDS`), já ativa no primeiro deploy.
 Cada dispositivo precisa usar o DNS Bindnet e instalar a CA da instalação
 para acessar sem avisos. A página **http://bindnet.local.com/ca** orienta a
-instalação. Nginx UI e MinIO mantêm seus próprios logins.
+instalação. A gestão do nginx usa o login do painel; o MinIO mantém o seu.
+
+## Aplicações compatíveis (Integrações → Aplicações)
+
+O separador **Aplicações** lista as aplicações compatíveis com o Bindnet,
+começando pelo KaxaFirme. O backend pede ao `worker` um varrimento da rede
+`wnet` (containers com a etiqueta `io.bindnet.app`, ou o frontend de um
+KaxaFirme antigo) e marca cada aplicação como *sem deploy*, *com deploy e
+sem integração* ou *integrada*. **Integrar** faz tudo sozinho:
+
+1. reserva `<subdomínio>.local.com` (ex.: `kaxafirme.local.com`) e emite o
+   certificado pela CA local;
+2. cria o site no nginx de borda apontando para o container pela `wnet`
+   (validado com `nginx -t`, desfeito se falhar);
+3. se a aplicação consome a API do Bindnet (etiqueta
+   `io.bindnet.app.pair`), emite um token de integração **sem expiração
+   (revogável)** e entrega-o, com a CA e o endereço
+   `https://admin.bindnet.local.com`, no endpoint de emparelhamento da
+   aplicação — já pelo domínio novo.
+
+Remover a integração apaga o site e revoga o token. Etiquetas que uma
+aplicação nova declara no compose do seu frontend: `io.bindnet.app`
+(id do catálogo), `io.bindnet.app.port`, `io.bindnet.app.subdomain` e,
+opcionalmente, `io.bindnet.app.pair`.
 
 ## Confiando na CA local (HTTPS sem avisos)
 
 A gestão de certificados agora é feita pelo painel de gestão web
-(`services/backend`), não mais por um proxy público anônimo — o Nginx UI
-termina HTTPS nas portas 80/443. Para baixar a CA:
+(`services/backend`), não mais por um proxy público anônimo — o nginx de
+borda termina HTTPS nas portas 80/443. Para baixar a CA:
 
-1. Acesse o painel (`http://<ip-do-host>:9090`) e faça login.
+1. Acesse o painel (`https://admin.bindnet.local.com`, ou
+   `http://bindnet.local.com/ca` antes de confiar na CA) e faça login.
 2. Vá em "Certificados" e clique em "Baixar CA" ou, no próprio servidor
    Linux onde o Bindnet roda, clique em "Instalar localmente".
 
@@ -333,12 +363,13 @@ sobe o projeto Compose `bindnet` e aguarda o painel e a API através de
 navegador padrão. O arranque pode reativar o hotspot conforme a configuração
 guardada no painel e interromper a rede em uso.
 
-O domínio deve resolver para esta máquina, com o site HTTPS do nginx-ui
+O domínio deve resolver para esta máquina, com o site HTTPS do nginx de borda
 configurado para o gateway e a CA local já confiada pelo sistema/navegador
 (veja [SoT/edge-and-ca-page.md](SoT/edge-and-ca-page.md)). Numa instalação
 nova, prepare o ambiente com `scripts/gen-secrets.sh --out .env.main` e
 revise-o. Se DNS/TLS ainda não estiverem configurados, o launcher indica
-o acesso direto ao painel por `http://127.0.0.1:9090` (ou `FRONTEND_PORT`)
+o acesso direto ao painel por `http://10.91.0.1:9090` (só no próprio host;
+ou `FRONTEND_PORT`)
 para concluir essa configuração; os serviços permanecem ativos.
 
 O launcher preserva ambientes, configurações e volumes existentes. Os
@@ -352,7 +383,7 @@ Docker simulados, sem iniciar containers ou tocar na rede física.
 
 O compose é dividido em camadas:
 
-- `docker-compose.infra.yml`: nginx-ui, Postgres, Mongo, MinIO e Redis.
+- `docker-compose.infra.yml`: Postgres, Mongo, MinIO e Redis (o nginx de borda e o `nginx-migrate` estão em `docker-compose.services.yml`).
 - `docker-compose.services.yml`: migration, dns-provider, hotspot, worker, backend e frontend.
 - `docker-compose.assets.build.yml`: contextos de build dos serviços próprios.
 - `docker-compose.deploy.yml`: agregador de infra + services.
@@ -436,12 +467,15 @@ AGENTS.md                   # diretrizes para ferramentas de IA neste repo
   root-equivalente ao host — por isso `backend` e `frontend` nunca o
   montam, e a API interna do `worker` é uma lista fechada de ações
   (nunca "exec arbitrário").
-- Como o DNS split-horizon responde `*.local`/`*.test`/`*.example` com
-  o `HOTSPOT_GATEWAY` para qualquer dispositivo conectado ao próprio
-  hotspot, evite expor `frontend`/`backend` via um hostname amigável
-  `*.local` pelo `nginx-ui` por padrão — mantenha o acesso só por
-  IP:porta direta (`FRONTEND_PORT`/`BACKEND_PORT`) a menos que você
-  decida expor deliberadamente depois.
+- Zero exposição de portas: só o nginx de borda publica 80/443. O
+  `backend` é publicado apenas em `10.91.0.1` (gateway da bridge
+  `proxy`) e o `frontend` escuta só nesse IP; Postgres, MinIO, Mongo e
+  Redis não publicam nada. Exceções inerentes ao `network_mode: host`:
+  DNS (53) e DHCP do `dns-provider`/`hotspot` e a porta de descoberta da
+  malha (`DISCOVER_PORT`, 8531).
+- O painel (`admin.bindnet.local.com`, `nginx.local.com`) exige login e
+  fica atrás do nginx de borda; o portal (`bindnet.local.com`) é a única
+  superfície anónima.
 
 ## Túneis Pangolin Cloud
 

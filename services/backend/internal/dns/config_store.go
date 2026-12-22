@@ -36,7 +36,7 @@ var dnsConfigAllowed = map[string]bool{
 // dnsConfigDefaults espelha os defaults do proprio dns-provider, para o
 // painel mostrar o mesmo que o servico usaria antes de qualquer edicao.
 var dnsConfigDefaults = map[string]string{
-	KeyLocalTLDs:    "local,test,example",
+	KeyLocalTLDs:    "local.com,local,test,example",
 	KeyRemoteRoutes: "auto",
 	KeyAutoExpose:   "false",
 }

@@ -3,6 +3,14 @@
 ## Unreleased
 ### Chat 607ed170-831b-452d-a1d2-449872f24deb (2026-12-22)
 
+- **API de integração v2: sites geridos pelo Bindnet** (`/api/integrations/v1/sites`, `dns-check`; `/status` passa a `version: 2` com `capabilities`). O KaxaFirme pede o site e o Bindnet faz o resto:
+  - valida os campos;
+  - gera o nginx (rotas com perfis, limites, websocket) sem aceitar configuração crua;
+  - emite o certificado da CA, ou um curinga `*.<stack>` partilhado pela stack;
+  - regista o site em `integration_sites` (migração `20261222200000_integration_sites`, incluída nas cópias);
+  - remove o site com o certificado.
+
+  Os sites escritos por versões antigas do KaxaFirme por `docker exec` são adotados, e as pastas `ssl/kxf-*`/`ssl/kaxafirme-*` órfãs são apagadas. Os certificados destes sites renovam-se sozinhos a menos de 30 dias do fim.
 - **Áreas de trabalho e menu reorganizado**: o setup começa por escolher as áreas (Rede local, DNS e conteúdo, Desenvolvimento, Malha Bindnet, Serviços) e o menu, agrupado por área, mostra só as escolhidas. Nas Configurações podem ativar-se as restantes (`panel_config.PANEL_AREAS`, vazio = todas). O passo do hotspot só aparece com a Rede local.
 - **CA por QR e perfil iOS**: o cartão de instalação da CA ganha o separador «Telemóvel (QR)», e `GET /api/mesh/ca.mobileconfig` serve um perfil de configuração para iPhone/iPad.
 - **Convidados**: ecrã de convidado com QR do Wi-Fi no hotspot, e cartões de voucher com QR do Wi-Fi no PDF.

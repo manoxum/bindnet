@@ -23,15 +23,16 @@ func (s *Store) StartPoll(db *sql.DB, interval time.Duration) {
 	var lastSig string
 	var categories map[string]map[string]struct{}
 	var plans map[string]*plan
+	var global *plan
 	for {
-		if err := s.pollOnce(db, &lastSig, &categories, &plans); err != nil {
+		if err := s.pollOnce(db, &lastSig, &categories, &plans, &global); err != nil {
 			log.Printf("[dns-provider] poll de conteudo falhou: %v", err)
 		}
 		time.Sleep(interval)
 	}
 }
 
-func (s *Store) pollOnce(db *sql.DB, lastSig *string, categories *map[string]map[string]struct{}, plans *map[string]*plan) error {
+func (s *Store) pollOnce(db *sql.DB, lastSig *string, categories *map[string]map[string]struct{}, plans *map[string]*plan, global **plan) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -44,12 +45,17 @@ func (s *Store) pollOnce(db *sql.DB, lastSig *string, categories *map[string]map
 		if err != nil {
 			return err
 		}
-		newCategories, err := store.LoadCategoryDomains(ctx, db, neededSlugs)
+		newGlobal, globalSlugs, err := buildGlobal(ctx, db)
+		if err != nil {
+			return err
+		}
+		newCategories, err := store.LoadCategoryDomains(ctx, db, append(neededSlugs, globalSlugs...))
 		if err != nil {
 			return err
 		}
 		*categories = newCategories
 		*plans = newPlans
+		*global = newGlobal
 		*lastSig = sig
 		var totalDomains int
 		for _, set := range newCategories {
@@ -62,7 +68,7 @@ func (s *Store) pollOnce(db *sql.DB, lastSig *string, categories *map[string]map
 	if err != nil {
 		return err
 	}
-	s.snap.Store(&snapshot{categories: *categories, plans: *plans, planByIP: bindings})
+	s.snap.Store(&snapshot{categories: *categories, plans: *plans, planByIP: bindings, global: *global})
 	return nil
 }
 

@@ -1,0 +1,79 @@
+import { useState } from "react";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PairingTermsFields, type TermsState } from "@/components/bindnets/PairingTermsFields";
+import { expiryFromHours, formatExpiry, usePairingMutations, type Pairing } from "@/lib/pairing";
+
+// Aceitar um pedido: mostra a proposta do outro lado e os termos deste.
+// Só se oferece se o outro pediu e só se usa o que o outro oferece.
+export function PairingAcceptDialog({ pairing, onClose }: { pairing: Pairing; onClose: () => void }) {
+  const { accept } = usePairingMutations();
+  const name = pairing.peerName || "O outro Bindnet";
+  const [error, setError] = useState("");
+  const [terms, setTerms] = useState<TermsState>({
+    offerEnabled: pairing.offerEnabled,
+    offerServices: [],
+    consume: pairing.peerOfferEnabled,
+    validityHours: 24 * 30,
+  });
+
+  const submit = () => {
+    if (!terms.offerEnabled && !terms.consume) return setError("Escolha pelo menos uma direção ou recuse o pedido.");
+    if (terms.offerEnabled && terms.offerServices.length === 0) return setError("Escolha os serviços que oferece.");
+    setError("");
+    accept.mutate(
+      {
+        id: pairing.id,
+        terms: {
+          offerEnabled: terms.offerEnabled,
+          offerServices: terms.offerEnabled ? terms.offerServices : [],
+          consume: terms.consume,
+          expiresAt: expiryFromHours(terms.validityHours),
+        },
+      },
+      { onSuccess: onClose },
+    );
+  };
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-end bg-background/70 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
+      <div className="max-h-[90vh] w-full overflow-y-auto rounded-lg border bg-card p-5 shadow-xl sm:max-w-lg">
+        <div className="mb-4 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="font-semibold">Aceitar emparelhamento com {name}</h2>
+            <p className="mt-1 truncate text-xs text-muted-foreground">fingerprint {pairing.peerFingerprint}</p>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="mb-4 space-y-1 rounded-md bg-muted/40 p-3 text-sm">
+          <p className="font-medium">Proposta de {name}</p>
+          <p>{pairing.offerEnabled ? "Pede para usar os seus serviços." : "Não pede para usar os seus serviços."}</p>
+          <p>
+            {pairing.peerOfferEnabled
+              ? `Oferece: ${pairing.peerOfferServices.join(", ")}.`
+              : "Não oferece serviços."}
+          </p>
+          <p>Validade pedida: {formatExpiry(pairing.peerExpiresAt)}.</p>
+        </div>
+        <PairingTermsFields
+          value={terms}
+          onChange={setTerms}
+          peerName={name}
+          offerLocked={!pairing.offerEnabled}
+          consumeLocked={!pairing.peerOfferEnabled}
+        />
+        {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button onClick={submit} disabled={accept.isPending}>
+            {accept.isPending ? "A aceitar..." : "Aceitar"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

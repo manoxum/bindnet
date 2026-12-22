@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { Handshake } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { PairingAcceptDialog } from "@/components/bindnets/PairingAcceptDialog";
+import { PairingStatusBadge } from "@/components/bindnets/PairingStatusBadge";
+import { formatSeen } from "@/lib/mesh";
+import { directionText, formatExpiry, isOpenPairing, usePairingMutations, type Pairing } from "@/lib/pairing";
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid gap-1 sm:grid-cols-[12rem_1fr]">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="break-words text-sm">{value}</span>
+    </div>
+  );
+}
+
+const endText: Record<string, [string, string]> = {
+  pending_in: ["Recusar pedido", "O pedido é recusado e o outro Bindnet é avisado."],
+  pending_out: ["Cancelar pedido", "O pedido deixa de valer e o outro Bindnet é avisado."],
+  active: ["Revogar emparelhamento", "Deixa de valer já, deste lado: rotas, túneis e acessos param. O outro Bindnet é avisado."],
+};
+
+// Estado real de um emparelhamento e as ações que ele permite.
+export function PairingDetailsCard({ pairing }: { pairing: Pairing }) {
+  const { end, forget } = usePairingMutations();
+  const [confirm, setConfirm] = useState(false);
+  const [accepting, setAccepting] = useState(false);
+  const name = pairing.peerName || "o outro Bindnet";
+  const pending = pairing.status === "pending_in" || pairing.status === "pending_out";
+  const [endLabel, endDescription] = endText[pairing.status] ?? ["", ""];
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+          <Handshake className="h-4 w-4" />
+          Emparelhamento
+          <PairingStatusBadge pairing={pairing} />
+        </CardTitle>
+        <CardDescription>{pending ? "Ainda sem efeito: falta a decisão de um dos lados." : directionText(pairing)}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <Row label="Pedido" value={pairing.role === "issuer" ? `enviado por este Bindnet, ${formatSeen(pairing.createdAt)}` : `recebido de ${name}, ${formatSeen(pairing.createdAt)}`} />
+        {!pending && (
+          <>
+            <Row label={`${name} pode usar`} value={pairing.offerEnabled ? pairing.offerServices.join(", ") : "nenhum serviço deste Bindnet"} />
+            <Row label={`Eu posso usar de ${name}`} value={pairing.peerOfferEnabled ? pairing.peerOfferServices.join(", ") : "nenhum serviço"} />
+          </>
+        )}
+        <Row label="Validade (este lado)" value={formatExpiry(pairing.expiresAt)} />
+        <Row label={`Validade (${name})`} value={formatExpiry(pairing.peerExpiresAt)} />
+        {!pending && <Row label="Válido até" value={formatExpiry(pairing.effectiveExpiresAt)} />}
+        {pairing.verificationCode && <Row label="Código de verificação" value={`${pairing.verificationCode} (tem de ser igual no painel de ${name})`} />}
+        <Row label="Canais" value={[...pairing.channels, pairing.peerGateway].filter(Boolean).join(", ") || "nenhum conhecido"} />
+        <Row label="Último contacto" value={pairing.lastContactAt ? formatSeen(pairing.lastContactAt) : "nunca"} />
+        {pairing.lastError && <Row label="Aviso" value={pairing.lastError} />}
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          {pairing.status === "pending_in" && <Button size="sm" onClick={() => setAccepting(true)}>Rever e aceitar</Button>}
+          {isOpenPairing(pairing) && (
+            <Button size="sm" variant="destructive" onClick={() => setConfirm(true)}>
+              {endLabel}
+            </Button>
+          )}
+          {!isOpenPairing(pairing) && (
+            <Button size="sm" variant="outline" disabled={forget.isPending} onClick={() => forget.mutate(pairing.id)}>
+              Remover registo
+            </Button>
+          )}
+        </div>
+      </CardContent>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title={endLabel}
+        description={endDescription}
+        confirmLabel={endLabel}
+        variant="destructive"
+        pending={end.isPending}
+        onConfirm={() => end.mutate(pairing.id, { onSuccess: () => setConfirm(false) })}
+      />
+      {accepting && <PairingAcceptDialog pairing={pairing} onClose={() => setAccepting(false)} />}
+    </Card>
+  );
+}

@@ -29,7 +29,7 @@ const PLATFORMS: Platform[] = [
     label: "iPhone / iPad",
     icon: Apple,
     steps: [
-      "Toque em “Descarregar certificado” acima usando o Safari (outros navegadores não funcionam).",
+      "Toque em “Perfil para iPhone / iPad” acima usando o Safari (outros navegadores não funcionam).",
       "Abra Definições — vai aparecer “Perfil descarregado” no topo. Toque aí e depois em “Instalar”.",
       "Volte a Definições → Geral → Acerca → Definições de confiança em certificados.",
       "Ligue o interruptor ao lado de “Bindnet”. Este passo é obrigatório — sem ele o certificado fica instalado mas não é confiado.",

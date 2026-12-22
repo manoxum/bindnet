@@ -8,6 +8,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"bindnet/dns-provider/internal/core"
 )
 
 // Um peer da malha pode ter varios canais (IPs: LAN, hotspot, outra placa).
@@ -34,21 +36,21 @@ var selectedChannels = map[string]string{}
 
 // probeChannels consulta todos os enderecos em paralelo: info (identidade)
 // e rotas de cada um.
-func probeChannels(addresses []string, fingerprint string) []channelProbe {
+func probeChannels(addresses []string, pairings map[string]core.Pairing) []channelProbe {
 	probes := make([]channelProbe, len(addresses))
 	var wg sync.WaitGroup
 	for i, address := range addresses {
 		wg.Add(1)
 		go func(i int, address string) {
 			defer wg.Done()
-			probes[i] = probeChannel(address, fingerprint)
+			probes[i] = probeChannel(address, pairings[address])
 		}(i, address)
 	}
 	wg.Wait()
 	return probes
 }
 
-func probeChannel(address, fingerprint string) channelProbe {
+func probeChannel(address string, p core.Pairing) channelProbe {
 	started := time.Now()
 	probe := channelProbe{Address: address}
 	info, err := fetchInfo(address)
@@ -56,7 +58,11 @@ func probeChannel(address, fingerprint string) channelProbe {
 		probe.Err = err
 		return probe
 	}
-	routes, err := fetchRoutes(address, fingerprint)
+	if info.Fingerprint != p.PeerFingerprint {
+		probe.Err = fmt.Errorf("o Bindnet em %s não é o do emparelhamento (fingerprint %s)", address, info.Fingerprint)
+		return probe
+	}
+	routes, err := fetchRoutes(address, p)
 	if err != nil {
 		probe.Err = err
 		return probe

@@ -44,6 +44,8 @@ export interface LocalBindnetNode {
   port: string;
 }
 
+import type { Pairing } from "./pairing";
+
 export type BindnetNodeKind = "local" | "direct" | "inferred";
 
 export interface BindnetNode {
@@ -59,12 +61,15 @@ export interface BindnetNode {
   kind: BindnetNodeKind;
   source: string;
   lastSeenAt?: string;
+  /** Emparelhamento com este servidor (nós diretos). */
+  pairing?: Pairing;
 }
 
 export interface MeshData {
   config: Record<string, string>;
   localNode: LocalBindnetNode;
   peers: DiscoveredPeer[];
+  pairings: Pairing[];
   routes: DiscoverRoute[];
   localServices: DiscoveredServer[];
   nodes: BindnetNode[];

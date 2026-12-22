@@ -3,6 +3,7 @@ package cert
 import (
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
@@ -136,4 +137,24 @@ func registerIntegrationTokenRoutes(mux *http.ServeMux, admin *auth.Administrato
 		aud.Record(r.Context(), "integration_token_revoked", user, map[string]any{"id": id})
 		w.WriteHeader(http.StatusNoContent)
 	}))
+}
+
+// permanentTokenExpiry marca um token sem expiracao pratica (so revogacao).
+var permanentTokenExpiry = time.Date(9999, 12, 31, 0, 0, 0, 0, time.UTC)
+
+// IssuePermanentIntegrationToken emite um token de integracao sem
+// expiracao (revogavel) para uma aplicacao integrada automaticamente.
+func IssuePermanentIntegrationToken(ctx context.Context, db *sql.DB, name string) (id, token string, err error) {
+	if token, err = newIntegrationToken(); err != nil {
+		return "", "", err
+	}
+	err = db.QueryRowContext(ctx, `INSERT INTO integration_tokens (name,prefix,token_hash,expires_at) VALUES ($1,$2,$3,$4) RETURNING id`,
+		name, token[:13], integrationTokenHash(token), permanentTokenExpiry).Scan(&id)
+	return id, token, err
+}
+
+// RevokeIntegrationToken revoga um token pelo id (sem efeito se ja revogado).
+func RevokeIntegrationToken(ctx context.Context, db *sql.DB, id string) error {
+	_, err := db.ExecContext(ctx, `UPDATE integration_tokens SET revoked_at=CURRENT_TIMESTAMP WHERE id::text=$1 AND revoked_at IS NULL`, id)
+	return err
 }

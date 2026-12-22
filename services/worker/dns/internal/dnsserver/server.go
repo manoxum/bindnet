@@ -14,6 +14,7 @@ import (
 
 	"bindnet/dns-provider/internal/blocklist"
 	"bindnet/dns-provider/internal/core"
+	"bindnet/dns-provider/internal/querylog"
 	"bindnet/dns-provider/internal/zones"
 )
 
@@ -49,12 +50,14 @@ func NewHandler(cfg *core.Config, v core.View, responseIP string, blocks *blockl
 				if debugQueries && v == core.ViewHotspot {
 					log.Printf("[dns-provider] BLOCK %s %s", remoteIP(w), name)
 				}
+				querylog.Mark(w, "blocked")
 				writeNXDomain(w, r)
 				return
 			}
 			if debugQueries && v == core.ViewHotspot {
 				log.Printf("[dns-provider] allow %s %s", remoteIP(w), name)
 			}
+			querylog.Mark(w, "public")
 			forwardVia(w, r, upstreamServers)
 			return
 		case zones.MeshUnknown:
@@ -64,6 +67,7 @@ func NewHandler(cfg *core.Config, v core.View, responseIP string, blocks *blockl
 			_ = w.WriteMsg(msg)
 			return
 		case zones.Remote:
+			querylog.Mark(w, "mesh")
 			forwardMesh(w, r, nextHops)
 			return
 		case zones.LocalWildcard:

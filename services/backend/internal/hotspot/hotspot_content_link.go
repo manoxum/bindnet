@@ -14,14 +14,19 @@ import (
 // content_plan_id) vence; na ausencia dele, o do perfil vinculado.
 // Devolve nil quando nem um nem outro tem plano (sem bloqueio).
 func effectiveContentPlanID(db *sql.DB, mac string) (*string, error) {
+	// Controlo parental por horario vence os vinculos fixos enquanto a
+	// janela esta ativa (ver hotspot_content_schedule.go).
+	profileID, err := deviceProfileID(db, mac)
+	if err != nil {
+		return nil, err
+	}
+	if planID, err := scheduledContentPlanID(db, mac, profileID); err != nil || planID != nil {
+		return planID, err
+	}
 	if planID, err := store.DeviceContentPlanID(db, mac); err != nil {
 		return nil, err
 	} else if planID != nil {
 		return planID, nil
-	}
-	profileID, err := deviceProfileID(db, mac)
-	if err != nil {
-		return nil, err
 	}
 	return store.ProfileContentPlanID(db, profileID)
 }

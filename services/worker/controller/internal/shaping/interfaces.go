@@ -97,3 +97,10 @@ func uplinkInterfaceName() string {
 	}
 	return defaultBindnetUplinkInterface
 }
+
+// ResolveAPInterface devolve a interface real do AP criada pelo create_ap
+// para a WIFI_INTERFACE configurada (usada pela captura de pacotes).
+func ResolveAPInterface(wifiIface string) (string, error) {
+	apIface, _, err := resolveShapingInterfaces(wifiIface)
+	return apIface, err
+}

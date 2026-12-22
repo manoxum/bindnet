@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"bindnet/dns-provider/internal/blocklist"
+	"bindnet/dns-provider/internal/querylog"
 	"bindnet/dns-provider/internal/cache"
 	"bindnet/dns-provider/internal/config"
 	"bindnet/dns-provider/internal/core"
@@ -49,7 +50,7 @@ func main() {
 		log.Fatalf("[dns-provider] erro ao ler dns_config do Postgres: %v", err)
 	}
 
-	tlds, err := config.ParseTLDs(store.Setting(dnsCfg, store.KeyLocalTLDs, "local,test,example"))
+	tlds, err := config.ParseTLDs(store.Setting(dnsCfg, store.KeyLocalTLDs, "local.com,local,test,example"))
 	if err != nil {
 		log.Fatalf("[dns-provider] %v", err)
 	}
@@ -70,7 +71,7 @@ func main() {
 	}
 	nginxNames := nginx.LoadNames(config.Getenv("NGINX_CONFIG_PATH", "/nginx-config"))
 	if len(nginxNames.Hosts) > 0 || len(nginxNames.Zones) > 0 {
-		log.Printf("[dns-provider] server_name do nginx-ui descobertos: hosts=%v zonas=%v", config.ZoneNames(nginxNames.Hosts), config.ZoneNames(nginxNames.Zones))
+		log.Printf("[dns-provider] server_name do nginx descobertos: hosts=%v zonas=%v", config.ZoneNames(nginxNames.Hosts), config.ZoneNames(nginxNames.Zones))
 	}
 
 	gatewayCtx, gatewayCancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -169,19 +170,21 @@ func main() {
 	// Blocked so age quando o IP de origem tem plano vinculado.
 	blocks := blocklist.NewStore()
 	go blocks.StartPoll(db, 10*time.Second)
+	queries := querylog.NewRecorder()
+	go queries.Start(db)
 
 	go discover.StartServer(cfg, discoverPort)
 	go discover.PollPeers(cfg)
 
 	for _, gateway := range dockerGateways {
 		gateway := gateway
-		go serveWhenIPAvailable(gateway, "gateway Docker", timeout, dnsserver.NewHandler(cfg, core.ViewContainer, gateway, blocks))
+		go serveWhenIPAvailable(gateway, "gateway Docker", timeout, queries.Wrap("container", dnsserver.NewHandler(cfg, core.ViewContainer, gateway, blocks)))
 	}
 	for _, hostIP := range hostSourceIPs {
 		hostIP := hostIP
-		go serveWhenIPAvailable(hostIP, "peer/LAN (HOST_SOURCE_CIDR)", timeout, dnsserver.NewHandler(cfg, core.ViewContainer, hostIP, blocks))
+		go serveWhenIPAvailable(hostIP, "peer/LAN (HOST_SOURCE_CIDR)", timeout, queries.Wrap("lan", dnsserver.NewHandler(cfg, core.ViewContainer, hostIP, blocks)))
 	}
-	go serveWhenIPAvailable(hotspotGateway, "hotspot", timeout, dnsserver.NewHandler(cfg, core.ViewHotspot, hotspotGateway, blocks))
+	go serveWhenIPAvailable(hotspotGateway, "hotspot", timeout, queries.Wrap("hotspot", dnsserver.NewHandler(cfg, core.ViewHotspot, hotspotGateway, blocks)))
 
-	log.Fatalf("[dns-provider] erro no servidor: %v", dnsserver.Serve("127.0.0.1:53", dnsserver.NewHandler(cfg, core.ViewHost, "", blocks)))
+	log.Fatalf("[dns-provider] erro no servidor: %v", dnsserver.Serve("127.0.0.1:53", queries.Wrap("host", dnsserver.NewHandler(cfg, core.ViewHost, "", blocks))))
 }

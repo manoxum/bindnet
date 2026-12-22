@@ -15,6 +15,8 @@ import {
   type MeshData,
 } from "@/lib/mesh";
 import { EmptyState } from "@/components/bindnets/EmptyState";
+import { PairingStatusBadge } from "@/components/bindnets/PairingStatusBadge";
+import { isOpenPairing } from "@/lib/pairing";
 
 interface BindnetCardGridProps {
   nodes: BindnetNode[];
@@ -56,18 +58,22 @@ export function BindnetCardGrid({ nodes, data, isLoading, onUnlink }: BindnetCar
               </div>
             </Link>
             <div className="mt-5 flex items-center justify-between">
-              <Badge variant="outline" className={cn("border", nodeTone(node.kind))}>
-                {nodeLabel(node.kind)}
-              </Badge>
+              {node.pairing ? (
+                <PairingStatusBadge pairing={node.pairing} />
+              ) : (
+                <Badge variant="outline" className={cn("border", nodeTone(node.kind))}>
+                  {nodeLabel(node.kind)}
+                </Badge>
+              )}
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">{services} serviços</span>
-                {node.kind === "direct" && (
+                {node.pairing && isOpenPairing(node.pairing) && (
                   <Button
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-destructive"
                     onClick={() => onUnlink(node)}
-                    aria-label={`Desvincular ${node.name}`}
+                    aria-label={`Terminar emparelhamento com ${node.name}`}
                   >
                     <Unplug className="h-3.5 w-3.5" />
                   </Button>

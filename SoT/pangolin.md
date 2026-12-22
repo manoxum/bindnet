@@ -197,3 +197,24 @@ container temporários. O conector do site existente foi recuperado e o mesmo
 encaminhamento foi confirmado, preservando SSO e o cadastro do operador.
 
 Fontes e contratos externos: [pesquisa da API](pangolin-api-research.md).
+
+## Links de pré-visualização (validade dos recursos)
+
+- Um recurso gerido pelo Bindnet pode ganhar uma validade (botão
+  **Validade** na lista de serviços de **Túneis**: 1 h, 1 dia, 3 dias ou 1
+  semana, até 30 dias pela API). Rota: `PUT
+  /api/tunnels/accounts/{accountId}/resources/{id}/expiry` com
+  `{"hours": N}`; `0` torna-o permanente. Fica em
+  `pangolin_account_resources.expires_at` (migração
+  `20261222199000_resource_expiry`), e a listagem devolve-a em
+  `expiresAt`.
+- O backend verifica a cada minuto (`pangolin/resource_expiry.go`). Cada
+  recurso expirado é removido do Pangolin (`DELETE /public-resource/{id}`,
+  em que 404 conta como já removido) e do cadastro local, com registo no
+  audit log (`pangolin_resource_expired`). Se outra operação Pangolin
+  estiver em curso, ou se o Pangolin falhar, tenta de novo no minuto
+  seguinte. A aplicação local nunca é tocada.
+- Fluxo típico: publicar a aplicação de desenvolvimento como habitual e
+  marcar a validade para partilhar o link com alguém fora da rede. O
+  acesso continua a seguir as políticas do Pangolin (SSO, regras); para um
+  link aberto, desligue o SSO nas configurações do recurso.

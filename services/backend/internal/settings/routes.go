@@ -17,19 +17,18 @@ type response struct {
 	// trocar CACommonName nao reemite nem renomeia essa CA.
 	CACurrentCommonName string `json:"caCurrentCommonName"`
 	CAGenerated         bool   `json:"caGenerated"`
-	NginxUIUsername     string `json:"nginxUiUsername"`
-	// NginxUIConfigured evita devolver a senha ao frontend - a tela so
-	// precisa saber se ja existe uma configurada.
-	NginxUIConfigured bool `json:"nginxUiConfigured"`
+	// Timezone e o fuso horario de operacao (pedido no setup inicial).
+	Timezone string `json:"timezone"`
+	// Areas sao as areas de trabalho ativas; vazio = todas.
+	Areas []string `json:"areas"`
 }
 
 // request usa ponteiro em cada campo para distinguir "nao enviado" de
-// "enviado vazio" - so assim da pra limpar a senha do nginx-ui de proposito
-// sem que um PATCH parcial apague o que nao foi tocado.
+// "enviado vazio" - assim um PATCH parcial nao apaga o que nao foi tocado.
 type request struct {
-	CACommonName    *string `json:"caCommonName"`
-	NginxUIUsername *string `json:"nginxUiUsername"`
-	NginxUIPassword *string `json:"nginxUiPassword"`
+	CACommonName *string   `json:"caCommonName"`
+	Timezone     *string   `json:"timezone"`
+	Areas        *[]string `json:"areas"`
 }
 
 func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, aud *audit.Client) {
@@ -54,8 +53,8 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, a
 			CACommonName:        caCommonName,
 			CACurrentCommonName: currentCN,
 			CAGenerated:         generated,
-			NginxUIUsername:     values[KeyNginxUIUsername],
-			NginxUIConfigured:   values[KeyNginxUIUsername] != "" && values[KeyNginxUIPassword] != "",
+			Timezone:            Timezone(r.Context(), db),
+			Areas:               Areas(r.Context(), db),
 		})
 	}))
 
@@ -70,11 +69,20 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, a
 		if req.CACommonName != nil {
 			values[KeyCACommonName] = *req.CACommonName
 		}
-		if req.NginxUIUsername != nil {
-			values[KeyNginxUIUsername] = *req.NginxUIUsername
+		if req.Timezone != nil {
+			if !ValidTimezone(*req.Timezone) {
+				http.Error(w, "fuso horario invalido", http.StatusBadRequest)
+				return
+			}
+			values[KeyTimezone] = *req.Timezone
 		}
-		if req.NginxUIPassword != nil {
-			values[KeyNginxUIPassword] = *req.NginxUIPassword
+		if req.Areas != nil {
+			areas, err := NormalizeAreas(*req.Areas)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			values[KeyAreas] = areas
 		}
 		if len(values) == 0 {
 			w.WriteHeader(http.StatusNoContent)
@@ -85,6 +93,9 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, a
 			return
 		}
 
+		if req.Timezone != nil {
+			ApplyTimezone(r.Context(), db)
+		}
 		username, _ := auth.SessionUser(r, admin)
 		aud.Record(r.Context(), "config_changed", username, map[string]any{"section": "settings"})
 		w.WriteHeader(http.StatusNoContent)

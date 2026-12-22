@@ -1,5 +1,5 @@
 // Package nginx descobre os server_name declarados na configuracao do
-// nginx-ui (montada somente leitura no dns-provider) - hosts concretos e
+// nginx de borda (montada somente leitura no dns-provider) - hosts concretos e
 // zonas curinga ("*.dominio") que o dns-provider passa a tratar como
 // nomes locais.
 package nginx
@@ -29,7 +29,7 @@ func LoadNames(root string) Names {
 		return names
 	}
 	if _, err := os.Stat(root); err != nil {
-		log.Printf("[dns-provider] aviso: configuracao do nginx-ui indisponivel em %s: %v", root, err)
+		log.Printf("[dns-provider] aviso: configuracao do nginx indisponivel em %s: %v", root, err)
 		return names
 	}
 
@@ -50,7 +50,7 @@ func LoadNames(root string) Names {
 		return nil
 	})
 	if err != nil {
-		log.Printf("[dns-provider] aviso: falha ao varrer configuracao do nginx-ui: %v", err)
+		log.Printf("[dns-provider] aviso: falha ao varrer configuracao do nginx: %v", err)
 	}
 	return names
 }

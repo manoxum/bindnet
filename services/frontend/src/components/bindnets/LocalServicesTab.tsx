@@ -40,7 +40,7 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
           <p className="text-sm font-medium">Exposição automática na malha</p>
           <p className="text-xs text-muted-foreground">
             {zones.length > 0
-              ? `Cada serviço sob um TLD local fica acessível como <subdomínio>.${zones[0]} (ex.: admin.drcae.${zones[0]}). Painel, nginx-ui e MinIO ficam de fora; desligue para remover as automáticas.`
+              ? `Cada serviço sob um TLD local fica acessível como <subdomínio>.${zones[0]} (ex.: admin.drcae.${zones[0]}). Painel, gestão do nginx e MinIO ficam de fora; desligue para remover as automáticas.`
               : "Defina a zona da malha (DOMAINS) em DNS para expor serviços."}
           </p>
         </div>
@@ -64,7 +64,7 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
       </div>
 
       {services.length === 0 ? (
-        <EmptyState label="Nenhum serviço local no nginx-ui." />
+        <EmptyState label="Nenhum serviço local no nginx." />
       ) : visible.length === 0 ? (
         <EmptyState label={`Nenhum serviço corresponde a "${query.trim()}".`} />
       ) : (
@@ -75,7 +75,7 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
               <div key={service.name} className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:items-center">
                 <div className="min-w-0 space-y-1">
                   <p className="truncate font-medium">{service.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">nginx-ui · {service.kind}</p>
+                  <p className="truncate text-xs text-muted-foreground">nginx · {service.kind}</p>
                   {exposed.map((item) => (
                     <div key={item.fqdn} className="flex min-w-0 items-center gap-2 text-xs">
                       <Badge variant="success">malha{item.source === "auto" ? " · auto" : ""}</Badge>

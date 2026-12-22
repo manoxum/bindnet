@@ -234,3 +234,19 @@
   em seguida pode desligar o push de um aviso urgente — mas o aviso
   continua entregue por `bindnet.local.com`.
 
+
+## Acesso de convidados (`HotspotGuestScreenDialog.tsx`, `hotspot-voucher-pdf.ts`)
+
+- **Ecrã de convidados**: o resumo do hotspot tem o botão «Ecrã de
+  convidados», que abre um QR grande de ligação ao Wi-Fi (formato
+  `WIFI:T:WPA;S:…;P:…;;`, ou `nopass` em rede aberta) com SSID, senha e
+  o endereço do portal para resgatar vouchers. Serve para deixar aberto
+  num tablet ou monitor da receção. Só existe no painel autenticado:
+  nunca é servido pelo portal público, porque mostra a senha da rede.
+- **Cartões de convidado**: na página de um lote de vouchers, «Cartões de
+  convidado» gera o mesmo PDF do lote, mas cada cartão leva também o QR
+  do Wi-Fi. O convidado entra na rede com um QR e resgata o voucher com
+  o outro.
+- Não existe uma segunda rede (SSID) de convidados: o AP continua a ser
+  um só. O isolamento dos convidados faz-se com perfis, vouchers e as
+  regras de isolamento já existentes.

@@ -15,7 +15,10 @@ Regras:
   ou hotspot (ver [edge-and-ca-page.md](edge-and-ca-page.md)).
 
 - `DNS_LOCAL_TLDS` define os TLDs tratados como locais (padrão
-  `local,test,example`). Cada entrada pode ser um TLD simples
+  `local.com,local,test,example`: o primeiro deploy já resolve a zona
+  local `local.com`, onde ficam `admin.bindnet.local.com` (painel),
+  `bindnet.local.com` (portal), `nginx.local.com` (gestão do nginx) e os
+  subdomínios das aplicações integradas). Cada entrada pode ser um TLD simples
   (`local`) ou um **sufixo com vários labels tratado como TLD local**
   (`local.com`, `a.b.local`): qualquer nome que termine nesse sufixo,
   em qualquer profundidade (`app.local.com`, `x.y.z.local.com`),
@@ -77,9 +80,12 @@ Regras:
 - **Como os nós se conhecem**: não existe mais entrada automática por
   multicast/broadcast. O operador precisa clicar em "Fazer busca" no
   painel para varrer a LAN naquele momento, selecionar o peer
-  encontrado e salvar. A busca manual grava apenas candidatos em
-  `discover_peers`; a malha efetiva continua sendo exclusivamente os
-  peers diretos salvos no Postgres (`discover_configured_peers`).
+  encontrado e pedir emparelhamento. A busca manual grava apenas candidatos
+  em `discover_peers`; a malha efetiva são exclusivamente os
+  emparelhamentos ativos (`mesh_pairings`, ver [pairing.md](pairing.md)):
+  o outro lado tem de aceitar, cada lado escolhe o que oferece e por quanto
+  tempo, e qualquer um revoga. `discover_configured_peers` deixou de dar
+  acesso à malha.
 - **Identidade de um servidor é o fingerprint, não o IP**: o mesmo nó
   pode responder à busca em vários endereços (LAN, hotspot próprio,
   outra placa). `discover_peers` guarda uma linha por endereço, mas
@@ -211,8 +217,10 @@ Regras:
     nunca recebe DNS (o encaminhamento UDP salta-a).
 - Para peers fora da LAN, o operador adiciona manualmente endereços
   `host:porta` do `DISCOVER_PORT` ou a URL do gateway Pangolin do outro nó.
-- A troca de rotas acontece só com os peers efetivamente presentes em
-  `discover_configured_peers`: o `dns-provider` sobe endpoints HTTP
+- A troca de rotas acontece só com pares de emparelhamento ativo (pedidos
+  assinados; sem trânsito: cada nó anuncia a um par só os seus nomes
+  oferecidos a esse par, ver [pairing.md](pairing.md)). O texto abaixo
+  descreve o vetor de distância original: o `dns-provider` sobe endpoints HTTP
   próprios (`GET /discover/info` e `GET /discover/routes`, porta
   `DISCOVER_PORT`, padrão `8531`) e uma goroutine que consulta cada peer
   a cada 15 segundos, implementando um vetor de distância simples
@@ -394,3 +402,25 @@ Regras:
   um autoteste no host (exige `python3`). Se o Docker não voltar do restart
   em 90s, o `daemon.json` anterior (backup) é restaurado.
 
+
+## Registo de consultas DNS (`services/worker/dns/internal/querylog`, `services/backend/internal/dnslog`)
+
+- Página **DNS e conteúdo → Consultas DNS**. **Desligado por omissão**
+  (`dns_query_log_config.enabled`, migração `20261222192000_dns_query_log`),
+  porque guarda dados de navegação dos clientes. O `dns-provider` relê a
+  configuração a cada 10 s; ligar ou desligar não reinicia nada.
+- Ligado, cada handler de view é embrulhado (`Recorder.Wrap`): regista
+  hora, IP do cliente, view (`host`, `container`, `lan`, `hotspot`), nome,
+  tipo, rcode, duração e a decisão marcada pelo handler (`blocked`,
+  `public`, `mesh`; o resto é `local`, ou `nxdomain` pelo rcode). As
+  entradas vão para um canal com buffer (4096) e são gravadas em lotes a
+  cada 2 s; com o buffer cheio a entrada é descartada e o descarte é
+  registado no log. O caminho da resposta DNS nunca espera pelo banco.
+- Retenção configurável de 1 a 168 horas (padrão 24 h), e no máximo
+  200 000 linhas. A limpeza corre a cada 5 minutos. O painel pode apagar
+  o registo inteiro.
+- O painel lê `GET /api/dns/query-log?after=<id>` a cada 2 s (só as
+  entradas novas, no máximo 500 no browser), com filtro por domínio,
+  decisão e cliente, e um resumo da última hora
+  (`GET /api/dns/query-log/stats`: total, bloqueadas, domínios, bloqueados
+  e clientes mais frequentes).

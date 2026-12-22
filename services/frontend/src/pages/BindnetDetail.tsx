@@ -1,9 +1,8 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Cable, Globe2, LayoutGrid, Route, Server, ServerCog, ShieldCheck, Unplug } from "lucide-react";
+import { ArrowLeft, Cable, Globe2, LayoutGrid, Route, Server, ServerCog, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -15,25 +14,23 @@ import {
   remoteRoutes,
   routesViaNode,
   serviceRowsForNode,
-  unlinkPeerAddress,
   useMeshData,
 } from "@/lib/mesh";
 import { EmptyState } from "@/components/bindnets/EmptyState";
 import { BindnetCaSection } from "@/components/bindnets/BindnetCaSection";
 import { BindnetOverviewTab } from "@/components/bindnets/BindnetOverviewTab";
+import { PairingDetailsCard } from "@/components/bindnets/PairingDetailsCard";
 import { BindnetServicesTab } from "@/components/bindnets/BindnetServicesTab";
 import { LocalServicesTab } from "@/components/bindnets/LocalServicesTab";
 import { BindnetNeighborsTab } from "@/components/bindnets/BindnetNeighborsTab";
 import { BindnetRoutesTab } from "@/components/bindnets/BindnetRoutesTab";
 import { usePageHeader } from "@/hooks/usePageHeader";
 import { useUrlTab } from "@/hooks/useUrlTab";
-import { useState } from "react";
 
 export function BindnetDetailPage() {
   const { nodeId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [unlinkOpen, setUnlinkOpen] = useState(false);
   const [tab, setTab] = useUrlTab("overview");
   const mesh = useMeshData();
   const id = nodeId ? decodeURIComponent(nodeId) : "";
@@ -49,22 +46,6 @@ export function BindnetDetailPage() {
       queryClient.invalidateQueries({ queryKey: ["bindnets", "mesh"] });
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : "Falha ao remover rota"),
-  });
-
-  const unlinkPeer = useMutation({
-    mutationFn: () => {
-      if (!node) throw new Error("Servidor Bindnet não encontrado.");
-      return unlinkPeerAddress(data?.config, allAddresses(node));
-    },
-    onSuccess: () => {
-      toast.success("Servidor desvinculado.");
-      setUnlinkOpen(false);
-      queryClient.invalidateQueries({ queryKey: ["dns", "config"] });
-      queryClient.invalidateQueries({ queryKey: ["dns", "routes"] });
-      queryClient.invalidateQueries({ queryKey: ["bindnets", "mesh"] });
-      navigate("/bindnets");
-    },
-    onError: (error) => toast.error(error instanceof Error ? error.message : "Falha ao desvincular servidor"),
   });
 
   if (!mesh.isLoading && !node) {
@@ -106,17 +87,6 @@ export function BindnetDetailPage() {
               <p className="truncate text-sm text-muted-foreground">{allAddresses(node).join(", ")}</p>
             </div>
           </div>
-          {node.kind === "direct" && (
-            <Button
-              variant="destructive"
-              className="w-full sm:w-auto"
-              onClick={() => setUnlinkOpen(true)}
-              disabled={unlinkPeer.isPending}
-            >
-              <Unplug className="h-4 w-4" />
-              Desvincular
-            </Button>
-          )}
         </div>
       </div>
 
@@ -144,7 +114,10 @@ export function BindnetDetailPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <BindnetOverviewTab node={node} metrics={metrics} routes={data?.routes} />
+          <div className="space-y-4">
+            {node.pairing && <PairingDetailsCard pairing={node.pairing} />}
+            <BindnetOverviewTab node={node} metrics={metrics} routes={data?.routes} />
+          </div>
         </TabsContent>
         <TabsContent value="services">
           {node.kind === "local" ? (
@@ -167,16 +140,6 @@ export function BindnetDetailPage() {
           <BindnetCaSection node={node} />
         </TabsContent>
       </Tabs>
-      <ConfirmDialog
-        open={unlinkOpen}
-        onOpenChange={setUnlinkOpen}
-        title="Desvincular servidor"
-        description={`Remover ${allAddresses(node).join(", ")} dos peers diretos e aplicar a configuração de DNS agora.`}
-        confirmLabel="Desvincular"
-        variant="destructive"
-        pending={unlinkPeer.isPending}
-        onConfirm={() => unlinkPeer.mutate()}
-      />
     </div>
   );
 }

@@ -17,8 +17,17 @@ type site struct {
 
 var sites = []site{
 	{"bindnet.local.com", "http://gateway:80", []string{"bindnet.local.com", "admin.bindnet.local.com"}, false},
-	{"nginx.local.com", "http://127.0.0.1:9000", []string{"nginx.local.com"}, true},
+	// Gestao do nginx: o gateway entrega este Host ao painel do Bindnet
+	// (pagina Nginx), que substituiu a UI do antigo nginx-ui.
+	{"nginx.local.com", "http://gateway:80", []string{"nginx.local.com"}, true},
 	{"minio.local.com", "http://minio:9001", []string{"minio.local.com"}, true},
+}
+
+// legacySites sao versoes antigas geradas por este pacote que precisam
+// ser trocadas: nginx.local.com apontava para a UI do nginx-ui
+// (127.0.0.1:9000 dentro do proprio container), que deixou de existir.
+var legacySites = []site{
+	{"nginx.local.com", "http://127.0.0.1:9000", []string{"nginx.local.com"}, true},
 }
 
 // configuration usa nomes de serviço na rede privada, independentes do estágio.
@@ -101,6 +110,28 @@ func conflicts(root string, s site) (bool, error) {
 					}
 				}
 			}
+		}
+	}
+	return false, nil
+}
+
+// upgradeLegacy reescreve um site que ainda tem exatamente o conteudo
+// gerado por uma versao antiga; um site editado a mao e preservado.
+func upgradeLegacy(root string, s site) (bool, error) {
+	path := filepath.Join(root, "sites-available", s.name)
+	current, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	for _, old := range legacySites {
+		if old.name == s.name && string(current) == configuration(old) {
+			if err := os.WriteFile(path, []byte(configuration(s)), 0644); err != nil {
+				return false, err
+			}
+			return true, nil
 		}
 	}
 	return false, nil

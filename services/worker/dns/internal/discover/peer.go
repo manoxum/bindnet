@@ -85,20 +85,19 @@ func ownRoutes(cfg *core.Config) map[string]core.Route {
 	return owned
 }
 
-// advertisedRoutesFor monta a resposta HTTP para um peer que esta
-// consultando este no: rotas proprias + tudo que este no aprendeu da
-// malha, exceto o que foi aprendido pelo proprio requisitante (split
-// horizon - nunca devolve pra um vizinho uma rota que so existe porque foi
-// ele quem a anunciou). Quem consulta pelo gateway Pangolin chega com o IP
-// do proxy, por isso o requisitante tambem se identifica pelo fingerprint.
-func advertisedRoutesFor(cfg *core.Config, requesterIP, requesterFingerprint string) []advertisedRoute {
-	var result []advertisedRoute
-	seen := map[string]bool{}
-	add := func(route core.Route) {
-		if seen[route.Domain] {
-			return
+// offeredRoutes monta a resposta para um Bindnet emparelhado: so as rotas
+// proprias que este no lhe oferece (nada se nao oferece). Rotas aprendidas
+// de outros nos nunca sao repassadas: cada emparelhamento e so entre os
+// dois nos, e o outro no nao pode chegar a um terceiro atraves deste.
+func offeredRoutes(cfg *core.Config, p core.Pairing) []advertisedRoute {
+	result := []advertisedRoute{}
+	if !p.OfferEnabled {
+		return result
+	}
+	for _, route := range ownRoutes(cfg) {
+		if !core.CoveredBy(route.Domain, p.OfferServices) {
+			continue
 		}
-		seen[route.Domain] = true
 		result = append(result, advertisedRoute{
 			Domain:           route.Domain,
 			Owner:            route.Owner,
@@ -107,18 +106,7 @@ func advertisedRoutesFor(cfg *core.Config, requesterIP, requesterFingerprint str
 			Distance:         route.Distance,
 		})
 	}
-	for _, route := range ownRoutes(cfg) {
-		add(route)
-	}
-	for _, route := range cfg.Routes.Snapshot() {
-		if requesterIP != "" && hostOf(route.Source) == requesterIP {
-			continue
-		}
-		if requesterFingerprint != "" && route.ViaFingerprint == requesterFingerprint {
-			continue
-		}
-		add(route)
-	}
+	sort.Slice(result, func(i, j int) bool { return result[i].Domain < result[j].Domain })
 	return result
 }
 
@@ -153,10 +141,17 @@ func StartServer(cfg *core.Config, port string) {
 			Gateway:     cfg.Gateway(),
 		})
 	})
+	// As rotas so saem para um Bindnet emparelhado (pedido assinado com a
+	// chave do emparelhamento); a identidade (/discover/info) e publica,
+	// para a busca na rede.
 	mux.HandleFunc("GET /discover/routes", func(w http.ResponseWriter, r *http.Request) {
-		requesterIP, _, _ := net.SplitHostPort(r.RemoteAddr)
+		p, ok := requestPairing(cfg, r)
+		if !ok {
+			http.Error(w, "pedido sem emparelhamento ativo", http.StatusUnauthorized)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(advertisedRoutesFor(cfg, requesterIP, r.URL.Query().Get("from")))
+		_ = json.NewEncoder(w).Encode(offeredRoutes(cfg, p))
 	})
 	addr := ":" + port
 	log.Printf("[dns-provider] endpoint de descoberta escutando em %s", addr)
@@ -175,9 +170,13 @@ func routeDomains(routes map[string]core.Route) []string {
 }
 
 // fetchRoutes consulta o endpoint de descoberta de um peer.
-func fetchRoutes(peer, fingerprint string) ([]advertisedRoute, error) {
+func fetchRoutes(peer string, p core.Pairing) ([]advertisedRoute, error) {
 	client := http.Client{Timeout: discoverTimeout(peer)}
-	resp, err := client.Get(discoverURL(peer, "/discover/routes", fingerprint))
+	req, err := signedRequest(peer, "/discover/routes", p)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}

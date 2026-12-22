@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmTunnelAction, type TunnelConfirmation } from "./ConfirmTunnelAction";
 import { TunnelTargetDialog } from "./TunnelTargetDialog";
+import { PreviewExpiryBadge, ResourcePreviewExpiry } from "./ResourcePreviewExpiry";
 import { useTunnelMutation } from "./useTunnels";
 import type { TunnelResource } from "./types";
 
@@ -50,6 +51,7 @@ export function TunnelResourceList({ resources }: { resources: TunnelResource[] 
                   {resource.enabled ? "Ativo" : "Desativado"}
                 </Badge>
                 <Badge variant="outline">{resource.mode.toUpperCase() || "PENDENTE"}</Badge>
+                <PreviewExpiryBadge resource={resource} />
               </div>
               {resource.fullDomain && /^[a-z0-9.-]+$/i.test(resource.fullDomain) ? (
                 <a
@@ -127,6 +129,7 @@ export function TunnelResourceList({ resources }: { resources: TunnelResource[] 
                   <Power className="h-4 w-4 sm:mr-2" />
                   <span className="hidden sm:inline">{resource.enabled ? "Desativar" : "Ativar"}</span>
                 </Button>
+                <ResourcePreviewExpiry resource={resource} disabled={busy} />
                 <Button
                   size="sm"
                   variant="outline"

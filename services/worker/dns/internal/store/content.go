@@ -132,7 +132,8 @@ func LoadContentSignature(ctx context.Context, db *sql.DB) (string, error) {
 			(SELECT coalesce(max(updated_at)::text,'') FROM hotspot_content_plans) || ':' ||
 			(SELECT count(*) FROM hotspot_content_rules)::text || ':' ||
 			(SELECT coalesce(sum(domain_count),0)::text FROM hotspot_content_categories) || ':' ||
-			(SELECT coalesce(max(updated_at)::text,'') FROM hotspot_content_categories)
+			(SELECT coalesce(max(updated_at)::text,'') FROM hotspot_content_categories) || ':' ||
+			coalesce((SELECT max(updated_at)::text FROM dns_global_filter), '')
 	`).Scan(&sig)
 	return sig, err
 }

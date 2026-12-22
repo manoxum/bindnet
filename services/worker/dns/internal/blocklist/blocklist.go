@@ -22,6 +22,8 @@ type snapshot struct {
 	categories map[string]map[string]struct{}
 	plans      map[string]*plan
 	planByIP   map[string]string
+	// global e o filtro DNS para todos os clientes (nil = desligado).
+	global *plan
 }
 
 // Store guarda a foto atual, trocada pela goroutine de poll (StartPoll).
@@ -45,25 +47,29 @@ func (s *Store) Blocked(clientIP, name string) bool {
 	if snap == nil {
 		return false
 	}
-	planID := snap.planByIP[clientIP]
-	if planID == "" {
-		return false
-	}
-	p := snap.plans[planID]
-	if p == nil {
-		return false
-	}
 	suffixes := domainSuffixes(name)
 	if len(suffixes) == 0 {
 		return false
 	}
-	if matchAny(p.allowDomains, suffixes) || matchCategories(snap, p.allowCategories, suffixes) {
+	if p := snap.plans[snap.planByIP[clientIP]]; p != nil {
+		if matchAny(p.allowDomains, suffixes) || matchCategories(snap, p.allowCategories, suffixes) {
+			// allow explicito do plano do dispositivo vence tambem o filtro global.
+			return false
+		}
+		if p.defaultBlock || matchAny(p.blockDomains, suffixes) || matchCategories(snap, p.blockCategories, suffixes) {
+			return true
+		}
+	}
+	return snap.global.blocks(snap, suffixes)
+}
+
+// blocks avalia o filtro global: a lista de permitidos vence a de
+// bloqueados; nunca bloqueia por omissao.
+func (p *plan) blocks(snap *snapshot, suffixes []string) bool {
+	if p == nil || matchAny(p.allowDomains, suffixes) {
 		return false
 	}
-	if matchAny(p.blockDomains, suffixes) || matchCategories(snap, p.blockCategories, suffixes) {
-		return true
-	}
-	return p.defaultBlock
+	return matchAny(p.blockDomains, suffixes) || matchCategories(snap, p.blockCategories, suffixes)
 }
 
 // domainSuffixes devolve o dominio e todos os seus sufixos, do mais

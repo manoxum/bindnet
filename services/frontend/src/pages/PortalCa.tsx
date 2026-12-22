@@ -48,6 +48,15 @@ export function PortalCaPage() {
             <Download className="h-4 w-4" />
             Descarregar certificado
           </a>
+          {/* iPhone/iPad: o perfil .mobileconfig abre direto o ecrã de
+              instalação no Safari, sem passar pela app Ficheiros. */}
+          <a
+            href="/api/mesh/ca.mobileconfig"
+            className={cn(buttonVariants({ variant: "outline" }), "h-11 w-full border-white/20 bg-transparent text-[#e8fff4]")}
+          >
+            <Download className="h-4 w-4" />
+            Perfil para iPhone / iPad
+          </a>
 
           <div className="space-y-3 rounded-2xl border border-[#9bc8aa] bg-[#dff1e6] p-4">
             <p className="text-sm font-bold text-[#13291e]">Como instalar</p>

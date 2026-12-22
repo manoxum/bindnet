@@ -7,7 +7,7 @@ interface SetupStepperProps {
 
 export function SetupStepper({ steps, currentStep }: SetupStepperProps) {
   return (
-    <ol className="flex items-center gap-2 text-sm">
+    <ol className="flex flex-wrap items-center gap-2 text-sm">
       {steps.map((label, index) => (
         <li key={label} className="flex items-center gap-2">
           <span

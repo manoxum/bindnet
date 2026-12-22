@@ -9,6 +9,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/bindnets/EmptyState";
 import { formatQuotaValue } from "@/components/hotspot/hotspot-limits-types";
 import { downloadVoucherBatchPdf } from "@/components/hotspot/hotspot-voucher-pdf";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { wifiFromConfig } from "@/lib/wifi-qr";
 import { HotspotVoucherQrDialog } from "@/components/hotspot/HotspotVoucherQrDialog";
 import { useHotspotVoucherBatch, useHotspotVouchers } from "@/components/hotspot/useHotspotVoucherQueries";
 import { useHotspotVoucherMutations } from "@/components/hotspot/useHotspotVoucherMutations";
@@ -36,6 +39,11 @@ export function HotspotVoucherBatchDetailPage() {
   const batch = useHotspotVoucherBatch(batchId ?? "");
   const vouchers = useHotspotVouchers(undefined, batchId);
   const { revoke } = useHotspotVoucherMutations();
+  const hotspotConfig = useQuery<Record<string, string>>({
+    queryKey: ["hotspot", "config"],
+    queryFn: () => api.get<Record<string, string>>("/hotspot/config"),
+  });
+  const wifi = wifiFromConfig(hotspotConfig.data);
   const [revoking, setRevoking] = useState<HotspotVoucher | null>(null);
   const [qrCode, setQrCode] = useState<string | null>(null);
 
@@ -78,15 +86,27 @@ export function HotspotVoucherBatchDetailPage() {
             {batch.data.quantity} voucher(s) de {amountLabel}
             {batch.data.note ? ` · ${batch.data.note}` : ""}
           </CardTitle>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!vouchers.data?.length}
-            onClick={() => vouchers.data && downloadVoucherBatchPdf(batch.data, vouchers.data)}
-          >
-            <Download className="h-4 w-4" />
-            Baixar PDF
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!vouchers.data?.length}
+              onClick={() => vouchers.data && downloadVoucherBatchPdf(batch.data, vouchers.data)}
+            >
+              <Download className="h-4 w-4" />
+              Baixar PDF
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!vouchers.data?.length || !wifi}
+              title={wifi ? undefined : "Configure o SSID/senha do hotspot primeiro"}
+              onClick={() => vouchers.data && downloadVoucherBatchPdf(batch.data, vouchers.data, wifi)}
+            >
+              <Download className="h-4 w-4" />
+              Cartões de convidado
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>

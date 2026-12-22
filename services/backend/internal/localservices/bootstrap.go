@@ -12,7 +12,7 @@ import (
 	"bindnet/backend/internal/workerapi"
 )
 
-// Start espera a inicialização do Nginx UI sem bloquear a API do painel.
+// Start espera a inicialização do nginx de borda sem bloquear a API do painel.
 // O emissor reaproveita a CA carregada pelo backend e material persistido.
 func Start(ctx context.Context, db *sql.DB, worker *workerapi.Client, ensure func(string, []string) error) {
 	for {
@@ -32,6 +32,13 @@ func Start(ctx context.Context, db *sql.DB, worker *workerapi.Client, ensure fun
 
 func provision(ctx context.Context, root string, db *sql.DB, worker *workerapi.Client, ensure func(string, []string) error) error {
 	for _, s := range sites {
+		upgraded, err := upgradeLegacy(root, s)
+		if err != nil {
+			return err
+		}
+		if upgraded {
+			log.Printf("[backend] site %s antigo (nginx-ui) atualizado", s.name)
+		}
 		occupied, err := conflicts(root, s)
 		if err != nil {
 			return err

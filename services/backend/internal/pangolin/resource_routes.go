@@ -21,10 +21,17 @@ func (s *service) listResources(w http.ResponseWriter, r *http.Request, c *clien
 	if err != nil {
 		return fmt.Errorf("não foi possível ler os domínios publicados")
 	}
+	expiries, err := s.resourceExpiries(r.Context(), c.config.ID)
+	if err != nil {
+		return fmt.Errorf("não foi possível ler as validades das pré-visualizações")
+	}
 	found := map[int]bool{}
 	for i := range remote {
 		_, remote[i].Managed = ids[remote[i].ResourceID]
 		remote[i].LocalDomain = localDomains[remote[i].ResourceID]
+		if at, ok := expiries[remote[i].ResourceID]; ok {
+			remote[i].ExpiresAt = &at
+		}
 		found[remote[i].ResourceID] = true
 	}
 	for id := range ids {

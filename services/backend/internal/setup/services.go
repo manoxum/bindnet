@@ -13,7 +13,7 @@ var monitoredServices = []struct {
 }{
 	{"hotspot", "hotspot"},
 	{"dns", "dns-provider"},
-	{"nginxUi", "nginx-ui"},
+	{"nginx", "nginx"},
 	{"postgres", "postgres"},
 	{"mongo", "mongo"},
 	{"minio", "minio"},

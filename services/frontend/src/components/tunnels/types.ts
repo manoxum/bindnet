@@ -32,6 +32,8 @@ export interface TunnelResource {
   sso: boolean;
   managed: boolean;
   targets: TunnelTarget[] | null;
+  /** Link de pré-visualização: removido do Pangolin ao expirar. */
+  expiresAt?: string;
 }
 export interface TunnelDomain {
   domainId: string;
