@@ -6,11 +6,6 @@
 _(reserved — no entries yet)_
 
 
-### Chat bb0335e2-477b-4d27-906e-539488df65d0 (2026-12-22)
-
-_(reserved — no entries yet)_
-
-
 ### Chat 607ed170-831b-452d-a1d2-449872f24deb (2026-12-22)
 
 - **Áreas de trabalho e menu reorganizado**: o setup começa por escolher as áreas (Rede local, DNS e conteúdo, Desenvolvimento, Malha Bindnet, Serviços) e o menu, agrupado por área, mostra só as escolhidas. Nas Configurações podem ativar-se as restantes (`panel_config.PANEL_AREAS`, vazio = todas). O passo do hotspot só aparece com a Rede local.
