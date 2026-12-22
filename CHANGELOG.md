@@ -1,11 +1,6 @@
 # Changelog
 
 ## Unreleased
-### Chat 94fcc256-82de-4861-a977-ca9405b179de (2026-12-22)
-
-_(reserved — no entries yet)_
-
-
 ### Chat 53213044-9b75-41e1-b787-edbf70a880ba (2026-12-22)
 
 - **Removido o Inventário** (Rede local → Inventário): página e rota `/inventory`, API `/api/inventory/*`, amostragem ARP, Wake-on-LAN (`/lan/neighbors` e `/lan/wake` do worker) e a tabela `lan_devices` (migração `20261222210000_drop_lan_inventory`; os nomes dados aos dispositivos perdem-se). A tabela deixa também de entrar nas cópias de segurança.
