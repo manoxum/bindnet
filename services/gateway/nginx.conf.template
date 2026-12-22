@@ -86,6 +86,12 @@ server {
     }
 
     location = / {
+        # /portal pede para ver o portal mesmo a partir do proprio host
+        # (cookie de sessao): sem isto, o computador do Bindnet so chega
+        # ao painel (PORTAL_HOST_REDIRECT_ENABLED).
+        if ($cookie_bindnet_portal_view = "1") {
+            rewrite ^ /_portal_view last;
+        }
         auth_request /_portal_access;
         error_page 403 =302 $external_scheme://admin.bindnet.local.com/;
         add_header Cache-Control "no-store" always;
@@ -101,7 +107,16 @@ server {
     # Compatibilidade com links antigos. A superficie publica vive na
     # raiz do dominio; /portal deixou de ser uma rota da aplicacao.
     location = /portal {
-        return 301 /;
+        add_header Set-Cookie "bindnet_portal_view=1; Path=/; SameSite=Lax" always;
+        add_header Cache-Control "no-store" always;
+        return 302 $external_scheme://$host/;
+    }
+
+    location = /_portal_view {
+        internal;
+        add_header Cache-Control "no-store" always;
+        proxy_pass http://bindnet_frontend/;
+        include /etc/nginx/bindnet-proxy.conf;
     }
 
     location = /portal/ca {

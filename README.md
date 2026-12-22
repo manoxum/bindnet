@@ -198,7 +198,9 @@ Ao abrir `bindnet.local.com` no próprio computador que hospeda o Bindnet,
 a raiz redireciona para `admin.bindnet.local.com`; nos outros dispositivos,
 continua sendo o portal cativo. Para manter o portal também no host, defina
 `PORTAL_HOST_REDIRECT_ENABLED=false` no ambiente de implantação. O padrão
-é `true`; a opção é lida pelo backend na inicialização.
+é `true`; a opção é lida pelo backend na inicialização. Para espreitar o portal
+no host sem mudar a opção, abra `bindnet.local.com/portal` (vale até fechar o
+navegador).
 
 ### Tudo junto
 

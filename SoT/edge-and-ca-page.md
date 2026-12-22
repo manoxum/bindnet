@@ -54,6 +54,10 @@ domínio** do Bindnet. Não é exposto ao host nem à rede do hotspot: a
   conserva o portal também no host; valor inválido impede o backend de
   iniciar. `/ca`, assets, `/api/` e o domínio administrativo mantêm seu
   roteamento; `/portal` continua indo à raiz por compatibilidade.
+  Para ver o portal no próprio host sem desligar a opção, abra
+  `bindnet.local.com/portal`: o gateway grava o cookie de sessão
+  `bindnet_portal_view=1` e, enquanto ele existir, a raiz serve o portal
+  sem a subconsulta.
 - **Separação no frontend**: o hostname escolhe a superfície antes do
   roteamento React. `PortalApp` e `AdminApp` são imports dinâmicos
   distintos; o domínio público não carrega as páginas administrativas.

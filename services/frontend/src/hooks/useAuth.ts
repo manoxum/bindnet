@@ -25,6 +25,14 @@ export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => api.post("/auth/logout"),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["auth", "me"] }),
+    // Não basta invalidar ["auth","me"]: com o 401 o TanStack mantém a última
+    // sessão em `data`, o Login redireciona para "/" e o RequireAuth de volta
+    // para "/login" — um ciclo que trava a página. Limpa todo o cache (dados
+    // da sessão anterior) e recarrega já no login.
+    onSuccess: async () => {
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      window.location.replace("/login");
+    },
   });
 }

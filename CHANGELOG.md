@@ -14,6 +14,10 @@
 
 ### Chat 607ed170-831b-452d-a1d2-449872f24deb (2026-12-22)
 
+- **Correções**:
+  - `bindnet.local.com/portal` mostra o portal cativo também no próprio host: grava um cookie de sessão, e a raiz deixa de redirecionar para o painel.
+  - «Sair» no admin deixa de travar a página. Antes, o login e o RequireAuth reenviavam um para o outro sem parar, com a sessão antiga ainda em cache.
+  - A imagem do frontend garante permissões de leitura em `/usr/share/nginx/html`. Antes, o logótipo, o manifest e o `sw.js` davam 403 quando os ficheiros eram criados com umask restritiva.
 - **API de integração v2: sites geridos pelo Bindnet** (`/api/integrations/v1/sites`, `dns-check`; `/status` passa a `version: 2` com `capabilities`). O KaxaFirme pede o site e o Bindnet faz o resto:
   - valida os campos;
   - gera o nginx (rotas com perfis, limites, websocket) sem aceitar configuração crua;
