@@ -71,7 +71,7 @@ function ConfigItem({ icon: Icon, label, value }: { icon: LucideIcon; label: str
         <Icon className="h-3.5 w-3.5" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] leading-tight text-muted-foreground">{label}</p>
+        <p className="text-[0.6875rem] leading-tight text-muted-foreground">{label}</p>
         <p className="truncate text-xs font-semibold leading-tight">{value || "—"}</p>
       </div>
     </div>

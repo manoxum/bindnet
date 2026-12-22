@@ -36,6 +36,9 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
+        shell: "hsl(var(--shell))",
+        success: "hsl(var(--success))",
+        warning: "hsl(var(--warning))",
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -51,7 +54,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        elevated: "0 8px 24px -8px hsl(var(--foreground) / 0.12)",
+        elevated: "0 12px 32px -12px hsl(var(--foreground) / 0.18)",
+        soft: "0 1px 2px hsl(var(--foreground) / 0.04)",
       },
     },
   },

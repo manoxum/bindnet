@@ -20,14 +20,14 @@ export function HotspotTabsList({ connectedCount, blockedCount }: HotspotTabsLis
       <TabsTrigger value="connected" className="gap-2">
         <Wifi className="h-4 w-4" />
         Conectados
-        <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">
+        <span className="rounded bg-muted px-1.5 py-0.5 text-xs leading-none text-muted-foreground">
           {connectedCount}
         </span>
       </TabsTrigger>
       <TabsTrigger value="blocked" className="gap-2">
         <Ban className="h-4 w-4" />
         Bloqueados
-        <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">
+        <span className="rounded bg-muted px-1.5 py-0.5 text-xs leading-none text-muted-foreground">
           {blockedCount}
         </span>
       </TabsTrigger>

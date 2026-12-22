@@ -64,14 +64,14 @@ export function HotspotInterfaceQuickSwitch({
           <Icon className="h-3.5 w-3.5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] leading-tight text-muted-foreground">{label}</p>
+          <p className="text-[0.6875rem] leading-tight text-muted-foreground">{label}</p>
           <p className="truncate text-xs font-semibold leading-tight">{selectedLabel || "—"}</p>
         </div>
         <MoreVertical className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
       </button>
       {open && (
         <div className="absolute left-0 top-full z-10 mt-1.5 w-60 origin-top-left overflow-hidden rounded-lg border border-border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95 duration-100">
-          <p className="border-b border-border/60 px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="border-b border-border/60 px-2.5 py-1.5 text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">
             {label}
           </p>
           <div className="max-h-64 overflow-auto p-1">

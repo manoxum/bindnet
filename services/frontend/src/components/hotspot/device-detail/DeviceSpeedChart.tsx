@@ -172,7 +172,7 @@ export function DeviceSpeedChart({
           <p className="text-sm text-muted-foreground">Ainda sem amostras suficientes nessa janela.</p>
         ) : (
           <div className="flex flex-1 flex-col">
-            <p className="mb-1 text-right text-[10px] text-muted-foreground">eixo em {label}/s</p>
+            <p className="mb-1 text-right text-[0.6875rem] text-muted-foreground">eixo em {label}/s</p>
             <div className="min-h-[220px] flex-1">
               <Chart options={options} series={series} type="area" height="100%" />
             </div>

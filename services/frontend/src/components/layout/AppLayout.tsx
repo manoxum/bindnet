@@ -33,8 +33,8 @@ export function AppLayout() {
   const title = pageHeader.title || match?.item.label || "";
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-muted/30">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background px-4 sm:px-6">
+    <div className="flex h-screen flex-col overflow-hidden bg-shell">
+      <header className="z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-background/85 px-4 backdrop-blur-md sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           {!isHome && (
             <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Abrir menu" onClick={() => setDrawerOpen(true)}>
@@ -42,26 +42,33 @@ export function AppLayout() {
             </Button>
           )}
           <Link to="/" aria-label="Início" className="flex shrink-0 items-center gap-2">
-            <BrandMark className="h-9 w-9" />
-            <span className="hidden font-semibold md:inline">Bindnet</span>
+            <BrandMark className="h-10 w-10 transition-transform duration-300 hover:rotate-6" />
+            <span className="hidden text-lg font-semibold tracking-tight md:inline">Bindnet</span>
           </Link>
           {!isHome && (
             <>
               <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
               {Icon && (
-                <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary sm:flex">
-                  <Icon className="h-4 w-4" />
+                <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary sm:flex">
+                  <Icon className="h-[1.125rem] w-[1.125rem]" />
                 </div>
               )}
               <div className="min-w-0">
-                {match && <p className="hidden truncate text-xs leading-tight text-muted-foreground sm:block">{match.group.label}</p>}
-                <h1 className="truncate text-sm font-semibold leading-tight">{title}</h1>
+                {match && <p className="hidden truncate text-xs font-medium uppercase leading-tight tracking-wide text-muted-foreground sm:block">{match.group.label}</p>}
+                <p className="truncate text-base font-semibold leading-tight">{title}</p>
               </div>
             </>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {session?.username && <span className="hidden text-sm lg:inline">{session.username}</span>}
+          {session?.username && (
+            <span className="hidden items-center gap-2 rounded-full border bg-background py-1 pl-1 pr-3 text-sm lg:inline-flex">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">
+                {session.username.slice(0, 1)}
+              </span>
+              {session.username}
+            </span>
+          )}
           <Button variant="ghost" size="sm" onClick={toggleTheme} aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}>
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
@@ -73,11 +80,16 @@ export function AppLayout() {
       </header>
       <div className="flex flex-1 overflow-hidden">
       {!isHome && <PageSidebar />}
-      <main className="scroll-area flex-1 overflow-y-auto p-4 sm:p-6">
-        {!isHome && pageHeader.description && (
-          <p className="mb-4 text-sm text-muted-foreground">{pageHeader.description}</p>
-        )}
-        <div className="page-enter">
+      <main className="scroll-area flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <div key={location.pathname} className="page-enter mx-auto w-full max-w-[1400px]">
+          {!isHome && title && (
+            <div className="mb-6">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{title}</h1>
+              {pageHeader.description && (
+                <p className="mt-1.5 max-w-3xl text-[0.95rem] leading-relaxed text-muted-foreground">{pageHeader.description}</p>
+              )}
+            </div>
+          )}
           <Outlet context={setHeader} />
         </div>
       </main>

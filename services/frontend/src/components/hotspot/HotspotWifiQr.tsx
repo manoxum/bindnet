@@ -56,7 +56,7 @@ export function HotspotWifiQr({ ssid, password, open }: HotspotWifiQrProps) {
             </div>
           </div>
           <p className="text-xs font-medium text-emerald-700">Escaneie para conectar</p>
-          <p className="text-[10px] text-emerald-700/60">toque para ver a senha</p>
+          <p className="text-[0.6875rem] text-emerald-700/60">toque para ver a senha</p>
         </div>
 
         <div
@@ -67,18 +67,18 @@ export function HotspotWifiQr({ ssid, password, open }: HotspotWifiQrProps) {
             <Wifi className="h-5 w-5 text-white" />
           </div>
           <div className="flex w-full flex-col items-center gap-1">
-            <span className="text-[10px] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">Rede</span>
+            <span className="text-[0.6875rem] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">Rede</span>
             <p className="max-w-full truncate text-sm font-semibold text-emerald-900 dark:text-emerald-100">{ssid}</p>
           </div>
           <div className="flex w-full flex-col items-center gap-1">
-            <span className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">
+            <span className="flex items-center gap-1 text-[0.6875rem] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">
               <KeyRound className="h-3 w-3" /> Senha
             </span>
             <p className="max-w-full truncate font-mono text-sm font-semibold text-emerald-900 dark:text-emerald-100">
               {open ? "Rede aberta (sem senha)" : password}
             </p>
           </div>
-          <p className="flex items-center gap-1 text-[10px] text-emerald-700/60 dark:text-emerald-300/60">
+          <p className="flex items-center gap-1 text-[0.6875rem] text-emerald-700/60 dark:text-emerald-300/60">
             <Eye className="h-3 w-3" /> toque para ver o QR
           </p>
         </div>

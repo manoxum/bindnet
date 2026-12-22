@@ -11,7 +11,7 @@ interface PageNavDrawerProps {
 export function PageNavDrawer({ open, onOpenChange }: PageNavDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="flex w-64 flex-col overflow-y-auto p-3">
+      <SheetContent side="left" className="flex w-72 flex-col overflow-y-auto p-3">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2 text-base">
             <BrandMark className="h-7 w-7" />

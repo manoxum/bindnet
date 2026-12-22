@@ -73,7 +73,7 @@ export function HotspotGlobalSpeedPanel() {
       </div>
       <div className="hidden self-stretch border-l border-border/60 sm:block" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <p className="text-[11px] font-medium text-muted-foreground">Tendência geral · últimos 5 min</p>
+        <p className="text-xs font-medium text-muted-foreground">Tendência geral · últimos 5 min</p>
         {hasTrend ? (
           <Chart options={options} series={series} type="area" height={140} />
         ) : (

@@ -106,7 +106,7 @@ export function HotspotIsolationRulesTable({
                     {rule.action === "allow" ? "Permitir" : "Bloquear"}
                   </Badge>
                   {l4Summary(rule) && (
-                    <span className="text-[11px] font-medium text-muted-foreground">{l4Summary(rule)}</span>
+                    <span className="text-xs font-medium text-muted-foreground">{l4Summary(rule)}</span>
                   )}
                 </div>
               </TableCell>

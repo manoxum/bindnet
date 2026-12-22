@@ -25,34 +25,49 @@ export function HomePage() {
   const [query, setQuery] = useState("");
 
   const term = normalize(query.trim());
-  const items = groups.flatMap((group) =>
-    group.items
-      .filter((item) => !term || normalize(`${item.label} ${item.description} ${group.label}`).includes(term))
-      .map((item) => ({ item, group: group.label })),
-  );
+  const sections = groups
+    .map((group) => ({
+      group,
+      items: group.items.filter(
+        (item) => !term || normalize(`${item.label} ${item.description} ${group.label}`).includes(term),
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
 
   return (
-    <div className="space-y-8 px-1 py-2 sm:px-6 sm:py-4 lg:px-12 lg:py-6">
+    <div className="mx-auto max-w-6xl space-y-8 py-2 sm:py-4">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">O que quer fazer hoje?</h1>
+        <p className="text-base text-muted-foreground">Escolha uma funcionalidade ou procure pelo nome.</p>
+      </div>
+
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
         <Input
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Procurar uma funcionalidade (ex.: vouchers, certificados, cópias)…"
+          placeholder="Procurar (ex.: vouchers, certificados, cópias)…"
           aria-label="Procurar funcionalidade"
-          className="h-12 pl-10 text-base"
+          className="h-14 rounded-xl pl-12 text-base shadow-soft"
         />
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] sm:gap-4">
-        {items.map(({ item, group }) => (
-          <FeatureCard key={item.to} item={item} group={group} tone={toneByPath.get(item.to)!} />
+      <div className="space-y-8">
+        {sections.map(({ group, items }) => (
+          <section key={group.label} className="space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{group.label}</h2>
+            <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((item) => (
+                <FeatureCard key={item.to} item={item} tone={toneByPath.get(item.to)!} />
+              ))}
+            </div>
+          </section>
         ))}
       </div>
 
-      {items.length === 0 && (
-        <p className="py-10 text-center text-sm text-muted-foreground">Nenhuma funcionalidade corresponde a «{query}».</p>
+      {sections.length === 0 && (
+        <p className="py-10 text-center text-base text-muted-foreground">Nenhuma funcionalidade corresponde a «{query}».</p>
       )}
 
       {active.length < allAreaIds.length && (

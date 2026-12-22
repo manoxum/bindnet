@@ -20,17 +20,17 @@ export function PageSidebar() {
   return (
     <aside
       className={cn(
-        "hidden shrink-0 flex-col border-r bg-background transition-[width] duration-200 sm:flex",
-        collapsed ? "w-14" : "w-56",
+        "hidden shrink-0 flex-col border-r bg-background transition-[width] duration-300 ease-out sm:flex",
+        collapsed ? "w-16" : "w-64",
       )}
     >
-      <div className="scroll-area flex-1 overflow-y-auto p-2">
+      <div className="scroll-area flex-1 overflow-y-auto p-3">
         <PageNav collapsed={collapsed} />
       </div>
       <button
         type="button"
         onClick={toggle}
-        className="flex h-10 items-center justify-center gap-2 border-t text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="flex h-11 items-center justify-center gap-2 border-t text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         aria-label={collapsed ? "Expandir menu" : "Encolher menu"}
       >
         {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}

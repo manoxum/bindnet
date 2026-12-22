@@ -20,7 +20,7 @@ import { PortalCaInstructions } from "@/components/portal/PortalCaInstructions";
 export function PortalCaPage() {
   return (
     <div className="portal-surface portal-grid flex min-h-screen items-start justify-center bg-[#06120f] p-4 py-8 text-[#e9fff6] sm:py-14">
-      <Card className="w-full max-w-lg rounded-[1.75rem] border-white/10 bg-[#0b211b]/95 shadow-[0_24px_80px_rgba(0,0,0,0.35)]">
+      <Card className="w-full max-w-lg rounded-3xl border-white/10 bg-[#0b211b]/95 shadow-[0_24px_80px_rgba(0,0,0,0.35)]">
         <CardHeader>
           <div className="flex items-center gap-2">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#a8ee63]/10">
