@@ -5,14 +5,13 @@ import (
 	"database/sql"
 	"fmt"
 	"io"
-	"log"
 	"mime"
 	"net/http"
 	"path/filepath"
 	"strings"
 	"time"
 
-	"bindnet/backend/internal/objstore"
+	"bindnet/backend/internal/blobstore"
 )
 
 const (
@@ -23,27 +22,17 @@ const (
 	maxBoxFiles = 200
 )
 
-// Service junta metadados (Postgres) e conteudo (MinIO).
+// Service junta metadados (Postgres) e conteudo (disco).
 type Service struct {
-	db *sql.DB
-	s3 *objstore.Client
+	db    *sql.DB
+	blobs *blobstore.Store
 }
 
-func NewService(db *sql.DB, s3 *objstore.Client) *Service {
-	return &Service{db: db, s3: s3}
+func NewService(db *sql.DB, blobs *blobstore.Store) *Service {
+	return &Service{db: db, blobs: blobs}
 }
 
-// EnsureBucket cria o bucket no arranque (ja existir nao e erro).
-func (s *Service) EnsureBucket(ctx context.Context) {
-	resp, err := s.s3.Do(ctx, http.MethodPut, bucket, "", nil, 0, "")
-	if err != nil {
-		log.Printf("[backend] ficheiros: bucket %s indisponivel: %v", bucket, err)
-		return
-	}
-	resp.Body.Close()
-}
-
-// Store envia o corpo para o MinIO em fluxo e grava os metadados.
+// Store grava o corpo em disco, em fluxo, e os metadados no Postgres.
 func (s *Service) Store(ctx context.Context, name string, size int64, body io.Reader, boxID string) (File, error) {
 	name = cleanName(name)
 	if name == "" || size <= 0 || size > maxFileSize {
@@ -54,40 +43,35 @@ func (s *Service) Store(ctx context.Context, name string, size int64, body io.Re
 		contentType = "application/octet-stream"
 	}
 	// So data + token na chave: o nome do utilizador fica no Postgres e no
-	// Content-Disposition, longe da assinatura SigV4 (caracteres como & ou
-	// = no caminho complicam o URI canonico).
+	// Content-Disposition, nunca no caminho em disco.
 	key := time.Now().UTC().Format("2006/01/02/") + newToken()
-	resp, err := s.s3.Do(ctx, http.MethodPut, bucket, key, io.LimitReader(body, size), size, contentType)
-	if err != nil {
+	if err := s.blobs.Put(bucket, key, io.LimitReader(body, size)); err != nil {
 		return File{}, err
 	}
-	resp.Body.Close()
 	return insertFile(ctx, s.db, File{Name: name, SizeBytes: size, ContentType: contentType, objectKey: key, BoxID: boxID})
 }
 
-// Serve transmite o ficheiro do MinIO para o browser.
+// Serve transmite o ficheiro do disco para o browser.
 func (s *Service) Serve(ctx context.Context, w http.ResponseWriter, f File) error {
-	resp, err := s.s3.Do(ctx, http.MethodGet, bucket, f.objectKey, nil, 0, "")
+	file, err := s.blobs.Open(bucket, f.objectKey)
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer file.Close()
 	_, _ = s.db.ExecContext(ctx, `UPDATE shared_files SET downloads = downloads + 1 WHERE id = $1`, f.ID)
 	w.Header().Set("Content-Type", f.ContentType)
 	w.Header().Set("Content-Length", fmt.Sprint(f.SizeBytes))
 	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": f.Name}))
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	_, err = io.Copy(w, resp.Body)
+	_, err = io.Copy(w, file)
 	return err
 }
 
 func (s *Service) Delete(ctx context.Context, f File) error {
-	resp, err := s.s3.Do(ctx, http.MethodDelete, bucket, f.objectKey, nil, 0, "")
-	if err != nil {
+	if err := s.blobs.Delete(bucket, f.objectKey); err != nil {
 		return err
 	}
-	resp.Body.Close()
-	_, err = s.db.ExecContext(ctx, `DELETE FROM shared_files WHERE id = $1`, f.ID)
+	_, err := s.db.ExecContext(ctx, `DELETE FROM shared_files WHERE id = $1`, f.ID)
 	return err
 }
 

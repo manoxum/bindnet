@@ -27,9 +27,8 @@ class RuntimeTest(unittest.TestCase):
     def config(self):
         return {"services": {
             "backend": {"environment": {key: "configured" for key in (
-                "ADMIN_USERNAME", "ADMIN_PASSWORD", "POSTGRES_PASSWORD", "MONGO_PASSWORD",
+                "ADMIN_USERNAME", "ADMIN_PASSWORD", "POSTGRES_PASSWORD",
             )}},
-            "minio": {"environment": {"MINIO_ROOT_USER": "configured", "MINIO_ROOT_PASSWORD": "configured"}},
             "redis": {"environment": {"REDIS_PASSWORD": "configured"}},
             "frontend": {"environment": {"FRONTEND_PORT": "9191"}},
         }}

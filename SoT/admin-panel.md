@@ -8,7 +8,7 @@ Regras:
   `network_mode: host`). Sua API interna (servida só via socket Unix
   em `worker_ipc`, sem porta TCP) opera com uma lista fechada de
   serviços permitidos (`hotspot`, `dns-provider`, `nginx`,
-  `postgres`, `mongo`, `minio`) e ações específicas via
+  `postgres`) e ações específicas via
   `docker compose --project-name bindnet` — nunca executa comando
   arbitrário vindo do backend. O `worker` não depende de `hotspot` nem
   `dns-provider` no Compose, para que o painel suba sem acionar a rede
@@ -74,7 +74,7 @@ Regras:
   dependências externas no `go.mod` (inclusive autenticação usa
   HMAC-SHA256 da biblioteca padrão em vez de bcrypt/JWT de terceiros).
   `services/backend` é a exceção deliberada: tem `github.com/jackc/pgx/v5`
-  (Postgres) e `go.mongodb.org/mongo-driver/v2` (Mongo) como
+  (Postgres) e `github.com/ostafen/clover` (CloverDB embutida) como
   dependências, porque não há alternativa razoável de biblioteca
   padrão para os protocolos de rede desses bancos — diferente do caso
   HMAC-SHA256, que a stdlib já resolve bem.

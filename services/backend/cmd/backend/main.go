@@ -69,13 +69,13 @@ func main() {
 
 	auditClient, err := audit.Open()
 	if err != nil {
-		log.Fatalf("[backend] erro ao conectar no Mongo: %v", err)
+		log.Fatalf("[backend] erro ao abrir a CloverDB: %v", err)
 	}
 	defer auditClient.Disconnect(context.Background())
 
-	creditTrace, err := store.OpenCreditTrace(context.Background(), auditClient.MongoClient())
+	creditTrace, err := store.OpenCreditTrace(context.Background(), auditClient.DB())
 	if err != nil {
-		log.Fatalf("[backend] erro ao preparar trace de consumo de credito no Mongo: %v", err)
+		log.Fatalf("[backend] erro ao preparar trace de consumo de credito na CloverDB: %v", err)
 	}
 
 	worker := workerapi.New(config.Getenv("WORKER_SOCKET", "/run/bindnet-admin/worker.sock"))

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"bindnet/backend/internal/objstore"
+	"bindnet/backend/internal/blobstore"
 )
 
 const localBucket = "bindnet-backups"
@@ -22,40 +22,31 @@ type destination interface {
 	remove(ctx context.Context, ref string) error
 }
 
-// minioDestination guarda no MinIO do stack (protege de erros no painel e
+// localDestination guarda num volume do stack (protege de erros no painel e
 // de um banco corrompido, nao da perda do disco: use tambem um remoto).
-type minioDestination struct{ s3 *objstore.Client }
+type localDestination struct{ blobs *blobstore.Store }
 
-func (minioDestination) name() string { return "local" }
+func (localDestination) name() string { return "local" }
 
-func (d minioDestination) upload(ctx context.Context, fileName string, data []byte) (string, error) {
-	if resp, err := d.s3.Do(ctx, http.MethodPut, localBucket, "", nil, 0, ""); err == nil {
-		resp.Body.Close()
-	}
-	resp, err := d.s3.Do(ctx, http.MethodPut, localBucket, fileName, bytes.NewReader(data), int64(len(data)), "application/octet-stream")
-	if err != nil {
+func (d localDestination) upload(ctx context.Context, fileName string, data []byte) (string, error) {
+	if err := d.blobs.Put(localBucket, fileName, bytes.NewReader(data)); err != nil {
 		return "", err
 	}
-	resp.Body.Close()
 	return fileName, nil
 }
 
-func (d minioDestination) remove(ctx context.Context, ref string) error {
-	resp, err := d.s3.Do(ctx, http.MethodDelete, localBucket, ref, nil, 0, "")
-	if err == nil {
-		resp.Body.Close()
-	}
-	return err
+func (d localDestination) remove(ctx context.Context, ref string) error {
+	return d.blobs.Delete(localBucket, ref)
 }
 
-// read devolve uma copia guardada no MinIO (restauro a partir da lista).
-func (d minioDestination) read(ctx context.Context, ref string) ([]byte, error) {
-	resp, err := d.s3.Do(ctx, http.MethodGet, localBucket, ref, nil, 0, "")
+// read devolve uma copia guardada em disco (restauro a partir da lista).
+func (d localDestination) read(ctx context.Context, ref string) ([]byte, error) {
+	file, err := d.blobs.Open(localBucket, ref)
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
-	return io.ReadAll(io.LimitReader(resp.Body, maxBackupBytes))
+	defer file.Close()
+	return io.ReadAll(io.LimitReader(file, maxBackupBytes))
 }
 
 // webdavDestination envia por PUT para uma pasta WebDAV (Nextcloud,

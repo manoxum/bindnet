@@ -6,7 +6,8 @@ import { api, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { appStatusLabel, type CompatibleApp } from "@/lib/apps";
+import { appStatusLabel, parseConflict, type AppConflict, type CompatibleApp } from "@/lib/apps";
+import { ReplaceSiteDialog } from "./ReplaceSiteDialog";
 
 function errorMessage(error: unknown, fallback: string) {
   return error instanceof ApiError && error.message ? error.message : fallback;
@@ -19,6 +20,7 @@ function errorMessage(error: unknown, fallback: string) {
 export function ApplicationsTab() {
   const qc = useQueryClient();
   const [removing, setRemoving] = useState<CompatibleApp | null>(null);
+  const [conflict, setConflict] = useState<{ app: CompatibleApp; conflict: AppConflict } | null>(null);
   const apps = useQuery({
     queryKey: ["integration-apps"],
     queryFn: () => api.get<CompatibleApp[]>("/integrations/apps"),
@@ -28,13 +30,19 @@ export function ApplicationsTab() {
     void qc.invalidateQueries({ queryKey: ["integration-tokens"] });
   };
   const integrate = useMutation({
-    mutationFn: (app: CompatibleApp) => api.post<CompatibleApp>(`/integrations/apps/${app.id}/integrate`),
+    mutationFn: ({ app, replace }: { app: CompatibleApp; replace?: boolean }) =>
+      api.post<CompatibleApp>(`/integrations/apps/${app.id}/integrate`, replace ? { replace: true } : undefined),
     onSuccess: (app) => {
+      setConflict(null);
       if (app.status === "integrated") toast.success(`${app.name} integrada em ${app.url}.`);
       else toast.warning(`${app.name}: domínio criado, mas o token não foi entregue. ${app.lastError ?? ""}`);
       refresh();
     },
-    onError: (e) => toast.error(errorMessage(e, "Não foi possível integrar a aplicação.")),
+    onError: (e, { app }) => {
+      const found = parseConflict(e);
+      if (found) setConflict({ app, conflict: found });
+      else toast.error(errorMessage(e, "Não foi possível integrar a aplicação."));
+    },
   });
   const remove = useMutation({
     mutationFn: (app: CompatibleApp) => api.del(`/integrations/apps/${app.id}`),
@@ -90,6 +98,11 @@ export function ApplicationsTab() {
                 {app.url} <ExternalLink className="h-3 w-3" />
               </a>
             )}
+            {!!app.replacedSites?.length && (
+              <p className="text-xs text-muted-foreground">
+                Substituiu o site manual {app.replacedSites.join(", ")} (desativado; volta ao remover a integração).
+              </p>
+            )}
             {app.lastError && <p className="text-xs text-destructive">{app.lastError}</p>}
             {app.status === "not_installed" && (
               <p className="text-xs text-muted-foreground">
@@ -100,11 +113,11 @@ export function ApplicationsTab() {
           <div className="flex gap-2">
             {app.status !== "not_installed" && (
               <Button
-                onClick={() => integrate.mutate(app)}
+                onClick={() => integrate.mutate({ app })}
                 disabled={integrate.isPending || !app.running}
                 variant={app.status === "integrated" ? "outline" : "default"}
               >
-                {integrate.isPending && integrate.variables?.id === app.id
+                {integrate.isPending && integrate.variables?.app.id === app.id
                   ? "A integrar..."
                   : app.status === "available"
                     ? "Integrar"
@@ -119,11 +132,20 @@ export function ApplicationsTab() {
           </div>
         </div>
       ))}
+      <ReplaceSiteDialog
+        appName={conflict?.app.name}
+        conflict={conflict?.conflict ?? null}
+        pending={integrate.isPending}
+        onCancel={() => setConflict(null)}
+        onConfirm={() => conflict && integrate.mutate({ app: conflict.app, replace: true })}
+      />
       <ConfirmDialog
         open={!!removing}
         onOpenChange={(open) => !open && setRemoving(null)}
         title={`Remover a integração de ${removing?.name ?? ""}?`}
-        description="O site e o domínio local deixam de existir e o token entregue à aplicação é revogado."
+        description={`O site e o domínio local deixam de existir e o token entregue à aplicação é revogado.${
+          removing?.replacedSites?.length ? ` O site ${removing.replacedSites.join(", ")} volta a ser ativado.` : ""
+        }`}
         confirmLabel="Remover"
         variant="destructive"
         pending={remove.isPending}

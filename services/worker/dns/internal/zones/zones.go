@@ -43,7 +43,7 @@ const (
 func For(fqdn string, cfg *core.Config) (zone string, kind Kind, nextHops []string) {
 	// Os quatro serviços desta instalação sempre pertencem ao nó local.
 	switch strings.TrimSuffix(strings.ToLower(fqdn), ".") {
-	case "bindnet.local.com", "admin.bindnet.local.com", "nginx.local.com", "minio.local.com":
+	case "bindnet.local.com", "admin.bindnet.local.com", "nginx.local.com":
 		return fqdn, Local, nil
 	}
 	labels := dns.SplitDomainName(fqdn)

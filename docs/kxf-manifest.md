@@ -409,12 +409,6 @@ secrets.ADMIN_PASSWORD.length
 secrets.POSTGRES_PASSWORD
 secrets.POSTGRES_PASSWORD.type
 secrets.POSTGRES_PASSWORD.length
-secrets.MONGO_PASSWORD
-secrets.MONGO_PASSWORD.type
-secrets.MONGO_PASSWORD.length
-secrets.MINIO_ROOT_PASSWORD
-secrets.MINIO_ROOT_PASSWORD.type
-secrets.MINIO_ROOT_PASSWORD.length
 secrets.REDIS_PASSWORD
 secrets.REDIS_PASSWORD.type
 secrets.REDIS_PASSWORD.length
@@ -435,8 +429,6 @@ secrets.REDIS_PASSWORD.length
 | `frontend` | container | false | container-service |
 | `nginx-ui` | container | false | container-service |
 | `postgres` | container | false | container-service |
-| `mongo` | container | false | container-service |
-| `minio` | container | false | container-service |
 | `redis` | container | false | container-service |
 | `gateway` | container | false | container-service |
 

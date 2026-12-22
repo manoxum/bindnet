@@ -1,6 +1,6 @@
 // Package notify envia notificacoes do Bindnet (monitor, dispositivo novo,
 // consumo) para ntfy e/ou Telegram. E a camada mais baixa: so depende do
-// banco, para monitor, inventario e hotspot o poderem usar sem ciclos.
+// banco, para monitor e hotspot o poderem usar sem ciclos.
 package notify
 
 import (

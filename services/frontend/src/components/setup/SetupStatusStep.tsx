@@ -18,8 +18,7 @@ interface SetupStatusStepProps {
 
 const serviceLabels: Record<string, string> = {
   postgres: "Postgres",
-  mongo: "Mongo",
-  minio: "MinIO",
+  clover: "CloverDB",
 };
 
 export function SetupStatusStep({ hotspotData, areas, dnsTlds, system, onDone, onBack }: SetupStatusStepProps) {

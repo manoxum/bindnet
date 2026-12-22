@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Wifi, Globe, Server, Database, HardDrive } from "lucide-react";
+import { Wifi, Globe, Server, Database } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
@@ -18,8 +18,6 @@ const serviceInfo: Record<string, { title: string; icon: typeof Wifi; link?: str
   dns: { title: "DNS split-horizon", icon: Globe },
   nginx: { title: "Nginx de borda", icon: Server, link: "/nginx", linkLabel: "Gerir sites" },
   postgres: { title: "Postgres", icon: Database },
-  mongo: { title: "Mongo", icon: Database },
-  minio: { title: "MinIO", icon: HardDrive },
 };
 
 export function DashboardPage() {

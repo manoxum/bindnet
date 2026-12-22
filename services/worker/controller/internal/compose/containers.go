@@ -18,8 +18,6 @@ var allowedContainers = map[string]bool{
 	"dns-provider": true,
 	"nginx":        true,
 	"postgres":     true,
-	"mongo":        true,
-	"minio":        true,
 }
 
 func RegisterContainerRoutes(mux *http.ServeMux) {

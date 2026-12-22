@@ -23,7 +23,7 @@ export function DnsPage() {
         <TabsTrigger value="records" className="gap-2">
           <Globe className="h-4 w-4" />
           Resolvidos
-          <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">
+          <span className="rounded bg-muted px-1.5 py-0.5 text-xs leading-none text-muted-foreground">
             {records.data?.length ?? 0}
           </span>
         </TabsTrigger>

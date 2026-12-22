@@ -160,7 +160,7 @@ Não existem variáveis novas no `.env`.
 
 API keys e credenciais Newt ficam no PostgreSQL; as do Newt também ficam no
 ambiente do container, legível por administradores Docker. Backups contêm
-esses segredos. Não são enviados ao navegador, argumentos ou auditoria Mongo.
+esses segredos. Não são enviados ao navegador, argumentos ou auditoria (CloverDB).
 Somente certificados públicos são aceitos no cadastro mTLS. Todas as rotas
 `/api/tunnels/*` exigem sessão administrativa e as operações são limitadas
 à conta/recurso correspondente. A auditoria registra ações sem os valores.

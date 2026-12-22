@@ -10,6 +10,14 @@ import (
 )
 
 func writeError(w http.ResponseWriter, err error) {
+	var conflict *ConflictError
+	if errors.As(err, &conflict) {
+		// O painel usa a lista de sites para pedir confirmacao da substituicao.
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusConflict)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": err.Error(), "domain": conflict.Domain, "sites": conflict.Sites})
+		return
+	}
 	status := http.StatusBadGateway
 	switch {
 	case errors.Is(err, ErrInvalid):
@@ -35,13 +43,22 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 	}))
 	mux.HandleFunc("POST /api/integrations/apps/{id}/integrate", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
-		view, err := s.Integrate(r.Context(), id)
+		var body struct {
+			Replace bool `json:"replace"`
+		}
+		if r.ContentLength != 0 {
+			if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+				http.Error(w, "pedido inválido", http.StatusBadRequest)
+				return
+			}
+		}
+		view, err := s.Integrate(r.Context(), id, body.Replace)
 		if err != nil {
 			writeError(w, err)
 			return
 		}
 		user, _ := auth.SessionUser(r, admin)
-		aud.Record(r.Context(), "app_integrated", user, map[string]any{"app": id, "domain": view.Domain, "status": view.Status})
+		aud.Record(r.Context(), "app_integrated", user, map[string]any{"app": id, "domain": view.Domain, "status": view.Status, "replacedSites": view.ReplacedSites})
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(view)
 	}))

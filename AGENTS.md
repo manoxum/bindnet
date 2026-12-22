@@ -14,8 +14,8 @@ serve DNS split-horizon (`dns-provider`), termina HTTPS no nginx de borda
 + `services/backend` + `services/worker`) para operar tudo isso sem
 shell — incluindo emitir/gerenciar certificados TLS assinados por uma
 CA local própria, armazenada no PostgreSQL. O stack também inclui
-MongoDB (trilha de auditoria do painel), Redis (cache do
-`dns-provider`) e MinIO (provisionado, sem uso ainda), com o schema do
+uma CloverDB embutida no `backend` (trilha de auditoria do painel),
+Redis (cache do `dns-provider`) e um volume de ficheiros (`blob_data`), com o schema do
 Postgres aplicado por um job Node.js/Prisma (`services/migration`).
 Não é um projeto de aplicação isolado — ações aqui podem tirar a
 máquina do usuário da rede Wi-Fi ou da internet.
@@ -37,12 +37,13 @@ máquina do usuário da rede Wi-Fi ou da internet.
   `services/worker` — iniciar/parar/aplicar hotspot/DNS pelo painel tem
   o mesmo risco que rodar os comandos direto): isso pode derrubar a
   conexão de rede que outras pessoas/dispositivos estão usando agora.
-  `nginx`, `worker`, `backend`, `frontend`, `postgres`, `mongo`,
-  `minio` e `migration` têm menor risco, mas ainda assim confirme.
+  `nginx`, `worker`, `backend`, `frontend`, `postgres`
+  e `migration` têm menor risco, mas ainda assim confirme.
 - **Nunca edite ou apague os volumes Docker persistentes do stack**
-  (`nginx_config`, `nginx_ui_data`, `www_data`,
+  (`nginx_config`, `nginx_ui_data`, `www_data`, `vpn_egress_data`,
   `cert_proxy_data`, `admin_data`,
-  `postgres_data`, `mongo_data`, `minio_data`). Esses são os nomes
+  `postgres_data`, `clover_data`, `blob_data`; os legados `mongo_data` e
+  `minio_data` também não se apagam). Esses são os nomes
   lógicos no `docker-compose.yml`; como não há `name:` fixo, o Docker
   Compose cria os volumes reais escopados ao projeto.
   **`postgres_data` é o mais crítico**: guarda a chave privada
@@ -98,8 +99,8 @@ máquina do usuário da rede Wi-Fi ou da internet.
   HMAC-SHA256 da biblioteca padrão em vez de bcrypt/JWT de terceiros).
   `services/backend`
   e `services/worker/dns` são a exceção deliberada: `backend` tem
-  `github.com/jackc/pgx/v5` (Postgres) e `go.mongodb.org/mongo-driver/v2`
-  (Mongo); `services/worker/dns` (dns-provider) tem `github.com/jackc/pgx/v5`
+  `github.com/jackc/pgx/v5` (Postgres) e `github.com/ostafen/clover`
+  (CloverDB, embutida); `services/worker/dns` (dns-provider) tem `github.com/jackc/pgx/v5`
   (Postgres), `github.com/redis/go-redis/v9` (Redis) e `github.com/miekg/dns`
   (protocolo DNS — a mesma biblioteca em que o CoreDNS é construído).
   Justificativa em todos os casos: não há alternativa razoável de
@@ -238,6 +239,6 @@ neste documento e nos documentos de `SoT/` citam o nome do arquivo (ex.:
 `certificates.go`, `hotspot_config_store.go`); o caminho completo agora
 inclui o pacote `internal/` correspondente (ex.:
 `services/backend/internal/cert/certificates.go`).
-`postgres`, `mongo`, `minio` e `redis` são imagens oficiais
+`postgres` e `redis` são imagens oficiais
 configuradas só no `docker-compose.yml`/`.env`, sem pasta própria em
 `services/`.

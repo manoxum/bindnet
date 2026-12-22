@@ -1,6 +1,6 @@
 // Package audit escreve uma trilha minima de auditoria das acoes do painel
 // (login/logout, mudancas de config, emissao/revogacao de certificado,
-// start/stop de hotspot/dns) numa colecao Mongo dedicada - NUNCA persiste
+// start/stop de hotspot/dns) numa colecao CloverDB dedicada - NUNCA persiste
 // logs de containers (isso continua sendo so streaming ao vivo via worker,
 // ver internal/workerapi / LogsPanel.tsx).
 package audit
@@ -11,67 +11,62 @@ import (
 	"log"
 	"time"
 
-	"go.mongodb.org/mongo-driver/v2/mongo"
-	"go.mongodb.org/mongo-driver/v2/mongo/options"
+	"github.com/ostafen/clover"
 
 	"bindnet/backend/internal/platform/config"
 )
 
+const collection = "audit_log"
+
+// Client e dono da CloverDB embutida: o mesmo banco serve a auditoria e o
+// trace de credito (ver DB e hotspot/store.OpenCreditTrace).
 type Client struct {
-	collection *mongo.Collection
-	client     *mongo.Client
+	db *clover.DB
 }
 
-type auditEvent struct {
-	Type      string         `bson:"type"`
-	Username  string         `bson:"username,omitempty"`
-	Details   map[string]any `bson:"details,omitempty"`
-	CreatedAt time.Time      `bson:"createdAt"`
-}
-
+// Open abre (ou cria) a CloverDB no diretorio CLOVER_DIR, que fica num
+// volume Docker proprio do backend.
 func Open() (*Client, error) {
-	uri := fmt.Sprintf(
-		"mongodb://%s:%s@%s:%s",
-		config.Getenv("MONGO_USER", "bindnet"),
-		config.Getenv("MONGO_PASSWORD", ""),
-		config.Getenv("MONGO_HOST", "mongo"),
-		config.Getenv("MONGO_PORT", "27017"),
-	)
-	client, err := mongo.Connect(options.Client().ApplyURI(uri))
+	db, err := clover.Open(config.Getenv("CLOVER_DIR", "/clover"))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("abrir CloverDB: %w", err)
 	}
-	if err := client.Ping(context.Background(), nil); err != nil {
+	if exists, err := db.HasCollection(collection); err != nil {
 		return nil, err
+	} else if !exists {
+		if err := db.CreateCollection(collection); err != nil {
+			return nil, err
+		}
 	}
-	db := client.Database(config.Getenv("MONGO_DB", "bindnet"))
-	return &Client{collection: db.Collection("audit_log"), client: client}, nil
+	return &Client{db: db}, nil
 }
 
-// MongoClient expoe o *mongo.Client subjacente - usado por
-// internal/hotspot/store para abrir a colecao de trace de credito na mesma
-// conexao (ver openCreditTrace).
-func (a *Client) MongoClient() *mongo.Client {
-	return a.client
+// DB expoe a CloverDB subjacente - usada por internal/hotspot/store para
+// guardar o trace de credito no mesmo banco (ver OpenCreditTrace).
+func (a *Client) DB() *clover.DB {
+	return a.db
 }
 
 // Record nunca propaga erro - falha ao gravar auditoria nao pode derrubar a
 // acao principal do usuario, so loga o problema.
 func (a *Client) Record(ctx context.Context, eventType, username string, details map[string]any) {
-	_, err := a.collection.InsertOne(ctx, auditEvent{
-		Type: eventType, Username: username, Details: details, CreatedAt: time.Now(),
-	})
-	if err != nil {
+	doc := clover.NewDocument()
+	doc.Set("type", eventType)
+	doc.Set("username", username)
+	doc.Set("details", details)
+	doc.Set("createdAt", time.Now().UnixMilli())
+	if _, err := a.db.InsertOne(collection, doc); err != nil {
 		log.Printf("[backend] erro ao registrar auditoria (%s): %v", eventType, err)
 	}
 }
 
 func (a *Client) Disconnect(ctx context.Context) {
-	_ = a.client.Disconnect(ctx)
+	_ = a.db.Close()
 }
 
-// Ping verifica se a conexao com o Mongo continua saudavel - usado pelo
-// checklist de status do assistente de configuracao inicial.
+// Ping verifica se a CloverDB continua utilizavel - usado pelo checklist
+// de status do assistente de configuracao inicial.
 func (a *Client) Ping(ctx context.Context) error {
-	return a.client.Ping(ctx, nil)
+	_, err := a.db.HasCollection(collection)
+	return err
 }

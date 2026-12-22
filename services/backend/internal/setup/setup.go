@@ -8,13 +8,10 @@ import (
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
 	"bindnet/backend/internal/hotspot/store"
-	"bindnet/backend/internal/platform/config"
 	"bindnet/backend/internal/settings"
 	"context"
 	"database/sql"
 	"encoding/json"
-	"errors"
-	"net"
 	"net/http"
 	"time"
 )
@@ -51,8 +48,7 @@ func RegisterSetupRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.
 			Timezone:          settings.Timezone(ctx, db),
 			Services: map[string]setupServiceStatus{
 				"postgres": pingPostgres(ctx, db),
-				"mongo":    pingMongo(ctx, audit),
-				"minio":    pingMinio(ctx),
+				"clover":   pingClover(ctx, audit),
 			},
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -100,27 +96,12 @@ func pingPostgres(ctx context.Context, db *sql.DB) setupServiceStatus {
 	return setupServiceStatus{Reachable: true}
 }
 
-func pingMongo(ctx context.Context, audit *audit.Client) setupServiceStatus {
+func pingClover(ctx context.Context, audit *audit.Client) setupServiceStatus {
 	if audit == nil {
-		return setupServiceStatus{Reachable: false, Error: "mongo nao inicializado"}
+		return setupServiceStatus{Reachable: false, Error: "CloverDB nao inicializada"}
 	}
 	if err := audit.Ping(ctx); err != nil {
-		return setupServiceStatus{Reachable: false, Error: "mongo inacessivel"}
+		return setupServiceStatus{Reachable: false, Error: "CloverDB inacessivel"}
 	}
-	return setupServiceStatus{Reachable: true}
-}
-
-func pingMinio(ctx context.Context) setupServiceStatus {
-	host := config.Getenv("MINIO_HOST", "minio")
-	port := config.Getenv("MINIO_PORT", "9000")
-	dialer := net.Dialer{}
-	conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(host, port))
-	if err != nil {
-		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return setupServiceStatus{Reachable: false, Error: "minio nao respondeu a tempo"}
-		}
-		return setupServiceStatus{Reachable: false, Error: "minio inacessivel"}
-	}
-	_ = conn.Close()
 	return setupServiceStatus{Reachable: true}
 }

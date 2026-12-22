@@ -1,7 +1,7 @@
 // Package backup exporta e restaura a configuracao do Bindnet (tabelas de
 // configuracao, segredos e saldos - nunca telemetria nem historico) num
 // ficheiro cifrado com uma frase-passe, e envia copias agendadas para o
-// MinIO local, WebDAV e/ou Google Drive.
+// disco local, WebDAV e/ou Google Drive.
 package backup
 
 // table e uma tabela incluida na copia. where filtra linhas (vazio = todas).
@@ -16,7 +16,7 @@ type table struct {
 // proposito: trafego, historicos, sessoes, consultas DNS, eventos do
 // monitor, consumo diario, simulacoes de rede, peers descobertos,
 // ligacoes IP->plano (republicadas a cada 15 s) e ficheiros partilhados
-// (os metadados nao servem sem os objetos do MinIO). backup_config tambem
+// (os metadados nao servem sem os ficheiros em disco). backup_config tambem
 // fica de fora: restaurar nao mexe nos destinos nem na frase-passe atuais.
 var tables = []table{
 	{name: "ca"},
@@ -60,7 +60,8 @@ var tables = []table{
 	{name: "mesh_gateway"},
 	{name: "mesh_pairings"},
 	{name: "app_integrations"},
-	{name: "lan_devices"},
+	{name: "vpn_settings"},
+	{name: "hotspot_device_vpn"},
 	{name: "dns_global_filter"},
 	{name: "dns_query_log_config"},
 	{name: "notify_config"},

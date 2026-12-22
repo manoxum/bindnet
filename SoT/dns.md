@@ -8,8 +8,8 @@ customizados fora da imagem oficial.
 
 Regras:
 
-- Os nomes `bindnet.local.com`, `admin.bindnet.local.com`, `nginx.local.com`
-  e `minio.local.com` pertencem sempre ao nó local, antes das rotas de peers
+- Os nomes `bindnet.local.com`, `admin.bindnet.local.com` e `nginx.local.com`
+  pertencem sempre ao nó local, antes das rotas de peers
   e independentemente dos TLDs do operador. Usam as mesmas views locais.
   O arranque configura as rotas do resolved pelo worker, sem reiniciar DNS
   ou hotspot (ver [edge-and-ca-page.md](edge-and-ca-page.md)).
@@ -147,7 +147,7 @@ Regras:
   (`admin.drcae.local.com` → `admin.drcae.xcosta.bnet.com`). O backend
   reconcilia ao ligar/desligar e a cada minuto quando os sites, `DOMAINS`
   ou os TLDs mudam; desligar remove só as exposições automáticas. Painel,
-  nginx-ui e MinIO nunca são expostos automaticamente.
+  nginx-ui nunca são expostos automaticamente.
 - **Túnel local para os Bindnets remotos** (`services/backend/internal/meshtunnel`):
   os nomes de outro nó (`flowcore.ahmed.bnet.com`) não resolvem para o
   IP do servidor remoto, mas para um IP deste nó — loopback

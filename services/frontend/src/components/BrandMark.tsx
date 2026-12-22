@@ -7,7 +7,7 @@ interface BrandMarkProps {
 export function BrandMark({ className }: BrandMarkProps) {
   return (
     <img
-      src="/09-nucleo.svg"
+      src="/bindnet-logo.svg"
       alt=""
       aria-hidden="true"
       draggable={false}

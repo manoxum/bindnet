@@ -1,0 +1,63 @@
+package vpn
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"time"
+)
+
+// Egress fala com a API privada do vpn-egress (Bearer, so rede interna).
+type Egress struct {
+	origin, token string
+	http          *http.Client
+}
+
+func NewEgress(origin, token string) *Egress {
+	return &Egress{origin: origin, token: token, http: &http.Client{Timeout: 20 * time.Second}}
+}
+
+// Raw reenvia um pedido e devolve estado, tipo e corpo (para o proxy do painel).
+func (e *Egress) Raw(ctx context.Context, method, path string, body io.Reader) (int, string, []byte, error) {
+	req, err := http.NewRequestWithContext(ctx, method, e.origin+path, body)
+	if err != nil {
+		return 0, "", nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+e.token)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	res, err := e.http.Do(req)
+	if err != nil {
+		return 0, "", nil, err
+	}
+	defer res.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(res.Body, 8<<20))
+	return res.StatusCode, res.Header.Get("Content-Type"), data, err
+}
+
+// Call envia JSON e le JSON; qualquer estado >= 300 e erro.
+func (e *Egress) Call(ctx context.Context, method, path string, in, out any) error {
+	var body io.Reader
+	if in != nil {
+		data, err := json.Marshal(in)
+		if err != nil {
+			return err
+		}
+		body = bytes.NewReader(data)
+	}
+	status, _, data, err := e.Raw(ctx, method, path, body)
+	if err != nil {
+		return err
+	}
+	if status >= 300 {
+		return fmt.Errorf("vpn-egress respondeu %d: %s", status, bytes.TrimSpace(data))
+	}
+	if out != nil {
+		return json.Unmarshal(data, out)
+	}
+	return nil
+}

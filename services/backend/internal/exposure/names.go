@@ -15,10 +15,10 @@ import (
 var dnsLabel = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // internalServices nunca entram na exposicao automatica: painel, nginx-ui
-// e MinIO so sao expostos se o operador pedir explicitamente.
+// so e exposto se o operador pedir explicitamente.
 var internalServices = map[string]bool{
 	"bindnet.local.com": true, "admin.bindnet.local.com": true,
-	"nginx.local.com": true, "minio.local.com": true,
+	"nginx.local.com": true,
 }
 
 func splitList(raw string) []string {

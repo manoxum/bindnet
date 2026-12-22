@@ -20,7 +20,6 @@ var sites = []site{
 	// Gestao do nginx: o gateway entrega este Host ao painel do Bindnet
 	// (pagina Nginx), que substituiu a UI do antigo nginx-ui.
 	{"nginx.local.com", "http://gateway:80", []string{"nginx.local.com"}, true},
-	{"minio.local.com", "http://minio:9001", []string{"minio.local.com"}, true},
 }
 
 // legacySites sao versoes antigas geradas por este pacote que precisam

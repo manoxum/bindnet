@@ -68,6 +68,8 @@ func reconcileHotspotOnce(ctx context.Context, db *sql.DB, worker *workerapi.Cli
 	// que cobre cliente novo conectando, renovacao de DHCP e regra
 	// perdida por reinicio do container - tudo idempotente no worker.
 	applyIsolationLive(ctx, db, worker)
+	// VPN por dispositivo (pacote vpn, via gancho): mesmo retrato de clientes.
+	runReconcileHooks(ctx, db, iface, clients)
 	// Zonas wan/local do firewall: mesmo ciclo, tambem idempotentes.
 	applyFirewallLive(ctx, db, worker)
 	// Mapa IP->plano de conteudo (lido pelo dns-provider) - cobre

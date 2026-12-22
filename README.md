@@ -7,8 +7,8 @@ administrar sites (nginx de borda, gerido pelo painel em `nginx.local.com`), e u
 gerenciar hotspot/DNS e emitir/gerenciar certificados TLS assinados por
 uma CA local, sem precisar mexer em shell/`.env` manualmente. O painel
 também é a porta de entrada para o banco de dados principal
-(PostgreSQL), a trilha de auditoria (MongoDB) e armazenamento de
-arquivos provisionado para uso futuro (MinIO).
+(PostgreSQL), a trilha de auditoria (CloverDB embutida no backend) e armazenamento
+de arquivos em disco (volume Docker).
 
 > Regras de negócio detalhadas por serviço: veja [SoT/](SoT/README.md).
 > Diretrizes para ferramentas de IA trabalhando neste repo:
@@ -39,12 +39,12 @@ arquivos provisionado para uso futuro (MinIO).
                     └───────────────┘   │
                                         │
       ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌───────────────────────────┐
-      │ frontend │──►│ backend  │──►│  worker  │   │ postgres/mongo/minio/redis│
+      │ frontend │──►│ backend  │──►│  worker  │   │ postgres/redis       │
       │10.91.0.1 │   │10.91.0.1 │   │ (socket) │   │  (rede interna, sem porta)│
       └──────────┘   └────┬─────┘   └──────────┘   └───────────────────────────┘
                           │              ▲
                           └──────────────┘
-                     backend fala com postgres/mongo direto (rede "proxy");
+                     backend fala com o postgres direto (rede "proxy");
                      dns-provider fala com postgres/redis por IP fixo (nao
                      enxerga a DNS do Docker em network_mode:host); so o
                      nginx de borda publica portas (80/443)
@@ -88,12 +88,7 @@ arquivos provisionado para uso futuro (MinIO).
 - **postgres** — banco de dados principal do stack (dados de
   certificados, ver [SoT/certificates.md](SoT/certificates.md)); imagem oficial, sem pasta
   própria em `services/`.
-- **mongo** — trilha de auditoria do painel (login/logout, mudanças de
-  config, emissão/revogação de certificado, start/stop de
-  hotspot/dns); imagem oficial, sem pasta própria em `services/`.
-- **minio** — provisionado para armazenamento de arquivos futuro;
-  nenhum serviço usa isso hoje; imagem oficial, sem pasta própria em
-  `services/`.
+- **CloverDB** — banco de documentos embutido no `backend` (volume `clover_data`): trilha de auditoria do painel e trace de consumo de crédito. Sem container próprio.
 - **redis** — cache do `dns-provider` (hostname → IP de loopback),
   hidratado a partir do Postgres na inicialização; imagem oficial, sem
   pasta própria em `services/`.
@@ -129,8 +124,8 @@ arquivos provisionado para uso futuro (MinIO).
 
 2. Os volumes Docker do stack (`nginx_config`,
    `nginx_ui_data`, `www_data`, `cert_proxy_data`,
-   `admin_data`, `postgres_data`, `mongo_data`,
-   `minio_data`) são volumes gerenciados pelo Docker Compose,
+   `admin_data`, `postgres_data`, `clover_data`,
+   `blob_data`) são volumes gerenciados pelo Docker Compose,
    sem `name:` fixo e sem `external: true` — o próprio
    `docker compose up` cria cada um automaticamente na primeira vez
    que sobe o stack, dentro do projeto Compose em uso. Não é preciso
@@ -177,12 +172,12 @@ Adapter Found" depois de uma queda/restart fora do painel, use
 
 ### Painel de gestão web
 
-O painel depende de `postgres`/`mongo`/`migration` estarem prontos
+O painel depende de `postgres`/`migration` estarem prontos
 antes do `backend` subir (o Compose já garante essa ordem via
 `depends_on`):
 
 ```bash
-docker compose up -d postgres mongo minio migration worker backend frontend
+docker compose up -d postgres migration worker backend frontend
 ```
 
 Depois de subir, acesse **https://admin.bindnet.local.com** (pelo nginx
@@ -241,8 +236,6 @@ Resumo das mais relevantes:
 | `FRONTEND_PORT` | não | `9090` | porta interna do frontend (escuta só em `10.91.0.1`) |
 | `PORTAL_HOST_REDIRECT_ENABLED` | não | `true` | redireciona a raiz do portal ao painel somente no próprio host |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | sim | — | credenciais do banco principal (dados de certificados) |
-| `MONGO_USER` / `MONGO_PASSWORD` / `MONGO_DB` | sim | — | credenciais da trilha de auditoria do painel |
-| `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | sim | — | credenciais do MinIO (provisionado, sem uso ainda) |
 | `CA_COMMON_NAME` | não | `Bindnet Local Development CA` | nome (CN) da CA local, só na primeira geração |
 | `TZ` | não | `UTC` | só sobrepõe o fuso dos containers; o fuso de operação é pedido no setup inicial (tabela `panel_config`) |
 
@@ -257,7 +250,6 @@ sites e certificados HTTPS ausentes, usando a CA local da instalação:
 - Painel: **https://admin.bindnet.local.com**
 - Portal: **https://bindnet.local.com**
 - Gestão do nginx: **https://nginx.local.com**
-- Console MinIO: **https://minio.local.com**
 
 Os quatro nomes resolvem pelo DNS Bindnet sem cadastro manual. Sites e
 certificados existentes são preservados. O arranque aguarda o nginx de borda e
@@ -265,7 +257,7 @@ recarrega sua configuração após `nginx -t`, sem reiniciar os serviços de red
 A zona local padrão é `local.com` (`DNS_LOCAL_TLDS`), já ativa no primeiro deploy.
 Cada dispositivo precisa usar o DNS Bindnet e instalar a CA da instalação
 para acessar sem avisos. A página **http://bindnet.local.com/ca** orienta a
-instalação. A gestão do nginx usa o login do painel; o MinIO mantém o seu.
+instalação. A gestão do nginx usa o login do painel.
 
 ## Aplicações compatíveis (Integrações → Aplicações)
 
@@ -383,7 +375,7 @@ Docker simulados, sem iniciar containers ou tocar na rede física.
 
 O compose é dividido em camadas:
 
-- `docker-compose.infra.yml`: Postgres, Mongo, MinIO e Redis (o nginx de borda e o `nginx-migrate` estão em `docker-compose.services.yml`).
+- `docker-compose.infra.yml`: Postgres e Redis (o nginx de borda e o `nginx-migrate` estão em `docker-compose.services.yml`).
 - `docker-compose.services.yml`: migration, dns-provider, hotspot, worker, backend e frontend.
 - `docker-compose.assets.build.yml`: contextos de build dos serviços próprios.
 - `docker-compose.deploy.yml`: agregador de infra + services.
@@ -411,7 +403,7 @@ SoT/                        # fonte de verdade e regras de negócio do projeto
 AGENTS.md                   # diretrizes para ferramentas de IA neste repo
 ```
 
-`postgres`, `mongo` e `minio` são imagens oficiais configuradas só no
+`postgres` e `redis` são imagens oficiais configuradas só no
 `docker-compose.infra.yml`/`.env.main` — não têm pasta própria em
 `services/`.
 
@@ -454,9 +446,9 @@ AGENTS.md                   # diretrizes para ferramentas de IA neste repo
   primeiro usuário administrador. Depois disso, manter ambas definidas
   faz o backend sincronizar o login com o env principal a cada boot; deixar
   ambas vazias reaproveita o `/data/admin.json` já persistido.
-- **`backend` não sobe / erro ao conectar no Postgres ou Mongo**:
-  confirme que `POSTGRES_PASSWORD`/`MONGO_PASSWORD` estão definidos no
-  `.env.main` e que os containers `postgres`/`mongo` estão rodando e
+- **`backend` não sobe / erro ao conectar no Postgres**:
+  confirme que `POSTGRES_PASSWORD` estão definidos no
+  `.env.main` e que os containers `postgres` está rodando e
   saudáveis (`docker compose ps`); o `backend` só sobe depois do
   `migration` terminar com sucesso, então também vale checar
   `docker compose logs migration`.
@@ -469,7 +461,7 @@ AGENTS.md                   # diretrizes para ferramentas de IA neste repo
   (nunca "exec arbitrário").
 - Zero exposição de portas: só o nginx de borda publica 80/443. O
   `backend` é publicado apenas em `10.91.0.1` (gateway da bridge
-  `proxy`) e o `frontend` escuta só nesse IP; Postgres, MinIO, Mongo e
+  `proxy`) e o `frontend` escuta só nesse IP; Postgres e
   Redis não publicam nada. Exceções inerentes ao `network_mode: host`:
   DNS (53) e DHCP do `dns-provider`/`hotspot` e a porta de descoberta da
   malha (`DISCOVER_PORT`, 8531).

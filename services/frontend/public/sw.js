@@ -3,8 +3,8 @@
 // - Navegação: rede primeiro; sem rede, devolve o último index.html guardado
 //   (o painel abre e mostra erro de ligação em vez da página do browser).
 // - /assets/* tem hash no nome: cache primeiro, para abrir mais rápido.
-const CACHE = "bindnet-shell-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/09-nucleo.svg"];
+const CACHE = "bindnet-shell-v2";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/bindnet-logo.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

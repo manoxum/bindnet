@@ -14,8 +14,11 @@ comportamentos de cada componente estão nos documentos temáticos do
   do host; não deve expor execução arbitrária.
 - `services/worker/dns` fornece DNS split-horizon e persiste/cacheia os
   registros locais conforme as regras de domínio.
+- `services/vpn-egress` mantém os túneis OpenVPN e encaminha, por IP de origem, os
+  dispositivos do hotspot que têm VPN ([vpn.md](vpn.md)); o worker só aplica as
+  rotas/regras de encaminhamento no host.
 - `services/migration` aplica o schema Prisma antes dos consumidores de dados.
-- Os serviços de infraestrutura (PostgreSQL, MongoDB, Redis e MinIO) mantêm
+- Os serviços de infraestrutura (PostgreSQL e Redis) mantêm
   estado persistente e não podem ser tratados como descartáveis.
 
 O submódulo [bin/](../bin/README.md) é transversal e reutilizável. Ele não é

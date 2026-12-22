@@ -159,13 +159,10 @@ secrets:
   POSTGRES_PASSWORD:
     type: secret
     length: 32
-  MONGO_PASSWORD:
-    type: secret
-    length: 32
-  MINIO_ROOT_PASSWORD:
-    type: secret
-    length: 32
   REDIS_PASSWORD:
+    type: secret
+    length: 32
+  VPN_EGRESS_TOKEN:
     type: secret
     length: 32
 
@@ -258,6 +255,11 @@ bin:
       native: false
       reason: container-service
       compose: docker-compose.assets.build.yml
+    vpn-egress:
+      kind: container
+      native: false
+      reason: container-service
+      compose: docker-compose.assets.build.yml
     nginx-migrate:
       kind: container
       native: false
@@ -269,16 +271,6 @@ bin:
       reason: container-service
       compose: docker-compose.services.yml
     postgres:
-      kind: container
-      native: false
-      reason: container-service
-      compose: docker-compose.infra.yml
-    mongo:
-      kind: container
-      native: false
-      reason: container-service
-      compose: docker-compose.infra.yml
-    minio:
       kind: container
       native: false
       reason: container-service

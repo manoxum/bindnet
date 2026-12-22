@@ -22,7 +22,7 @@ export function SharedFilesCard() {
             Ficheiros partilhados
           </CardTitle>
           <CardDescription>
-            Guardados no MinIO deste servidor (até 128 MB cada). Cada ficheiro tem um link próprio que qualquer
+            Guardados no disco deste servidor (até 128 MB cada). Cada ficheiro tem um link próprio que qualquer
             dispositivo da rede abre sem login: partilhe-o só com quem deve ter o ficheiro.
           </CardDescription>
         </div>

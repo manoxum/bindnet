@@ -110,7 +110,7 @@ esses contratos com dependências simuladas, sem operar hardware.
   e insere com `json_populate_recordset`, só nas colunas que existem na
   cópia e na tabela (colunas novas ficam com o default), e acerta as
   sequências. Antes disso, guarda sempre uma cópia do estado atual no
-  MinIO local (`antes-do-restauro-…`); se essa cópia falhar, não restaura.
+  disco local (`antes-do-restauro-…`); se essa cópia falhar, não restaura.
   Exige o cabeçalho `X-Backup-Confirm: RESTAURAR` e fica no audit log.
   **Depois de restaurar, reinicie o backend**: a CA e outras
   configurações são carregadas no arranque. O painel avisa, mas não
@@ -118,7 +118,7 @@ esses contratos com dependências simuladas, sem operar hardware.
 - **Cópias automáticas** (verificação a cada 5 min, intervalo de 1–720 h,
   retenção de 1–100 cópias por destino, registadas em `backup_runs`)
   usam a frase-passe guardada em `backup_config`. Destinos:
-  - **MinIO local**, bucket `bindnet-backups`: protege de erros, não da
+  - **Disco local**, pasta `bindnet-backups` do volume `blob_data`: protege de erros, não da
     perda do disco;
   - **WebDAV** (Nextcloud, ownCloud, NAS), por `PUT` com autenticação
     básica;
@@ -130,14 +130,7 @@ esses contratos com dependências simuladas, sem operar hardware.
     tem de estar publicada («In production»): em «Testing» os refresh
     tokens expiram em 7 dias. O scope `drive.file` não exige verificação
     do Google.
-- **Limitação atual do MinIO do stack:** a imagem `quay.io/minio/aistor/minio`
-  sem licença arranca em modo offline e recusa **todas** as operações S3
-  (`AccessDenied ... No license is installed`). Enquanto não for instalada
-  uma licença, ou trocada a imagem por um fork compatível (os outros
-  projetos usam `pgsty/silo`), o destino «MinIO local», a cópia de
-  segurança antes do restauro e a partilha de ficheiros falham. O cliente
-  S3 (`internal/objstore`) foi validado contra `pgsty/silo` (bucket,
-  PUT/GET/DELETE, credenciais erradas) com `OBJSTORE_TEST_ENDPOINT`.
+- **Armazenamento local:** as cópias «neste servidor» e a cópia de segurança antes do restauro ficam em disco, no volume Docker `blob_data` (montado em `/blobs` no `backend`, pasta `bindnet-backups`). Não dependem de nenhum serviço externo.
 - Uma falha num destino não impede os outros, fica em `last_error` e é
   notificada (ver «Monitor e notificações»). Migração
   `20261222198000_backups`. O location `/api/backup` do nginx do frontend

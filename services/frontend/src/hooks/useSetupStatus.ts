@@ -11,7 +11,7 @@ export interface SetupStatus {
   /** Assistente concluído (ou instalação anterior já com hotspot). */
   setupCompleted: boolean;
   timezone: string;
-  services: Record<"postgres" | "mongo" | "minio", SetupServiceStatus>;
+  services: Record<"postgres" | "clover", SetupServiceStatus>;
 }
 
 export function useSetupStatus(options: { enabled?: boolean } = {}) {

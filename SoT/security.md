@@ -20,6 +20,18 @@ Somente `services/worker` tem capacidades equivalentes a root no host. Novas
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
 nunca disponibilize execução arbitrária por API.
 
+## VPN (`vpn-egress`)
+
+- Contentor próprio com `NET_ADMIN`/`NET_RAW` e `/dev/net/tun` **só dentro
+  dele** (`cap_drop: ALL`, `no-new-privileges`, `read_only`, rede `proxy` sem
+  porta publicada); processa perfis `.ovpn` públicos e privados, por isso não
+  recebe segredos do stack. API só com `VPN_EGRESS_TOKEN` (gerado pelo kaxf).
+- Perfis reconstruídos só com diretivas permitidas; scripts, plugins e
+  `remote` privado são recusados. Credenciais de perfis ficam no volume
+  `vpn_egress_data` (0600/0700) e nunca voltam à API do painel.
+- No host, a rota `/vpn/steer/apply` do worker valida IPv4 privado, slot 0–7 e
+  DNS público; nunca aceita comando nem filtro livre.
+
 ## Segredos de integrações do painel
 
 - O token do bot do Telegram (`notify_config.telegram_token`) fica só no
@@ -37,7 +49,7 @@ nunca disponibilize execução arbitrária por API.
   token aleatório de 192 bits (validado como 48 hex antes de tocar no
   banco) e, nas caixas, a expiração e o limite de 200 ficheiros.
 - Nomes enviados são reduzidos ao nome base, sem controlo nem caminhos. A
-  chave no MinIO leva um prefixo aleatório, e o download vai sempre como
+  chave em disco leva um prefixo aleatório, e o download vai sempre como
   `attachment` com `nosniff`, para um ficheiro HTML enviado não correr no
   domínio do portal.
 

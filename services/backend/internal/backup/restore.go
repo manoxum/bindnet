@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// RestoreWithSafetyCopy guarda primeiro uma copia do estado atual no MinIO
+// RestoreWithSafetyCopy guarda primeiro uma copia do estado atual em disco
 // local (cifrada com a frase-passe das copias automaticas, ou com a do
 // ficheiro a restaurar se ainda nao houver) e so depois restaura. Sem a
 // copia de seguranca, nao restaura. A CA fica em memoria no backend:
@@ -30,7 +30,7 @@ func (s *Service) RestoreWithSafetyCopy(ctx context.Context, snap Snapshot, rest
 	name := "antes-do-restauro-" + fileName(time.Now())
 	ref, err := s.local.upload(ctx, name, data)
 	if err != nil {
-		return "", fmt.Errorf("copia do estado atual falhou (MinIO), restauro cancelado: %w", err)
+		return "", fmt.Errorf("copia do estado atual falhou (disco), restauro cancelado: %w", err)
 	}
 	_, _ = s.db.ExecContext(ctx, `INSERT INTO backup_runs (destination, name, ref, size_bytes) VALUES ('local', $1, $2, $3)`, name, ref, len(data))
 	if err := Restore(ctx, s.db, snap); err != nil {

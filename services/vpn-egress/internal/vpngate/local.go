@@ -1,0 +1,99 @@
+package vpngate
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+)
+
+// LocalProfile accepts a public profile already identified by the operator.
+// Fixed options from our own exported profile are discarded, never executed.
+func LocalProfile(raw string) (Server, error) {
+	var address string
+	lines := []string{}
+	for _, line := range strings.Split(raw, "\n") {
+		line = strings.TrimSpace(line)
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+		if fields[0] == "remote" && len(fields) == 3 {
+			address = fields[1]
+		}
+		if line == "script-security 0" || line == "route-nopull" || line == "route-noexec" || line == "auth-nocache" ||
+			line == "block-ipv6" || fields[0] == "redirect-gateway" || fields[0] == "keepalive" ||
+			fields[0] == "connect-retry-max" || fields[0] == "connect-timeout" || fields[0] == "dhcp-option" {
+			continue
+		}
+		lines = append(lines, line)
+	}
+	server, err := Profile(strings.Join(lines, "\n"), Server{IP: address, Local: true})
+	if err != nil {
+		return Server{}, err
+	}
+	hash := sha256.Sum256([]byte(server.IP + ":" + server.Port + "/" + server.Protocol))
+	server.ID = fmt.Sprintf("local-%x", hash[:8])
+	return server, nil
+}
+
+func ImportLocal(dir, raw string) (Server, error) {
+	server, err := LocalProfile(raw)
+	if err != nil {
+		return Server{}, err
+	}
+	if err = os.MkdirAll(dir, 0700); err != nil {
+		return Server{}, err
+	}
+	file, err := os.CreateTemp(dir, ".profile-*")
+	if err != nil {
+		return Server{}, err
+	}
+	defer os.Remove(file.Name())
+	_, err = file.WriteString(server.Profile)
+	if closeErr := file.Close(); err == nil {
+		err = closeErr
+	}
+	if err == nil {
+		err = os.Rename(file.Name(), filepath.Join(dir, server.ID+".ovpn"))
+	}
+	return server, err
+}
+
+func ReadLocal(dir string) ([]Server, error) {
+	entries, err := os.ReadDir(dir)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil || len(entries) > 64 {
+		return nil, fmt.Errorf("local profile directory unavailable or excessive")
+	}
+	servers := []Server{}
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), ".ovpn") && !strings.HasSuffix(entry.Name(), ".json") || !entry.Type().IsRegular() {
+			continue
+		}
+		file, err := os.Open(filepath.Join(dir, entry.Name()))
+		if err != nil {
+			return nil, err
+		}
+		data, err := io.ReadAll(io.LimitReader(file, (128<<10)+1))
+		file.Close()
+		if err != nil || len(data) > 128<<10 {
+			return nil, fmt.Errorf("local profile exceeds limit")
+		}
+		var server Server
+		if strings.HasSuffix(entry.Name(), ".json") {
+			server, err = Account(data)
+		} else {
+			server, err = LocalProfile(string(data))
+		}
+		if err != nil {
+			return nil, err
+		}
+		servers = append(servers, server)
+	}
+	return servers, nil
+}

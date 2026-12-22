@@ -1,5 +1,5 @@
 // Envia um ficheiro como corpo cru (sem multipart) para as rotas de
-// partilha: o backend passa-o em fluxo ao MinIO. XHR em vez de fetch para
+// partilha: o backend passa-o em fluxo para o disco. XHR em vez de fetch para
 // ter progresso de envio.
 export const MAX_SHARE_FILE_BYTES = 128 * 1024 * 1024;
 

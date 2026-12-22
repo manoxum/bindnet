@@ -91,8 +91,7 @@ class Runtime:
         config = json.loads(self.compose("config", "--format", "json", capture=True))
         services = config["services"]
         for service, keys in {
-            "backend": ("POSTGRES_PASSWORD", "MONGO_PASSWORD"),
-            "minio": ("MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD"),
+            "backend": ("POSTGRES_PASSWORD",),
             "redis": ("REDIS_PASSWORD",),
         }.items():
             values = services[service].get("environment", {})

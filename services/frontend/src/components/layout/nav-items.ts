@@ -8,7 +8,6 @@ import {
   Settings,
   Plug,
   Server,
-  MonitorSmartphone,
   ShieldBan,
   ScrollText,
   Stethoscope,
@@ -16,6 +15,7 @@ import {
   Activity,
   FolderOpen,
   DatabaseBackup,
+  Lock,
   type LucideIcon,
 } from "lucide-react";
 import type { AreaId } from "@/lib/areas";
@@ -45,8 +45,8 @@ export const navGroups: NavGroup[] = [
     area: "network",
     items: [
       { to: "/hotspot", label: "Hotspot", icon: Wifi, description: "Rede Wi-Fi partilhada: dispositivos, perfis, vouchers e limites." },
-      { to: "/inventory", label: "Inventário", icon: MonitorSmartphone, description: "Todos os dispositivos vistos na rede, com nomes e Wake-on-LAN." },
       { to: "/statistics", label: "Estatísticas", icon: BarChart3, description: "Consumo de dados por dia e os dispositivos que mais usam." },
+      { to: "/vpn", label: "VPN", icon: Lock, description: "Saída por túneis OpenVPN para os dispositivos do hotspot, com perfis e servidores públicos." },
       { to: "/diagnostics", label: "Diagnóstico", icon: Stethoscope, description: "Simular rede má e capturar pacotes de um dispositivo." },
     ],
   },

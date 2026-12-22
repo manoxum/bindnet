@@ -3,14 +3,13 @@ package main
 import (
 	"context"
 	"database/sql"
-	"net"
 	"net/http"
-	"os"
 	"time"
 
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
 	"bindnet/backend/internal/backup"
+	"bindnet/backend/internal/blobstore"
 	"bindnet/backend/internal/cert"
 	"bindnet/backend/internal/diagnostics"
 	"bindnet/backend/internal/dns"
@@ -20,12 +19,11 @@ import (
 	"bindnet/backend/internal/hotspot"
 	"bindnet/backend/internal/httplog"
 	"bindnet/backend/internal/integrationsites"
-	"bindnet/backend/internal/inventory"
 	"bindnet/backend/internal/monitor"
 	"bindnet/backend/internal/nginxsites"
 	"bindnet/backend/internal/notify"
-	"bindnet/backend/internal/objstore"
 	"bindnet/backend/internal/platform/config"
+	"bindnet/backend/internal/vpn"
 	"bindnet/backend/internal/workerapi"
 )
 
@@ -47,8 +45,6 @@ type featureDeps struct {
 
 func registerFeatures(deps featureDeps) {
 	ctx := context.Background()
-	inventory.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.worker, deps.audit)
-	go inventory.StartSamplingLoop(ctx, deps.db, deps.worker, time.Minute)
 	dnsfilter.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	dnslog.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	hotspot.RegisterHotspotContentScheduleRoutes(deps.mux, deps.admin, deps.db, deps.worker, deps.audit)
@@ -56,17 +52,16 @@ func registerFeatures(deps featureDeps) {
 	diagnostics.RegisterCaptureRoutes(deps.mux, deps.admin, deps.db, deps.worker, deps.audit)
 	hotspot.RegisterHotspotDailyUsageRoutes(deps.mux, deps.admin, deps.db)
 	go hotspot.StartDailyUsageFlushLoop(ctx, deps.db, time.Minute)
+	registerVPN(deps)
 	notify.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	monitor.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	go monitor.NewLoop(deps.db, monitor.NewChecker(deps.caPEM)).Run(ctx, 15*time.Second)
 
-	minioEndpoint := "http://" + net.JoinHostPort(config.Getenv("MINIO_HOST", "minio"), config.Getenv("MINIO_PORT", "9000"))
-	minio := objstore.NewClient(minioEndpoint, os.Getenv("MINIO_ROOT_USER"), os.Getenv("MINIO_ROOT_PASSWORD"))
-	fileService := files.NewService(deps.db, minio)
-	go fileService.EnsureBucket(ctx)
+	blobs := blobstore.New(config.Getenv("BLOB_DIR", "/blobs"))
+	fileService := files.NewService(deps.db, blobs)
 	files.RegisterRoutes(deps.mux, deps.admin, fileService, deps.audit)
 
-	backups := backup.NewService(deps.db, minio)
+	backups := backup.NewService(deps.db, blobs)
 	backup.RegisterRoutes(deps.mux, deps.admin, backups, deps.audit)
 	go backups.RunSchedule(ctx, 5*time.Minute)
 
@@ -77,4 +72,23 @@ func registerFeatures(deps featureDeps) {
 	sites := integrationsites.NewService(deps.db, deps.edge, deps.siteCerts, dns.NginxConfigRoot())
 	integrationsites.RegisterRoutes(deps.mux, sites, cert.RequireIntegrationToken, deps.audit)
 	go sites.RenewLoop(ctx, 12*time.Hour)
+}
+
+// registerVPN liga o painel ao vpn-egress e a politica por dispositivo ao ciclo
+// de reconciliacao do hotspot. VPN_EGRESS_IP tem de bater com o ipv4_address do
+// servico no compose: e o proximo salto dos clientes com VPN.
+func registerVPN(deps featureDeps) {
+	egress := vpn.NewEgress(
+		config.Getenv("VPN_EGRESS_ORIGIN", "http://vpn-egress:4575"),
+		config.Getenv("VPN_EGRESS_TOKEN", ""),
+	)
+	steerer := vpn.NewSteerer(deps.db, egress, deps.worker, config.Getenv("VPN_EGRESS_IP", "10.91.0.30"))
+	vpn.RegisterRoutes(deps.mux, deps.admin, deps.db, egress, steerer, deps.audit)
+	hotspot.RegisterReconcileHook(func(ctx context.Context, iface string, clients []hotspot.LiveClient) {
+		live := make([]vpn.LiveClient, len(clients))
+		for i, c := range clients {
+			live[i] = vpn.LiveClient{MAC: c.MAC, IP: c.IP}
+		}
+		steerer.Reconcile(ctx, iface, live)
+	})
 }

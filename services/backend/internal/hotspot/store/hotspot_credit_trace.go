@@ -1,33 +1,27 @@
 // hotspot_credit_trace.go grava e le o trace bruto de debito de credito
 // (uma linha por ciclo de reconciliacao que desconta trafego do saldo)
-// na colecao Mongo hotspot_credit_debits - alto volume (uma linha a
+// na colecao CloverDB hotspot_credit_debits - alto volume (uma linha a
 // cada ciclo do loop em hotspot_reconcile.go por dispositivo com
-// credito habilitado), por isso mora no Mongo com TTL em vez do
-// Postgres. Recarga manual/automatica e resgate de voucher continuam
-// no Postgres (hotspot_credit_history.go) - sao eventos raros, ligados
-// a acao humana ou dinheiro, sem motivo pra expirar sozinhos.
+// credito habilitado), por isso mora na CloverDB com limpeza por
+// retencao em vez do Postgres. Recarga manual/automatica e resgate de
+// voucher continuam no Postgres (hotspot_credit_history.go) - sao eventos
+// raros, ligados a acao humana ou dinheiro, sem motivo pra expirar sozinhos.
 package store
 
 import (
 	"bindnet/backend/internal/platform/config"
 	"context"
+	"log"
 	"strconv"
 	"time"
 
-	"go.mongodb.org/mongo-driver/v2/bson"
-	"go.mongodb.org/mongo-driver/v2/mongo"
-	"go.mongodb.org/mongo-driver/v2/mongo/options"
+	"github.com/ostafen/clover"
 )
 
-type CreditTraceClient struct {
-	collection *mongo.Collection
-}
+const creditTraceCollection = "hotspot_credit_debits"
 
-type creditDebitEntry struct {
-	MAC               string    `bson:"mac"`
-	AmountBytes       int64     `bson:"amountBytes"`
-	BalanceAfterBytes int64     `bson:"balanceAfterBytes"`
-	CreatedAt         time.Time `bson:"createdAt"`
+type CreditTraceClient struct {
+	db *clover.DB
 }
 
 type creditDebitResponse struct {
@@ -36,59 +30,66 @@ type creditDebitResponse struct {
 	CreatedAt         string `json:"createdAt"`
 }
 
-const creditTraceTTLIndexName = "createdAt_ttl"
-
-// OpenCreditTrace reusa a conexao Mongo ja aberta para auditoria
-// (mongoClient, ver audit.go) numa colecao separada - credito nao e
-// trilha de auditoria do painel, e dado de negocio, mas nao vale abrir
-// uma segunda conexao so por isso.
-func OpenCreditTrace(ctx context.Context, mongoClient *mongo.Client) (*CreditTraceClient, error) {
-	collection := mongoClient.Database(config.Getenv("MONGO_DB", "bindnet")).Collection("hotspot_credit_debits")
-	if err := ensureCreditTraceTTLIndex(ctx, collection); err != nil {
+// OpenCreditTrace usa a CloverDB ja aberta para auditoria (ver audit.go)
+// numa colecao separada - credito nao e trilha de auditoria do painel, e
+// dado de negocio. Alem de preparar a colecao, apaga o que passou da
+// retencao e repete a limpeza periodicamente (a CloverDB nao tem TTL).
+func OpenCreditTrace(ctx context.Context, db *clover.DB) (*CreditTraceClient, error) {
+	exists, err := db.HasCollection(creditTraceCollection)
+	if err != nil {
 		return nil, err
 	}
-	return &CreditTraceClient{collection: collection}, nil
+	if !exists {
+		if err := db.CreateCollection(creditTraceCollection); err != nil {
+			return nil, err
+		}
+	}
+	trace := &CreditTraceClient{db: db}
+	trace.purgeExpired()
+	go trace.purgeLoop(ctx)
+	return trace, nil
 }
 
-func creditTraceRetentionSeconds() int32 {
+func creditTraceRetention() time.Duration {
 	days, err := strconv.Atoi(config.Getenv("HOTSPOT_CREDIT_TRACE_RETENTION_DAYS", "180"))
 	if err != nil || days <= 0 {
 		days = 180
 	}
-	return int32(days * 24 * 60 * 60)
+	return time.Duration(days) * 24 * time.Hour
 }
 
-// ensureCreditTraceTTLIndex cria (ou ajusta via collMod) o indice TTL
-// em createdAt a cada subida do backend - assim mudar
-// HOTSPOT_CREDIT_TRACE_RETENTION_DAYS no .env passa a valer sem
-// precisar recriar a colecao a mao (CreateOne nao aceita alterar as
-// opcoes de um indice existente com o mesmo nome).
-func ensureCreditTraceTTLIndex(ctx context.Context, collection *mongo.Collection) error {
-	seconds := creditTraceRetentionSeconds()
-	_, err := collection.Indexes().CreateOne(ctx, mongo.IndexModel{
-		Keys:    bson.D{{Key: "createdAt", Value: 1}},
-		Options: options.Index().SetName(creditTraceTTLIndexName).SetExpireAfterSeconds(seconds),
-	})
-	if err == nil {
-		return nil
+func (c *CreditTraceClient) purgeLoop(ctx context.Context) {
+	ticker := time.NewTicker(6 * time.Hour)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			c.purgeExpired()
+		}
 	}
-	command := bson.D{
-		{Key: "collMod", Value: collection.Name()},
-		{Key: "index", Value: bson.D{
-			{Key: "name", Value: creditTraceTTLIndexName},
-			{Key: "expireAfterSeconds", Value: seconds},
-		}},
+}
+
+// purgeExpired apaga os debitos mais antigos que a retencao configurada
+// (HOTSPOT_CREDIT_TRACE_RETENTION_DAYS), ja que a CloverDB nao expira sozinha.
+func (c *CreditTraceClient) purgeExpired() {
+	limit := time.Now().Add(-creditTraceRetention()).UnixMilli()
+	if err := c.db.Query(creditTraceCollection).Where(clover.Field("createdAt").Lt(limit)).Delete(); err != nil {
+		log.Printf("[backend] erro ao limpar trace de credito expirado: %v", err)
 	}
-	return collection.Database().RunCommand(ctx, command).Err()
 }
 
 // RecordDebit grava uma linha do trace de debito - chamada logo apos
 // cada UPDATE de balance_bytes por consumo de trafego (ver
 // debitDeviceCredit em hotspot_credit.go).
 func (c *CreditTraceClient) RecordDebit(ctx context.Context, mac string, amountBytes, balanceAfterBytes int64) error {
-	_, err := c.collection.InsertOne(ctx, creditDebitEntry{
-		MAC: mac, AmountBytes: amountBytes, BalanceAfterBytes: balanceAfterBytes, CreatedAt: time.Now(),
-	})
+	doc := clover.NewDocument()
+	doc.Set("mac", mac)
+	doc.Set("amountBytes", amountBytes)
+	doc.Set("balanceAfterBytes", balanceAfterBytes)
+	doc.Set("createdAt", time.Now().UnixMilli())
+	_, err := c.db.InsertOne(creditTraceCollection, doc)
 	return err
 }
 
@@ -98,38 +99,42 @@ func (c *CreditTraceClient) RecordDebit(ctx context.Context, mac string, amountB
 // (GET .../sessions/{id}/consumption); limit <= 0 nao limita - usado
 // pelo extrato de credito completo (GET .../credit/history).
 func (c *CreditTraceClient) ListDebits(ctx context.Context, mac string, since, until *time.Time, limit int64) ([]creditDebitResponse, error) {
-	filter := bson.D{{Key: "mac", Value: mac}}
-	if since != nil || until != nil {
-		createdAtFilter := bson.D{}
-		if since != nil {
-			createdAtFilter = append(createdAtFilter, bson.E{Key: "$gte", Value: *since})
-		}
-		if until != nil {
-			createdAtFilter = append(createdAtFilter, bson.E{Key: "$lte", Value: *until})
-		}
-		filter = append(filter, bson.E{Key: "createdAt", Value: createdAtFilter})
+	criteria := clover.Field("mac").Eq(mac)
+	if since != nil {
+		criteria = criteria.And(clover.Field("createdAt").GtEq(since.UnixMilli()))
 	}
-	findOptions := options.Find().SetSort(bson.D{{Key: "createdAt", Value: -1}})
+	if until != nil {
+		criteria = criteria.And(clover.Field("createdAt").LtEq(until.UnixMilli()))
+	}
+	query := c.db.Query(creditTraceCollection).Where(criteria).Sort(clover.SortOption{Field: "createdAt", Direction: -1})
 	if limit > 0 {
-		findOptions.SetLimit(limit)
+		query = query.Limit(int(limit))
 	}
-	cursor, err := c.collection.Find(ctx, filter, findOptions)
+	docs, err := query.FindAll()
 	if err != nil {
 		return nil, err
 	}
-	defer cursor.Close(ctx)
-
-	entries := []creditDebitResponse{}
-	for cursor.Next(ctx) {
-		var entry creditDebitEntry
-		if err := cursor.Decode(&entry); err != nil {
-			return nil, err
-		}
+	entries := make([]creditDebitResponse, 0, len(docs))
+	for _, doc := range docs {
 		entries = append(entries, creditDebitResponse{
-			AmountBytes:       entry.AmountBytes,
-			BalanceAfterBytes: entry.BalanceAfterBytes,
-			CreatedAt:         entry.CreatedAt.Format(time.RFC3339),
+			AmountBytes:       asInt64(doc.Get("amountBytes")),
+			BalanceAfterBytes: asInt64(doc.Get("balanceAfterBytes")),
+			CreatedAt:         time.UnixMilli(asInt64(doc.Get("createdAt"))).Format(time.RFC3339),
 		})
 	}
-	return entries, cursor.Err()
+	return entries, nil
+}
+
+// asInt64 normaliza o numero lido da CloverDB (int64 ou float64, conforme
+// o caminho de leitura) para int64.
+func asInt64(value any) int64 {
+	switch v := value.(type) {
+	case int64:
+		return v
+	case int:
+		return int64(v)
+	case float64:
+		return int64(v)
+	}
+	return 0
 }

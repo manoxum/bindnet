@@ -445,8 +445,8 @@ model HotspotDeviceTime {
 // Historico/extrato de mutacoes de saldo de credito por dispositivo -
 // recarga manual, recarga automatica e resgate de voucher. O debito de
 // trafego (entryType "debit") deixou de ser gravado aqui a partir da
-// sessao/trace em Mongo (ver HotspotDeviceSession abaixo e
-// hotspot_credit_debits no Mongo) - linhas "debit" antigas permanecem
+// sessao/trace na CloverDB (ver HotspotDeviceSession abaixo e
+// hotspot_credit_debits na CloverDB) - linhas "debit" antigas permanecem
 // so como historico. Sem relacao FK proposital (mesmo padrao das
 // demais tabelas hotspot_device_*).
 model HotspotDeviceCreditHistory {
@@ -465,7 +465,7 @@ model HotspotDeviceCreditHistory {
 // fim, consumo total) - nasce quando o MAC aparece na lista de
 // clientes ao vivo e fecha quando some dela (ver
 // services/backend/hotspot_sessions.go). totalBytes e incrementado a
-// cada debito de credito gravado no Mongo (hotspot_credit_debits),
+// cada debito de credito gravado na CloverDB (hotspot_credit_debits),
 // funcionando como o total consolidado que sobrevive mesmo depois do
 // TTL apagar o extrato bruto de lá.
 model HotspotDeviceSession {
@@ -883,22 +883,27 @@ model AppIntegration {
  tokenId String @default("") @map("token_id")
  status String @default("integrated")
  lastError String @default("") @map("last_error")
+ replacedSites String @default("") @map("replaced_sites")
  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
  @@map("app_integrations")
 }
 
-// Inventario de dispositivos da rede local (tabela ARP do host).
-model LanDevice {
+// VPN do hotspot: configuracao unica e politica por dispositivo.
+model VpnSettings {
+ id Int @id @default(1)
+ enabled Boolean @default(false)
+ defaultPolicy String @default("{\"mode\":\"direct\"}") @map("default_policy")
+ dns String @default("1.1.1.1")
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@map("vpn_settings")
+}
+
+model HotspotDeviceVpn {
  mac String @id
- name String @default("")
- vendor String @default("")
- lastIp String @default("") @map("last_ip")
- lastInterface String @default("") @map("last_interface")
- firstSeenAt DateTime @default(now()) @map("first_seen_at") @db.Timestamptz
- lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz
- @@index([lastSeenAt], map: "lan_devices_last_seen_idx")
- @@map("lan_devices")
+ policy String @default("{\"mode\":\"direct\"}")
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@map("hotspot_device_vpn")
 }
 
 // Filtro DNS global (anuncios/rastreadores para todos os clientes).

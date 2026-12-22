@@ -8,7 +8,7 @@
   `proxy`): é por aí que o `frontend` (`network_mode: host`) e os sites
   com `auth_request` da malha chegam à API. `frontend` escuta só em
   `10.91.0.1:9090` (`FRONTEND_LISTEN_ADDR`).
-- Postgres, Mongo, MinIO e Redis não publicam portas (antes:
+- Postgres e Redis não publicam portas (antes:
   `POSTGRES_PORT=9054`, `NGINX_UI_PORT=9080`).
 - Exceções inerentes a `network_mode: host`: DNS (53/udp+tcp) e DHCP do
   `dns-provider`/`hotspot`, e a porta de descoberta da malha
@@ -51,7 +51,14 @@
 - **Integrar** (`POST /api/integrations/apps/{id}/integrate`):
   1. domínio `<subdomínio>.<zona>`; a zona é `local.com` quando está em
      `DNS_LOCAL_TLDS` (padrão), senão o primeiro TLD local com ponto;
-     recusa (409) se outro site ativo já servir o nome;
+     se outro site ativo já servir o nome (ex.: uma integração manual
+     anterior), responde 409 com `{error, domain, sites:[{name,
+     serverNames, managedBy}]}` e o painel pede confirmação. Repetido com
+     `{"replace": true}`, desativa esses sites (o ficheiro fica em
+     `sites-available`) e grava-os em `app_integrations.replaced_sites`;
+     se o site novo falhar, voltam a ser ativados. Os outros nomes desses
+     sites (ex.: `*.kaxafirme.local.com`) deixam de responder enquanto
+     estiverem desativados;
   2. certificado da CA local e site `# bindnet-app: <id>` com proxy para
      `http://<container>:<porta>` (resolver do Docker por pedido; HTTP→HTTPS
      308; sem limite de corpo, para uploads de backups);
@@ -64,12 +71,15 @@
      `pair_failed` com a causa.
 - Repetir **Integrar** é idempotente (refaz site e token).
   `DELETE /api/integrations/apps/{id}` desativa e apaga o site (só se ainda
-  for o gerado) e revoga o token. Tabela `app_integrations`.
+  for o gerado), reativa os sites que ele substituiu (os já apagados são
+  ignorados; se o site gerado foi editado à mão, ficam desativados para não
+  haver dois sites com o mesmo nome) e revoga o token. Tabela
+  `app_integrations`.
 
 ## Setup inicial e `.env`
 
 - `.env.main` guarda só bootstrap: `PROJECT/STAGE/VERSION/DOCKERHUB`,
-  `BINDNET_ENV_FILE`, credenciais do admin e de Postgres, Mongo, MinIO e Redis.
+  `BINDNET_ENV_FILE`, credenciais do admin e de Postgres e Redis.
 - O assistente de setup pede hotspot, TLDs locais (padrão
   `local.com,local,test,example`), **fuso horário** (`panel_config.TZ`) e
   **malha de descoberta** (`DOMAINS`, `DISCOVER_NODE_NAME` em `dns_config`),

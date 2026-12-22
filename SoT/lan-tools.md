@@ -4,28 +4,6 @@ Funcionalidades da área **Rede local** que não fazem parte do hotspot em si.
 Todas as operações privilegiadas passam por rotas específicas e validadas do
 `worker`; nenhuma aceita comando ou filtro livre vindo do backend.
 
-## Inventário e Wake-on-LAN (`services/backend/internal/inventory`, `services/worker/controller/internal/lan`)
-
-- O backend lê a tabela ARP do host a cada minuto (`GET /lan/neighbors` do
-  worker, que lê `/proc/net/arp`). Só conta entradas completas e ignora
-  `lo`, `docker0`, `br-*` e `veth*`. É só leitura: não há varrimento
-  ativo da rede, por isso um dispositivo só aparece depois de trocar
-  tráfego com o servidor ou passar por ele.
-- Cada MAC visto fica em `lan_devices` (migração
-  `20261222190000_lan_inventory`) com IP e interface mais recentes, data
-  da primeira e da última vez visto, e fabricante pela base OUI local da
-  imagem (`/usr/local/share/bindnet/oui.csv`, sem consulta externa). O
-  fabricante só é preenchido uma vez. «Ligado» significa visto há menos
-  de 3 minutos.
-- O operador pode dar um nome amigável (até 80 caracteres) e remover
-  linhas; um dispositivo removido volta a aparecer se for visto de novo.
-- **Wake-on-LAN** (`POST /api/inventory/devices/{mac}/wake` → worker
-  `POST /lan/wake`): envia o magic packet (6×`0xFF` + MAC ×16, UDP 9) para
-  `255.255.255.255` e para o broadcast dirigido de cada interface IPv4
-  ativa do host. O dispositivo tem de ter WoL ativo na BIOS/placa e estar
-  num segmento ligado ao servidor. Cada envio fica na auditoria
-  (`lan_device_wake`).
-
 ## Simular rede má (`services/worker/controller/internal/shaping/impairment.go`, `services/backend/internal/hotspot/hotspot_impairment*.go`)
 
 - Página **Rede local → Diagnóstico**. Para um dispositivo ligado ao
@@ -82,11 +60,10 @@ Substitui o LocalSend para o uso comum, sem instalar nada nos
 dispositivos:
 
 - **Serviços → Ficheiros**: envia ficheiros (até 128 MB, o mesmo
-  `client_max_body_size` do nginx de borda) para o bucket `bindnet-files`
-  do MinIO do stack. O backend fala S3 com assinatura SigV4 feita só com a
-  biblioteca padrão (`files/s3.go`, testada contra o vetor oficial da
-  AWS), com as credenciais `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`. O
-  bucket é criado no arranque. Metadados em `shared_files` (migração
+  `client_max_body_size` do nginx de borda) para a pasta `bindnet-files`
+  do volume Docker `blob_data` (montado em `/blobs` no `backend`, pacote
+  `internal/blobstore`: grava num temporário e renomeia, recusa chaves que
+  saiam da pasta). Metadados em `shared_files` (migração
   `20261222197000_shared_files`).
 - Cada ficheiro tem um link público `http://bindnet.local.com/api/files/s/<token>`
   (token de 48 hex, com QR no painel). Quem tiver o link descarrega sem
@@ -95,11 +72,8 @@ dispositivos:
   para `http://bindnet.local.com/enviar/<token>`, uma página do portal onde
   um telemóvel envia ficheiros sem login (máx. 200 ficheiros por caixa).
   Fechar a caixa não apaga o que já chegou.
-- O envio é corpo cru (`POST ...?name=`), passado em fluxo ao MinIO. O
+- O envio é corpo cru (`POST ...?name=`), passado em fluxo para o disco. O
   nginx do frontend tem um `location /api/files` próprio, com
   `client_max_body_size 128m` e `proxy_request_buffering off`.
-- **Depende de um MinIO que aceite S3:** a imagem `aistor` atual, sem
-  licença, recusa tudo (ver «Cópias de segurança» em
-  [operations.md](operations.md)).
 - Os links funcionam para quem resolve `bindnet.local.com` para este
   servidor (DNS do Bindnet), o mesmo requisito da página da CA.

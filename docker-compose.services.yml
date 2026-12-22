@@ -140,18 +140,12 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-bindnet}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
-      MONGO_USER: ${MONGO_USER:-bindnet}
-      MONGO_PASSWORD: ${MONGO_PASSWORD}
-      MONGO_DB: ${MONGO_DB:-bindnet}
-      MONGO_HOST: mongo
-      MONGO_PORT: "27017"
       HOTSPOT_CREDIT_TRACE_RETENTION_DAYS: ${HOTSPOT_CREDIT_TRACE_RETENTION_DAYS:-180}
-      MINIO_HOST: minio
-      MINIO_PORT: "9000"
-      # Partilha de ficheiros (Servicos -> Ficheiros) guarda no bucket
-      # bindnet-files com as credenciais raiz do MinIO do stack.
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      # API privada do vpn-egress (ver SoT/vpn.md). O IP tem de bater com o
+      # ipv4_address do servico: e o proximo salto dos clientes do hotspot.
+      VPN_EGRESS_IP: ${VPN_EGRESS_IP:-10.91.0.30}
+      VPN_EGRESS_ORIGIN: http://vpn-egress:4575
+      VPN_EGRESS_TOKEN: ${VPN_EGRESS_TOKEN:-}
       BINDNET_OUI_DB_PATH: ${BINDNET_OUI_DB_PATH:-/usr/local/share/bindnet/oui.csv}
       # Porta do endpoint de descoberta, so para o painel exibir/montar o
       # endereco deste no (GET /api/dns/node) - quem escuta nela e o
@@ -173,13 +167,13 @@ services:
       - cert_proxy_data:/certproxy-data:ro
       - nginx_config:/nginx-config
       - worker_ipc:/run/bindnet-admin
+      - blob_data:/blobs
+      - clover_data:/clover
     depends_on:
       worker:
         condition: service_started
       postgres:
         condition: service_healthy
-      mongo:
-        condition: service_started
       migration:
         condition: service_completed_successfully
     networks:
@@ -257,6 +251,52 @@ services:
           # Alias antigo: sites e integracoes que ainda chamem o nginx-ui.
           - "${STAGE:-main}.nginx-ui.bindnet.wnet"
 
+  # vpn-egress: saida VPN do Bindnet (OpenVPN, ate 8 tuneis isolados, perfis
+  # .ovpn + descoberta VPN Gate/VPNBook). Tem NET_ADMIN/NET_RAW e /dev/net/tun
+  # SO dentro do proprio container (rede propria, sem host network). Fica no
+  # IP fixo VPN_EGRESS_IP da bridge "proxy": o backend chama a API (Bearer) e o
+  # worker encaminha para este IP o trafego dos clientes do hotspot que tem VPN
+  # (ver SoT/vpn.md). Sem "ports:": a API so existe na rede interna.
+  vpn-egress:
+    image: ${DOCKERHUB:-zootakuxy}/private:bindnet-vpn-egress-${STAGE:-main}-${VERSION:-latest}
+    build:
+      context: ./services/vpn-egress
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, NET_RAW]
+    security_opt: [no-new-privileges:true]
+    devices: [/dev/net/tun:/dev/net/tun]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      net.ipv6.conf.all.disable_ipv6: "1"
+      net.ipv4.conf.all.rp_filter: "0"
+      net.ipv4.conf.default.rp_filter: "0"
+    environment:
+      # Segredo de bootstrap entre backend e vpn-egress (minimo 24 caracteres,
+      # gerado pelo kaxf: ver "secrets" em kaxf.yml). Vazio = o vpn-egress fica
+      # parado e avisa no log; o resto do stack nao e afetado.
+      VPN_EGRESS_TOKEN: ${VPN_EGRESS_TOKEN:-}
+      VPN_MAX_TUNNELS: ${VPN_MAX_TUNNELS:-8}
+    volumes:
+      - vpn_egress_data:/data
+    read_only: true
+    tmpfs: [/tmp, /run/vpn]
+    networks:
+      proxy:
+        ipv4_address: ${VPN_EGRESS_IP:-10.91.0.30}
+    healthcheck:
+      test: [CMD, /usr/local/bin/vpn-egress, healthcheck]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+    mem_limit: 512m
+    pids_limit: 96
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
   # gateway: decide qual servico interno atende cada dominio do Bindnet.
   # O nginx de borda termina o TLS e repassa bindnet.local.com,
   # admin.bindnet.local.com e nginx.local.com para ca pela rede wnet; daqui
@@ -303,3 +343,4 @@ volumes:
   cert_proxy_data:
   admin_data:
   worker_ipc:
+  vpn_egress_data:

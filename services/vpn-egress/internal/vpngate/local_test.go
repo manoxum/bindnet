@@ -1,0 +1,64 @@
+package vpngate
+
+import (
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestImportedProfileIsCanonicalAndNeverPretendsToBeHealthy(t *testing.T) {
+	dir := t.TempDir()
+	raw := validProfile(t)
+	server, err := ImportLocal(dir, raw)
+	if err != nil || !server.Local || !strings.HasPrefix(server.ID, "local-") {
+		t.Fatal("public profile import failed", err)
+	}
+	loaded, err := ReadLocal(dir)
+	if err != nil || len(loaded) != 1 || loaded[0].IP != server.IP || loaded[0].Profile != server.Profile {
+		t.Fatal("canonical local profile did not survive reload", err)
+	}
+	for _, extra := range []string{"up /bin/sh", "script-security 2", "plugin /tmp/evil.so", "remote 10.0.0.1 443"} {
+		if _, err := ImportLocal(dir, raw+extra+"\n"); err == nil {
+			t.Fatal("imported unsafe option", extra)
+		}
+	}
+	var pool Pool
+	now := time.Now()
+	pool.MergeSources([]Server{{IP: "1.1.1.1", Port: "443"}}, loaded, now)
+	if pool.Next(now) != 0 || pool.Records[0].Healthy || !pool.Records[0].CheckedAt.IsZero() {
+		t.Fatal("imported candidate bypassed real health preflight")
+	}
+}
+
+func TestLocalCooldownSurvivesFeedReplacementAndDoesNotChangeFeedAge(t *testing.T) {
+	now := time.Now()
+	local := Server{ID: "local-one", IP: "8.8.8.8", Port: "443", Local: true}
+	var pool Pool
+	pool.MergeSources([]Server{{IP: "1.1.1.1", Port: "443"}}, []Server{local}, now)
+	pool.Result(0, false, "origin blocked this VPN exit", now)
+	pool.MergeSources([]Server{{IP: "9.9.9.9", Port: "443"}}, []Server{local}, now.Add(time.Hour))
+	if pool.Next(now.Add(time.Hour)) != 1 || pool.Records[0].Failures != 1 || pool.Records[0].RetryAt.Before(now.Add(6*time.Hour)) {
+		t.Fatal("feed replacement cleared a known source block")
+	}
+	updated := pool.UpdatedAt
+	pool.WithLocal([]Server{local})
+	if pool.UpdatedAt != updated {
+		t.Fatal("local profile hid stale public feed")
+	}
+	pool.WithLocal(nil)
+	if len(pool.Records) != 1 || pool.Records[0].Server.Local {
+		t.Fatal("removed local profile survived restart reconciliation")
+	}
+}
+
+func TestLocalProfilesDoNotFollowSymlinks(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Symlink("/etc/passwd", dir+"/untrusted.ovpn"); err != nil {
+		t.Fatal(err)
+	}
+	profiles, err := ReadLocal(dir)
+	if err != nil || len(profiles) != 0 {
+		t.Fatal("followed a profile symlink")
+	}
+}

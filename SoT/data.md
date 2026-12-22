@@ -1,4 +1,4 @@
-# Banco de dados e armazenamento (`postgres`, `mongo`, `minio`, `redis`, `migration`)
+# Banco de dados e armazenamento (`postgres`, CloverDB embutida, volume de ficheiros, `redis`, `migration`)
 
 - **Postgres é o banco de dados principal** do stack. Hoje guarda a CA
   local e os certificados emitidos (`services/backend/certificates.go`)
@@ -16,14 +16,14 @@
   O `backend` só sobe depois dele terminar com sucesso
   (`depends_on: migration: condition: service_completed_successfully`
   no `docker-compose.yml`) — nunca cria/altera tabelas sozinho.
-- **Mongo guarda a trilha de auditoria do painel** (coleção
+- **A CloverDB (embutida no `backend`, volume `clover_data` em `/clover`) guarda a trilha de auditoria do painel** (coleção
   `audit_log`) — eventos discretos de ações administrativas: `login`,
   `logout`, `config_changed` (hotspot/DNS), `certificate_issued`,
   `certificate_revoked`, `hotspot_started`, `hotspot_stopped`,
   `dns_applied`. **Não** persiste logs de containers — isso continua
   sendo só streaming ao vivo via `worker` (`LogsPanel.tsx`,
   `worker.streamLogs`). Falha ao gravar auditoria nunca derruba a ação
-  principal do usuário (só loga o erro). Mongo também guarda o **trace
+  principal do usuário (só loga o erro). A CloverDB também guarda o **trace
   bruto de consumo do hotspot** (coleção `hotspot_credit_debits`,
   `services/backend/hotspot_credit_trace.go`) — uma linha por ciclo de
   reconciliação (a cada 15s) com o tráfego do dispositivo naquele
@@ -47,7 +47,7 @@
   saldo é uma consequência separada, só para quem tem crédito, ver
   `reconcileDeviceCredit`). Isso mantém o total consolidado disponível
   mesmo depois do TTL apagar o trace bruto de débito de crédito no
-  Mongo, servindo de conferência posterior.
+  CloverDB, servindo de conferência posterior.
 - **A conta corrente de crédito é uma única lista, toda em Postgres**
   (`GET /api/hotspot/devices/{mac}/credit/history`,
   `services/backend/hotspot_credit_history.go`; aba "Movimentações" no
@@ -56,14 +56,16 @@
   ligados a ação humana ou dinheiro) com **toda sessão** de conexão
   (`hotspot_device_sessions`, ativa ou encerrada, com ou sem consumo
   ainda) como linha de débito `session_active`/`session_closed`. Essa
-  lista nunca consulta o Mongo diretamente — só ao clicar numa linha de
+  lista nunca consulta a CloverDB diretamente — só ao clicar numa linha de
   sessão específica é que `GET .../sessions/{id}/consumption` busca lá
   o trace bruto daquela janela de tempo (`started_at`–`ended_at`), que
-  pode já ter expirado pelo TTL. A UI permite filtrar por tipo (crédito/
+  pode já ter sido apagado pela retenção (a CloverDB não tem TTL: o `backend` limpa o que passou de `HOTSPOT_CREDIT_TRACE_RETENTION_DAYS` ao arrancar e de 6 em 6 h; sem índices, as consultas por MAC percorrem a coleção). A UI permite filtrar por tipo (crédito/
   débito ou o `entryType` específico).
-- **MinIO está provisionado mas sem uso ainda** — nenhum endpoint do
-  `backend` usa isso hoje; existe só para necessidade futura de
-  armazenamento de arquivos.
+- **Ficheiros em disco, sem MinIO:** os ficheiros partilhados e as cópias de segurança locais ficam no volume Docker `blob_data` (`/blobs` no `backend`, pacote `internal/blobstore`).
+- **VPN:** `vpn_settings` (linha única) e `hotspot_device_vpn` (política por MAC)
+  vivem no Postgres e entram nas cópias de segurança. Os perfis `.ovpn` e o
+  catálogo de servidores ficam no volume `vpn_egress_data` do `vpn-egress`, que
+  **não** entra nas cópias de segurança (ver [vpn.md](vpn.md)).
 - **Redis é cache, nunca fonte de verdade** — hoje só o `dns-provider`
   usa (mapeamento hostname → offset de IP de loopback, hidratado do
   Postgres na inicialização; ver seção do `dns-provider` acima).

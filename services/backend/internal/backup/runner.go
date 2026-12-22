@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
+	"bindnet/backend/internal/blobstore"
 	"bindnet/backend/internal/notify"
-	"bindnet/backend/internal/objstore"
 )
 
 // Igual ao client_max_body_size do location /api/backup do nginx do frontend.
@@ -20,12 +20,12 @@ const maxBackupBytes = 64 << 20
 // Service junta exportacao, cifra e destinos.
 type Service struct {
 	db    *sql.DB
-	local minioDestination
+	local localDestination
 	mu    sync.Mutex // uma copia de cada vez
 }
 
-func NewService(db *sql.DB, minio *objstore.Client) *Service {
-	return &Service{db: db, local: minioDestination{s3: minio}}
+func NewService(db *sql.DB, blobs *blobstore.Store) *Service {
+	return &Service{db: db, local: localDestination{blobs: blobs}}
 }
 
 func fileName(now time.Time) string {
@@ -150,7 +150,7 @@ func (s *Service) RunSchedule(ctx context.Context, tick time.Duration) {
 	}
 }
 
-// localBackups lista as copias guardadas no MinIO local.
+// localBackups lista as copias guardadas em disco no servidor.
 func (s *Service) localBackups(ctx context.Context) ([]map[string]any, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT id, name, size_bytes, created_at FROM backup_runs WHERE destination = 'local' ORDER BY created_at DESC`)

@@ -21,39 +21,6 @@ services:
       proxy:
         ipv4_address: 10.91.0.10
 
-  mongo:
-    image: mongo:7
-    restart: unless-stopped
-    environment:
-      TZ: ${TZ:-UTC}
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-bindnet}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
-      MONGO_INITDB_DATABASE: ${MONGO_DB:-bindnet}
-    volumes:
-      - mongo_data:/data/db
-      - mongo_config:/data/configdb
-    networks:
-      proxy:
-      dbnet: 
-        aliases:
-          - "${STAGE:-main}.mongo.bindnet.dbnet"
-
-  minio:
-    image: quay.io/minio/aistor/minio:latest
-    restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      TZ: ${TZ:-UTC}
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-    expose:
-      - "9000"
-      - "9001"
-    volumes:
-      - minio_data:/data
-    networks:
-      - proxy
-
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -89,7 +56,13 @@ volumes:
   www_data:
   cert_proxy_data:
   postgres_data:
+  # Legado do Mongo (removido): sem uso, mantidos para nao apagar dados.
   mongo_data:
   mongo_config:
+  # Legado do MinIO (removido): sem uso, mantido para nao apagar dados.
   minio_data:
+  # Ficheiros partilhados e copias de seguranca locais (montado em /blobs no backend).
+  blob_data:
+  # CloverDB embutida no backend (auditoria e trace de credito), montada em /clover.
+  clover_data:
   redis_data:

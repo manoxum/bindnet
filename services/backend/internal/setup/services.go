@@ -15,8 +15,6 @@ var monitoredServices = []struct {
 	{"dns", "dns-provider"},
 	{"nginx", "nginx"},
 	{"postgres", "postgres"},
-	{"mongo", "mongo"},
-	{"minio", "minio"},
 }
 
 type serviceStatus struct {

@@ -17,7 +17,7 @@ export function BackupDestinations({ form, config, set }: BackupDestinationsProp
       <div className="flex items-start gap-3 rounded-md border p-3">
         <Switch id="backup-local" checked={form.localEnabled} onCheckedChange={(localEnabled) => set({ localEnabled })} />
         <div>
-          <Label htmlFor="backup-local">Neste servidor (MinIO)</Label>
+          <Label htmlFor="backup-local">Neste servidor (disco)</Label>
           <p className="text-xs text-muted-foreground">Protege de erros de configuração, não de perder o disco: junte um destino remoto.</p>
         </div>
       </div>
