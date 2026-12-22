@@ -263,7 +263,16 @@ Regras:
   servidor e cada entrada de `DNS_LOCAL_TLDS`/`DOMAINS` como domínio
   route-only (`~sufixo`). Isso inclui sufixos com vários labels, como
   `~local.com`, para que o resolver do host envie a consulta ao socket
-  da view host em vez do DNS público da ligação default.
+  da view host em vez do DNS público da ligação default. Para cada zona
+  concreta de `DOMAINS` entra também a **raiz da malha** (o pai, se ainda
+  tiver um ponto: `xcosta.bnet.com` → `~bnet.com`): sem ela, os nomes de
+  outros Bindnets (`flowcore.ahmed.bnet.com`) não tinham rota e o
+  `systemd-resolved` perguntava a todos os DNS com rota por omissão —
+  inclusive o DNS do Wi-Fi quando este é o hotspot de outro nó, que
+  responde com o IP dele (ex.: `192.168.15.1`) — em vez de passar pelo
+  `dns-provider` local (túnel/encaminhamento). Um pai de um só rótulo
+  (`costa.bnet` → `bnet`, `local.com` → `com`) nunca é acrescentado
+  automaticamente.
 - O processo **detecta** os gateways das bridges Docker existentes no
   host e lê `HOST_SOURCE_CIDR` (ou auto-detecta os IPs de LAN quando
   vazio), mas isso nunca bloqueia nem derruba o processo: o servidor

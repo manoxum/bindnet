@@ -62,8 +62,14 @@ func hostDNSRouteDomains(config map[string]string) []string {
 			return r == ',' || r == ';' || r == ' '
 		}) {
 			domain := normalizeRouteDomain(raw)
-			if domain != "" {
-				seen["~"+domain] = true
+			if domain == "" {
+				continue
+			}
+			seen["~"+domain] = true
+			if key == "DOMAINS" {
+				if root := meshRouteRoot(domain); root != "" {
+					seen["~"+root] = true
+				}
 			}
 		}
 	}
@@ -93,4 +99,24 @@ func normalizeRouteDomain(value string) string {
 		}
 	}
 	return value
+}
+
+// meshRouteRoot devolve a raiz da malha de uma zona concreta de DOMAINS
+// (xcosta.bnet.com -> bnet.com). Sem ela, os nomes dos outros Bindnets
+// (flowcore.ahmed.bnet.com) nao tinham rota DNS no systemd-resolved e iam
+// para os DNS de todas as interfaces com rota por omissao - inclusive o
+// DNS do hotspot de outro no, que responde com o IP dele - em vez de
+// passarem pelo dns-provider local (tunel/encaminhamento pela malha). Um pai
+// de um so rotulo (costa.bnet -> bnet) nunca e acrescentado: para isso a
+// raiz tem de ser declarada em DOMAINS, como em meshtunnel.
+func meshRouteRoot(zone string) string {
+	dot := strings.Index(zone, ".")
+	if dot < 0 {
+		return ""
+	}
+	parent := zone[dot+1:]
+	if !strings.Contains(parent, ".") {
+		return ""
+	}
+	return parent
 }
