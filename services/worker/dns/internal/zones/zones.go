@@ -31,6 +31,10 @@ const (
 	// bloqueado ("xvideos.com" -> "xvideos.com.local") cairia no gateway/
 	// painel em vez de falhar limpo. Ver dnsserver.
 	LocalWildcard
+	// Tunneled: dono e outro no da malha e ha tunel local ativo para a zona
+	// (mesh_tunnels) -> responde com IP deste no (como um nome local) e o
+	// nginx local reparte o pedido pelos canais do no remoto.
+	Tunneled
 )
 
 // For decide como resolver um nome. Alem da zona/tipo, devolve os canais do
@@ -62,6 +66,9 @@ func For(fqdn string, cfg *core.Config) (zone string, kind Kind, nextHops []stri
 	if zone, route, ok := cfg.Routes.LookupSuffix(labels); ok {
 		if route.Source == "self" {
 			return zone + ".", Local, nil
+		}
+		if cfg.Tunneled(zone) {
+			return zone + ".", Tunneled, route.Hops()
 		}
 		if hops := route.Hops(); len(hops) > 0 {
 			return zone + ".", Remote, hops

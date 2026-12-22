@@ -97,8 +97,14 @@ func NewHandler(cfg *core.Config, v core.View, responseIP string, blocks *blockl
 				_ = w.WriteMsg(msg)
 				return
 			}
+			// Nome remoto pelo tunel local: TTL curto, para o cliente voltar a
+			// perguntar quando o tunel cair e o nome passar a ser encaminhado.
+			ttl := uint32(3600)
+			if kind == zones.Tunneled {
+				ttl = 60
+			}
 			msg.Answer = append(msg.Answer, &dns.A{
-				Hdr: dns.RR_Header{Name: question.Name, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: 3600},
+				Hdr: dns.RR_Header{Name: question.Name, Rrtype: dns.TypeA, Class: dns.ClassINET, Ttl: ttl},
 				A:   ip,
 			})
 		case dns.TypeSOA:

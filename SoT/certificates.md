@@ -91,7 +91,11 @@ Regras:
   `GET /api/mesh/ca` dele) — usado pelo card de CA de nós remotos em
   "Servidores Bindnet". Em qualquer um dos casos o backend só repassa
   o PEM para o `worker`; o `worker` valida que é uma CA, grava
-  `/usr/local/share/ca-certificates/bindnet-local-ca.crt` e executa a
+  `/usr/local/share/ca-certificates/bindnet-local-ca.crt` (se esse
+  ficheiro já guarda esta mesma CA) ou
+  `bindnet-ca-<16 hex da impressão SHA-256>.crt` para qualquer outra —
+  a CA de um nó remoto nunca substitui a deste nó; o apelido NSS segue
+  a mesma regra (`Bindnet Local CA` / `Bindnet CA <impressão>`) — e executa a
   ação fixa `update-ca-certificates` (mais a importação nas stores
   NSS do Chrome/Chromium e Firefox de cada usuário do host, ver
   `services/worker/controller/browser_trust.go`). Essa rota não aceita

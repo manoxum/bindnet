@@ -35,7 +35,7 @@ type browserTrustResult struct {
 // encontrada sob /hosthome/<usuario>. Erros individuais nao
 // interrompem as outras tentativas - cada store reporta seu proprio
 // resultado.
-func importCAIntoBrowserStores(certificatePEM string) []browserTrustResult {
+func importCAIntoBrowserStores(certificatePEM, nickname string) []browserTrustResult {
 	userDirs, err := os.ReadDir(hostHomeRoot)
 	if err != nil {
 		return nil
@@ -61,18 +61,18 @@ func importCAIntoBrowserStores(certificatePEM string) []browserTrustResult {
 		if !ok {
 			continue
 		}
-		results = append(results, importCAForUser(userHome, certFile, uid, gid)...)
+		results = append(results, importCAForUser(userHome, certFile, nickname, uid, gid)...)
 	}
 	return results
 }
 
-func importCAForUser(userHome, certFile string, uid, gid int) []browserTrustResult {
+func importCAForUser(userHome, certFile, nickname string, uid, gid int) []browserTrustResult {
 	var results []browserTrustResult
 
 	chromeDir := filepath.Join(userHome, chromeNSSSubdir)
 	if err := os.MkdirAll(chromeDir, 0700); err == nil {
 		chownRecursive(chromeDir, uid, gid)
-		results = append(results, importIntoNSSDb("Chrome/Chromium", chromeDir, certFile, uid, gid))
+		results = append(results, importIntoNSSDb("Chrome/Chromium", chromeDir, certFile, nickname, uid, gid))
 	}
 
 	firefoxRoot := filepath.Join(userHome, firefoxSubdir)
@@ -82,13 +82,13 @@ func importCAForUser(userHome, certFile string, uid, gid int) []browserTrustResu
 		if err != nil || !info.IsDir() {
 			continue
 		}
-		results = append(results, importIntoNSSDb("Firefox", profile, certFile, uid, gid))
+		results = append(results, importIntoNSSDb("Firefox", profile, certFile, nickname, uid, gid))
 	}
 
 	return results
 }
 
-func importIntoNSSDb(store, dir, certFile string, uid, gid int) browserTrustResult {
+func importIntoNSSDb(store, dir, certFile, nickname string, uid, gid int) browserTrustResult {
 	dbArg := "sql:" + dir
 
 	if _, err := os.Stat(filepath.Join(dir, "cert9.db")); err != nil {
@@ -97,11 +97,11 @@ func importIntoNSSDb(store, dir, certFile string, uid, gid int) browserTrustResu
 		}
 	}
 
-	// Remove uma instalacao anterior da mesma CA antes de reinstalar -
+	// Remove uma instalacao anterior desta mesma CA (mesmo apelido) -
 	// certutil -A duplicaria o apelido em vez de substituir.
-	_ = exec.Command("certutil", "-D", "-d", dbArg, "-n", caNickname).Run()
+	_ = exec.Command("certutil", "-D", "-d", dbArg, "-n", nickname).Run()
 
-	out, err := exec.Command("certutil", "-A", "-d", dbArg, "-t", "C,,", "-n", caNickname, "-i", certFile).CombinedOutput()
+	out, err := exec.Command("certutil", "-A", "-d", dbArg, "-t", "C,,", "-n", nickname, "-i", certFile).CombinedOutput()
 	chownRecursive(dir, uid, gid)
 	if err != nil {
 		return browserTrustResult{Store: store, Path: dir, Error: strings.TrimSpace(string(out))}

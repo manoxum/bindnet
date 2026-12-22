@@ -72,6 +72,11 @@ func ownRoutes(cfg *core.Config) map[string]core.Route {
 	for zone := range cfg.NginxZones {
 		addIfInMesh(zone)
 	}
+	// Servicos expostos pelo painel depois do arranque: o site nginx deles
+	// nao estava em NginxHosts, mas tem de aparecer nos vizinhos.
+	for _, name := range cfg.Exposed() {
+		addIfInMesh(name)
+	}
 	return owned
 }
 

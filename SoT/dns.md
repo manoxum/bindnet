@@ -123,6 +123,10 @@ Regras:
   tem TLS, para não cair no redirecionamento 80→443) e recarrega o nginx
   via `/edge/activate` (`nginx -t` antes); se o nginx recusar, o site e o
   registro são desfeitos. Nomes já atendidos por outro site são recusados.
+  O `dns-provider` relê `mesh_exposures` a cada ciclo de poll (15s) e
+  anuncia cada nome exposto aos vizinhos como rota própria (distância 0),
+  além da zona; por isso o serviço aparece na aba Serviços desse nó nos
+  Bindnets remotos (e em `/discover/info`). Antes só a zona era anunciada.
   Serviços do tipo zona (`server_name *.flowcore.local.com`) também podem
   ser expostos: a exposição atende `nome.zona` e `*.nome.zona` (certificado
   com os dois nomes) e leva cada subdomínio ao mesmo subdomínio do serviço
@@ -138,6 +142,36 @@ Regras:
   reconcilia ao ligar/desligar e a cada minuto quando os sites, `DOMAINS`
   ou os TLDs mudam; desligar remove só as exposições automáticas. Painel,
   nginx-ui e MinIO nunca são expostos automaticamente.
+- **Túnel local para os Bindnets remotos** (`services/backend/internal/meshtunnel`):
+  os nomes de outro nó (`flowcore.ahmed.bnet.com`) não resolvem para o
+  IP do servidor remoto, mas para um IP deste nó — loopback
+  `127.x.y.z` na view host, o gateway na view container/hotspot, o IP da
+  LAN na view peer — com TTL de 60s. O nginx local atende a zona remota
+  e todos os subdomínios (`server_name` regex, ignorado pela descoberta
+  de serviços locais) e reparte os pedidos em roda pelos canais desse nó
+  (`upstream` com todos os IPs de `discover_routes.next_hops`, portas 80 e
+  443); um canal que falha sai da roda por 30s e o pedido passa ao
+  seguinte (`proxy_next_upstream`). O TLS termina aqui com a CA deste nó
+  (certificado com `nome` + `*.nome` de cada nome anunciado que o site
+  cobre — a zona e as exposições dentro dela, como
+  `*.flowcore.ahmed.bnet.com`; o certificado chama-se
+  `<zona>-<hash dos nomes>`, para sair um novo quando a cobertura muda),
+  por isso o browser não precisa de
+  confiar na CA do nó remoto; o salto até ao nó remoto é HTTPS com SNI
+  = Host, sem verificar o certificado dele. O backend reconcilia a cada
+  20s a partir de `discover_routes` (rotas `ok` de outros nós; um nome
+  dentro de outra zona remota é coberto pelo site dela). Como a CA deste
+  nó é confiada pelo browser, só ganham túnel nomes **estritamente abaixo
+  de uma raiz da malha** (o pai de cada zona concreta de `DOMAINS`, ex.
+  `bnet.com` para `xcosta.bnet.com`, ou uma raiz larga declarada sem
+  ponto, ex. `bnet`) e fora das zonas deste nó, dos TLDs locais e dos
+  nomes do nginx local — um vizinho que anuncie `google.com` ou
+  `local.com` nunca obtém certificado. O backend grava `bindnet-tunnel-<zona>` no nginx, ativa (`nginx -t` +
+  reload) e só depois escreve `mesh_tunnels`. O `dns-provider` relê
+  `mesh_tunnels` a cada ciclo de poll e só responde com IP local para
+  zonas que lá estejam; as outras continuam a ser encaminhadas pela malha
+  como antes. Um nó intermédio com túnel serve de túnel para o salto
+  seguinte. `GET /api/mesh/tunnels` lista os túneis ativos.
 - Para peers fora da LAN, o operador adiciona manualmente endereços
   `host:porta` do `DISCOVER_PORT`.
 - A troca de rotas acontece só com os peers efetivamente presentes em

@@ -107,6 +107,7 @@ model DiscoverRoute {
   owner            String
   ownerFingerprint String?  @map("owner_fingerprint")
   nextHop          String   @map("next_hop")
+  nextHops         String[] @default([]) @map("next_hops")
   distance         Int
   source           String
   state            String   @default("ok")
@@ -811,4 +812,17 @@ model MeshExposure {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@map("mesh_exposures")
+}
+
+// Zonas remotas servidas por um site de tunel no nginx local (ver
+// services/backend/internal/meshtunnel); o dns-provider responde com IP local
+// para os nomes cobertos por elas.
+model MeshTunnel {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  domain    String   @unique
+  owner     String   @default("")
+  hops      String[] @default([])
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mesh_tunnels")
 }

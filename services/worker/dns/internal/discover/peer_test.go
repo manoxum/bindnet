@@ -36,3 +36,21 @@ func TestRouteDomainsUsesOwnedRoutes(t *testing.T) {
 		t.Fatalf("routeDomains(ownRoutes) = %v, want [costa.bnet test.costa.bnet]", domains)
 	}
 }
+
+func TestOwnRoutesAdvertisesExposedServices(t *testing.T) {
+	cfg := &core.Config{
+		DomainZones: map[string]bool{"xcosta.bnet.com": true},
+		NginxHosts:  map[string]bool{},
+		NginxZones:  map[string]bool{},
+		NodeName:    "Daniel Costa",
+	}
+	cfg.SetExposed([]string{"flowcore.xcosta.bnet.com", "fora.da.malha.com"})
+
+	owned := ownRoutes(cfg)
+	if route, ok := owned["flowcore.xcosta.bnet.com"]; !ok || route.Distance != 0 || route.Source != "self" {
+		t.Fatalf("servico exposto nao foi anunciado como rota propria: %+v", owned)
+	}
+	if _, ok := owned["fora.da.malha.com"]; ok {
+		t.Fatal("nome fora da zona da malha nao pode ser anunciado")
+	}
+}

@@ -20,6 +20,7 @@ import (
 	"bindnet/backend/internal/hotspot"
 	"bindnet/backend/internal/hotspot/store"
 	"bindnet/backend/internal/localservices"
+	"bindnet/backend/internal/meshtunnel"
 	"bindnet/backend/internal/pangolin"
 	"bindnet/backend/internal/platform/config"
 	"bindnet/backend/internal/platform/db"
@@ -123,6 +124,9 @@ func main() {
 	exposures := exposure.NewService(database, worker, ensureCertificate)
 	exposure.RegisterRoutes(mux, admin, exposures, auditClient)
 	go exposures.StartAutoLoop(context.Background(), time.Minute)
+	meshTunnels := meshtunnel.NewService(database, worker, ensureCertificate)
+	meshtunnel.RegisterRoutes(mux, admin, meshTunnels)
+	go meshTunnels.StartLoop(context.Background(), 20*time.Second)
 	go localservices.Start(context.Background(), database, worker, ensureCertificate)
 	go tunnels.StartConnectorReconciliationLoop(context.Background())
 	go hotspot.AutoStartHotspotOnBoot(database, worker, auditClient)

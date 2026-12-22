@@ -7,6 +7,7 @@ package core
 import (
 	"database/sql"
 	"net"
+	"sync/atomic"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -44,4 +45,24 @@ type Config struct {
 	NodeName     string
 	Fingerprint  string
 	RemoteMode   string
+
+	// exposed sao os nomes expostos na malha pelo backend (mesh_exposures),
+	// relidos a cada ciclo de poll; lidos tambem pelo servidor HTTP de
+	// descoberta, por isso atomicos.
+	exposed atomic.Pointer[[]string]
+	// tunnels sao as zonas remotas com tunel local ativo (mesh_tunnels).
+	tunnels atomic.Pointer[map[string]bool]
+}
+
+// SetExposed troca a lista de nomes expostos na malha.
+func (c *Config) SetExposed(names []string) {
+	c.exposed.Store(&names)
+}
+
+// Exposed devolve os nomes expostos na malha (pode ser vazio).
+func (c *Config) Exposed() []string {
+	if names := c.exposed.Load(); names != nil {
+		return *names
+	}
+	return nil
 }

@@ -32,6 +32,7 @@ func PollPeers(cfg *core.Config) {
 // a nova distancia for menor), e marca como "stale" (sem apagar) qualquer
 // rota que nao foi reconfirmada por tempo demais.
 func pollOnce(cfg *core.Config) {
+	refreshExposed(cfg)
 	updated := ownRoutes(cfg)
 	previous := map[string]core.Route{}
 	for _, route := range cfg.Routes.Snapshot() {
@@ -159,5 +160,25 @@ func persistSnapshot(cfg *core.Config, updated map[string]core.Route) {
 	}
 	if err := store.PersistRoutes(ctx, cfg.DB, routes); err != nil {
 		log.Printf("[dns-provider] aviso: falha ao persistir tabela de descoberta: %v", err)
+	}
+}
+
+// refreshExposed rele os nomes expostos na malha (mesh_exposures) e as
+// zonas com tunel local (mesh_tunnels); numa falha mantem o estado anterior.
+func refreshExposed(cfg *core.Config) {
+	if cfg.DB == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if names, err := store.LoadExposedNames(ctx, cfg.DB); err != nil {
+		log.Printf("[dns-provider] aviso: falha ao ler servicos expostos na malha: %v", err)
+	} else {
+		cfg.SetExposed(names)
+	}
+	if domains, err := store.LoadTunnelDomains(ctx, cfg.DB); err != nil {
+		log.Printf("[dns-provider] aviso: falha ao ler os tuneis locais da malha: %v", err)
+	} else {
+		cfg.SetTunnels(domains)
 	}
 }

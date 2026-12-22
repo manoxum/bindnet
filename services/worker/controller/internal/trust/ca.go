@@ -43,11 +43,12 @@ func handleInstallLocalCA(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := os.MkdirAll(filepath.Dir(localCAInstallPath), 0755); err != nil {
+	target := caInstallTarget(req.CertificatePEM, localCAInstallPath)
+	if err := os.MkdirAll(filepath.Dir(target.Path), 0755); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if err := os.WriteFile(localCAInstallPath, []byte(strings.TrimSpace(req.CertificatePEM)+"\n"), 0644); err != nil {
+	if err := os.WriteFile(target.Path, []byte(strings.TrimSpace(req.CertificatePEM)+"\n"), 0644); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -60,9 +61,9 @@ func handleInstallLocalCA(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(installLocalCAResponse{
-		Path:          localCAInstallPath,
+		Path:          target.Path,
 		Output:        strings.TrimSpace(string(output)),
-		BrowserStores: importCAIntoBrowserStores(req.CertificatePEM),
+		BrowserStores: importCAIntoBrowserStores(req.CertificatePEM, target.Nickname),
 	})
 }
 
