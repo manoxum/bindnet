@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat 94fcc256-82de-4861-a977-ca9405b179de (2026-12-22)
+
+_(reserved — no entries yet)_
+
+
 ### Chat bb0335e2-477b-4d27-906e-539488df65d0 (2026-12-22)
 
 _(reserved — no entries yet)_
@@ -22,6 +27,8 @@ _(reserved — no entries yet)_
 - **Cópias de segurança** (Sistema → Cópias de segurança): exportação cifrada (`.bnbk`, AES-256-GCM e PBKDF2) das tabelas de configuração, restauro transacional com cópia automática do estado anterior, e cópias agendadas com retenção para o MinIO local, WebDAV e Google Drive (fluxo OAuth de dispositivo, `drive.file`). Depois de restaurar é preciso reiniciar o backend. Migração `20261222198000_backups`.
 - **Links de pré-visualização**: recursos Pangolin geridos podem ter validade (1 h a 30 dias); o backend remove-os do Pangolin ao expirar. Migração `20261222199000_resource_expiry`.
 - **Pedidos HTTP** (Desenvolvimento): inspetor dos pedidos que passam pelo nginx de borda, também os das apps do KaxaFirme. Log JSON ligado/desligado por `conf.d/bindnet-request-log.conf`, com filtros por host, caminho e estado.
+- **Navegação por cards**: o menu lateral e o menu móvel deram lugar à página **Início** (`/`), com as funcionalidades das áreas ativas em cards por área, pesquisa e acesso recente. O cabeçalho mostra «Início › Grupo › Página» e o Dashboard passa a «Visão geral» (`/overview`).
+- **Atenção, MinIO**: a imagem `aistor` do stack, sem licença, recusa todas as operações S3. A partilha de ficheiros e as cópias no MinIO local só funcionam depois de instalar uma licença ou trocar para um fork compatível (por exemplo `pgsty/silo`, validado com o cliente S3).
 - O nginx do frontend ganha locations próprias para `/api/files` (128 MB, sem buffer) e `/api/backup` (64 MB).
 
 
