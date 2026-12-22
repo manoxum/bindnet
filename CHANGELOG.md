@@ -12,11 +12,6 @@
   - **Não testado em hardware** (só `go vet`/`go test`, `tsc`, `docker compose config`); a imagem do worker e a do `vpn-egress` têm de ser reconstruídas.
 
 
-### Chat 94fcc256-82de-4861-a977-ca9405b179de (2026-12-22)
-
-_(reserved — no entries yet)_
-
-
 ### Chat 607ed170-831b-452d-a1d2-449872f24deb (2026-12-22)
 
 - **API de integração v2: sites geridos pelo Bindnet** (`/api/integrations/v1/sites`, `dns-check`; `/status` passa a `version: 2` com `capabilities`). O KaxaFirme pede o site e o Bindnet faz o resto:
