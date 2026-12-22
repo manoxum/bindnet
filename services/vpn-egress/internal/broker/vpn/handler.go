@@ -28,7 +28,7 @@ func reply(w http.ResponseWriter, status int, data any) {
 }
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
-	case r.URL.Path == "/vpn/overview" || strings.HasPrefix(r.URL.Path, "/vpn/providers/") || strings.HasPrefix(r.URL.Path, "/vpn/servers/") || strings.HasPrefix(r.URL.Path, "/vpn/workers/"):
+	case r.URL.Path == "/vpn/overview" || r.URL.Path == "/vpn/discovery" || strings.HasPrefix(r.URL.Path, "/vpn/providers/") || strings.HasPrefix(r.URL.Path, "/vpn/servers/") || strings.HasPrefix(r.URL.Path, "/vpn/workers/"):
 		h.management(w, r)
 	case r.URL.Path == "/vpn/status" && r.Method == "GET":
 		reply(w, 200, h.gate.Status())

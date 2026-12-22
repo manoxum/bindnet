@@ -5,6 +5,8 @@ import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { matchNav } from "@/components/layout/nav-match";
 import { PageNavDrawer } from "@/components/layout/PageNavDrawer";
+import { OperationsFeedback } from "@/components/tasks/OperationsFeedback";
+import { useVpnDiscoveryOperation } from "@/components/tasks/useVpnDiscoveryOperation";
 import { PageSidebar } from "@/components/layout/PageSidebar";
 import { useLogout, useSession } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
@@ -15,6 +17,7 @@ import type { PageHeaderData, SetPageHeader } from "@/hooks/usePageHeader";
 // cabeçalho leva a marca (volta ao início), o caminho «Grupo › Página» e
 // as ações da sessão. Só o <main> rola.
 export function AppLayout() {
+  useVpnDiscoveryOperation();
   const { data: session } = useSession();
   const logout = useLogout();
   const { theme, toggleTheme } = useTheme();
@@ -95,6 +98,7 @@ export function AppLayout() {
       </main>
       </div>
       {!isHome && <PageNavDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />}
+      <OperationsFeedback />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
+import { OperationsProvider } from "@/components/tasks/useOperations";
 import App from "./App";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -28,7 +29,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <ThemeProvider>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
-            <App />
+            <OperationsProvider>
+              <App />
+            </OperationsProvider>
           </BrowserRouter>
           <Toaster richColors position="top-right" />
         </QueryClientProvider>

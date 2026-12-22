@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
-import type { VpnDevices, VpnOverview, VpnSettings } from "@/components/vpn/vpn-types";
+import type { VpnDevices, VpnDiscoveryJob, VpnOverview, VpnSettings } from "@/components/vpn/vpn-types";
 
 export const VPN_KEYS = {
   overview: ["vpn", "overview"],
   settings: ["vpn", "settings"],
   devices: ["vpn", "devices"],
+  discovery: ["vpn", "discovery"],
 };
 
 export function useVpnOverview() {
@@ -43,5 +44,19 @@ export function useVpnAction<T = void>(
       keys.forEach((key) => queryClient.invalidateQueries({ queryKey: [...key] }));
     },
     onError: (error: unknown) => toast.error(error instanceof ApiError ? error.message : "Falha na operação de VPN"),
+  });
+}
+
+/**
+ * Estado da descoberta (corre no vpn-egress, não no browser). Consulta a cada 2 s
+ * enquanto corre; o painel flutuante usa a mesma consulta, por isso sobrevive à
+ * mudança de página e ao recarregar.
+ */
+export function useVpnDiscovery() {
+  return useQuery<VpnDiscoveryJob>({
+    queryKey: VPN_KEYS.discovery,
+    queryFn: () => api.get<VpnDiscoveryJob>("/vpn/discovery"),
+    retry: false,
+    refetchInterval: (query) => (query.state.data?.state === "running" ? 2_000 : false),
   });
 }

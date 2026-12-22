@@ -103,3 +103,20 @@ export function describePolicy(policy: VpnPolicy | undefined): string {
       return MODE_LABELS[policy.mode] ?? policy.mode;
   }
 }
+
+export interface VpnDiscoveryStep {
+  id: string;
+  state: "running" | "done" | "error";
+  count: number;
+  error?: string;
+}
+
+/** Descoberta de servidores em segundo plano (GET /api/vpn/discovery). */
+export interface VpnDiscoveryJob {
+  state: "idle" | "running" | "done" | "error";
+  startedAt: string;
+  finishedAt: string;
+  steps: VpnDiscoveryStep[];
+  servers: number;
+  error?: string;
+}

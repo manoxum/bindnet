@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bindnet/vpn-egress/internal/catalog"
 	"bindnet/vpn-egress/internal/providers"
 	"context"
 )
@@ -85,3 +86,7 @@ func (p *Pool) ManageWorker(id, action string, generation uint64) bool {
 	}
 	return false
 }
+
+// StartDiscovery e Discovery: descoberta em segundo plano e o seu estado.
+func (p *Pool) StartDiscovery() catalog.Job { return p.catalog.StartDiscovery(p.ctx) }
+func (p *Pool) Discovery() catalog.Job      { return p.catalog.Discovery() }

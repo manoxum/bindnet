@@ -15,10 +15,13 @@ type Store struct {
 	root     string
 	discover func(context.Context, string) ([]vpngate.Server, error)
 	refresh  chan struct{}
+	// descoberta em segundo plano (ver job.go)
+	discoverProgress func(context.Context, string, providers.Progress) ([]vpngate.Server, error)
+	jobs             jobState
 }
 
 func New(root string) *Store {
-	return &Store{root: root, discover: providers.DiscoverEnabled, refresh: make(chan struct{}, 1)}
+	return &Store{root: root, discover: providers.DiscoverEnabled, refresh: make(chan struct{}, 1), discoverProgress: defaultProgress}
 }
 
 func (s *Store) Providers() ([]providers.Metadata, error) { return providers.List(s.root) }
@@ -42,8 +45,14 @@ func (s *Store) Refresh(ctx context.Context) error {
 	if err = ctx.Err(); err != nil {
 		return err
 	}
+	return s.merge(servers)
+}
+
+// merge guarda os servidores descobertos no catalogo, conservando IDs e historico.
+func (s *Store) merge(servers []vpngate.Server) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	var err error
 	if err = vpngate.RefreshAccounts(filepath.Join(s.root, "profiles"), servers); err != nil {
 		return err
 	}

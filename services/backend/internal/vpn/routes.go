@@ -86,6 +86,7 @@ func (r *routes) registerProxy(mux *http.ServeMux) {
 		}
 	}
 	proxy("GET /api/vpn/overview", http.MethodGet, fixed("/vpn/overview"), "")
+	proxy("GET /api/vpn/discovery", http.MethodGet, fixed("/vpn/discovery"), "")
 	proxy("GET /api/vpn/status", http.MethodGet, fixed("/vpn/status"), "")
 	proxy("GET /api/vpn/profiles", http.MethodGet, fixed("/vpn/profiles"), "")
 	proxy("POST /api/vpn/profiles", http.MethodPost, fixed("/vpn/profiles"), "vpn_profile_added")

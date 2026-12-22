@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
-import { useVpnAction } from "@/components/vpn/useVpn";
+import { useOperations } from "@/components/tasks/useOperations";
+import { useVpnAction, useVpnDiscovery, VPN_KEYS } from "@/components/vpn/useVpn";
 import type { VpnOverview } from "@/components/vpn/vpn-types";
 
 // Provedores públicos de descoberta (VPN Gate, VPNBook) e o catálogo de servidores.
@@ -14,7 +15,15 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
     ({ id, enabled }: { id: string; enabled: boolean }) => api.post(`/vpn/providers/${encodeURIComponent(id)}`, { enabled }),
     "Provedor atualizado.",
   );
-  const refresh = useVpnAction(() => api.post("/vpn/providers/refresh"), "Descoberta atualizada.");
+  // Corre em segundo plano no vpn-egress; o progresso aparece no painel do canto inferior direito.
+  const discovery = useVpnDiscovery();
+  const refresh = useVpnAction(
+    () => api.post("/vpn/providers/refresh"),
+    "Descoberta iniciada em segundo plano.",
+    [VPN_KEYS.discovery],
+  );
+  const { showOperations } = useOperations();
+  const searching = discovery.data?.state === "running";
   const retry = useVpnAction((id: string) => api.post(`/vpn/servers/${encodeURIComponent(id)}/retry`), "Espera retirada.");
   const servers = (overview?.servers ?? []).slice(0, 100);
 
@@ -42,8 +51,8 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
               </label>
             ))}
           </div>
-          <Button variant="outline" disabled={refresh.isPending} onClick={() => refresh.mutate(undefined)}>
-            <RefreshCw className="h-4 w-4" /> Atualizar descoberta
+          <Button variant="outline" disabled={refresh.isPending || searching} onClick={() => { showOperations(); refresh.mutate(undefined); }}>
+            <RefreshCw className={`h-4 w-4 ${searching ? "animate-spin" : ""}`} /> {searching ? "A procurar…" : "Atualizar descoberta"}
           </Button>
         </div>
         <Table>

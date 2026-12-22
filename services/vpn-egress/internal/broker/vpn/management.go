@@ -1,12 +1,20 @@
 package vpn
 
 import (
+	"bindnet/vpn-egress/internal/catalog"
 	"bindnet/vpn-egress/internal/providers"
 	"context"
 	"encoding/json"
 	"net/http"
 	"strings"
 )
+
+// discoveryGate e a descoberta em segundo plano: o POST arranca-a e responde
+// logo (202); o estado le-se em GET /vpn/discovery.
+type discoveryGate interface {
+	StartDiscovery() catalog.Job
+	Discovery() catalog.Job
+}
 
 type managementGate interface {
 	Overview() (map[string]any, error)
@@ -45,6 +53,15 @@ func (h *Handler) management(w http.ResponseWriter, r *http.Request) {
 		reply(w, 200, data)
 		return
 	}
+	if r.URL.Path == "/vpn/discovery" {
+		background, ok := h.gate.(discoveryGate)
+		if r.Method != "GET" || !ok {
+			http.Error(w, "method not allowed", 405)
+			return
+		}
+		reply(w, 200, background.Discovery())
+		return
+	}
 	if r.Method != "POST" {
 		http.Error(w, "method not allowed", 405)
 		return
@@ -52,6 +69,10 @@ func (h *Handler) management(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/vpn/"), "/")
 	if len(parts) == 2 && parts[0] == "providers" {
 		if parts[1] == "refresh" {
+			if background, ok := h.gate.(discoveryGate); ok {
+				reply(w, 202, background.StartDiscovery())
+				return
+			}
 			if err := gate.RefreshProviders(r.Context()); err != nil {
 				http.Error(w, "VPN provider discovery failed", 503)
 				return
