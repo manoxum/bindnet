@@ -3,12 +3,13 @@
 ## Unreleased
 ### Chat 53213044-9b75-41e1-b787-edbf70a880ba (2026-12-22)
 
-_(reserved — no entries yet)_
-
-
-### Chat 54c99cf6-20eb-4ef5-bc1b-5244020641ab (2026-12-22)
-
-_(reserved — no entries yet)_
+- **Removido o Inventário** (Rede local → Inventário): página e rota `/inventory`, API `/api/inventory/*`, amostragem ARP, Wake-on-LAN (`/lan/neighbors` e `/lan/wake` do worker) e a tabela `lan_devices` (migração `20261222210000_drop_lan_inventory`; os nomes dados aos dispositivos perdem-se). A tabela deixa também de entrar nas cópias de segurança.
+- **VPN do hotspot** (Rede local → VPN), porte do `vpn-egress` do tomato-apk. Detalhes em `SoT/vpn.md`:
+  - novo serviço `services/vpn-egress` (OpenVPN, até 8 túneis isolados por política, perfis `.ovpn`, descoberta VPN Gate/VPNBook, API HTTP de saída), IP fixo `10.91.0.30` na bridge `proxy`, volume `vpn_egress_data`, variáveis opcionais `VPN_EGRESS_TOKEN`/`VPN_EGRESS_IP`/`VPN_MAX_TUNNELS`;
+  - política por dispositivo (própria > padrão do hotspot) em `vpn_settings` e `hotspot_device_vpn` (migração `20261222211000_vpn_policies`, incluídas nas cópias); o ciclo de 15 s do hotspot pede os túneis e manda ao worker encaminhar cada IP (`POST /vpn/steer/apply`, chains `BINDNET-VPN`/`BINDNET-VPN-DNS`, `ip rule` sem tocar na tabela principal);
+  - kill switch: sem túnel o dispositivo fica sem internet, nunca direto; DNS dos clientes com VPN sai pelo túnel (perdem domínios locais e filtros);
+  - painel: página VPN com Hotspot, Túneis, Perfis e Fontes.
+  - **Não testado em hardware** (só `go vet`/`go test`, `tsc`, `docker compose config`); a imagem do worker e a do `vpn-egress` têm de ser reconstruídas.
 
 
 ### Chat 94fcc256-82de-4861-a977-ca9405b179de (2026-12-22)
