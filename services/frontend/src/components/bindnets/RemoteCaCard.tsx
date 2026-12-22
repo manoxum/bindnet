@@ -1,95 +1,73 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { Download, HardDriveDownload, Radar, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api, ApiError } from "@/lib/api";
-import { type BindnetNode, peerHost } from "@/lib/mesh";
+import { InstallCaCard, type InstallLocalCAResult } from "@/components/InstallCaCard";
+import { api } from "@/lib/api";
+import { type BindnetNode, allAddresses, peerHost } from "@/lib/mesh";
 
-const defaultBackendPort = "8090";
+const defaultPanelPort = "8090";
 
-function downloadTextFile(filename: string, contents: string) {
-  const blob = new Blob([contents], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
+// remoteCaUrl aponta para o backend deste nó, que busca a CA pública do
+// Bindnet remoto: o painel corre em HTTPS e o browser bloqueia o pedido
+// direto a http://<ip-do-peer>:8090 (conteúdo misto). O endereço é público
+// (como /api/mesh/ca), por isso serve também aos comandos de instalação.
+function remoteCaUrl(node: BindnetNode, port: string) {
+  const params = new URLSearchParams();
+  for (const address of allAddresses(node)) params.append("address", peerHost(address));
+  if (port.trim() && port.trim() !== defaultPanelPort) params.set("port", port.trim());
+  return `${window.location.origin}/api/mesh/peers/ca?${params.toString()}`;
+}
+
+async function fetchRemoteCa(url: string) {
+  const response = await fetch(url);
+  const body = await response.text();
+  if (!response.ok) throw new Error(body.trim() || `Servidor respondeu ${response.status}`);
+  return body;
 }
 
 export function RemoteCaCard({ node }: { node: BindnetNode }) {
-  const [port, setPort] = useState(defaultBackendPort);
-  const [certificatePem, setCertificatePem] = useState<string | null>(null);
+  const [port, setPort] = useState(defaultPanelPort);
+  const caUrl = remoteCaUrl(node, port);
 
-  const fetchCa = useMutation({
-    mutationFn: async () => {
-      const url = `http://${peerHost(node.address)}:${port}/api/mesh/ca`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`Servidor respondeu ${response.status}`);
-      return response.text();
-    },
-    onSuccess: (pem) => setCertificatePem(pem),
-    onError: () =>
-      toast.error("Não foi possível buscar a CA deste servidor. Confira o endereço/porta e se ele está acessível nesta rede."),
-  });
-
-  const installLocal = useMutation({
-    mutationFn: () =>
-      api.post<{ path: string }>("/certificates/ca/install-local", { certificatePem }),
-    onSuccess: (result) => toast.success(`CA de ${node.name} instalada em ${result.path}`),
-    onError: (error) =>
-      toast.error(error instanceof ApiError ? error.message : "Falha ao instalar CA deste servidor"),
-  });
+  const installLocal = async () => {
+    const certificatePem = await fetchRemoteCa(caUrl);
+    return api.post<InstallLocalCAResult>("/certificates/ca/install-local", { certificatePem });
+  };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Autoridade certificadora de {node.name}</CardTitle>
-        <CardDescription>
-          Busca a CA pública deste servidor remoto (sem autenticação, é um certificado público) e permite baixar ou
-          instalar neste computador.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex-1 space-y-2">
-            <Label htmlFor="remote-ca-port">Porta do painel ({peerHost(node.address)})</Label>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>Autoridade certificadora de {node.name}</CardTitle>
+          <CardDescription>
+            Certificado raiz usado para assinar os certificados deste servidor remoto. É obtido por este painel a
+            partir de um dos canais do servidor.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-sm text-muted-foreground">
+              Importe este certificado nos dispositivos que devem confiar nos certificados emitidos por {node.name}.
+            </span>
+            <a href={caUrl} download className={buttonVariants({ variant: "outline" })}>
+              <Download className="mr-2 h-4 w-4" />
+              Baixar CA
+            </a>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="remote-ca-port">Porta do painel remoto</Label>
             <Input id="remote-ca-port" value={port} onChange={(event) => setPort(event.target.value)} />
+            <p className="text-xs text-muted-foreground">
+              Canais: {allAddresses(node).map(peerHost).join(", ")}. Mude a porta só se o painel remoto não usar a 8090.
+            </p>
           </div>
-          <Button variant="outline" onClick={() => fetchCa.mutate()} disabled={fetchCa.isPending}>
-            <Radar className="h-4 w-4" />
-            {fetchCa.isPending ? "Buscando..." : "Buscar CA"}
-          </Button>
-        </div>
+        </CardContent>
+      </Card>
 
-        {certificatePem && (
-          <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-background">
-                <ShieldCheck className="h-5 w-5 text-primary" />
-              </div>
-              <p className="text-sm text-muted-foreground">CA encontrada. Baixe ou instale neste computador.</p>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => downloadTextFile(`bindnet-ca-${peerHost(node.address)}.crt`, certificatePem)}
-              >
-                <Download className="h-4 w-4" />
-                Baixar
-              </Button>
-              <Button onClick={() => installLocal.mutate()} disabled={installLocal.isPending}>
-                <HardDriveDownload className="h-4 w-4" />
-                {installLocal.isPending ? "Instalando..." : "Instalar localmente"}
-              </Button>
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      <InstallCaCard caUrl={caUrl} installLocal={installLocal} caName={node.name} />
+    </div>
   );
 }

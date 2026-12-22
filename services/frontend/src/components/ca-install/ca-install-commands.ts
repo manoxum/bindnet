@@ -6,31 +6,33 @@
 // Invoke-WebRequest colado num terminal não carrega o cookie de sessão
 // do navegador.
 
-function publicCaUrl(): string {
+// caUrl: por omissão a CA deste servidor; para um Bindnet remoto, o
+// endereço público que o backend usa para a buscar (/api/mesh/peers/ca).
+export function publicCaUrl(): string {
   return `${window.location.origin}/api/mesh/ca`;
 }
 
-export function windowsQuickCommand(): string {
+export function windowsQuickCommand(caUrl = publicCaUrl()): string {
   const tmp = "$env:TEMP\\bindnet-ca.crt";
   return [
-    `Invoke-WebRequest -Uri "${publicCaUrl()}" -OutFile "${tmp}"`,
+    `Invoke-WebRequest -Uri "${caUrl}" -OutFile "${tmp}"`,
     `Import-Certificate -FilePath "${tmp}" -CertStoreLocation Cert:\\LocalMachine\\Root`,
     `Remove-Item "${tmp}"`,
   ].join("; ");
 }
 
-export function macosQuickCommand(): string {
+export function macosQuickCommand(caUrl = publicCaUrl()): string {
   const tmp = "/tmp/bindnet-ca.crt";
   return [
-    `curl -fsSL "${publicCaUrl()}" -o ${tmp}`,
+    `curl -fsSL "${caUrl}" -o ${tmp}`,
     `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ${tmp}`,
     `rm ${tmp}`,
   ].join(" && ");
 }
 
-export function linuxQuickCommand(): string {
+export function linuxQuickCommand(caUrl = publicCaUrl()): string {
   return [
-    `sudo curl -fsSL "${publicCaUrl()}" -o /usr/local/share/ca-certificates/bindnet-ca.crt`,
+    `sudo curl -fsSL "${caUrl}" -o /usr/local/share/ca-certificates/bindnet-ca.crt`,
     "sudo update-ca-certificates",
   ].join(" && ");
 }

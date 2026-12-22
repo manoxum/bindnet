@@ -88,7 +88,12 @@ Regras:
   host Linux onde o stack está rodando. Por padrão usa a CA deste
   backend; aceita um corpo opcional `{"certificatePem": "..."}` para
   instalar a CA de **outro** servidor Bindnet (buscada via
-  `GET /api/mesh/ca` dele) — usado pelo card de CA de nós remotos em
+  `GET /api/mesh/ca` dele, pelo backend deste nó: `GET /api/mesh/peers/ca?address=<ip>[&address=…][&port=8090]`
+  — sem sessão, como `/api/mesh/ca`, só para hosts que este nó já conhece
+  como peers configurados ou canais de rotas, só ao caminho fixo da CA e
+  só devolve um PEM de CA; o browser não pode pedir diretamente
+  `http://<peer>:8090` porque o painel corre em HTTPS e isso seria
+  conteúdo misto) — usado pelo card de CA de nós remotos em
   "Servidores Bindnet". Em qualquer um dos casos o backend só repassa
   o PEM para o `worker`; o `worker` valida que é uma CA, grava
   `/usr/local/share/ca-certificates/bindnet-local-ca.crt` (se esse

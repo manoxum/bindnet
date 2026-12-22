@@ -196,4 +196,5 @@ func RegisterCertificateRoutes(mux *http.ServeMux, admin *auth.Administrator, db
 	}))
 
 	registerCARoutes(mux, admin, ca, worker, audit)
+	registerRemoteCARoute(mux, db)
 }

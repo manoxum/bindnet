@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { api, ApiError } from "@/lib/api";
 import {
   linuxQuickCommand,
+  publicCaUrl,
   macosQuickCommand,
   manualInstallSteps,
   windowsQuickCommand,
@@ -30,7 +31,7 @@ type BrowserTrustResult = {
   error?: string;
 };
 
-type InstallLocalCAResult = {
+export type InstallLocalCAResult = {
   path: string;
   output?: string;
   browserStores?: BrowserTrustResult[];
@@ -44,12 +45,24 @@ function browserStoresSummary(browserStores?: BrowserTrustResult[]) {
   return ` e nas stores de ${stores.join(", ")}`;
 }
 
-export function InstallCaCard() {
+export type InstallCaCardProps = {
+  // URL pública da CA (comandos e download); omissão: a CA deste servidor.
+  caUrl?: string;
+  // Instala neste computador; omissão: a CA deste servidor.
+  installLocal?: () => Promise<InstallLocalCAResult>;
+  caName?: string;
+};
+
+export function InstallCaCard({ caUrl, installLocal: install, caName }: InstallCaCardProps = {}) {
   const [os, setOs] = useState<Os>("windows");
+  const url = caUrl ?? publicCaUrl();
+  const downloadUrl = caUrl ?? "/api/certificates/ca";
   const installLocal = useMutation({
-    mutationFn: () => api.post<InstallLocalCAResult>("/certificates/ca/install-local"),
+    mutationFn: () => (install ? install() : api.post<InstallLocalCAResult>("/certificates/ca/install-local")),
     onSuccess: (result) =>
-      toast.success(`CA instalada em ${result.path}${browserStoresSummary(result.browserStores)}`),
+      toast.success(
+        `CA${caName ? ` de ${caName}` : ""} instalada em ${result.path}${browserStoresSummary(result.browserStores)}`,
+      ),
     onError: (error) =>
       toast.error(error instanceof ApiError ? error.message : "Falha ao instalar CA neste computador"),
   });
@@ -94,9 +107,9 @@ export function InstallCaCard() {
 
         {os === "windows" && (
           <div className="space-y-6">
-            <InstallCaManualPanel steps={manualInstallSteps.windows} />
+            <InstallCaManualPanel steps={manualInstallSteps.windows} downloadUrl={downloadUrl} />
             <InstallCaQuickCommandPanel
-              command={windowsQuickCommand()}
+              command={windowsQuickCommand(url)}
               note="Cole no PowerShell aberto como Administrador."
             />
           </div>
@@ -104,15 +117,15 @@ export function InstallCaCard() {
 
         {os === "macos" && (
           <div className="space-y-6">
-            <InstallCaManualPanel steps={manualInstallSteps.macos} />
-            <InstallCaQuickCommandPanel command={macosQuickCommand()} note="Cole no Terminal." />
+            <InstallCaManualPanel steps={manualInstallSteps.macos} downloadUrl={downloadUrl} />
+            <InstallCaQuickCommandPanel command={macosQuickCommand(url)} note="Cole no Terminal." />
           </div>
         )}
 
         {os === "linux" && (
           <div className="space-y-6">
-            <InstallCaManualPanel steps={manualInstallSteps.linux} />
-            <InstallCaQuickCommandPanel command={linuxQuickCommand()} note="Cole no terminal." />
+            <InstallCaManualPanel steps={manualInstallSteps.linux} downloadUrl={downloadUrl} />
+            <InstallCaQuickCommandPanel command={linuxQuickCommand(url)} note="Cole no terminal." />
           </div>
         )}
 
@@ -127,7 +140,7 @@ export function InstallCaCard() {
               Configurações &gt; Geral &gt; Sobre &gt; Configurações de confiança de certificado e ative confiança
               total para a CA do Bindnet.
             </p>
-            <a href="/api/certificates/ca" download className={buttonVariants({ variant: "outline" })}>
+            <a href={downloadUrl} download className={buttonVariants({ variant: "outline" })}>
               <Download className="mr-2 h-4 w-4" />
               Baixar CA
             </a>
