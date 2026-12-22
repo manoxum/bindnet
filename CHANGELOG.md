@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat a61f6c94-fd5e-4d2b-b76f-4c8349c796d3 (2026-12-22)
+
+_(reserved — no entries yet)_
+
+
 ### Chat be907204-2db6-4101-8d97-a2be46a7bbca (2026-12-22)
 
 - A busca de Bindnets passa a identificar o servidor pelo fingerprint: os vários IPs em que o mesmo servidor responde aparecem num só cartão, com escolha do IP a usar, e o próprio nó deixa de aparecer.
