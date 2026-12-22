@@ -798,3 +798,16 @@ model IntegrationToken {
  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
  @@map("integration_tokens")
 }
+
+// Servicos locais (sites do nginx-ui) publicados na malha Bindnet com um
+// nome sob a zona da malha deste no (DOMAINS). source: manual | auto
+// (exposicao automatica, MESH_AUTO_EXPOSE em dns_config).
+model MeshExposure {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fqdn      String   @unique
+  service   String
+  source    String   @default("manual")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("mesh_exposures")
+}

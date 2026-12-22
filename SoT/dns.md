@@ -88,12 +88,41 @@ Regras:
   descartam o próprio nó (fingerprint local). Peers sem fingerprint
   ficam um por endereço. O nome (`DISCOVER_NODE_NAME`) nunca junta
   servidores: dois fingerprints com o mesmo nome são dois servidores, e
-  o painel avisa. Um servidor some da lista de candidatos se qualquer
-  um dos seus endereços (ou o seu fingerprint) já for peer direto, e o
-  painel recusa adicionar outro IP de um servidor já configurado. Na
+  o painel avisa. Um servidor já vinculado (por algum IP ou pelo
+  fingerprint) só continua na busca se tiver IPs que ainda não são
+  canais; esses podem ser acrescentados como canais extra (ver abaixo). Na
   lista de servidores, peers diretos configurados com o mesmo
   fingerprint aparecem como um só nó, e desvinculá-lo remove todos os
   seus endereços.
+- **Vários canais por peer**: um vizinho pode ser configurado por mais de
+  um endereço (LAN, hotspot dele, outra placa). A cada ciclo o
+  `dns-provider` consulta todos (`/discover/info` + `/discover/routes`, em
+  paralelo), agrupa-os pelo fingerprint e escolhe **um canal por
+  servidor**: mantém o canal atual se ele ainda responde; senão usa o de
+  menor latência. As rotas e o `NextHop` vêm só desse canal, por isso é o
+  nó local que decide por qual IP do vizinho encaminha, por exemplo,
+  `app1.ahmed.bnet` — e troca sozinho quando o canal cai. O painel deixa
+  adicionar os IPs que faltam de um servidor já vinculado ("Adicionar
+  canais") e mostra o "Canal em uso" na visão geral do nó.
+- **Exposição de serviços na malha** (`mesh_exposures`, pacote
+  `services/backend/internal/exposure`): na aba Serviços do nó local, o
+  operador escolhe um serviço do nginx-ui e um nome; o serviço passa a
+  responder como `<nome>.<zona da malha>` (zona = entrada de `DOMAINS`
+  com ponto, ex.: `tomatos.xcosta.bnet.com`). Não há mudança de DNS: a
+  zona já resolve para este nó e já é anunciada aos vizinhos. O backend
+  emite um certificado da CA local para o nome, grava o site
+  `bindnet-expose-<nome>` (portas 80 e 443) que devolve o pedido ao
+  próprio nginx com o `Host` do serviço original (HTTPS se o site original
+  tem TLS, para não cair no redirecionamento 80→443) e recarrega o nginx
+  via `/edge/activate` (`nginx -t` antes); se o nginx recusar, o site e o
+  registro são desfeitos. Nomes já atendidos por outro site são recusados.
+- **Exposição automática** (`MESH_AUTO_EXPOSE` em `dns_config`): ligada,
+  cada serviço sob um TLD local (`DNS_LOCAL_TLDS`, o mais específico) é
+  exposto como `<subdomínio>.<primeira zona da malha>`
+  (`admin.drcae.local.com` → `admin.drcae.xcosta.bnet.com`). O backend
+  reconcilia ao ligar/desligar e a cada minuto quando os sites, `DOMAINS`
+  ou os TLDs mudam; desligar remove só as exposições automáticas. Painel,
+  nginx-ui e MinIO nunca são expostos automaticamente.
 - Para peers fora da LAN, o operador adiciona manualmente endereços
   `host:porta` do `DISCOVER_PORT`.
 - A troca de rotas acontece só com os peers efetivamente presentes em

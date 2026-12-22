@@ -1,9 +1,10 @@
-import { Clock, Fingerprint, Globe2, Network, Radar, Tag, type LucideIcon } from "lucide-react";
-import { allAddresses, formatSeen, nodeLabel, type BindnetNode, type metricCards } from "@/lib/mesh";
+import { Cable, Clock, Fingerprint, Globe2, Network, Radar, Tag, type LucideIcon } from "lucide-react";
+import { activeChannel, allAddresses, formatSeen, nodeLabel, type BindnetNode, type DiscoverRoute, type metricCards } from "@/lib/mesh";
 
 interface BindnetOverviewTabProps {
   node: BindnetNode;
   metrics: ReturnType<typeof metricCards>;
+  routes?: DiscoverRoute[];
 }
 
 function OverviewItem({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
@@ -20,7 +21,8 @@ function OverviewItem({ icon: Icon, label, value }: { icon: LucideIcon; label: s
   );
 }
 
-export function BindnetOverviewTab({ node, metrics }: BindnetOverviewTabProps) {
+export function BindnetOverviewTab({ node, metrics, routes = [] }: BindnetOverviewTabProps) {
+  const channel = activeChannel(node, routes);
   const domains = node.domains?.length ? node.domains.join(", ") : "sem domínio anunciado";
   const fingerprint = node.fingerprint || "ainda não informado";
   const endpoint =
@@ -46,7 +48,10 @@ export function BindnetOverviewTab({ node, metrics }: BindnetOverviewTabProps) {
         <OverviewItem icon={Tag} label="Tipo" value={nodeLabel(node.kind)} />
         <OverviewItem icon={Radar} label="Origem" value={node.source} />
         <OverviewItem icon={Clock} label="Última leitura" value={formatSeen(node.lastSeenAt)} />
-        <OverviewItem icon={Network} label="IP / porta" value={endpoint} />
+        <OverviewItem icon={Network} label={node.kind === "direct" ? "Canais (IP / porta)" : "IP / porta"} value={endpoint} />
+        {node.kind === "direct" && (
+          <OverviewItem icon={Cable} label="Canal em uso" value={channel ?? "nenhum canal a responder"} />
+        )}
         <OverviewItem icon={Fingerprint} label="Fingerprint" value={fingerprint} />
         <OverviewItem icon={Globe2} label="Domínios" value={domains} />
       </div>

@@ -13,7 +13,7 @@ import {
   remoteRouteMode,
   splitPeers,
 } from "@/lib/mesh";
-import { discoveredServerAt, discoveryCandidates, isConfiguredServer } from "@/lib/peerCandidates";
+import { discoveryCandidates } from "@/lib/peerCandidates";
 import { AddBindnetForm, type RemoteMode } from "@/components/bindnets/AddBindnetForm";
 import { DiscoveredPeersDialog } from "@/components/bindnets/DiscoveredPeersDialog";
 
@@ -56,6 +56,27 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
 
   const candidates = discoveryCandidates(discovered.data, config, nodes);
 
+  // Acrescenta endereços aos peers diretos. Um IP novo de um servidor já
+  // vinculado é um canal extra: o dns-provider agrupa-os pelo fingerprint.
+  const saveAddresses = async (addresses: string[], mode?: RemoteMode) => {
+    const next = splitPeers(config?.DISCOVER_CONFIGURED_PEERS).map(normalizePeerAddress);
+    for (const item of addresses.map(normalizePeerAddress)) {
+      if (item && !next.includes(item)) next.push(item);
+    }
+    await api.patch("/dns/config", { DISCOVER_CONFIGURED_PEERS: joinPeers(next), ...(mode ? { DISCOVER_REMOTE_ROUTES: mode } : {}) });
+    await api.post("/dns/apply");
+  };
+
+  const addChannels = useMutation({
+    mutationFn: (addresses: string[]) => saveAddresses(addresses),
+    onSuccess: () => {
+      toast.success("Canais adicionados.");
+      queryClient.invalidateQueries({ queryKey: ["dns", "config"] });
+      queryClient.invalidateQueries({ queryKey: ["bindnets", "mesh"] });
+    },
+    onError: (error) => toast.error(errorMessage(error, "Falha ao adicionar canais")),
+  });
+
   const addPeer = useMutation({
     mutationFn: async () => {
       const peer = normalizePeerAddress(address);
@@ -64,19 +85,10 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
 
       const peers = splitPeers(config?.DISCOVER_CONFIGURED_PEERS).map(normalizePeerAddress);
       if (peers.includes(peer)) throw new Error("Este Bindnet já está na lista.");
-      const server = discoveredServerAt(discovered.data, peer);
-      if (server && isConfiguredServer(server, config, nodes)) {
-        throw new Error(`${server.nodeName} já está na lista por outro endereço.`);
-      }
       const extras = remoteMode === "manual" ? splitPeers(remotePeers).map(normalizePeerAddress) : [];
       if (extras.some((item) => !item.includes(":"))) throw new Error("Use host:porta em todos os vizinhos remotos.");
 
-      const next = [...peers];
-      for (const item of [peer, ...extras]) {
-        if (item && !next.includes(item)) next.push(item);
-      }
-      await api.patch("/dns/config", { DISCOVER_CONFIGURED_PEERS: joinPeers(next), DISCOVER_REMOTE_ROUTES: remoteMode });
-      await api.post("/dns/apply");
+      await saveAddresses([peer, ...extras], remoteMode);
     },
     onSuccess: () => {
       toast.success("Bindnet adicionado.");
@@ -155,6 +167,8 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
           onClose={() => setSearchOpen(false)}
           onRescan={() => void scanPeers.mutateAsync()}
           onSelect={(peer, chosen) => openForm(chosen, allAddresses(peer))}
+          addingChannels={addChannels.isPending}
+          onAddChannels={(addresses) => addChannels.mutate(addresses)}
         />
       )}
     </>

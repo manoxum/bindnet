@@ -1,6 +1,6 @@
-// Decide quais servidores da busca ainda podem ser adicionados. A comparação
-// é por servidor (fingerprint), não por IP: se qualquer endereço do servidor
-// já é peer direto, ele inteiro já está na malha.
+// Decide o que a busca oferece. A comparação é por servidor (fingerprint),
+// não por IP: um servidor já vinculado continua na lista só se tiver IPs que
+// ainda não são canais configurados (o nó local escolhe o canal a usar).
 import type { BindnetNode, DiscoveredPeer } from "./meshTypes";
 import { allAddresses, normalizePeerAddress, splitPeers } from "./peerAddress";
 
@@ -13,24 +13,38 @@ function knownFingerprints(nodes: BindnetNode[]) {
   );
 }
 
+function configuredAddresses(config: Record<string, string> | undefined) {
+  return new Set(splitPeers(config?.DISCOVER_CONFIGURED_PEERS).map(normalizePeerAddress));
+}
+
+/** O servidor já faz parte da malha (por algum IP ou pelo fingerprint). */
 export function isConfiguredServer(peer: DiscoveredPeer, config: Record<string, string> | undefined, nodes: BindnetNode[]) {
-  const configured = new Set(splitPeers(config?.DISCOVER_CONFIGURED_PEERS).map(normalizePeerAddress));
+  const configured = configuredAddresses(config);
   if (allAddresses(peer).some((address) => configured.has(address))) return true;
   return !!peer.fingerprint && knownFingerprints(nodes).has(peer.fingerprint);
+}
+
+/** IPs do servidor que ainda não são canais configurados. */
+export function missingChannels(peer: DiscoveredPeer, config: Record<string, string> | undefined) {
+  const configured = configuredAddresses(config);
+  return allAddresses(peer).filter((address) => !configured.has(address));
+}
+
+export interface DiscoveryCandidate {
+  peer: DiscoveredPeer;
+  /** Já vinculado: a busca só oferece os canais (IPs) que faltam. */
+  linked: boolean;
+  missing: string[];
 }
 
 export function discoveryCandidates(
   discovered: DiscoveredPeer[] | undefined,
   config: Record<string, string> | undefined,
   nodes: BindnetNode[],
-) {
-  return (discovered ?? []).filter((peer) => !isConfiguredServer(peer, config, nodes));
-}
-
-/** Servidor da busca que responde em `address`, se houver. */
-export function discoveredServerAt(discovered: DiscoveredPeer[] | undefined, address: string) {
-  const target = normalizePeerAddress(address);
-  return (discovered ?? []).find((peer) => allAddresses(peer).includes(target));
+): DiscoveryCandidate[] {
+  return (discovered ?? [])
+    .map((peer) => ({ peer, linked: isConfiguredServer(peer, config, nodes), missing: missingChannels(peer, config) }))
+    .filter((candidate) => !candidate.linked || candidate.missing.length > 0);
 }
 
 /** Nomes usados por mais de um servidor (fingerprints diferentes). */

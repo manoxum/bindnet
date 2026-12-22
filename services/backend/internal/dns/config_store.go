@@ -20,6 +20,9 @@ const (
 	KeyDomains      = "DOMAINS"
 	KeyNodeName     = "DISCOVER_NODE_NAME"
 	KeyRemoteRoutes = "DISCOVER_REMOTE_ROUTES"
+	// KeyAutoExpose liga a exposicao automatica dos servicos locais na
+	// malha (ver internal/exposure).
+	KeyAutoExpose = "MESH_AUTO_EXPOSE"
 )
 
 var dnsConfigAllowed = map[string]bool{
@@ -27,6 +30,7 @@ var dnsConfigAllowed = map[string]bool{
 	KeyDomains:      true,
 	KeyNodeName:     true,
 	KeyRemoteRoutes: true,
+	KeyAutoExpose:   true,
 }
 
 // dnsConfigDefaults espelha os defaults do proprio dns-provider, para o
@@ -34,6 +38,7 @@ var dnsConfigAllowed = map[string]bool{
 var dnsConfigDefaults = map[string]string{
 	KeyLocalTLDs:    "local,test,example",
 	KeyRemoteRoutes: "auto",
+	KeyAutoExpose:   "false",
 }
 
 // discoverPort e a unica chave da secao que continua vindo do ambiente:

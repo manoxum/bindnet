@@ -22,6 +22,7 @@ import { EmptyState } from "@/components/bindnets/EmptyState";
 import { BindnetCaSection } from "@/components/bindnets/BindnetCaSection";
 import { BindnetOverviewTab } from "@/components/bindnets/BindnetOverviewTab";
 import { BindnetServicesTab } from "@/components/bindnets/BindnetServicesTab";
+import { LocalServicesTab } from "@/components/bindnets/LocalServicesTab";
 import { BindnetNeighborsTab } from "@/components/bindnets/BindnetNeighborsTab";
 import { BindnetRoutesTab } from "@/components/bindnets/BindnetRoutesTab";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -143,10 +144,14 @@ export function BindnetDetailPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <BindnetOverviewTab node={node} metrics={metrics} />
+          <BindnetOverviewTab node={node} metrics={metrics} routes={data?.routes} />
         </TabsContent>
         <TabsContent value="services">
-          <BindnetServicesTab services={services} />
+          {node.kind === "local" ? (
+            <LocalServicesTab services={data?.localServices ?? []} />
+          ) : (
+            <BindnetServicesTab services={services} />
+          )}
         </TabsContent>
         <TabsContent value="neighbors">
           <BindnetNeighborsTab neighbors={neighbors} />

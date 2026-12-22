@@ -1,6 +1,7 @@
 package dns
 
 import (
+	"bindnet/backend/internal/platform/config"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -18,6 +19,22 @@ type discoveredServer struct {
 	Source string `json:"source"`
 	Kind   string `json:"kind"`
 	File   string `json:"file,omitempty"`
+}
+
+// NginxConfigRoot e onde o backend ve a configuracao do nginx-ui.
+func NginxConfigRoot() string {
+	return config.Getenv("NGINX_CONFIG_PATH", nginxConfigPath)
+}
+
+// NginxHosts devolve os server_name concretos (sem curinga) do nginx-ui.
+func NginxHosts(root string) []string {
+	var hosts []string
+	for _, server := range discoveredServersFromNginx(root) {
+		if server.Kind == "host" {
+			hosts = append(hosts, server.Name)
+		}
+	}
+	return hosts
 }
 
 func discoveredServersFromNginx(root string) []discoveredServer {

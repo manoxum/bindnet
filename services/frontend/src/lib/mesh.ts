@@ -47,7 +47,9 @@ export function useMeshData() {
         api.get<DiscoveredServer[]>("/dns/discovered-servers"),
         api.get<LocalBindnetNode>("/dns/node"),
       ]);
-      return { config, localNode, peers, routes, localServices, nodes: buildNodes(config, peers, routes, localServices, localNode) };
+      // Os sites gerados pela exposição na malha não são serviços próprios.
+      const services = localServices.filter((service) => !service.file?.includes("bindnet-expose-"));
+      return { config, localNode, peers, routes, localServices: services, nodes: buildNodes(config, peers, routes, services, localNode) };
     },
     refetchInterval: 10000,
   });
@@ -94,6 +96,16 @@ export function serviceRowsForNode(node: BindnetNode, data: MeshData) {
     state: route.state,
     via: route.nextHop || route.source,
   }));
+}
+
+/** Canal (IP) que o dns-provider local escolheu para falar com o peer direto. */
+export function activeChannel(node: BindnetNode, routes: DiscoverRoute[]) {
+  if (node.kind !== "direct") return undefined;
+  const own = routes.find(
+    (route) => route.distance === 1 && route.state === "ok" && nodeHasHost(node, route.source) &&
+      (!node.fingerprint || route.ownerFingerprint === node.fingerprint),
+  );
+  return own?.source;
 }
 
 export function routesViaNode(node: BindnetNode, routes: DiscoverRoute[]) {

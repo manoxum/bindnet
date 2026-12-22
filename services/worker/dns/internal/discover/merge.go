@@ -39,13 +39,19 @@ func pollOnce(cfg *core.Config) {
 	}
 
 	peers := effectivePeers(cfg)
-	for _, peer := range peers {
-		advertised, err := fetchRoutes(peer)
-		if err != nil {
-			log.Printf("[dns-provider] aviso: falha ao consultar peer de descoberta %s: %v", peer, err)
-			continue
+	probes := probeChannels(peers)
+	for _, probe := range probes {
+		if probe.Err != nil {
+			log.Printf("[dns-provider] aviso: falha ao consultar peer de descoberta %s: %v", probe.Address, probe.Err)
 		}
-		mergeAdvertised(cfg, updated, peer, advertised)
+	}
+	// Varios enderecos do mesmo servidor (mesmo fingerprint) sao canais de
+	// um so vizinho: as rotas vem apenas do canal escolhido (ver channels.go).
+	for _, probe := range chooseChannels(probes, selectedChannels) {
+		if probe.Fingerprint != "" && probe.Fingerprint == cfg.Fingerprint {
+			continue // o proprio no configurado como peer por engano
+		}
+		mergeAdvertised(cfg, updated, probe.Address, probe.Routes)
 	}
 
 	markStaleOrCarryOver(previous, updated, peers)
