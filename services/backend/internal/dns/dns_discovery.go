@@ -28,13 +28,21 @@ func NginxConfigRoot() string {
 
 // NginxHosts devolve os server_name concretos (sem curinga) do nginx-ui.
 func NginxHosts(root string) []string {
-	var hosts []string
+	hosts, _ := NginxNames(root)
+	return hosts
+}
+
+// NginxNames separa os nomes do nginx-ui em hosts concretos e zonas curinga
+// (*.zona). Um nome declarado das duas formas conta como zona.
+func NginxNames(root string) (hosts, zones []string) {
 	for _, server := range discoveredServersFromNginx(root) {
 		if server.Kind == "host" {
 			hosts = append(hosts, server.Name)
+		} else {
+			zones = append(zones, server.Name)
 		}
 	}
-	return hosts
+	return hosts, zones
 }
 
 func discoveredServersFromNginx(root string) []discoveredServer {
@@ -53,6 +61,10 @@ func discoveredServersFromNginx(root string) []discoveredServer {
 		for _, match := range nginxServerNameRegex.FindAllStringSubmatch(stripNginxComments(string(data)), -1) {
 			for _, token := range strings.Fields(match[1]) {
 				if server, ok := normalizeNginxServer(token, root, path); ok {
+					// Declarado como host e como *.zona: a zona cobre os dois.
+					if existing, seen := serversByName[server.Name]; seen && existing.Kind == "zona" {
+						continue
+					}
 					serversByName[server.Name] = server
 				}
 			}

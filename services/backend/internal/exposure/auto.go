@@ -58,7 +58,8 @@ func (s *Service) Reconcile(ctx context.Context) (ReconcileResult, error) {
 	}
 	desired := map[string]string{}
 	if autoExposeEnabled(config) {
-		desired = desiredAuto(dns.NginxHosts(s.root), LocalTLDs(config[dns.KeyLocalTLDs]), zones)
+		hosts, wildcards := dns.NginxNames(s.root)
+		desired = desiredAuto(append(hosts, wildcards...), LocalTLDs(config[dns.KeyLocalTLDs]), zones)
 	}
 
 	taken := takenNames(existing)
@@ -79,13 +80,14 @@ func (s *Service) Reconcile(ctx context.Context) (ReconcileResult, error) {
 		if taken[fqdn] {
 			continue
 		}
-		if err := s.prepare(ctx, service, fqdn, zones, taken); err != nil {
+		wildcard, err := s.prepare(ctx, service, fqdn, zones, taken)
+		if err != nil {
 			_ = removeSite(s.root, fqdn)
 			log.Printf("[backend] exposicao automatica de %s ignorada: %v", service, err)
 			result.Skipped = append(result.Skipped, fqdn)
 			continue
 		}
-		if err := insertExposure(ctx, s.db, Exposure{FQDN: fqdn, Service: service, Source: SourceAuto}); err != nil {
+		if err := insertExposure(ctx, s.db, Exposure{FQDN: fqdn, Service: service, Source: SourceAuto, Wildcard: wildcard}); err != nil {
 			_ = removeSite(s.root, fqdn)
 			return result, err
 		}
@@ -123,7 +125,8 @@ func (s *Service) StartAutoLoop(ctx context.Context, interval time.Duration) {
 		}
 		// So reconcilia quando os sites do nginx ou as zonas mudaram, para nao
 		// repetir avisos de nomes ignorados a cada ciclo.
-		signature := strings.Join(dns.NginxHosts(s.root), ",") + "|" + config[dns.KeyDomains] + "|" + config[dns.KeyLocalTLDs]
+		hosts, wildcards := dns.NginxNames(s.root)
+		signature := strings.Join(append(hosts, wildcards...), ",") + "|" + config[dns.KeyDomains] + "|" + config[dns.KeyLocalTLDs]
 		if signature == last {
 			continue
 		}

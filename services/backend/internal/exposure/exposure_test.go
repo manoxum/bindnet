@@ -58,19 +58,20 @@ func TestDesiredAutoSkipsInternalAndMeshNames(t *testing.T) {
 }
 
 func TestRenderPicksUpstreamByOriginTLS(t *testing.T) {
-	tls := render("tomatos.xcosta.bnet.com", "api.tomatos.local.com", true)
+	tls := render("tomatos.xcosta.bnet.com", "api.tomatos.local.com", true, false)
 	for _, want := range []string{
 		"server_name tomatos.xcosta.bnet.com;",
 		"proxy_pass https://127.0.0.1:443;",
-		"proxy_ssl_name api.tomatos.local.com;",
-		"proxy_set_header Host api.tomatos.local.com;",
+		"set $exposure_host api.tomatos.local.com;",
+		"proxy_ssl_name $exposure_host;",
+		"proxy_set_header Host $exposure_host;",
 		"ssl_certificate /etc/nginx/ssl/tomatos.xcosta.bnet.com/server.crt;",
 	} {
 		if !strings.Contains(tls, want) {
 			t.Fatalf("config TLS sem %q:\n%s", want, tls)
 		}
 	}
-	plain := render("tomatos.xcosta.bnet.com", "api.tomatos.local.com", false)
+	plain := render("tomatos.xcosta.bnet.com", "api.tomatos.local.com", false, false)
 	if !strings.Contains(plain, "proxy_pass http://127.0.0.1:80;") || strings.Contains(plain, "proxy_ssl_name") {
 		t.Fatalf("config sem TLS na origem errada:\n%s", plain)
 	}
@@ -91,13 +92,13 @@ func TestSiteInfoDetectsUseAndTLS(t *testing.T) {
 	write("plain", "server {\n listen 80;\n server_name plain.local.com; # listen 443 ssl;\n}\n")
 	write(siteFilePrefix+"tomatos.xcosta.bnet.com", "server { server_name tomatos.xcosta.bnet.com; listen 443 ssl; }")
 
-	if used, tls, _ := siteInfo(root, "api.tomatos.local.com"); !used || !tls {
+	if used, tls, _ := siteInfo(root, "api.tomatos.local.com", false); !used || !tls {
 		t.Fatalf("api.tomatos: used=%v tls=%v", used, tls)
 	}
-	if used, tls, _ := siteInfo(root, "plain.local.com"); !used || tls {
+	if used, tls, _ := siteInfo(root, "plain.local.com", false); !used || tls {
 		t.Fatalf("plain: used=%v tls=%v (comentario nao conta)", used, tls)
 	}
-	if used, _, _ := siteInfo(root, "tomatos.xcosta.bnet.com"); used {
+	if used, _, _ := siteInfo(root, "tomatos.xcosta.bnet.com", false); used {
 		t.Fatal("sites da propria exposicao nao contam como conflito")
 	}
 }
@@ -114,11 +115,51 @@ func TestPrepareRejectsInactiveService(t *testing.T) {
 	}
 	t.Setenv("NGINX_CONFIG_PATH", root)
 	s := &Service{root: root, ensureCert: func(string, []string) error { return nil }}
-	err := s.prepare(context.Background(), "old.local.com", "old.xcosta.bnet.com", []string{"xcosta.bnet.com"}, map[string]bool{})
+	_, err := s.prepare(context.Background(), "old.local.com", "old.xcosta.bnet.com", []string{"xcosta.bnet.com"}, map[string]bool{})
 	if !errors.Is(err, ErrInvalid) {
 		t.Fatalf("esperava ErrInvalid para site desativado, veio %v", err)
 	}
 	if _, statErr := os.Stat(filepath.Join(available, siteFileName("old.xcosta.bnet.com"))); !os.IsNotExist(statErr) {
 		t.Fatal("nenhum site de exposicao devia ter sido gravado")
+	}
+}
+
+func TestRenderWildcardMapsSubdomains(t *testing.T) {
+	config := render("flowcore.xcosta.bnet.com", "flowcore.local.com", true, true)
+	for _, want := range []string{
+		`server_name ~^(?<exposure_sub>(?:[a-z0-9-]+\.)*)flowcore\.xcosta\.bnet\.com$;`,
+		`set $exposure_host "${exposure_sub}flowcore.local.com";`,
+		`proxy_redirect ~*^https?://((?:[a-z0-9-]+\.)*)flowcore\.local\.com(/.*)?$ $scheme://$1flowcore.xcosta.bnet.com$2;`,
+	} {
+		if !strings.Contains(config, want) {
+			t.Fatalf("config curinga sem %q:\n%s", want, config)
+		}
+	}
+}
+
+func TestSiteInfoZoneAndBrokenAbsoluteLinks(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{"sites-available", "sites-enabled"} {
+		if err := os.MkdirAll(filepath.Join(root, dir), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	site := "server {\n listen 443 ssl;\n server_name flowcore.local.com *.flowcore.local.com;\n}\n"
+	if err := os.WriteFile(filepath.Join(root, "sites-available", "flowcore.local.com"), []byte(site), 0644); err != nil {
+		t.Fatal(err)
+	}
+	// Como o nginx-ui faz: link absoluto, partido dentro da montagem do backend.
+	if err := os.Symlink("/etc/nginx/sites-available/flowcore.local.com", filepath.Join(root, "sites-enabled", "flowcore.local.com")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/etc/nginx/sites-available/gone", filepath.Join(root, "sites-enabled", "gone")); err != nil {
+		t.Fatal(err)
+	}
+	used, tls, err := siteInfo(root, "flowcore.local.com", true)
+	if err != nil || !used || !tls {
+		t.Fatalf("zona via link absoluto: used=%v tls=%v err=%v", used, tls, err)
+	}
+	if used, _, _ := siteInfo(root, "other.local.com", true); used {
+		t.Fatal("zona inexistente nao pode contar como usada")
 	}
 }

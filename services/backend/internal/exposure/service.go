@@ -55,45 +55,59 @@ func isExposureName(root, name string) bool {
 	return err == nil
 }
 
-func isLocalService(root, service string) bool {
-	for _, host := range dns.NginxHosts(root) {
-		if host == service {
-			return true
+// serviceKind diz se service e um site local do nginx-ui e se e uma zona
+// curinga (*.service), que se expoe como *.fqdn.
+func serviceKind(root, service string) (wildcard bool, ok bool) {
+	hosts, zones := dns.NginxNames(root)
+	for _, zone := range zones {
+		if zone == service {
+			return true, true
 		}
 	}
-	return false
+	for _, host := range hosts {
+		if host == service {
+			return false, true
+		}
+	}
+	return false, false
 }
 
 // prepare valida um pedido e grava o certificado e o site, sem ativar.
-func (s *Service) prepare(ctx context.Context, service, fqdn string, zones []string, taken map[string]bool) error {
-	if !isLocalService(s.root, service) {
-		return fmt.Errorf("%w: %s não é um serviço local do nginx-ui", ErrInvalid, service)
+// Devolve se a exposicao e de zona (curinga).
+func (s *Service) prepare(ctx context.Context, service, fqdn string, zones []string, taken map[string]bool) (bool, error) {
+	wildcard, ok := serviceKind(s.root, service)
+	if !ok {
+		return false, fmt.Errorf("%w: %s não é um serviço local do nginx-ui", ErrInvalid, service)
 	}
 	if isExposureName(s.root, service) {
-		return fmt.Errorf("%w: %s já é uma exposição na malha", ErrInvalid, service)
+		return false, fmt.Errorf("%w: %s já é uma exposição na malha", ErrInvalid, service)
 	}
 	if inZone(service, zones) {
-		return fmt.Errorf("%w: %s já está na zona da malha", ErrInvalid, service)
+		return false, fmt.Errorf("%w: %s já está na zona da malha", ErrInvalid, service)
 	}
 	if taken[fqdn] {
-		return fmt.Errorf("%w: %s já está exposto", ErrConflict, fqdn)
+		return false, fmt.Errorf("%w: %s já está exposto", ErrConflict, fqdn)
 	}
-	if used, _, err := siteInfo(s.root, fqdn); err != nil {
-		return err
+	if used, _, err := siteInfo(s.root, fqdn, wildcard); err != nil {
+		return false, err
 	} else if used {
-		return fmt.Errorf("%w: %s já é atendido por outro site do nginx", ErrConflict, fqdn)
+		return false, fmt.Errorf("%w: %s já é atendido por outro site do nginx", ErrConflict, fqdn)
 	}
-	active, originTLS, err := siteInfo(s.root, service)
+	active, originTLS, err := siteInfo(s.root, service, wildcard)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if !active {
-		return fmt.Errorf("%w: %s não está ativo no nginx (sites-enabled)", ErrInvalid, service)
+		return false, fmt.Errorf("%w: %s não está ativo no nginx (sites-enabled)", ErrInvalid, service)
 	}
-	if err := s.ensureCert(fqdn, []string{fqdn}); err != nil {
-		return fmt.Errorf("falha ao emitir o certificado de %s: %w", fqdn, err)
+	domains := []string{fqdn}
+	if wildcard {
+		domains = append(domains, "*."+fqdn)
 	}
-	return writeSite(s.root, fqdn, render(fqdn, service, originTLS))
+	if err := s.ensureCert(fqdn, domains); err != nil {
+		return false, fmt.Errorf("falha ao emitir o certificado de %s: %w", fqdn, err)
+	}
+	return wildcard, writeSite(s.root, fqdn, render(fqdn, service, originTLS, wildcard))
 }
 
 func takenNames(items []Exposure) map[string]bool {
@@ -129,11 +143,12 @@ func (s *Service) Create(ctx context.Context, service, name, zone string) (Expos
 	if err != nil {
 		return Exposure{}, err
 	}
-	if err := s.prepare(ctx, service, fqdn, zones, takenNames(existing)); err != nil {
+	wildcard, err := s.prepare(ctx, service, fqdn, zones, takenNames(existing))
+	if err != nil {
 		_ = removeSite(s.root, fqdn)
 		return Exposure{}, err
 	}
-	item := Exposure{FQDN: fqdn, Service: service, Source: SourceManual}
+	item := Exposure{FQDN: fqdn, Service: service, Source: SourceManual, Wildcard: wildcard}
 	if err := insertExposure(ctx, s.db, item); err != nil {
 		_ = removeSite(s.root, fqdn)
 		return Exposure{}, err

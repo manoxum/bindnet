@@ -1,6 +1,7 @@
 package exposure
 
 import (
+	"bindnet/backend/internal/nginxconf"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -76,9 +77,22 @@ func enabledSites(root string) ([]string, error) {
 	return paths, nil
 }
 
-// siteInfo percorre os sites ativos e diz se name ja e atendido por algum
-// site que nao seja uma exposicao do Bindnet, e se esse site tem TLS.
-func siteInfo(root, name string) (used bool, tls bool, err error) {
+// matchesName diz se um server_name do nginx atende name. Para uma zona
+// (wildcard=true) so conta a declaracao curinga ("*.name" ou ".name").
+func matchesName(existing, name string, wildcard bool) bool {
+	if wildcard {
+		return existing == "*."+name || existing == "."+name
+	}
+	if existing == name || existing == "."+name {
+		return true
+	}
+	return strings.HasPrefix(existing, "*.") && strings.HasSuffix(name, existing[1:])
+}
+
+// siteInfo percorre os sites ativos e diz se name (host, ou zona com
+// wildcard) ja e atendido por algum site que nao seja uma exposicao do
+// Bindnet, e se esse site tem TLS.
+func siteInfo(root, name string, wildcard bool) (used bool, tls bool, err error) {
 	paths, err := enabledSites(root)
 	if err != nil {
 		return false, false, err
@@ -87,14 +101,16 @@ func siteInfo(root, name string) (used bool, tls bool, err error) {
 		if strings.HasPrefix(filepath.Base(path), siteFilePrefix) {
 			continue
 		}
-		content, err := os.ReadFile(path)
+		content, err := nginxconf.ReadSite(root, path)
+		if os.IsNotExist(err) {
+			continue // link partido: o nginx tambem nao carrega este site
+		}
 		if err != nil {
 			return false, false, err
 		}
 		for _, block := range serverBlocks(stripComments(string(content))) {
 			for _, existing := range blockNames(block) {
-				wildcard := strings.HasPrefix(existing, "*.") && strings.HasSuffix(name, existing[1:])
-				if existing != name && !wildcard {
+				if !matchesName(existing, name, wildcard) {
 					continue
 				}
 				used = true

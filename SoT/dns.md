@@ -123,6 +123,14 @@ Regras:
   tem TLS, para não cair no redirecionamento 80→443) e recarrega o nginx
   via `/edge/activate` (`nginx -t` antes); se o nginx recusar, o site e o
   registro são desfeitos. Nomes já atendidos por outro site são recusados.
+  Serviços do tipo zona (`server_name *.flowcore.local.com`) também podem
+  ser expostos: a exposição atende `nome.zona` e `*.nome.zona` (certificado
+  com os dois nomes) e leva cada subdomínio ao mesmo subdomínio do serviço
+  (`app.flowcore.xcosta.bnet.com` → `app.flowcore.local.com`), via
+  `server_name` regex com captura. O nginx-ui ativa sites com symlinks
+  absolutos (`/etc/nginx/sites-available/...`) que ficam partidos na
+  montagem do backend (`/nginx-config`); a leitura dos sites traduz esse
+  alvo para a montagem (`internal/nginxconf`) e ignora links partidos.
 - **Exposição automática** (`MESH_AUTO_EXPOSE` em `dns_config`): ligada,
   cada serviço sob um TLD local (`DNS_LOCAL_TLDS`, o mais específico) é
   exposto como `<subdomínio>.<primeira zona da malha>`

@@ -8,6 +8,8 @@ import { suggestedName } from "@/lib/exposures";
 
 interface ExposeServiceDialogProps {
   service: string | null;
+  /** Serviço do tipo zona (*.serviço): a exposição atende também *.nome. */
+  wildcard: boolean;
   zones: string[];
   localTlds: string[];
   pending: boolean;
@@ -17,7 +19,7 @@ interface ExposeServiceDialogProps {
 
 // Escolhe o nome com que o serviço local fica acessível nos Bindnets
 // remotos: <nome>.<zona da malha deste nó>.
-export function ExposeServiceDialog({ service, zones, localTlds, pending, onClose, onSubmit }: ExposeServiceDialogProps) {
+export function ExposeServiceDialog({ service, wildcard, zones, localTlds, pending, onClose, onSubmit }: ExposeServiceDialogProps) {
   const [name, setName] = useState("");
   const [zone, setZone] = useState("");
 
@@ -73,6 +75,11 @@ export function ExposeServiceDialog({ service, zones, localTlds, pending, onClos
             <div className="rounded-md border bg-muted/30 px-3 py-2 text-sm">
               <p className="text-xs text-muted-foreground">Os Bindnets remotos acedem por</p>
               <p className="break-all font-mono">{preview || "—"}</p>
+              {wildcard && preview && (
+                <p className="mt-1 break-all text-xs text-muted-foreground">
+                  e cada subdomínio: <span className="font-mono">*.{preview}</span> → <span className="font-mono">*.{service}</span>
+                </p>
+              )}
             </div>
           </div>
         )}

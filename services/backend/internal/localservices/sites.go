@@ -1,6 +1,7 @@
 package localservices
 
 import (
+	"bindnet/backend/internal/nginxconf"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -78,7 +79,10 @@ func conflicts(root string, s site) (bool, error) {
 		}
 	}
 	for _, path := range paths {
-		content, err := os.ReadFile(path)
+		content, err := nginxconf.ReadSite(root, path)
+		if os.IsNotExist(err) {
+			continue // link partido no nginx-ui: o nginx tambem nao o carrega
+		}
 		if err != nil {
 			return false, err
 		}

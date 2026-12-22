@@ -7,6 +7,8 @@ export interface MeshExposure {
   fqdn: string;
   service: string;
   source: "manual" | "auto";
+  /** Serviço do tipo zona: responde também em *.fqdn. */
+  wildcard: boolean;
   createdAt: string;
 }
 

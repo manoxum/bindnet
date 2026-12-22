@@ -15,7 +15,7 @@ import type { DiscoveredServer } from "@/lib/mesh";
 export function LocalServicesTab({ services }: { services: DiscoveredServer[] }) {
   const overview = useMeshExposures();
   const { create, remove, setAuto } = useExposureMutations();
-  const [target, setTarget] = useState<string | null>(null);
+  const [target, setTarget] = useState<DiscoveredServer | null>(null);
   const [removing, setRemoving] = useState<MeshExposure | null>(null);
   const [query, setQuery] = useState("");
   const data = overview.data;
@@ -79,7 +79,7 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
                   {exposed.map((item) => (
                     <div key={item.fqdn} className="flex min-w-0 items-center gap-2 text-xs">
                       <Badge variant="success">malha{item.source === "auto" ? " · auto" : ""}</Badge>
-                      <span className="truncate font-mono">{item.fqdn}</span>
+                      <span className="truncate font-mono">{item.wildcard ? `${item.fqdn} · *.${item.fqdn}` : item.fqdn}</span>
                       {item.source === "manual" && (
                         <Button
                           variant="ghost"
@@ -94,12 +94,10 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
                     </div>
                   ))}
                 </div>
-                {service.kind === "host" && (
-                  <Button variant="outline" size="sm" onClick={() => setTarget(service.name)} disabled={zones.length === 0}>
-                    <Share2 className="h-4 w-4" />
-                    <span>Expor</span>
-                  </Button>
-                )}
+                <Button variant="outline" size="sm" onClick={() => setTarget(service)} disabled={zones.length === 0}>
+                  <Share2 className="h-4 w-4" />
+                  <span>Expor</span>
+                </Button>
               </div>
             );
           })}
@@ -107,7 +105,8 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
       )}
 
       <ExposeServiceDialog
-        service={target}
+        service={target?.name ?? null}
+        wildcard={target?.kind === "zona"}
         zones={zones}
         localTlds={data?.localTlds ?? []}
         pending={create.isPending}
