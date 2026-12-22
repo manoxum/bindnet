@@ -1,4 +1,5 @@
-import { Cable, Clock, Fingerprint, Globe2, Network, Radar, Tag, type LucideIcon } from "lucide-react";
+import { Cable, Clock, DoorOpen, Fingerprint, Globe2, Network, Radar, Tag, type LucideIcon } from "lucide-react";
+import { MeshGatewayCard } from "@/components/bindnets/MeshGatewayCard";
 import { activeChannel, allAddresses, formatSeen, nodeLabel, type BindnetNode, type DiscoverRoute, type metricCards } from "@/lib/mesh";
 
 interface BindnetOverviewTabProps {
@@ -25,6 +26,10 @@ export function BindnetOverviewTab({ node, metrics, routes = [] }: BindnetOvervi
   const channel = activeChannel(node, routes);
   const domains = node.domains?.length ? node.domains.join(", ") : "sem domínio anunciado";
   const fingerprint = node.fingerprint || "ainda não informado";
+  // Gateway Pangolin anunciado pelo dono com as rotas dele.
+  const gateway = routes.find(
+    (route) => route.ownerGateway && (node.fingerprint ? route.ownerFingerprint === node.fingerprint : route.owner === node.name),
+  )?.ownerGateway;
   const endpoint =
     node.kind === "direct"
       ? allAddresses(node).join(", ")
@@ -54,7 +59,11 @@ export function BindnetOverviewTab({ node, metrics, routes = [] }: BindnetOvervi
         )}
         <OverviewItem icon={Fingerprint} label="Fingerprint" value={fingerprint} />
         <OverviewItem icon={Globe2} label="Domínios" value={domains} />
+        {node.kind !== "local" && (
+          <OverviewItem icon={DoorOpen} label="Gateway Pangolin" value={gateway ?? "não anunciado"} />
+        )}
       </div>
+      {node.kind === "local" && <MeshGatewayCard />}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	neturl "net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -31,6 +32,10 @@ func knownPeerHosts(ctx context.Context, db *sql.DB) (map[string]bool, error) {
 	hosts := map[string]bool{}
 	add := func(value string) {
 		value = strings.TrimSpace(value)
+		if gateway := gatewayOrigin(value); gateway != "" {
+			hosts[gateway] = true
+			return
+		}
 		if host, _, err := net.SplitHostPort(value); err == nil {
 			value = host
 		}
@@ -40,7 +45,8 @@ func knownPeerHosts(ctx context.Context, db *sql.DB) (map[string]bool, error) {
 	}
 	rows, err := db.QueryContext(ctx, `SELECT address FROM discover_configured_peers
 UNION SELECT next_hop FROM discover_routes
-UNION SELECT unnest(next_hops) FROM discover_routes`)
+UNION SELECT unnest(next_hops) FROM discover_routes
+UNION SELECT owner_gateway FROM discover_routes WHERE owner_gateway <> ''`)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +78,22 @@ func validateRemoteCA(body []byte) error {
 }
 
 func fetchRemoteCA(ctx context.Context, host string, port int) ([]byte, error) {
-	url := fmt.Sprintf("http://%s/api/mesh/ca", net.JoinHostPort(host, strconv.Itoa(port)))
+	return fetchCA(ctx, fmt.Sprintf("http://%s/api/mesh/ca", net.JoinHostPort(host, strconv.Itoa(port))))
+}
+
+// gatewayOrigin devolve https://host[:porta] de um endereco de gateway
+// Pangolin (peer configurado pela URL), ou "" para host:porta.
+func gatewayOrigin(value string) string {
+	u, err := neturl.Parse(strings.TrimSpace(value))
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || (u.Path != "" && u.Path != "/") {
+		return ""
+	}
+	return "https://" + strings.ToLower(u.Host)
+}
+
+// fetchCA busca a CA num endereco ja validado (canal direto em HTTP ou
+// gateway em HTTPS, com o certificado publico verificado).
+func fetchCA(ctx context.Context, url string) ([]byte, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
@@ -116,6 +137,20 @@ func registerRemoteCARoute(mux *http.ServeMux, db *sql.DB) {
 		}
 		var failures []string
 		for _, address := range r.URL.Query()["address"] {
+			if gateway := gatewayOrigin(address); gateway != "" {
+				if !known[gateway] {
+					failures = append(failures, gateway+": não é um Bindnet conhecido por este nó")
+					continue
+				}
+				body, err := fetchCA(r.Context(), gateway+"/_bindnet/ca")
+				if err != nil {
+					failures = append(failures, err.Error())
+					continue
+				}
+				w.Header().Set("Access-Control-Allow-Origin", "*")
+				serveCertificate(w, string(body), "bindnet-ca-"+strings.TrimPrefix(gateway, "https://")+".crt")
+				return
+			}
 			host := strings.TrimSpace(address)
 			if h, _, err := net.SplitHostPort(host); err == nil {
 				host = h

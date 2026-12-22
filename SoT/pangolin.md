@@ -57,6 +57,13 @@ até o operador ativá-lo. A ação **Destino** altera somente domínio local e
 HTTP/HTTPS; atualiza Host, SNI e alvo juntos, pausando o recurso durante a troca.
 Se alguma etapa falhar, o recurso permanece desativado para recuperação.
 
+Um recurso HTTP gerido também pode ser escolhido como **entrada do Bindnet na
+malha** (Overview do nó local; ver `SoT/dns.md`, gateway reverso). A escolha
+reutiliza a mesma troca de destino, apontando o recurso para
+`mesh-gateway.bindnet.internal` em HTTPS, depois de o site do gateway estar
+ativo no nginx; recursos com SSO são recusados, porque os Bindnets vizinhos
+acedem sem login. Se a troca falhar, o gateway deixa de ser anunciado.
+
 A aplicação deve aceitar o endereço público nas suas URLs, redirects, cookies,
 CORS e callbacks. A integração não reescreve HTML, cookies ou redirects que
 uma aplicação gere fixamente com seu domínio local.

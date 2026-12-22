@@ -10,6 +10,8 @@ export interface DiscoveredPeer {
   source: string;
   lastSeenAt: string;
   domains?: string[];
+  /** Entrada pública (gateway Pangolin) anunciada pelo servidor. */
+  gateway?: string;
 }
 
 export interface DiscoverRoute {
@@ -17,6 +19,10 @@ export interface DiscoverRoute {
   owner: string;
   ownerFingerprint?: string;
   nextHop: string;
+  /** Gateway Pangolin do dono da rota (caminho alternativo do túnel local). */
+  ownerGateway?: string;
+  /** Todos os canais do vizinho por onde a rota chega (IPs e/ou URL do gateway). */
+  nextHops?: string[];
   distance: number;
   source: string;
   state: string;

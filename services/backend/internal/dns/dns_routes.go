@@ -14,20 +14,22 @@ import (
 )
 
 type discoverRoute struct {
-	Domain           string `json:"domain"`
-	Owner            string `json:"owner"`
-	OwnerFingerprint string `json:"ownerFingerprint,omitempty"`
-	NextHop          string `json:"nextHop"`
-	Distance         int    `json:"distance"`
-	Source           string `json:"source"`
-	State            string `json:"state"`
-	LastSeenAt       string `json:"lastSeenAt"`
+	Domain           string   `json:"domain"`
+	Owner            string   `json:"owner"`
+	OwnerFingerprint string   `json:"ownerFingerprint,omitempty"`
+	NextHop          string   `json:"nextHop"`
+	OwnerGateway     string   `json:"ownerGateway,omitempty"`
+	NextHops         []string `json:"nextHops,omitempty"`
+	Distance         int      `json:"distance"`
+	Source           string   `json:"source"`
+	State            string   `json:"state"`
+	LastSeenAt       string   `json:"lastSeenAt"`
 }
 
 func RegisterDNSRouteRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, audit *audit.Client) {
 	mux.HandleFunc("GET /api/dns/routes", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.QueryContext(r.Context(), `
-			SELECT domain, owner, COALESCE(owner_fingerprint, ''), next_hop, distance, source, state, last_seen_at
+			SELECT domain, owner, COALESCE(owner_fingerprint, ''), next_hop, owner_gateway, COALESCE(array_to_string(next_hops, ','), ''), distance, source, state, last_seen_at
 			FROM discover_routes ORDER BY domain
 		`)
 		if err != nil {
@@ -39,10 +41,12 @@ func RegisterDNSRouteRoutes(mux *http.ServeMux, admin *auth.Administrator, db *s
 		routes := []discoverRoute{}
 		for rows.Next() {
 			var route discoverRoute
-			if err := rows.Scan(&route.Domain, &route.Owner, &route.OwnerFingerprint, &route.NextHop, &route.Distance, &route.Source, &route.State, &route.LastSeenAt); err != nil {
+			var hops string
+			if err := rows.Scan(&route.Domain, &route.Owner, &route.OwnerFingerprint, &route.NextHop, &route.OwnerGateway, &hops, &route.Distance, &route.Source, &route.State, &route.LastSeenAt); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
+			route.NextHops = parsePeerList(hops)
 			routes = append(routes, route)
 		}
 		w.Header().Set("Content-Type", "application/json")

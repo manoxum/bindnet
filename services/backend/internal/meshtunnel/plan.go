@@ -25,7 +25,10 @@ type Tunnel struct {
 	Domain string   `json:"domain"`
 	Owner  string   `json:"owner"`
 	Hops   []string `json:"hops"`
-	Names  []string `json:"names,omitempty"`
+	// Gateway e a entrada publica (Pangolin) do dono: o site usa-a quando
+	// nenhum canal direto responde, ou sempre, quando nao ha canal direto.
+	Gateway string   `json:"gateway,omitempty"`
+	Names   []string `json:"names,omitempty"`
 }
 
 type remoteRoute struct {
@@ -33,6 +36,7 @@ type remoteRoute struct {
 	Owner    string
 	NextHop  string
 	NextHops []string
+	Gateway  string
 	Source   string
 	State    string
 }
@@ -68,7 +72,7 @@ func hopIPs(route remoteRoute) []string {
 
 // desiredTunnels escolhe as zonas remotas que ganham tunel: rotas ativas de
 // outros nos, dentro da malha e fora dos nomes deste no (ver scope), com
-// pelo menos um canal IPv4. Um nome dentro de outra zona remota
+// pelo menos um canal IPv4 ou um gateway Pangolin valido. Um nome dentro de outra zona remota
 // (flowcore.ahmed.bnet.com sob ahmed.bnet.com) e servido pelo site dessa
 // zona e entra nos nomes do certificado dela.
 func desiredTunnels(routes []remoteRoute, allowed scope) []Tunnel {
@@ -79,10 +83,11 @@ func desiredTunnels(routes []remoteRoute, allowed scope) []Tunnel {
 			continue
 		}
 		hops := hopIPs(route)
-		if len(hops) == 0 {
+		gateway := routeGateway(route, allowed)
+		if len(hops) == 0 && gateway == "" {
 			continue
 		}
-		candidates[domain] = Tunnel{Domain: domain, Owner: route.Owner, Hops: hops}
+		candidates[domain] = Tunnel{Domain: domain, Owner: route.Owner, Hops: hops, Gateway: gateway}
 	}
 	// Cada nome fica com a zona remota mais larga que o contem.
 	parentOf := func(domain string) string {

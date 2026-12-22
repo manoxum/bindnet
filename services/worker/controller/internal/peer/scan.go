@@ -37,12 +37,16 @@ type peerScanResult struct {
 	Source      string   `json:"source"`
 	LastSeenAt  string   `json:"lastSeenAt"`
 	Domains     []string `json:"domains,omitempty"`
+	// Gateway e a entrada publica (Pangolin) anunciada pelo Bindnet
+	// encontrado: o painel oferece-a como canal alternativo.
+	Gateway string `json:"gateway,omitempty"`
 }
 
 type remoteDiscoverInfo struct {
 	NodeName    string   `json:"nodeName"`
 	Fingerprint string   `json:"fingerprint"`
 	Domains     []string `json:"domains"`
+	Gateway     string   `json:"gateway"`
 }
 
 func handlePeerScan(w http.ResponseWriter, r *http.Request) {
@@ -166,6 +170,7 @@ func probeBindnetPeer(ctx context.Context, ip, port string) (peerScanResult, boo
 		Source:      "manual-scan",
 		LastSeenAt:  time.Now().Format(time.RFC3339),
 		Domains:     info.Domains,
+		Gateway:     strings.TrimSpace(info.Gateway),
 	}, true
 }
 

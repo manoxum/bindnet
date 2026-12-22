@@ -7,7 +7,17 @@ import { joinPeers, nodeHasHost, normalizePeerAddress, splitPeers } from "./peer
 
 export type * from "./meshTypes";
 export { buildNodes } from "./meshNodes";
-export { allAddresses, joinPeers, nodeHasHost, normalizePeerAddress, peerHost, peerPort, splitPeers } from "./peerAddress";
+export {
+  allAddresses,
+  isGatewayAddress,
+  isValidPeerAddress,
+  joinPeers,
+  nodeHasHost,
+  normalizePeerAddress,
+  peerHost,
+  peerPort,
+  splitPeers,
+} from "./peerAddress";
 
 /** Remove dos peers diretos todos os endereços do servidor (mesmo fingerprint). */
 export async function unlinkPeerAddress(config: Record<string, string> | undefined, address: string | string[]) {

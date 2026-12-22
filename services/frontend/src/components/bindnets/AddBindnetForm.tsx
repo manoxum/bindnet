@@ -60,7 +60,7 @@ export function AddBindnetForm(props: AddBindnetFormProps) {
               <Input
                 id="bindnet-peer"
                 autoFocus
-                placeholder="10.0.0.2:8531"
+                placeholder="10.0.0.2:8531 ou https://bindnet.exemplo.com"
                 value={address}
                 onChange={(event) => props.onAddressChange(event.target.value)}
                 onKeyDown={(event) => {
@@ -70,6 +70,9 @@ export function AddBindnetForm(props: AddBindnetFormProps) {
                   }
                 }}
               />
+              <p className="text-xs text-muted-foreground">
+                Na mesma rede, use IP e porta. À distância, use o endereço do túnel Pangolin que o outro Bindnet escolheu como entrada.
+              </p>
             </div>
           )}
 
@@ -102,7 +105,7 @@ export function AddBindnetForm(props: AddBindnetFormProps) {
               <textarea
                 id="bindnet-remote-peers"
                 className="min-h-24 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                placeholder="10.0.1.2:8531, 10.0.2.2:8531"
+                placeholder="10.0.1.2:8531, https://bindnet.exemplo.com"
                 value={props.remotePeers}
                 onChange={(event) => props.onRemotePeersChange(event.target.value)}
               />

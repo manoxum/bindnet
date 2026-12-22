@@ -15,7 +15,7 @@ import (
 func LoadAllRoutes(ctx context.Context, db *sql.DB) (map[string]core.Route, error) {
 	rows, err := db.QueryContext(ctx, `
 		SELECT domain, owner, COALESCE(owner_fingerprint, ''), next_hop,
-			COALESCE(array_to_string(next_hops, ','), ''), distance, source, state, last_seen_at
+			COALESCE(array_to_string(next_hops, ','), ''), owner_gateway, distance, source, state, last_seen_at
 		FROM discover_routes
 	`)
 	if err != nil {
@@ -27,7 +27,7 @@ func LoadAllRoutes(ctx context.Context, db *sql.DB) (map[string]core.Route, erro
 	for rows.Next() {
 		var route core.Route
 		var hops string
-		if err := rows.Scan(&route.Domain, &route.Owner, &route.OwnerFingerprint, &route.NextHop, &hops, &route.Distance, &route.Source, &route.State, &route.LastSeen); err != nil {
+		if err := rows.Scan(&route.Domain, &route.Owner, &route.OwnerFingerprint, &route.NextHop, &hops, &route.OwnerGateway, &route.Distance, &route.Source, &route.State, &route.LastSeen); err != nil {
 			return nil, err
 		}
 		if hops != "" {
@@ -53,9 +53,9 @@ func PersistRoutes(ctx context.Context, db *sql.DB, routes []core.Route) error {
 	}
 	for _, route := range routes {
 		_, err := tx.ExecContext(ctx, `
-			INSERT INTO discover_routes (domain, owner, owner_fingerprint, next_hop, next_hops, distance, source, state, last_seen_at)
-			VALUES ($1, $2, NULLIF($3, ''), $4, COALESCE(string_to_array(NULLIF($5, ''), ','), '{}'), $6, $7, $8, $9)
-		`, route.Domain, route.Owner, route.OwnerFingerprint, route.NextHop, strings.Join(route.NextHops, ","), route.Distance, route.Source, route.State, route.LastSeen)
+			INSERT INTO discover_routes (domain, owner, owner_fingerprint, next_hop, next_hops, owner_gateway, distance, source, state, last_seen_at)
+			VALUES ($1, $2, NULLIF($3, ''), $4, COALESCE(string_to_array(NULLIF($5, ''), ','), '{}'), $6, $7, $8, $9, $10)
+		`, route.Domain, route.Owner, route.OwnerFingerprint, route.NextHop, strings.Join(route.NextHops, ","), route.OwnerGateway, route.Distance, route.Source, route.State, route.LastSeen)
 		if err != nil {
 			return err
 		}

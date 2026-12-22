@@ -59,6 +59,9 @@ func mergeDiscoveredPeer(group *discoveredPeer, peer discoveredPeer) {
 		group.Addresses = append(group.Addresses, peer.Address)
 	}
 	group.Domains = append(group.Domains, peer.Domains...)
+	if group.Gateway == "" {
+		group.Gateway = peer.Gateway
+	}
 	if (group.NodeName == "" || group.NodeName == group.Address) && peer.NodeName != "" && peer.NodeName != peer.Address {
 		group.NodeName = peer.NodeName
 	}

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { InstallCaCard, type InstallLocalCAResult } from "@/components/InstallCaCard";
 import { api } from "@/lib/api";
-import { type BindnetNode, allAddresses, peerHost } from "@/lib/mesh";
+import { type BindnetNode, allAddresses, isGatewayAddress, peerHost } from "@/lib/mesh";
 
 const defaultPanelPort = "8090";
 
@@ -16,7 +16,7 @@ const defaultPanelPort = "8090";
 // (como /api/mesh/ca), por isso serve também aos comandos de instalação.
 function remoteCaUrl(node: BindnetNode, port: string) {
   const params = new URLSearchParams();
-  for (const address of allAddresses(node)) params.append("address", peerHost(address));
+  for (const address of allAddresses(node)) params.append("address", isGatewayAddress(address) ? address : peerHost(address));
   if (port.trim() && port.trim() !== defaultPanelPort) params.set("port", port.trim());
   return `${window.location.origin}/api/mesh/peers/ca?${params.toString()}`;
 }

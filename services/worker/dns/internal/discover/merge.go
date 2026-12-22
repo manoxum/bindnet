@@ -40,7 +40,7 @@ func pollOnce(cfg *core.Config) {
 	}
 
 	peers := effectivePeers(cfg)
-	probes := probeChannels(peers)
+	probes := probeChannels(peers, cfg.Fingerprint)
 	for _, probe := range probes {
 		if probe.Err != nil {
 			log.Printf("[dns-provider] aviso: falha ao consultar peer de descoberta %s: %v", probe.Address, probe.Err)
@@ -52,7 +52,7 @@ func pollOnce(cfg *core.Config) {
 		if choice.Fingerprint != "" && choice.Fingerprint == cfg.Fingerprint {
 			continue // o proprio no configurado como peer por engano
 		}
-		mergeAdvertised(cfg, updated, choice.Address, choice.Routes, choice.Hops)
+		mergeAdvertised(cfg, updated, choice.Address, choice.Fingerprint, choice.Routes, choice.Hops)
 	}
 
 	markStaleOrCarryOver(previous, updated, peers)
@@ -87,7 +87,7 @@ func effectivePeers(cfg *core.Config) []string {
 // (regra de vetor de distancia: distancia+1, nunca aprender uma rota de
 // volta pro proprio dono, limite de saltos, so substitui uma rota
 // existente vinda de outro peer se a nova distancia for menor).
-func mergeAdvertised(cfg *core.Config, updated map[string]core.Route, peer string, advertised []advertisedRoute, hops []string) {
+func mergeAdvertised(cfg *core.Config, updated map[string]core.Route, peer, via string, advertised []advertisedRoute, hops []string) {
 	for _, adv := range advertised {
 		if adv.OwnerFingerprint != "" && adv.OwnerFingerprint == cfg.Fingerprint {
 			continue // nunca aprender uma rota de volta para a propria identidade persistente
@@ -115,6 +115,8 @@ func mergeAdvertised(cfg *core.Config, updated map[string]core.Route, peer strin
 			OwnerFingerprint: adv.OwnerFingerprint,
 			NextHop:          hostOf(peer),
 			NextHops:         hops,
+			OwnerGateway:     cfg.AcceptGateway(adv.OwnerGateway),
+			ViaFingerprint:   via,
 			Distance:         newDistance,
 			Source:           peer,
 			State:            core.StateOK,
@@ -180,5 +182,11 @@ func refreshExposed(cfg *core.Config) {
 		log.Printf("[dns-provider] aviso: falha ao ler os tuneis locais da malha: %v", err)
 	} else {
 		cfg.SetTunnels(domains)
+	}
+	if gateway, err := store.LoadGateway(ctx, cfg.DB); err != nil {
+		log.Printf("[dns-provider] aviso: falha ao ler o gateway Pangolin deste no: %v", err)
+	} else {
+		normalized, _ := core.NormalizeGateway(gateway)
+		cfg.SetGateway(normalized)
 	}
 }

@@ -25,6 +25,7 @@ type advertisedRoute struct {
 	Domain           string `json:"domain"`
 	Owner            string `json:"owner"`
 	OwnerFingerprint string `json:"ownerFingerprint,omitempty"`
+	OwnerGateway     string `json:"ownerGateway,omitempty"`
 	Distance         int    `json:"distance"`
 }
 
@@ -32,6 +33,9 @@ type discoverInfo struct {
 	NodeName    string   `json:"nodeName"`
 	Fingerprint string   `json:"fingerprint"`
 	Domains     []string `json:"domains"`
+	// Gateway e a entrada publica (Pangolin) deste no: a busca na rede
+	// mostra-a e os vizinhos podem adiciona-la como canal.
+	Gateway string `json:"gateway,omitempty"`
 }
 
 // ownRoutes calcula quais dominios este no anuncia como dono direto
@@ -48,6 +52,7 @@ func ownRoutes(cfg *core.Config) map[string]core.Route {
 			Domain:           name,
 			Owner:            cfg.NodeName,
 			OwnerFingerprint: cfg.Fingerprint,
+			OwnerGateway:     cfg.Gateway(),
 			Distance:         0,
 			Source:           "self",
 			State:            core.StateOK,
@@ -84,8 +89,9 @@ func ownRoutes(cfg *core.Config) map[string]core.Route {
 // consultando este no: rotas proprias + tudo que este no aprendeu da
 // malha, exceto o que foi aprendido pelo proprio requisitante (split
 // horizon - nunca devolve pra um vizinho uma rota que so existe porque foi
-// ele quem a anunciou).
-func advertisedRoutesFor(cfg *core.Config, requesterIP string) []advertisedRoute {
+// ele quem a anunciou). Quem consulta pelo gateway Pangolin chega com o IP
+// do proxy, por isso o requisitante tambem se identifica pelo fingerprint.
+func advertisedRoutesFor(cfg *core.Config, requesterIP, requesterFingerprint string) []advertisedRoute {
 	var result []advertisedRoute
 	seen := map[string]bool{}
 	add := func(route core.Route) {
@@ -97,6 +103,7 @@ func advertisedRoutesFor(cfg *core.Config, requesterIP string) []advertisedRoute
 			Domain:           route.Domain,
 			Owner:            route.Owner,
 			OwnerFingerprint: route.OwnerFingerprint,
+			OwnerGateway:     route.OwnerGateway,
 			Distance:         route.Distance,
 		})
 	}
@@ -107,6 +114,9 @@ func advertisedRoutesFor(cfg *core.Config, requesterIP string) []advertisedRoute
 		if requesterIP != "" && hostOf(route.Source) == requesterIP {
 			continue
 		}
+		if requesterFingerprint != "" && route.ViaFingerprint == requesterFingerprint {
+			continue
+		}
 		add(route)
 	}
 	return result
@@ -114,8 +124,13 @@ func advertisedRoutesFor(cfg *core.Config, requesterIP string) []advertisedRoute
 
 // hostOf extrai o IP de um endereco "host:porta"; devolve o valor original
 // se nao tiver esse formato (ex.: a origem sintetica "self", que nunca
-// deve bater com um IP de requisitante de verdade).
+// deve bater com um IP de requisitante de verdade). A URL de um gateway
+// (https://...) e um canal por si: fica inteira (SplitHostPort partiria
+// "https://x" em "https" e "//x").
 func hostOf(addr string) string {
+	if core.IsGatewayAddress(addr) {
+		return strings.TrimRight(strings.TrimSpace(addr), "/")
+	}
 	host, _, err := net.SplitHostPort(addr)
 	if err != nil {
 		return addr
@@ -135,12 +150,13 @@ func StartServer(cfg *core.Config, port string) {
 			NodeName:    cfg.NodeName,
 			Fingerprint: cfg.Fingerprint,
 			Domains:     routeDomains(ownRoutes(cfg)),
+			Gateway:     cfg.Gateway(),
 		})
 	})
 	mux.HandleFunc("GET /discover/routes", func(w http.ResponseWriter, r *http.Request) {
 		requesterIP, _, _ := net.SplitHostPort(r.RemoteAddr)
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(advertisedRoutesFor(cfg, requesterIP))
+		_ = json.NewEncoder(w).Encode(advertisedRoutesFor(cfg, requesterIP, r.URL.Query().Get("from")))
 	})
 	addr := ":" + port
 	log.Printf("[dns-provider] endpoint de descoberta escutando em %s", addr)
@@ -159,9 +175,9 @@ func routeDomains(routes map[string]core.Route) []string {
 }
 
 // fetchRoutes consulta o endpoint de descoberta de um peer.
-func fetchRoutes(peer string) ([]advertisedRoute, error) {
-	client := http.Client{Timeout: 5 * time.Second}
-	resp, err := client.Get(fmt.Sprintf("http://%s/discover/routes", peer))
+func fetchRoutes(peer, fingerprint string) ([]advertisedRoute, error) {
+	client := http.Client{Timeout: discoverTimeout(peer)}
+	resp, err := client.Get(discoverURL(peer, "/discover/routes", fingerprint))
 	if err != nil {
 		return nil, err
 	}

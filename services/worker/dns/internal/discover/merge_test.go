@@ -10,7 +10,7 @@ func TestMergeAdvertisedManualRemoteModeSkipsIndirectRoutes(t *testing.T) {
 	cfg := &core.Config{NodeName: "local", RemoteMode: "manual"}
 	updated := map[string]core.Route{}
 
-	mergeAdvertised(cfg, updated, "10.0.0.2:8531", []advertisedRoute{
+	mergeAdvertised(cfg, updated, "10.0.0.2:8531", "", []advertisedRoute{
 		{Domain: "direct.bnet", Owner: "direct", Distance: 0},
 		{Domain: "remote.bnet", Owner: "remote", Distance: 1},
 	}, nil)
@@ -27,7 +27,7 @@ func TestMergeAdvertisedAutoRemoteModeLearnsIndirectRoutes(t *testing.T) {
 	cfg := &core.Config{NodeName: "local", RemoteMode: "auto"}
 	updated := map[string]core.Route{}
 
-	mergeAdvertised(cfg, updated, "10.0.0.2:8531", []advertisedRoute{
+	mergeAdvertised(cfg, updated, "10.0.0.2:8531", "", []advertisedRoute{
 		{Domain: "remote.bnet", Owner: "remote", Distance: 1},
 	}, nil)
 
@@ -40,7 +40,7 @@ func TestMergeAdvertisedSkipsOwnFingerprint(t *testing.T) {
 	cfg := &core.Config{NodeName: "Daniel Costa", Fingerprint: "local-fp", RemoteMode: "auto"}
 	updated := map[string]core.Route{}
 
-	mergeAdvertised(cfg, updated, "10.0.0.2:8531", []advertisedRoute{
+	mergeAdvertised(cfg, updated, "10.0.0.2:8531", "", []advertisedRoute{
 		{Domain: "costa.bnet", Owner: "Daniel Costa", OwnerFingerprint: "local-fp", Distance: 1},
 	}, nil)
 

@@ -52,6 +52,9 @@ type Config struct {
 	exposed atomic.Pointer[[]string]
 	// tunnels sao as zonas remotas com tunel local ativo (mesh_tunnels).
 	tunnels atomic.Pointer[map[string]bool]
+	// gateway e a URL publica (Pangolin) por onde os vizinhos chegam a este
+	// no quando nenhum canal direto responde (mesh_gateway); "" sem gateway.
+	gateway atomic.Pointer[string]
 }
 
 // SetExposed troca a lista de nomes expostos na malha.

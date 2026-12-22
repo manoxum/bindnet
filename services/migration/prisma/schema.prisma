@@ -108,6 +108,7 @@ model DiscoverRoute {
   ownerFingerprint String?  @map("owner_fingerprint")
   nextHop          String   @map("next_hop")
   nextHops         String[] @default([]) @map("next_hops")
+  ownerGateway     String   @default("") @map("owner_gateway")
   distance         Int
   source           String
   state            String   @default("ok")
@@ -152,6 +153,7 @@ model DiscoverPeer {
   nodeName    String   @map("node_name")
   fingerprint String?
   domains     String[] @default([])
+  gateway     String   @default("")
   source      String   @default("manual-scan")
   lastSeenAt  DateTime @default(now()) @map("last_seen_at") @db.Timestamptz
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
@@ -822,7 +824,20 @@ model MeshTunnel {
   domain    String   @unique
   owner     String   @default("")
   hops      String[] @default([])
+  gateway   String   @default("")
   updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
 
   @@map("mesh_tunnels")
+}
+
+// Recurso Pangolin escolhido como entrada publica (gateway reverso) deste
+// Bindnet na malha; linha unica (id = 1).
+model MeshGateway {
+  id         Int      @id @default(1)
+  accountId  String   @default("") @map("account_id")
+  resourceId Int      @default(0) @map("resource_id")
+  publicUrl  String   @default("") @map("public_url")
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@map("mesh_gateway")
 }

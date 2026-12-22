@@ -16,7 +16,7 @@ export function isLocalRoute(route: DiscoverRoute, localName: string, localFinge
 function directNodes(config: Record<string, string>, peers: DiscoveredPeer[]) {
   const peerByAddress = new Map<string, DiscoveredPeer>();
   for (const peer of peers) {
-    for (const address of peer.addresses?.length ? peer.addresses : [peer.address]) {
+    for (const address of [...(peer.addresses?.length ? peer.addresses : [peer.address]), ...(peer.gateway ? [peer.gateway] : [])]) {
       peerByAddress.set(normalizePeerAddress(address), peer);
     }
   }
@@ -44,13 +44,20 @@ function enrichFromRoutes(nodes: BindnetNode[], routes: DiscoverRoute[], localNa
   const byHost = new Map(nodes.map((node) => [peerHost(node.address), node]));
   for (const route of routes) {
     if (isLocalRoute(route, localName, localFingerprint) || route.distance !== 1) continue;
-    const direct = byHost.get(peerHost(route.source));
-    if (!direct) continue;
-    if (direct.name === direct.address && route.owner) direct.name = route.owner;
-    if (!direct.fingerprint && route.ownerFingerprint) direct.fingerprint = route.ownerFingerprint;
-    direct.domains = unique([...(direct.domains ?? []), route.domain]);
-    direct.lastSeenAt = direct.lastSeenAt || route.lastSeenAt;
+    // O canal em uso pode ser outro endereço do mesmo servidor (IP ou URL do
+    // gateway Pangolin): todos os canais da rota identificam o nó.
+    for (const channel of unique([route.source, ...(route.nextHops ?? [])])) {
+      const direct = byHost.get(peerHost(channel));
+      if (direct) enrichNode(direct, route);
+    }
   }
+}
+
+function enrichNode(direct: BindnetNode, route: DiscoverRoute) {
+  if (direct.name === direct.address && route.owner) direct.name = route.owner;
+  if (!direct.fingerprint && route.ownerFingerprint) direct.fingerprint = route.ownerFingerprint;
+  direct.domains = unique([...(direct.domains ?? []), route.domain]);
+  direct.lastSeenAt = direct.lastSeenAt || route.lastSeenAt;
 }
 
 // Funde peers diretos com o mesmo fingerprint (o mesmo servidor configurado

@@ -126,6 +126,7 @@ func main() {
 	go exposures.StartAutoLoop(context.Background(), time.Minute)
 	meshTunnels := meshtunnel.NewService(database, worker, ensureCertificate)
 	meshtunnel.RegisterRoutes(mux, admin, meshTunnels)
+	tunnels.SetMeshGateway(meshTunnels)
 	go meshTunnels.StartLoop(context.Background(), 20*time.Second)
 	go localservices.Start(context.Background(), database, worker, ensureCertificate)
 	go tunnels.StartConnectorReconciliationLoop(context.Background())

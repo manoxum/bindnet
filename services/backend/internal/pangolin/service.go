@@ -26,6 +26,8 @@ type service struct {
 	audit    eventRecorder
 	mutex    sync.Mutex
 	progress publicationTracker
+	// meshGateway e o gateway reverso da malha (pode ser nil em testes).
+	meshGateway MeshGateway
 }
 
 type endpoint func(http.ResponseWriter, *http.Request, *client) error
@@ -63,6 +65,7 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, w
 	s.register(mux, "GET /api/tunnels/resources/{id}/targets", s.listTargets)
 	s.register(mux, "PATCH /api/tunnels/resources/{id}/destination", s.updateDestination)
 	s.register(mux, "DELETE /api/tunnels/resources/{id}", s.deleteResource)
+	s.register(mux, "PUT /api/tunnels/resources/{id}/mesh-gateway", s.useAsMeshGateway)
 	return s
 }
 

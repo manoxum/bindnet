@@ -19,4 +19,22 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(tunnels)
 	}))
+	mux.HandleFunc("GET /api/mesh/gateway", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		gateway, err := s.Gateway(r.Context())
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(gateway)
+	}))
+	// Deixar de usar o gateway nao mexe no recurso Pangolin: o destino dele
+	// continua no dominio do gateway ate o operador o mudar no Pangolin.
+	mux.HandleFunc("DELETE /api/mesh/gateway", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		if err := s.ClearGateway(r.Context()); err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
 }

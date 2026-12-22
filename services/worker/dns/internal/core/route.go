@@ -19,10 +19,16 @@ type Route struct {
 	// por ordem de preferencia; NextHop e o primeiro. So em memoria: depois
 	// de um reinicio o primeiro ciclo de poll volta a preenche-los.
 	NextHops []string
-	Distance int
-	Source   string
-	State    string // "ok" | "stale"
-	LastSeen time.Time
+	// OwnerGateway e a URL publica (Pangolin) do dono, anunciada com a rota;
+	// o tunel local usa-a quando nenhum canal direto responde.
+	OwnerGateway string
+	// ViaFingerprint e a identidade do vizinho de quem a rota foi aprendida
+	// (split horizon quando o vizinho consulta pelo gateway, sem IP proprio).
+	ViaFingerprint string
+	Distance       int
+	Source         string
+	State          string // "ok" | "stale"
+	LastSeen       time.Time
 }
 
 const (

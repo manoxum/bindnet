@@ -8,6 +8,7 @@ import {
   allAddresses,
   type BindnetNode,
   type DiscoveredPeer,
+  isValidPeerAddress,
   joinPeers,
   normalizePeerAddress,
   remoteRouteMode,
@@ -82,10 +83,12 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
       const peers = splitPeers(config?.DISCOVER_CONFIGURED_PEERS).map(normalizePeerAddress);
       const direct = channels.length > 0 ? channels.map(normalizePeerAddress) : [normalizePeerAddress(address)];
       if (!direct[0]) throw new Error("Informe o endereço do Bindnet.");
-      if (direct.some((item) => !item.includes(":"))) throw new Error("Use o formato host:porta.");
+      if (direct.some((item) => !isValidPeerAddress(item)))
+        throw new Error("Use host:porta ou o endereço do gateway Pangolin (https://dominio).");
       if (direct.every((item) => peers.includes(item))) throw new Error("Este Bindnet já está na lista.");
       const extras = remoteMode === "manual" ? splitPeers(remotePeers).map(normalizePeerAddress) : [];
-      if (extras.some((item) => !item.includes(":"))) throw new Error("Use host:porta em todos os vizinhos remotos.");
+      if (extras.some((item) => !isValidPeerAddress(item)))
+        throw new Error("Use host:porta ou https://dominio em todos os vizinhos remotos.");
 
       await saveAddresses([...direct, ...extras], remoteMode);
     },

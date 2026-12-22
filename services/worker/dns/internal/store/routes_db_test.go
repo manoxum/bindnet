@@ -25,7 +25,7 @@ func TestRoutesKeepAllNextHops(t *testing.T) {
 	defer db.Close()
 	ctx := context.Background()
 	routes := []core.Route{
-		{Domain: "ahmed.bnet.com", Owner: "Ahmed", NextHop: "10.234.2.140", NextHops: []string{"10.234.2.140", "192.168.15.1"}, Distance: 1, Source: "a", State: core.StateOK, LastSeen: time.Now()},
+		{Domain: "ahmed.bnet.com", Owner: "Ahmed", NextHop: "10.234.2.140", NextHops: []string{"10.234.2.140", "192.168.15.1"}, OwnerGateway: "https://ahmed.example.org", Distance: 1, Source: "a", State: core.StateOK, LastSeen: time.Now()},
 		{Domain: "xcosta.bnet.com", Owner: "Daniel", Source: "self", State: core.StateOK, LastSeen: time.Now()},
 	}
 	if err := PersistRoutes(ctx, db, routes); err != nil {
@@ -37,6 +37,12 @@ func TestRoutesKeepAllNextHops(t *testing.T) {
 	}
 	if got := strings.Join(loaded["ahmed.bnet.com"].NextHops, ","); got != "10.234.2.140,192.168.15.1" {
 		t.Fatalf("NextHops = %q", got)
+	}
+	if got := loaded["ahmed.bnet.com"].OwnerGateway; got != "https://ahmed.example.org" {
+		t.Fatalf("OwnerGateway = %q", got)
+	}
+	if gateway, err := LoadGateway(ctx, db); err != nil || gateway != "" {
+		t.Fatalf("LoadGateway sem linha = %q, %v", gateway, err)
 	}
 	if len(loaded["xcosta.bnet.com"].NextHops) != 0 {
 		t.Fatalf("rota propria nao tem canais: %+v", loaded["xcosta.bnet.com"])

@@ -56,6 +56,9 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                     {peer.domains && peer.domains.length > 0 && (
                       <p className="truncate text-xs text-muted-foreground">{peer.domains.join(", ")}</p>
                     )}
+                    {peer.gateway && (
+                      <p className="truncate text-xs text-muted-foreground">gateway Pangolin: {peer.gateway}</p>
+                    )}
                     {peer.fingerprint && (
                       <p className="truncate text-xs text-muted-foreground">fingerprint: {peer.fingerprint}</p>
                     )}
@@ -69,7 +72,13 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                         <span
                           key={address}
                           className="rounded border px-2 py-0.5 font-mono text-xs text-muted-foreground"
-                          title={linked && missing.includes(address) ? "Canal novo" : "Canal"}
+                          title={
+                            address === peer.gateway
+                              ? "Gateway Pangolin: caminho para quando este Bindnet estiver fora da rede"
+                              : linked && missing.includes(address)
+                                ? "Canal novo"
+                                : "Canal"
+                          }
                         >
                           {address}
                         </span>

@@ -78,14 +78,24 @@ func RegisterDNSRoutes(mux *http.ServeMux, worker *workerapi.Client, admin *auth
 			}
 		}
 		if peers, ok := cfg["DISCOVER_CONFIGURED_PEERS"]; ok {
-			if err := replaceConfiguredPeerAddresses(r.Context(), db, parsePeerList(peers)); err != nil {
+			addresses, err := normalizePeerAddresses(parsePeerList(peers))
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			if err := replaceConfiguredPeerAddresses(r.Context(), db, addresses); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
 			delete(cfg, "DISCOVER_CONFIGURED_PEERS")
 		}
 		if peers, ok := cfg["DISCOVER_PEERS"]; ok {
-			if err := replaceConfiguredPeerAddresses(r.Context(), db, parsePeerList(peers)); err != nil {
+			addresses, err := normalizePeerAddresses(parsePeerList(peers))
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			if err := replaceConfiguredPeerAddresses(r.Context(), db, addresses); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}

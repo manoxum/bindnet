@@ -172,8 +172,45 @@ Regras:
   zonas que lá estejam; as outras continuam a ser encaminhadas pela malha
   como antes. Um nó intermédio com túnel serve de túnel para o salto
   seguinte. `GET /api/mesh/tunnels` lista os túneis ativos.
+- **Gateway reverso pelo Pangolin** (`meshtunnel/gateway*.go`,
+  `pangolin/mesh_gateway.go`): no Overview do nó local o operador escolhe
+  um recurso HTTP Pangolin gerido (sem SSO) como entrada pública deste
+  Bindnet (`PUT /api/tunnels/accounts/{conta}/resources/{id}/mesh-gateway`,
+  tabela `mesh_gateway`, linha única). O backend ativa primeiro o site
+  `bindnet-mesh-gateway` (Host/SNI `mesh-gateway.bindnet.internal`,
+  certificado da CA local) e só depois aponta o recurso para ele (troca de
+  destino já existente: HTTPS no nginx local). Como o Pangolin troca o
+  Host pelo domínio local do recurso, o nome pedido segue no cabeçalho
+  `X-Bindnet-Host`; o site só encaminha (para `https://127.0.0.1`, com
+  Host/SNI = esse nome) nomes concretos: os expostos na malha (com os
+  subdomínios, se a exposição for de zona) e os `server_name` do nginx
+  dentro das zonas de `DOMAINS`, fora dos TLDs locais — nunca um sufixo
+  inteiro (um nome sem site cairia no `default_server`), o painel ou zonas
+  de outros nós (421 para o resto). O mesmo site expõe `/_bindnet/discover/info|routes`
+  (dns-provider em `10.91.0.1:DISCOVER_PORT`) e `/_bindnet/ca` (CA
+  pública do backend). `DELETE /api/mesh/gateway` deixa de anunciar e
+  remove o site, sem mexer no recurso.
+  - O `dns-provider` relê `mesh_gateway` a cada ciclo e anuncia a URL em
+    `/discover/info` (`gateway`, mostrado pela busca de Bindnets) e em cada
+    rota própria (`ownerGateway`), que se propaga pela malha com a rota
+    (`discover_routes.owner_gateway`): um nó a vários saltos conhece o
+    gateway do dono. Gateways recebidos só valem como `https://nome[:porta]`
+    de nome DNS público fora da malha e dos TLDs locais.
+  - No túnel local (`mesh_tunnels.gateway`), o gateway do dono é o
+    caminho de reserva: `error_page 502 504` leva o pedido ao gateway quando
+    nenhum canal direto responde, ou é o único caminho quando não há canal
+    IP (nó remoto). O salto é HTTPS verificado (certificado público, CAs do
+    sistema), Host = gateway e `X-Bindnet-Host: $host`; o nome é resolvido
+    em tempo de pedido (`resolver 127.0.0.11`), para um gateway sem DNS não
+    partir o `nginx -t`.
+  - Um peer pode ser configurado pela URL do gateway (`https://dominio`) em
+    vez de `host:porta`: a descoberta passa a `https://dominio/_bindnet/discover/*`
+    (timeout 15s) e o pedido leva `?from=<fingerprint>` para o split
+    horizon (pelo gateway o IP do requisitante é sempre o do proxy). A URL
+    é um canal do servidor como os IPs (mesmo fingerprint → mesmo nó), mas
+    nunca recebe DNS (o encaminhamento UDP salta-a).
 - Para peers fora da LAN, o operador adiciona manualmente endereços
-  `host:porta` do `DISCOVER_PORT`.
+  `host:porta` do `DISCOVER_PORT` ou a URL do gateway Pangolin do outro nó.
 - A troca de rotas acontece só com os peers efetivamente presentes em
   `discover_configured_peers`: o `dns-provider` sobe endpoints HTTP
   próprios (`GET /discover/info` e `GET /discover/routes`, porta

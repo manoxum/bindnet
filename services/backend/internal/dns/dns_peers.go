@@ -24,12 +24,13 @@ type discoveredPeer struct {
 	Source      string   `json:"source"`
 	LastSeenAt  string   `json:"lastSeenAt"`
 	Domains     []string `json:"domains,omitempty"`
+	Gateway     string   `json:"gateway,omitempty"`
 }
 
 func RegisterDNSPeerRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, worker *workerapi.Client, audit *audit.Client) {
 	mux.HandleFunc("GET /api/dns/peers", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.QueryContext(r.Context(), `
-			SELECT address, node_name, COALESCE(fingerprint, ''), COALESCE(array_to_string(domains, ','), ''), source, last_seen_at
+			SELECT address, node_name, COALESCE(fingerprint, ''), COALESCE(array_to_string(domains, ','), ''), gateway, source, last_seen_at
 			FROM discover_peers ORDER BY node_name, address
 		`)
 		if err != nil {
@@ -42,7 +43,7 @@ func RegisterDNSPeerRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sq
 		for rows.Next() {
 			var peer discoveredPeer
 			var domains string
-			if err := rows.Scan(&peer.Address, &peer.NodeName, &peer.Fingerprint, &domains, &peer.Source, &peer.LastSeenAt); err != nil {
+			if err := rows.Scan(&peer.Address, &peer.NodeName, &peer.Fingerprint, &domains, &peer.Gateway, &peer.Source, &peer.LastSeenAt); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
@@ -90,9 +91,9 @@ func replaceDiscoveredPeers(ctx context.Context, db *sql.DB, peers []discoveredP
 			continue
 		}
 		if _, err := db.ExecContext(ctx, `
-			INSERT INTO discover_peers (address, node_name, fingerprint, domains, source, last_seen_at)
-			VALUES ($1, $2, NULLIF($3, ''), string_to_array($4, ','), 'manual-scan', now())
-		`, peer.Address, fallbackPeerName(peer), strings.TrimSpace(peer.Fingerprint), strings.Join(normalizeDomains(peer.Domains), ",")); err != nil {
+			INSERT INTO discover_peers (address, node_name, fingerprint, domains, gateway, source, last_seen_at)
+			VALUES ($1, $2, NULLIF($3, ''), string_to_array($4, ','), $5, 'manual-scan', now())
+		`, peer.Address, fallbackPeerName(peer), strings.TrimSpace(peer.Fingerprint), strings.Join(normalizeDomains(peer.Domains), ","), normalizePeerGateway(peer.Gateway)); err != nil {
 			return err
 		}
 	}

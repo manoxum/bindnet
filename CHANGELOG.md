@@ -8,6 +8,7 @@ _(reserved — no entries yet)_
 
 ### Chat be907204-2db6-4101-8d97-a2be46a7bbca (2026-12-22)
 
+- Túnel Pangolin como entrada do Bindnet: no Overview do nó local escolhe-se um recurso Pangolin (HTTP, sem SSO) como endereço público; o backend cria o site `bindnet-mesh-gateway` e aponta o recurso para ele. A URL é anunciada aos vizinhos (busca, `/discover/info` e cada rota, propagada pela malha), e o túnel local de cada vizinho usa-a como caminho de reserva quando nenhum canal direto responde, ou como único caminho quando o nó está remoto. Um Bindnet pode ser adicionado (ou ganhar um canal) pela URL do seu gateway (`https://dominio`). Migração `20261222150000_mesh_gateway` (`mesh_gateway`, `discover_routes.owner_gateway`, `mesh_tunnels.gateway`, `discover_peers.gateway`).
 - A busca de Bindnets passa a identificar o servidor pelo fingerprint: os vários IPs em que o mesmo servidor responde aparecem num só cartão, com escolha do IP a usar, e o próprio nó deixa de aparecer.
 - Servidores já configurados só voltam a aparecer na busca com os IPs que ainda não são canais; servidores diferentes com o mesmo nome são assinalados.
 - Peers diretos com o mesmo fingerprint aparecem como um único servidor na malha; desvincular remove todos os seus endereços.

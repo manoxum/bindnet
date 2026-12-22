@@ -93,7 +93,11 @@ func (s *Service) Reconcile(ctx context.Context) error {
 		}
 		written = append(written, tunnel)
 	}
-	if len(written) == 0 && len(removed) == 0 {
+	gatewayChanged, gatewayWritten, err := s.syncGateway(ctx, config)
+	if err != nil {
+		log.Printf("[backend] gateway da malha: %v", err)
+	}
+	if len(written) == 0 && len(removed) == 0 && !gatewayChanged {
 		return nil
 	}
 	if err := s.worker.Call(ctx, http.MethodPost, "/edge/activate", config, nil); err != nil {
@@ -103,6 +107,9 @@ func (s *Service) Reconcile(ctx context.Context) error {
 			_ = removeSite(s.root, tunnel.Domain)
 			_ = deleteTunnel(ctx, s.db, tunnel.Domain)
 		}
+		if gatewayWritten {
+			_ = removeNamedSite(s.root, gatewaySiteName)
+		}
 		return fmt.Errorf("falha ao ativar os tuneis no nginx: %w", err)
 	}
 	for _, tunnel := range written {
@@ -110,7 +117,7 @@ func (s *Service) Reconcile(ctx context.Context) error {
 			return err
 		}
 	}
-	log.Printf("[backend] tuneis da malha: %d escrito(s), %d removido(s)", len(written), len(removed))
+	log.Printf("[backend] tuneis da malha: %d escrito(s), %d removido(s); gateway alterado: %v", len(written), len(removed), gatewayChanged)
 	return nil
 }
 

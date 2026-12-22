@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/miekg/dns"
+
+	"bindnet/dns-provider/internal/core"
 )
 
 // Encaminhamento para um vizinho da malha com varios canais (IPs): tenta os
@@ -55,6 +57,9 @@ func (h *hopHealth) ok(hop string) {
 func forwardMesh(w dns.ResponseWriter, r *dns.Msg, hops []string) {
 	client := &dns.Client{Timeout: hopTimeout}
 	for _, hop := range meshHops.order(hops, time.Now()) {
+		if core.IsGatewayAddress(hop) {
+			continue // gateway Pangolin so leva HTTP(S); o DNS fica nos canais diretos
+		}
 		resp, _, err := client.Exchange(r, dnsUpstreamForNextHop(hop))
 		if err != nil {
 			meshHops.fail(hop, time.Now())

@@ -56,3 +56,13 @@ func (s scope) allows(domain string) bool {
 	}
 	return true
 }
+
+// covers informa se host cai na malha (raizes) ou nos nomes locais.
+func (s scope) covers(host string) bool {
+	for _, zone := range append(append([]string(nil), s.roots...), s.local...) {
+		if under(host, zone) {
+			return true
+		}
+	}
+	return false
+}

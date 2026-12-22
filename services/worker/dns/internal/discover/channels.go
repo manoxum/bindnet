@@ -34,21 +34,21 @@ var selectedChannels = map[string]string{}
 
 // probeChannels consulta todos os enderecos em paralelo: info (identidade)
 // e rotas de cada um.
-func probeChannels(addresses []string) []channelProbe {
+func probeChannels(addresses []string, fingerprint string) []channelProbe {
 	probes := make([]channelProbe, len(addresses))
 	var wg sync.WaitGroup
 	for i, address := range addresses {
 		wg.Add(1)
 		go func(i int, address string) {
 			defer wg.Done()
-			probes[i] = probeChannel(address)
+			probes[i] = probeChannel(address, fingerprint)
 		}(i, address)
 	}
 	wg.Wait()
 	return probes
 }
 
-func probeChannel(address string) channelProbe {
+func probeChannel(address, fingerprint string) channelProbe {
 	started := time.Now()
 	probe := channelProbe{Address: address}
 	info, err := fetchInfo(address)
@@ -56,7 +56,7 @@ func probeChannel(address string) channelProbe {
 		probe.Err = err
 		return probe
 	}
-	routes, err := fetchRoutes(address)
+	routes, err := fetchRoutes(address, fingerprint)
 	if err != nil {
 		probe.Err = err
 		return probe
@@ -165,8 +165,8 @@ func uniqueHops(hops []string) []string {
 
 // fetchInfo consulta a identidade (nome + fingerprint) de um peer.
 func fetchInfo(peer string) (discoverInfo, error) {
-	client := http.Client{Timeout: 5 * time.Second}
-	resp, err := client.Get(fmt.Sprintf("http://%s/discover/info", peer))
+	client := http.Client{Timeout: discoverTimeout(peer)}
+	resp, err := client.Get(discoverURL(peer, "/discover/info", ""))
 	if err != nil {
 		return discoverInfo{}, err
 	}
