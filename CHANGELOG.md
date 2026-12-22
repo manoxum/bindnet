@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat 607ed170-831b-452d-a1d2-449872f24deb (2026-12-22)
+
+_(reserved — no entries yet)_
+
+
 ### Chat c3332af8-a42f-42db-b14f-fd0f2d08caa7 (2026-12-22)
 
 _(reserved — no entries yet)_
@@ -8,6 +13,8 @@ _(reserved — no entries yet)_
 
 ### Chat be907204-2db6-4101-8d97-a2be46a7bbca (2026-12-22)
 
+- Emparelhamento mútuo entre Bindnets: juntar um Bindnet à malha passa a ser um pedido que o outro lado tem de aceitar. Ao pedir e ao aceitar cada lado escolhe se o outro pode usar os seus serviços (e quais dos expostos), se quer usar os dele (só entrada, só saída ou bidirecional) e a validade (vale a menor). O emparelhamento aparece nos dois painéis com o estado real (pedido enviado/recebido, ativo, sem contacto, expirado, recusado, cancelado, revogado por mim/pelo outro) e qualquer lado pode revogá-lo. Chave partilhada X25519, pedidos assinados (HMAC) e código de verificação de 6 dígitos. Migração `20261222160000_mesh_pairings`.
+- **Mudança incompatível**: peers configurados sem emparelhamento deixam de trocar rotas e serviços; não há trânsito (cada nó só anuncia os seus nomes oferecidos a cada par). Os sites expostos na malha e o gateway Pangolin exigem o token de um emparelhamento que ofereça o nome pedido, também na LAN e no hotspot (só o próprio computador passa sem token); os túneis verificam o certificado do outro nó com a CA recebida no emparelhamento. A opção «Vizinhos remotos» da malha de descoberta deixou de existir.
 - Túnel Pangolin como entrada do Bindnet: no Overview do nó local escolhe-se um recurso Pangolin (HTTP, sem SSO) como endereço público; o backend cria o site `bindnet-mesh-gateway` e aponta o recurso para ele. A URL é anunciada aos vizinhos (busca, `/discover/info` e cada rota, propagada pela malha), e o túnel local de cada vizinho usa-a como caminho de reserva quando nenhum canal direto responde, ou como único caminho quando o nó está remoto. Um Bindnet pode ser adicionado (ou ganhar um canal) pela URL do seu gateway (`https://dominio`). Migração `20261222150000_mesh_gateway` (`mesh_gateway`, `discover_routes.owner_gateway`, `mesh_tunnels.gateway`, `discover_peers.gateway`).
 - A busca de Bindnets passa a identificar o servidor pelo fingerprint: os vários IPs em que o mesmo servidor responde aparecem num só cartão, com escolha do IP a usar, e o próprio nó deixa de aparecer.
 - Servidores já configurados só voltam a aparecer na busca com os IPs que ainda não são canais; servidores diferentes com o mesmo nome são assinalados.
