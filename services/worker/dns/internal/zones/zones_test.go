@@ -91,7 +91,7 @@ func TestZoneForExactDomainZoneIsLocal(t *testing.T) {
 	}
 
 	zone, kind, nextHop := For("costa.bnet.", cfg)
-	if zone != "costa.bnet." || kind != Local || nextHop != "" {
+	if zone != "costa.bnet." || kind != Local || len(nextHop) != 0 {
 		t.Fatalf("For(costa.bnet.) = (%q, %v, %q), want local costa.bnet.", zone, kind, nextHop)
 	}
 }
@@ -106,7 +106,7 @@ func TestZoneForSubdomainInsideConcreteDomainZoneIsLocal(t *testing.T) {
 	}
 
 	zone, kind, nextHop := For("app.costa.bnet.", cfg)
-	if zone != "costa.bnet." || kind != Local || nextHop != "" {
+	if zone != "costa.bnet." || kind != Local || len(nextHop) != 0 {
 		t.Fatalf("For(app.costa.bnet.) = (%q, %v, %q), want local costa.bnet.", zone, kind, nextHop)
 	}
 }
@@ -121,7 +121,7 @@ func TestZoneForUnknownNameInsideBroadMeshZoneStaysUnknown(t *testing.T) {
 	}
 
 	zone, kind, nextHop := For("app.unknown.bnet.", cfg)
-	if zone != "bnet." || kind != MeshUnknown || nextHop != "" {
+	if zone != "bnet." || kind != MeshUnknown || len(nextHop) != 0 {
 		t.Fatalf("For(app.unknown.bnet.) = (%q, %v, %q), want unknown bnet.", zone, kind, nextHop)
 	}
 }
@@ -146,7 +146,7 @@ func TestZoneForRemoteRouteMatchesSubdomains(t *testing.T) {
 	}
 
 	zone, kind, nextHop := For("test.ahmed.bnet.", cfg)
-	if zone != "ahmed.bnet." || kind != Remote || nextHop != "10.234.2.140" {
+	if zone != "ahmed.bnet." || kind != Remote || len(nextHop) != 1 || nextHop[0] != "10.234.2.140" {
 		t.Fatalf("For(test.ahmed.bnet.) = (%q, %v, %q), want remote ahmed.bnet via 10.234.2.140", zone, kind, nextHop)
 	}
 }
@@ -178,7 +178,7 @@ func TestZoneForMultiLabelLocalTLDMatchesAnyDepth(t *testing.T) {
 	}
 	for _, tc := range cases {
 		zone, kind, nextHop := For(tc.name, cfg)
-		if zone != tc.zone || kind != tc.kind || nextHop != "" {
+		if zone != tc.zone || kind != tc.kind || len(nextHop) != 0 {
 			t.Errorf("For(%s) = (%q, %v, %q), want (%q, %v, \"\")", tc.name, zone, kind, nextHop, tc.zone, tc.kind)
 		}
 	}

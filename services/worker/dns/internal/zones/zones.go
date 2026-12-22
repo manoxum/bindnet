@@ -33,50 +33,51 @@ const (
 	LocalWildcard
 )
 
-// For decide como resolver um nome. Alem da zona/tipo, devolve o proximo
-// salto quando kind == Remote - so nesse caso o valor e significativo.
-func For(fqdn string, cfg *core.Config) (zone string, kind Kind, nextHop string) {
+// For decide como resolver um nome. Alem da zona/tipo, devolve os canais do
+// proximo salto (por ordem de failover) quando kind == Remote - so nesse
+// caso o valor e significativo.
+func For(fqdn string, cfg *core.Config) (zone string, kind Kind, nextHops []string) {
 	// Os quatro serviços desta instalação sempre pertencem ao nó local.
 	switch strings.TrimSuffix(strings.ToLower(fqdn), ".") {
 	case "bindnet.local.com", "admin.bindnet.local.com", "nginx.local.com", "minio.local.com":
-		return fqdn, Local, ""
+		return fqdn, Local, nil
 	}
 	labels := dns.SplitDomainName(fqdn)
 	if len(labels) == 0 {
-		return fqdn, None, ""
+		return fqdn, None, nil
 	}
 
 	name := strings.Join(labels, ".")
 	if cfg.NginxHosts[name] {
-		return name + ".", Local, ""
+		return name + ".", Local, nil
 	}
 	if zone, ok := SuffixZoneFor(labels, cfg.NginxZones); ok {
-		return zone + ".", Local, ""
+		return zone + ".", Local, nil
 	}
 	if zone, ok := SuffixZoneFor(labels, cfg.DomainZones); ok {
 		if zone == name || IsConcreteOwnedDomainZone(zone) {
-			return zone + ".", Local, ""
+			return zone + ".", Local, nil
 		}
 	}
 	if zone, route, ok := cfg.Routes.LookupSuffix(labels); ok {
 		if route.Source == "self" {
-			return zone + ".", Local, ""
+			return zone + ".", Local, nil
 		}
-		if route.NextHop != "" {
-			return zone + ".", Remote, route.NextHop
+		if hops := route.Hops(); len(hops) > 0 {
+			return zone + ".", Remote, hops
 		}
-		return zone + ".", MeshUnknown, ""
+		return zone + ".", MeshUnknown, nil
 	}
 	// TLDs locais casam por sufixo em qualquer profundidade ("local",
 	// "local.com", "a.b.local"), e um sufixo declarado explicitamente em
 	// DNS_LOCAL_TLDS vence o fallback mesh-unknown de DOMAINS abaixo.
 	if zone, ok := SuffixZoneFor(labels, cfg.TLDs); ok {
-		return zone + ".", LocalWildcard, ""
+		return zone + ".", LocalWildcard, nil
 	}
 	if zone, ok := SuffixZoneFor(labels, cfg.DomainZones); ok {
-		return zone + ".", MeshUnknown, ""
+		return zone + ".", MeshUnknown, nil
 	}
-	return labels[len(labels)-1] + ".", None, ""
+	return labels[len(labels)-1] + ".", None, nil
 }
 
 func SuffixZoneFor(labels []string, domains map[string]bool) (string, bool) {

@@ -27,7 +27,7 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [address, setAddress] = useState("");
-  const [alternatives, setAlternatives] = useState<string[]>([]);
+  const [channels, setChannels] = useState<string[]>([]);
   const [remoteMode, setRemoteMode] = useState<RemoteMode>("auto");
   const [remotePeers, setRemotePeers] = useState("");
 
@@ -79,16 +79,15 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
 
   const addPeer = useMutation({
     mutationFn: async () => {
-      const peer = normalizePeerAddress(address);
-      if (!peer) throw new Error("Informe o endereço do Bindnet.");
-      if (!peer.includes(":")) throw new Error("Use o formato host:porta.");
-
       const peers = splitPeers(config?.DISCOVER_CONFIGURED_PEERS).map(normalizePeerAddress);
-      if (peers.includes(peer)) throw new Error("Este Bindnet já está na lista.");
+      const direct = channels.length > 0 ? channels.map(normalizePeerAddress) : [normalizePeerAddress(address)];
+      if (!direct[0]) throw new Error("Informe o endereço do Bindnet.");
+      if (direct.some((item) => !item.includes(":"))) throw new Error("Use o formato host:porta.");
+      if (direct.every((item) => peers.includes(item))) throw new Error("Este Bindnet já está na lista.");
       const extras = remoteMode === "manual" ? splitPeers(remotePeers).map(normalizePeerAddress) : [];
       if (extras.some((item) => !item.includes(":"))) throw new Error("Use host:porta em todos os vizinhos remotos.");
 
-      await saveAddresses([peer, ...extras], remoteMode);
+      await saveAddresses([...direct, ...extras], remoteMode);
     },
     onSuccess: () => {
       toast.success("Bindnet adicionado.");
@@ -100,11 +99,11 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
     onError: (error) => toast.error(errorMessage(error, "Falha ao adicionar Bindnet")),
   });
 
-  const openForm = (initial: string, others: string[]) => {
+  const openForm = (initial: string, serverChannels: string[]) => {
     setMenuOpen(false);
     setSearchOpen(false);
     setAddress(initial);
-    setAlternatives(others);
+    setChannels(serverChannels);
     setRemoteMode(remoteRouteMode(config));
     setRemotePeers("");
     setOpen(true);
@@ -148,7 +147,7 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
         <AddBindnetForm
           address={address}
           onAddressChange={setAddress}
-          alternatives={alternatives}
+          channels={channels}
           remoteMode={remoteMode}
           onRemoteModeChange={setRemoteMode}
           remotePeers={remotePeers}
@@ -166,7 +165,7 @@ export function AddBindnetFab({ config, nodes = [] }: { config?: Record<string, 
           scanning={scanPeers.isPending}
           onClose={() => setSearchOpen(false)}
           onRescan={() => void scanPeers.mutateAsync()}
-          onSelect={(peer, chosen) => openForm(chosen, allAddresses(peer))}
+          onSelect={(peer) => openForm(peer.address, allAddresses(peer))}
           addingChannels={addChannels.isPending}
           onAddChannels={(addresses) => addChannels.mutate(addresses)}
         />

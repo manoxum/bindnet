@@ -9,8 +9,8 @@ export type RemoteMode = "auto" | "manual";
 interface AddBindnetFormProps {
   address: string;
   onAddressChange: (value: string) => void;
-  /** Outros IPs do mesmo servidor encontrados na busca. */
-  alternatives: string[];
+  /** IPs do servidor encontrado na busca: todos são registados como canais. */
+  channels: string[];
   remoteMode: RemoteMode;
   onRemoteModeChange: (value: RemoteMode) => void;
   remotePeers: string;
@@ -26,7 +26,7 @@ const remoteModes: Array<[RemoteMode, string]> = [
 ];
 
 export function AddBindnetForm(props: AddBindnetFormProps) {
-  const { address, alternatives, remoteMode, pending } = props;
+  const { address, channels, remoteMode, pending } = props;
   return (
     <div className="fixed inset-0 z-40 flex items-end bg-background/70 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
       <div className="w-full rounded-lg border bg-card p-5 shadow-xl sm:max-w-md">
@@ -40,44 +40,38 @@ export function AddBindnetForm(props: AddBindnetFormProps) {
           </Button>
         </div>
         <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="bindnet-peer">Peer direto</Label>
-            <Input
-              id="bindnet-peer"
-              autoFocus
-              placeholder="10.0.0.2:8531"
-              value={address}
-              onChange={(event) => props.onAddressChange(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && remoteMode === "auto") {
-                  event.preventDefault();
-                  props.onSubmit();
-                }
-              }}
-            />
-            {alternatives.length > 1 && (
-              <div className="space-y-1.5">
-                <p className="text-xs text-muted-foreground">Este servidor responde em vários endereços:</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {alternatives.map((candidate) => (
-                    <button
-                      key={candidate}
-                      type="button"
-                      onClick={() => props.onAddressChange(candidate)}
-                      className={cn(
-                        "rounded border px-2 py-0.5 font-mono text-xs transition",
-                        candidate === address.trim()
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-accent",
-                      )}
-                    >
-                      {candidate}
-                    </button>
-                  ))}
-                </div>
+          {channels.length > 0 ? (
+            <div className="space-y-2">
+              <Label>Canais deste servidor</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {channels.map((channel) => (
+                  <span key={channel} className="rounded border px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                    {channel}
+                  </span>
+                ))}
               </div>
-            )}
-          </div>
+              <p className="text-xs text-muted-foreground">
+                Todos são registados. O Bindnet usa o canal que responde melhor e passa para o seguinte se um ficar indisponível.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Label htmlFor="bindnet-peer">Peer direto</Label>
+              <Input
+                id="bindnet-peer"
+                autoFocus
+                placeholder="10.0.0.2:8531"
+                value={address}
+                onChange={(event) => props.onAddressChange(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && remoteMode === "auto") {
+                    event.preventDefault();
+                    props.onSubmit();
+                  }
+                }}
+              />
+            </div>
+          )}
 
           <div className="grid gap-2">
             <Label>Vizinhos remotos</Label>

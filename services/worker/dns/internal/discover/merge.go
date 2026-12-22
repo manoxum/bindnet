@@ -47,11 +47,11 @@ func pollOnce(cfg *core.Config) {
 	}
 	// Varios enderecos do mesmo servidor (mesmo fingerprint) sao canais de
 	// um so vizinho: as rotas vem apenas do canal escolhido (ver channels.go).
-	for _, probe := range chooseChannels(probes, selectedChannels) {
-		if probe.Fingerprint != "" && probe.Fingerprint == cfg.Fingerprint {
+	for _, choice := range chooseChannels(probes, selectedChannels, knownFingerprints) {
+		if choice.Fingerprint != "" && choice.Fingerprint == cfg.Fingerprint {
 			continue // o proprio no configurado como peer por engano
 		}
-		mergeAdvertised(cfg, updated, probe.Address, probe.Routes)
+		mergeAdvertised(cfg, updated, choice.Address, choice.Routes, choice.Hops)
 	}
 
 	markStaleOrCarryOver(previous, updated, peers)
@@ -86,7 +86,7 @@ func effectivePeers(cfg *core.Config) []string {
 // (regra de vetor de distancia: distancia+1, nunca aprender uma rota de
 // volta pro proprio dono, limite de saltos, so substitui uma rota
 // existente vinda de outro peer se a nova distancia for menor).
-func mergeAdvertised(cfg *core.Config, updated map[string]core.Route, peer string, advertised []advertisedRoute) {
+func mergeAdvertised(cfg *core.Config, updated map[string]core.Route, peer string, advertised []advertisedRoute, hops []string) {
 	for _, adv := range advertised {
 		if adv.OwnerFingerprint != "" && adv.OwnerFingerprint == cfg.Fingerprint {
 			continue // nunca aprender uma rota de volta para a propria identidade persistente
@@ -113,6 +113,7 @@ func mergeAdvertised(cfg *core.Config, updated map[string]core.Route, peer strin
 			Owner:            adv.Owner,
 			OwnerFingerprint: adv.OwnerFingerprint,
 			NextHop:          hostOf(peer),
+			NextHops:         hops,
 			Distance:         newDistance,
 			Source:           peer,
 			State:            core.StateOK,

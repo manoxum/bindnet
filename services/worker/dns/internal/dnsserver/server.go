@@ -39,7 +39,7 @@ func NewHandler(cfg *core.Config, v core.View, responseIP string, blocks *blockl
 		question := r.Question[0]
 		name := strings.ToLower(question.Name)
 
-		zone, kind, nextHop := zones.For(name, cfg)
+		zone, kind, nextHops := zones.For(name, cfg)
 		switch kind {
 		case zones.None:
 			// Bloqueio de conteudo por dominio (planos vinculados ao
@@ -64,7 +64,7 @@ func NewHandler(cfg *core.Config, v core.View, responseIP string, blocks *blockl
 			_ = w.WriteMsg(msg)
 			return
 		case zones.Remote:
-			forwardVia(w, r, []string{dnsUpstreamForNextHop(nextHop)})
+			forwardMesh(w, r, nextHops)
 			return
 		case zones.LocalWildcard:
 			// Casou so pelo curinga de TLD local. Para clientes do hotspot
@@ -145,13 +145,6 @@ func writeServerFailure(w dns.ResponseWriter, r *dns.Msg) {
 	msg.SetReply(r)
 	msg.Rcode = dns.RcodeServerFailure
 	_ = w.WriteMsg(msg)
-}
-
-func dnsUpstreamForNextHop(nextHop string) string {
-	if host, _, err := net.SplitHostPort(nextHop); err == nil {
-		return net.JoinHostPort(host, "53")
-	}
-	return net.JoinHostPort(nextHop, "53")
 }
 
 // forwardVia encaminha a consulta para a lista de upstreams informada,

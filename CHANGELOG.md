@@ -6,7 +6,8 @@
 - A busca de Bindnets passa a identificar o servidor pelo fingerprint: os vários IPs em que o mesmo servidor responde aparecem num só cartão, com escolha do IP a usar, e o próprio nó deixa de aparecer.
 - Servidores já configurados só voltam a aparecer na busca com os IPs que ainda não são canais; servidores diferentes com o mesmo nome são assinalados.
 - Peers diretos com o mesmo fingerprint aparecem como um único servidor na malha; desvincular remove todos os seus endereços.
-- A malha passa a ter vários canais por peer: os IPs configurados do mesmo servidor são agrupados pelo fingerprint e o nó local escolhe o canal (mantém o atual, senão o mais rápido) com failover automático; o painel permite adicionar canais e mostra o canal em uso.
+- A malha passa a ter vários canais por peer: ao adicionar um servidor encontrado, todos os seus IPs são registados; o nó local escolhe o canal principal (mantém o atual, senão o mais rápido) e cada rota guarda todos os canais, com o DNS a passar ao seguinte quando um não responde (o que falhou fica no fim durante 30s); o painel permite adicionar canais e mostra o canal em uso.
+- A aba Serviços do nó local tem pesquisa pelo nome do serviço ou pelo nome exposto na malha.
 - Novo: expor um serviço local na malha com um nome à escolha (`<nome>.<zona da malha>`), com certificado da CA local e site nginx gerado e validado; exposição automática opcional de cada serviço sob um TLD local como `<subdomínio>.<zona da malha>`.
 
 ### Chat a9fe1fbd-6a20-4add-8c70-bbdade6c91aa (2026-12-19)

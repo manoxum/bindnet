@@ -12,13 +12,13 @@ interface DiscoveredPeersDialogProps {
   scanning: boolean;
   onClose: () => void;
   onRescan: () => void;
-  onSelect: (peer: DiscoveredPeer, address: string) => void;
+  onSelect: (peer: DiscoveredPeer) => void;
 }
 
 // Um cartão por servidor encontrado: os vários IPs do mesmo servidor
-// (mesmo fingerprint) aparecem juntos. Servidor novo: o operador escolhe o
-// IP e configura. Servidor já vinculado: os IPs que faltam entram como
-// canais extra, e o nó local decide qual canal usar.
+// (mesmo fingerprint) aparecem juntos e são todos registados como canais.
+// Servidor já vinculado: os IPs que faltam entram como canais extra. O nó
+// local usa o canal que responde e passa ao seguinte quando um cai.
 export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
   const { candidates, loading, scanning, onClose, onRescan, onSelect } = props;
   const sameName = duplicatedNames(candidates.map((candidate) => candidate.peer));
@@ -66,16 +66,13 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                     )}
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {addresses.map((address) => (
-                        <button
+                        <span
                           key={address}
-                          type="button"
-                          onClick={() => (linked ? undefined : onSelect(peer, address))}
-                          disabled={linked}
-                          className="rounded border px-2 py-0.5 font-mono text-xs text-muted-foreground transition enabled:hover:border-primary enabled:hover:text-primary"
-                          title={linked ? (missing.includes(address) ? "Canal novo" : "Canal já configurado") : `Usar ${address}`}
+                          className="rounded border px-2 py-0.5 font-mono text-xs text-muted-foreground"
+                          title={linked && missing.includes(address) ? "Canal novo" : "Canal"}
                         >
                           {address}
-                        </button>
+                        </span>
                       ))}
                     </div>
                   </div>
@@ -84,7 +81,7 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                       Adicionar {missing.length === 1 ? "canal" : "canais"}
                     </Button>
                   ) : (
-                    <Button size="sm" className="shrink-0" onClick={() => onSelect(peer, peer.address)}>
+                    <Button size="sm" className="shrink-0" onClick={() => onSelect(peer)}>
                       Selecionar
                     </Button>
                   )}

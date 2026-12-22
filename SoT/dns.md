@@ -94,16 +94,23 @@ Regras:
   lista de servidores, peers diretos configurados com o mesmo
   fingerprint aparecem como um só nó, e desvinculá-lo remove todos os
   seus endereços.
-- **Vários canais por peer**: um vizinho pode ser configurado por mais de
-  um endereço (LAN, hotspot dele, outra placa). A cada ciclo o
-  `dns-provider` consulta todos (`/discover/info` + `/discover/routes`, em
-  paralelo), agrupa-os pelo fingerprint e escolhe **um canal por
-  servidor**: mantém o canal atual se ele ainda responde; senão usa o de
-  menor latência. As rotas e o `NextHop` vêm só desse canal, por isso é o
-  nó local que decide por qual IP do vizinho encaminha, por exemplo,
-  `app1.ahmed.bnet` — e troca sozinho quando o canal cai. O painel deixa
-  adicionar os IPs que faltam de um servidor já vinculado ("Adicionar
-  canais") e mostra o "Canal em uso" na visão geral do nó.
+- **Vários canais por peer**: um vizinho tem um registro por endereço
+  (LAN, hotspot dele, outra placa). Ao adicionar um servidor encontrado
+  na busca, **todos** os seus IPs são registados como canais — o operador
+  não escolhe um. A cada ciclo o `dns-provider` consulta todos
+  (`/discover/info` + `/discover/routes`, em paralelo) e agrupa-os pelo
+  fingerprint (um canal que deixa de responder continua no grupo pelo
+  fingerprint já conhecido). O canal principal (por onde aprende as rotas)
+  é o atual enquanto responder; senão o de menor latência. Cada rota
+  guarda **todos** os canais por ordem (`NextHops`: principal, os que
+  responderam, os que falharam por último). Ao encaminhar, por exemplo,
+  `app1.ahmed.bnet`, o DNS tenta os canais por essa ordem (2s cada) e
+  passa ao seguinte quando um não responde; o canal que falhou vai para o
+  fim da fila durante 30s, para as consultas seguintes irem logo para um
+  canal vivo. `NextHops` só existe em memória (a tabela persistida guarda
+  o `next_hop` principal) e é refeito no primeiro ciclo após reiniciar. O
+  painel acrescenta os IPs que faltam a um servidor já vinculado
+  ("Adicionar canais") e mostra o "Canal em uso" na visão geral do nó.
 - **Exposição de serviços na malha** (`mesh_exposures`, pacote
   `services/backend/internal/exposure`): na aba Serviços do nó local, o
   operador escolhe um serviço do nginx-ui e um nome; o serviço passa a

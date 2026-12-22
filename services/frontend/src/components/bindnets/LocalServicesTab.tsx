@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Share2, Unplug } from "lucide-react";
+import { Search, Share2, Unplug } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { EmptyState } from "@/components/bindnets/EmptyState";
 import { ExposeServiceDialog } from "@/components/bindnets/ExposeServiceDialog";
@@ -16,12 +17,21 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
   const { create, remove, setAuto } = useExposureMutations();
   const [target, setTarget] = useState<string | null>(null);
   const [removing, setRemoving] = useState<MeshExposure | null>(null);
+  const [query, setQuery] = useState("");
   const data = overview.data;
   const zones = data?.zones ?? [];
   const exposuresByService = new Map<string, MeshExposure[]>();
   for (const item of data?.exposures ?? []) {
     exposuresByService.set(item.service, [...(exposuresByService.get(item.service) ?? []), item]);
   }
+  // Pesquisa pelo nome do serviço ou pelo nome com que está exposto na malha.
+  const term = query.trim().toLowerCase();
+  const visible = term
+    ? services.filter(
+        (service) =>
+          service.name.includes(term) || (exposuresByService.get(service.name) ?? []).some((item) => item.fqdn.includes(term)),
+      )
+    : services;
 
   return (
     <div className="space-y-4">
@@ -42,11 +52,24 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
         />
       </div>
 
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={`Pesquisar ${services.length} serviços...`}
+          className="pl-9"
+          aria-label="Pesquisar serviços"
+        />
+      </div>
+
       {services.length === 0 ? (
         <EmptyState label="Nenhum serviço local no nginx-ui." />
+      ) : visible.length === 0 ? (
+        <EmptyState label={`Nenhum serviço corresponde a "${query.trim()}".`} />
       ) : (
         <div className="divide-y rounded-md border">
-          {services.map((service) => {
+          {visible.map((service) => {
             const exposed = exposuresByService.get(service.name) ?? [];
             return (
               <div key={service.name} className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:items-center">

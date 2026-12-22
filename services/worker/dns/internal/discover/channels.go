@@ -11,12 +11,12 @@ import (
 )
 
 // Um peer da malha pode ter varios canais (IPs: LAN, hotspot, outra placa).
-// O operador pode configurar mais de um endereco do mesmo servidor; o no
-// local agrupa-os pelo fingerprint do peer e escolhe, a cada ciclo, por qual
-// canal aprende as rotas e encaminha as consultas (NextHop). Assim e este no
-// que decide qual IP do vizinho usar ao resolver, por exemplo,
-// app1.ahmed.bnet - e troca de canal sozinho quando o atual deixa de
-// responder.
+// Todos os enderecos configurados do mesmo servidor (mesmo fingerprint) sao
+// registados como canais: a cada ciclo o no local escolhe o principal (por
+// onde aprende as rotas) e guarda na rota todos os canais por ordem
+// (NextHops). Ao resolver, por exemplo, app1.ahmed.bnet, o DNS tenta-os por
+// essa ordem e passa ao seguinte quando um nao responde (ver
+// dnsserver/meshforward.go).
 
 // channelProbe e o resultado de consultar um endereco configurado.
 type channelProbe struct {
@@ -77,27 +77,47 @@ func channelKey(probe channelProbe) string {
 	return "address:" + probe.Address
 }
 
-// chooseChannels devolve, por servidor, o probe escolhido entre os que
-// responderam: mantem o canal anterior se ele ainda responde; senao, o de
-// menor latencia (empate: menor endereco). previous e atualizado.
-func chooseChannels(probes []channelProbe, previous map[string]string) []channelProbe {
-	groups := map[string][]channelProbe{}
-	var keys []string
+// channelChoice e o canal principal de um servidor e todos os seus canais
+// por ordem de failover (principal, depois os que responderam por
+// latencia, depois os que falharam mas ja se sabe que sao desse servidor).
+type channelChoice struct {
+	channelProbe
+	Hops []string
+}
+
+// knownFingerprints lembra o fingerprint de cada endereco entre ciclos,
+// para um canal que deixou de responder continuar no grupo do seu servidor.
+var knownFingerprints = map[string]string{}
+
+// chooseChannels devolve um channelChoice por servidor que respondeu por
+// algum canal: mantem o principal anterior se ainda responde; senao, o de
+// menor latencia (empate: menor endereco). previous e known sao atualizados.
+func chooseChannels(probes []channelProbe, previous, known map[string]string) []channelChoice {
+	healthy := map[string][]channelProbe{}
+	failed := map[string][]string{}
 	for _, probe := range probes {
 		if probe.Err != nil {
+			if fingerprint := known[probe.Address]; fingerprint != "" {
+				key := "fingerprint:" + fingerprint
+				failed[key] = append(failed[key], probe.Address)
+			}
 			continue
 		}
-		key := channelKey(probe)
-		if _, ok := groups[key]; !ok {
-			keys = append(keys, key)
+		if probe.Fingerprint != "" {
+			known[probe.Address] = probe.Fingerprint
 		}
-		groups[key] = append(groups[key], probe)
+		key := channelKey(probe)
+		healthy[key] = append(healthy[key], probe)
+	}
+	keys := make([]string, 0, len(healthy))
+	for key := range healthy {
+		keys = append(keys, key)
 	}
 	sort.Strings(keys)
 
-	chosen := make([]channelProbe, 0, len(keys))
+	choices := make([]channelChoice, 0, len(keys))
 	for _, key := range keys {
-		candidates := groups[key]
+		candidates := healthy[key]
 		sort.Slice(candidates, func(i, j int) bool {
 			if candidates[i].Latency != candidates[j].Latency {
 				return candidates[i].Latency < candidates[j].Latency
@@ -112,14 +132,35 @@ func chooseChannels(probes []channelProbe, previous map[string]string) []channel
 			}
 		}
 		if old := previous[key]; old != "" && old != pick.Address {
-			log.Printf("[dns-provider] canal do peer %s mudou de %s para %s", pick.NodeName, old, pick.Address)
-		} else if old == "" && len(candidates) > 1 {
-			log.Printf("[dns-provider] peer %s tem %d canais; usando %s", pick.NodeName, len(candidates), pick.Address)
+			log.Printf("[dns-provider] canal principal do peer %s mudou de %s para %s", pick.NodeName, old, pick.Address)
 		}
 		previous[key] = pick.Address
-		chosen = append(chosen, pick)
+
+		hops := []string{hostOf(pick.Address)}
+		for _, candidate := range candidates {
+			if candidate.Address != pick.Address {
+				hops = append(hops, hostOf(candidate.Address))
+			}
+		}
+		sort.Strings(failed[key])
+		for _, address := range failed[key] {
+			hops = append(hops, hostOf(address))
+		}
+		choices = append(choices, channelChoice{channelProbe: pick, Hops: uniqueHops(hops)})
 	}
-	return chosen
+	return choices
+}
+
+func uniqueHops(hops []string) []string {
+	seen := map[string]bool{}
+	result := make([]string, 0, len(hops))
+	for _, hop := range hops {
+		if hop != "" && !seen[hop] {
+			seen[hop] = true
+			result = append(result, hop)
+		}
+	}
+	return result
 }
 
 // fetchInfo consulta a identidade (nome + fingerprint) de um peer.

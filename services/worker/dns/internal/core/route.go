@@ -15,10 +15,14 @@ type Route struct {
 	Owner            string
 	OwnerFingerprint string
 	NextHop          string
-	Distance         int
-	Source           string
-	State            string // "ok" | "stale"
-	LastSeen         time.Time
+	// NextHops sao todos os canais (IPs) do vizinho por onde a rota chega,
+	// por ordem de preferencia; NextHop e o primeiro. So em memoria: depois
+	// de um reinicio o primeiro ciclo de poll volta a preenche-los.
+	NextHops []string
+	Distance int
+	Source   string
+	State    string // "ok" | "stale"
+	LastSeen time.Time
 }
 
 const (
@@ -73,4 +77,16 @@ func (t *Table) Replace(routes map[string]Route) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.routes = routes
+}
+
+// Hops devolve os canais da rota por ordem (failover), nunca vazio se ha
+// NextHop.
+func (r Route) Hops() []string {
+	if len(r.NextHops) > 0 {
+		return r.NextHops
+	}
+	if r.NextHop == "" {
+		return nil
+	}
+	return []string{r.NextHop}
 }
