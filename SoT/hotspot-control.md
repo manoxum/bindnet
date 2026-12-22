@@ -25,13 +25,13 @@ scripts tinham, só que dentro do container privilegiado em vez de
        desgerenciava mesmo assim, travando-a desconectada **para
        sempre**, já que só o NetworkManager a reconectaria; confirmado
        ao vivo). Além de não desgerenciar, o worker **re-gerencia**
-       (`manageWifiInterface`, idempotente — remove o drop-in e roda
+       (`PrepareConcurrentWifiInterface`, idempotente — reserva `ap0` e roda
        `managed yes`): sem isso, trocar de um modo que desgerenciou a
        placa (ex.: Ethernet para Wi-Fi com a placa ociosa) para Wi-Fi
        para Wi-Fi deixava o drop-in órfão e a placa presa "unmanaged".
      - Placas **diferentes** com a placa Wi-Fi **associada como
        cliente** (`interfaceAssociated`): a associação é preservada
-       (placa continua gerenciada; mesmo `manageWifiInterface`
+       (placa continua gerenciada; mesmo `PrepareConcurrentWifiInterface`
        idempotente). O hotspot sobe numa `ap0` virtual travada no
        canal da estação — mesma topologia de rádio do Wi-Fi para
        Wi-Fi, que comprovadamente convive com o NetworkManager. É o
@@ -46,6 +46,15 @@ scripts tinham, só que dentro do container privilegiado em vez de
        checagem e o `create_ap`): o watchdog de beacon é a rede de
        segurança, e o NetworkManager reassociando devolve o caminho
        preservado na tentativa seguinte.
+     Nos caminhos que mantêm a placa física gerenciada (inclusive
+     `WIFI_AP_MODE=virtual`), `PrepareConcurrentWifiInterface` grava o
+     drop-in com **somente `ap0` não gerenciada** e recarrega o
+     NetworkManager antes do start. Remover todo o drop-in nesse momento
+     deixava o NetworkManager assumir a virtual recém-criada e competir
+     com o `create_ap` durante a troca de MAC (`RTNETLINK: Resource busy`),
+     impedindo o AP e o DHCP de iniciar. O stop/recover continua removendo
+     o drop-in inteiro. Falhas na preparação das interfaces abortam o
+     start, em vez de prosseguir com a disputa pelo rádio.
      O container `hotspot` delega ao `create_ap` a criação da
      interface AP virtual (`ap0`) quando há estação a preservar. A
      fonte de internet entregue ao `create_ap` é sempre o uplink
