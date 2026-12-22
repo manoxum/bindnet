@@ -1,14 +1,38 @@
 # Changelog
 
 ## Unreleased
-### Chat 607ed170-831b-452d-a1d2-449872f24deb (2026-12-22)
+### Chat bb0335e2-477b-4d27-906e-539488df65d0 (2026-12-22)
 
 _(reserved — no entries yet)_
+
+
+### Chat 607ed170-831b-452d-a1d2-449872f24deb (2026-12-22)
+
+- **Áreas de trabalho e menu reorganizado**: o setup começa por escolher as áreas (Rede local, DNS e conteúdo, Desenvolvimento, Malha Bindnet, Serviços) e o menu, agrupado por área, mostra só as escolhidas. Nas Configurações podem ativar-se as restantes (`panel_config.PANEL_AREAS`, vazio = todas). O passo do hotspot só aparece com a Rede local.
+- **CA por QR e perfil iOS**: o cartão de instalação da CA ganha o separador «Telemóvel (QR)», e `GET /api/mesh/ca.mobileconfig` serve um perfil de configuração para iPhone/iPad.
+- **Convidados**: ecrã de convidado com QR do Wi-Fi no hotspot, e cartões de voucher com QR do Wi-Fi no PDF.
+- **PWA**: o painel pode ser instalado (manifest, ícones, service worker que nunca guarda `/api`; só em contexto seguro).
+- **Inventário e Wake-on-LAN** (Rede local → Inventário): dispositivos vistos na tabela ARP, com nome editável e fabricante, e magic packet pela rota validada do worker `POST /lan/wake`. Migração `20261222190000_lan_inventory`.
+- **Filtro global de anúncios/rastreadores** (DNS e conteúdo → Filtros): listas por URL com allowlist, aplicadas pelo `dns-provider` depois das regras do plano. **Horários parentais**: um plano de conteúdo ou «sem internet» por dispositivo ou perfil em janelas semanais. Migrações `20261222191000_dns_global_filter` e `20261222193000_content_schedules`.
+- **Consultas DNS em tempo real** (desligado por omissão, retenção configurável): registo por vista (host, container, LAN, hotspot) com bloqueios assinalados. Migração `20261222192000_dns_query_log`.
+- **Diagnóstico**: simulação de rede má por dispositivo do hotspot (netem: latência, jitter, perda, limite; com expiração) e captura de pacotes `tcpdump` com download `.pcap` (máx. 120 s/100 000 pacotes, uma de cada vez). Migração `20261222194000_device_impairments`. **A imagem do worker tem de ser reconstruída** (passa a incluir `tcpdump`).
+- **Estatísticas**: consumo diário por dispositivo do hotspot (gráfico por dia e top de dispositivos). Migração `20261222195000_device_daily_usage`.
+- **Monitor e notificações** (Serviços → Monitor): alvos HTTP(S)/TCP com histórico de mudanças. Avisos por ntfy e/ou Telegram para alvos em baixo, dispositivo novo na rede, consumo diário alto e cópias de segurança falhadas. Migração `20261222196000_monitor_notify`.
+- **Partilha de ficheiros** (Serviços → Ficheiros): ficheiros até 128 MB no MinIO, com link/QR público por token, e caixas de receção temporárias para enviar de um telemóvel sem login (`bindnet.local.com/enviar/<token>`). O backend passa a receber `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`. Migração `20261222197000_shared_files`.
+- **Cópias de segurança** (Sistema → Cópias de segurança): exportação cifrada (`.bnbk`, AES-256-GCM e PBKDF2) das tabelas de configuração, restauro transacional com cópia automática do estado anterior, e cópias agendadas com retenção para o MinIO local, WebDAV e Google Drive (fluxo OAuth de dispositivo, `drive.file`). Depois de restaurar é preciso reiniciar o backend. Migração `20261222198000_backups`.
+- **Links de pré-visualização**: recursos Pangolin geridos podem ter validade (1 h a 30 dias); o backend remove-os do Pangolin ao expirar. Migração `20261222199000_resource_expiry`.
+- **Pedidos HTTP** (Desenvolvimento): inspetor dos pedidos que passam pelo nginx de borda, também os das apps do KaxaFirme. Log JSON ligado/desligado por `conf.d/bindnet-request-log.conf`, com filtros por host, caminho e estado.
+- O nginx do frontend ganha locations próprias para `/api/files` (128 MB, sem buffer) e `/api/backup` (64 MB).
 
 
 ### Chat c3332af8-a42f-42db-b14f-fd0f2d08caa7 (2026-12-22)
 
-_(reserved — no entries yet)_
+- **Nginx de borda no lugar do nginx-ui**: o serviço `nginx-ui` passa a `nginx` (imagem própria `services/nginx`, nginx oficial Debian, mesmo volume `nginx_config`). Os certificados emitidos são gravados direto em `/etc/nginx/ssl/<nome>/` (fim do sync por API/`database.db` do nginx-ui e das credenciais `NGINX_UI_*` nas Configurações). Nova página **Nginx** no painel, também em `https://nginx.local.com`: listar, editar, ativar/desativar e remover sites, `nginx -t` e recarregar, sempre com reversão se o nginx recusar. O site `nginx.local.com` antigo (destino `127.0.0.1:9000`) é atualizado no arranque se não foi editado. O worker procura `nginx` (e o legado `nginx-ui`).
+- **Zero exposição de portas**: só o nginx publica 80/443. Saem `NGINX_UI_PORT` (9080) e `POSTGRES_PORT` (9054); o backend fica publicado só em `10.91.0.1:8090` e o frontend escuta só em `10.91.0.1:9090`. Exceções do `network_mode: host`: DNS 53, DHCP e `DISCOVER_PORT`.
+- **Integrações → Aplicações**: lista as aplicações compatíveis (KaxaFirme primeiro), detecta pela rede `wnet` (etiquetas `io.bindnet.app*`, ou o frontend de um KaxaFirme antigo) as que têm deploy sem integração e oferece **Integrar**: domínio `<app>.local.com`, certificado da CA local, site no nginx e, para o KaxaFirme, um token de integração vitalício (revogável) entregue automaticamente no endpoint de emparelhamento da aplicação. Migração `20261222173000_app_integrations`.
+- **Setup inicial e `.env` mínimo**: `.env.example` fica só com bootstrap e segredos. O assistente ganha o passo «Sistema» (fuso horário e malha de descoberta: `DOMAINS`, nome do nó) e termina em `POST /api/setup/complete`; o fuso fica em `panel_config.TZ` (o `TZ` do ambiente só é importado uma vez). A zona local padrão passa a `local.com,local,test,example`.
+- **Migração do nginx (`nginx-migrate`)**: job one-shot antes do `nginx` em cada deploy. Retira, pela rota fixa do worker `POST /edge/retire-legacy`, o container órfão do `nginx-ui` que mantinha 80/443 ocupadas ("port is already allocated"), passa os `proxy_pass` com nomes fixos a resolução por pedido (um nome que não resolve deixa de impedir o nginx de arrancar) e põe em quarentena qualquer site que ainda falhe o `nginx -t`. O serviço `nginx` passa para `docker-compose.services.yml`.
+- **Pendente**: o emparelhamento direto entre Bindnets na LAN e a CA remota ainda contactam `http://<peer>:8090`, que deixou de estar acessível fora do host; até passarem pelo nginx (porta 80), só o canal pelo gateway Pangolin funciona entre máquinas.
 
 
 ### Chat be907204-2db6-4101-8d97-a2be46a7bbca (2026-12-22)
