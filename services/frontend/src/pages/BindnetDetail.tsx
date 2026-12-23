@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Cable, Globe2, LayoutGrid, Route, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Cable, Globe2, LayoutGrid, Route, ShieldCheck, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, ApiError } from "@/lib/api";
@@ -20,6 +20,7 @@ import { BindnetOverviewTab } from "@/components/bindnets/BindnetOverviewTab";
 import { PairingDetailsCard } from "@/components/bindnets/PairingDetailsCard";
 import { PairingServicesPanel } from "@/components/bindnets/PairingServicesPanel";
 import { BindnetServicesTab } from "@/components/bindnets/BindnetServicesTab";
+import { BindnetSshTab } from "@/components/bindnets/BindnetSshTab";
 import { LocalServicesTab } from "@/components/bindnets/LocalServicesTab";
 import { BindnetNeighborsTab } from "@/components/bindnets/BindnetNeighborsTab";
 import { BindnetRoutesTab } from "@/components/bindnets/BindnetRoutesTab";
@@ -79,7 +80,7 @@ export function BindnetDetailPage() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid h-auto w-full grid-cols-5 sm:inline-grid sm:w-auto">
+        <TabsList className="flex h-auto w-full flex-wrap sm:inline-flex sm:w-auto">
           <TabsTrigger value="overview">
             <LayoutGrid className="h-4 w-4" />
             Overview
@@ -100,7 +101,18 @@ export function BindnetDetailPage() {
             <ShieldCheck className="h-4 w-4" />
             Certificado
           </TabsTrigger>
+          {node.pairing?.status === "active" && (
+            <TabsTrigger value="ssh">
+              <Terminal className="h-4 w-4" />
+              SSH
+            </TabsTrigger>
+          )}
         </TabsList>
+        {node.pairing?.status === "active" && (
+          <TabsContent value="ssh">
+            <BindnetSshTab pairing={node.pairing} />
+          </TabsContent>
+        )}
         <TabsContent value="overview">
           <div className="space-y-4">
             {node.pairing && <PairingDetailsCard pairing={node.pairing} />}

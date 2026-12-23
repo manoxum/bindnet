@@ -61,6 +61,38 @@ emparelhamento ativo não trocam rotas nem serviços.
   recebido, emparelhamento ativo, terminado pelo outro lado, serviços
   oferecidos/retirados pelo par, par sem resposta/de volta.
 
+## SSH pela malha (`ssh_*.go`)
+
+Um Bindnet pode oferecer o SSH do seu computador a um nó emparelhado, sem abrir
+portas nem criar contas no host. Tudo corre sobre a ligação assinada do
+emparelhamento (canais diretos ou gateway), por isso não há nome nem túnel novo.
+
+- **Conta dedicada por nó** (aba *SSH* do nó, `PUT /api/mesh/pairings/{id}/ssh`):
+  utilizador `bn-<nome>` e senha gerada (160 bits, mostrada **uma vez**; só o
+  hash `scrypt` fica em `mesh_ssh_peers`). Cada conta tem um **mapeamento**:
+  `host_user` (utilizador do host cujos privilégios o nó herda; **nunca root**) e
+  `start_dir` opcional. «Desligar» apaga a senha.
+- **Gateway SSH do Bindnet** (`golang.org/x/crypto/ssh`): o nó entra no gateway com
+  a conta dedicada; o Bindnet abre a sessão no `sshd` do host (`target`, por
+  omissão `10.91.0.1:22`) **como `host_user`**, com uma chave própria (tabela
+  `mesh_ssh_gateway`) cuja pública o dono põe uma vez no `authorized_keys` desse
+  utilizador (a aba mostra a linha). Passam sessões (shell, exec, sftp); `direct-tcpip`
+  (redirecionamento de portas) é recusado; um shell abre em `start_dir`. O worker
+  não ganha acesso novo ao host.
+- **Aprovação por ligação**: o outro Bindnet pede `GET /api/mesh/pairing/{id}/ssh`
+  (assinado, `Upgrade: bindnet-ssh`; nginx tem a location própria no canal direto
+  e no gateway). Fica um pedido `pending` em `mesh_ssh_requests`, com aviso no sino e
+  nos canais externos; o dono aprova/nega na aba (`POST /api/mesh/ssh/requests/{id}/decision`)
+  em 60 s, senão nega. **Nó de confiança** (`trusted`) dispensa a aprovação, mas
+  continua a exigir utilizador e senha. Só se serve com o modo da malha a enviar; só
+  se usa a receber.
+- **Lado cliente**: a aba abre uma porta em `127.0.0.1` (≥1024, guardada e reposta no
+  arranque) que liga ao gateway do outro nó: `ssh -p <porta> <utilizador>@127.0.0.1`
+  com a conta que o dono lhe deu.
+- Limites: sem redirecionamento de portas nem agente; a chave do host do `sshd` local
+  não é fixada (o alvo é o próprio computador); sessões ativas não são cortadas se o
+  dono apagar a conta durante a sessão (valem até fechar).
+
 ## Modo da malha (ligar/desligar por sentido)
 
 `MESH_MODE` (`dns_config`, painel «Malha» na página Bindnets, vale em

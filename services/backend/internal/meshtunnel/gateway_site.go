@@ -146,6 +146,18 @@ func renderGateway(publicURL string, names []gatewayName, discoverPort, backendP
         proxy_pass http://%s:%s;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
+    location ~ ^/_bindnet/pairing/[0-9a-f-]+/ssh$ {
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 86400s;
+        proxy_send_timeout 86400s;
+        rewrite ^/_bindnet/pairing/(.*)$ /api/mesh/pairing/$1 break;
+        proxy_pass http://%s:%s;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
     location ~ ^/_bindnet/files/(s|box)/[A-Za-z0-9_-]+$ {
         client_max_body_size 128m;
         proxy_request_buffering off;
@@ -166,7 +178,7 @@ func renderGateway(publicURL string, names []gatewayName, discoverPort, backendP
     location /_bindnet/ { return 404; }
 %s    location / {
 `, certificate, key, regexp.QuoteMeta(GatewayDomain), hostFromNginx, discoverPort, hostFromNginx, discoverPort, hostFromNginx, backendPort,
-		hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, exposure.AuthorizeLocation("$http_x_bindnet_host", true))
+		hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, exposure.AuthorizeLocation("$http_x_bindnet_host", true))
 	if len(names) == 0 {
 		body.WriteString("        return 421;\n    }\n}\n")
 		return body.String()

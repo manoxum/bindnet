@@ -155,6 +155,7 @@ func main() {
 	// Alem do aviso assinado do outro lado (sincronizacao imediata), o ciclo e a
 	// rede de seguranca: 10 s para as mudancas nao esperarem meio minuto.
 	go pairings.StartSyncLoop(context.Background(), 10*time.Second)
+	go pairings.StartSSH(context.Background())
 	go exposures.StartRefreshLoop(context.Background(), 5*time.Minute)
 	go meshTunnels.StartLoop(context.Background(), 20*time.Second)
 	go localservices.Start(context.Background(), database, worker, ensureCertificate)

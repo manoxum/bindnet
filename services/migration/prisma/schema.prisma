@@ -875,8 +875,49 @@ model MeshPairing {
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime  @default(now()) @map("updated_at") @db.Timestamptz
 
+  sshPeer           MeshSshPeer?
+  sshRequests       MeshSshRequest[]
+
   @@index([peerFingerprint])
   @@map("mesh_pairings")
+}
+
+// SSH pela malha: o que este no oferece ao outro e a porta local para o dele.
+model MeshSshPeer {
+  pairingId   String   @id @map("pairing_id") @db.Uuid
+  offer       Boolean  @default(false)
+  trusted     Boolean  @default(false)
+  target      String   @default("10.91.0.1:22")
+  forwardPort Int      @default(0) @map("forward_port")
+  username     String  @default("")
+  passwordHash String  @default("") @map("password_hash")
+  hostUser     String  @default("") @map("host_user")
+  startDir     String  @default("") @map("start_dir")
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz
+  pairing     MeshPairing @relation(fields: [pairingId], references: [id], onDelete: Cascade)
+
+  @@map("mesh_ssh_peers")
+}
+
+model MeshSshGateway {
+  id        Int    @id @default(1)
+  hostKey   String @map("host_key")
+  clientKey String @map("client_key")
+
+  @@map("mesh_ssh_gateway")
+}
+
+model MeshSshRequest {
+  id        BigInt    @id @default(autoincrement())
+  pairingId String    @map("pairing_id") @db.Uuid
+  state     String    @default("pending")
+  decidedBy String    @default("") @map("decided_by")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  decidedAt DateTime? @map("decided_at") @db.Timestamptz
+  pairing   MeshPairing @relation(fields: [pairingId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("mesh_ssh_requests")
 }
 
 // Aplicacoes compativeis integradas automaticamente (Integracoes ->

@@ -39,6 +39,19 @@ server {
         proxy_set_header X-Bindnet-Channel direct;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
+    location ~ ^/_bindnet/pairing/[0-9a-f-]+/ssh$ {
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 86400s;
+        proxy_send_timeout 86400s;
+        rewrite ^/_bindnet/pairing/(.*)$ /api/mesh/pairing/$1 break;
+        proxy_pass http://%[2]s:%[3]s;
+        proxy_set_header X-Bindnet-Channel direct;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
     location / { return 404; }
 }
 `, pairing.DirectDomain, hostFromNginx, backendPort)

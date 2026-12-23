@@ -99,8 +99,9 @@ máquina do usuário da rede Wi-Fi ou da internet.
   HMAC-SHA256 da biblioteca padrão em vez de bcrypt/JWT de terceiros).
   `services/backend`
   e `services/worker/dns` são a exceção deliberada: `backend` tem
-  `github.com/jackc/pgx/v5` (Postgres) e `github.com/ostafen/clover`
-  (CloverDB, embutida); `services/worker/dns` (dns-provider) tem `github.com/jackc/pgx/v5`
+  `github.com/jackc/pgx/v5` (Postgres), `github.com/ostafen/clover`
+  (CloverDB, embutida) e `golang.org/x/crypto` (`ssh` e `scrypt`: gateway SSH do
+  emparelhamento, sem alternativa na stdlib); `services/worker/dns` (dns-provider) tem `github.com/jackc/pgx/v5`
   (Postgres), `github.com/redis/go-redis/v9` (Redis) e `github.com/miekg/dns`
   (protocolo DNS — a mesma biblioteca em que o CoreDNS é construído).
   Justificativa em todos os casos: não há alternativa razoável de

@@ -39,6 +39,7 @@ type Service struct {
 	locate    Locator
 	reach     reachState
 	notifier  Notifier
+	ssh       sshRuntime
 }
 
 // NewService monta o servico; onChange e chamado quando um emparelhamento

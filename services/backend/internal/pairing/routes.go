@@ -40,6 +40,7 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 		user, _ := auth.SessionUser(r, admin)
 		aud.Record(r.Context(), event, user, map[string]any{"section": "mesh-pairing", "id": id})
 	}
+	registerSSHRoutes(mux, admin, s, aud)
 	mux.HandleFunc("GET /api/mesh/pairings", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		views, err := s.List(r.Context())
 		if err != nil {
