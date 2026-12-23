@@ -1,6 +1,8 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { ChevronRight, LogOut, Menu, Moon, Sun } from "lucide-react";
+import { NotificationBell } from "@/components/layout/NotificationBell";
+import { startRelay } from "@/lib/relay";
 import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { matchNav } from "@/components/layout/nav-match";
@@ -18,6 +20,8 @@ import type { PageHeaderData, SetPageHeader } from "@/hooks/usePageHeader";
 // as ações da sessão. Só o <main> rola.
 export function AppLayout() {
   useVpnDiscoveryOperation();
+  // Retoma as partilhas de ficheiros guardadas (sobrevivem a recarregar a página).
+  useEffect(() => startRelay(), []);
   const { data: session } = useSession();
   const logout = useLogout();
   const { theme, toggleTheme } = useTheme();
@@ -72,6 +76,7 @@ export function AppLayout() {
               {session.username}
             </span>
           )}
+          <NotificationBell />
           <Button variant="ghost" size="sm" onClick={toggleTheme} aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}>
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>

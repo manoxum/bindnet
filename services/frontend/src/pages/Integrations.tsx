@@ -10,6 +10,7 @@ import {
 } from "@/components/integrations/TokenList";
 import { TokenIssueDialog } from "@/components/integrations/TokenIssueDialog";
 import { ApplicationsTab } from "@/components/integrations/ApplicationsTab";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export function IntegrationsPage() {
   usePageHeader({
@@ -28,13 +29,8 @@ export function IntegrationsPage() {
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey: ["integration-tokens"] });
   };
+  const [pendingRevoke, setPendingRevoke] = useState<IntegrationToken | null>(null);
   async function revoke(item: IntegrationToken) {
-    if (
-      !window.confirm(
-        `Revogar o token ${item.name}? As aplicações que usam este token deixam de ter acesso.`,
-      )
-    )
-      return;
     setBusy(true);
     setError("");
     try {
@@ -80,7 +76,7 @@ export function IntegrationsPage() {
           <TokenList
             items={query.data ?? []}
             busy={busy}
-            onRevoke={(item) => void revoke(item)}
+            onRevoke={setPendingRevoke}
           />
         )}
         <p className="text-xs text-muted-foreground">
@@ -90,6 +86,20 @@ export function IntegrationsPage() {
         {open && (
           <TokenIssueDialog onClose={() => setOpen(false)} onIssued={refresh} />
         )}
+        <ConfirmDialog
+          open={pendingRevoke !== null}
+          onOpenChange={(next) => !next && setPendingRevoke(null)}
+          title={`Revogar o token ${pendingRevoke?.name ?? ""}?`}
+          description="As aplicações que usam este token deixam de ter acesso."
+          confirmLabel="Revogar"
+          variant="destructive"
+          pending={busy}
+          onConfirm={() => {
+            const item = pendingRevoke;
+            setPendingRevoke(null);
+            if (item) void revoke(item);
+          }}
+        />
       </TabsContent>
     </Tabs>
   );
