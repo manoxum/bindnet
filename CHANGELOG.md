@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat 6f10c246-b6d3-46f2-b98e-3ee1a1d582ea (2026-12-23)
+
+_(reserved — no entries yet)_
+
+
 ### Chat 6e64ac1a-e3d7-4504-ab4a-cfb6ec8b1b29 (2026-12-22)
 
 - **Caixa de receção com pasta de destino** (Serviços → Ficheiros → «Receber de um telemóvel»): ao criar a caixa escolhe-se, ou cria-se, uma subpasta da pasta do host `BINDNET_HOST_FILES_DIR` (por omissão `$HOME/Bindnet`, montada em `/host-files` no `backend`). Cada ficheiro recebido continua na lista e é também copiado para essa pasta, sem substituir ficheiros existentes («nome (1).ext») e com o dono da pasta. O backend só escreve dentro dessa raiz (recusa `..` e ligações simbólicas para fora). Novas rotas `GET/POST /api/files/host-folders` e coluna `file_drop_boxes.host_folder` (migração `20261222235000_drop_box_host_folder`). `migration`, `backend` e `frontend` têm de ser reconstruídos e o `backend` recriado (volume novo). Testado só com `go test` e `tsc`/`vite build`, não numa caixa real.
