@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatBytes } from "@/components/diagnostics/format-bytes";
+import { formatBytes } from "@/lib/format-bytes";
 import { backupError, downloadResponse, useBackup } from "@/components/backup/useBackup";
 
 const CONFIRM = "RESTAURAR";

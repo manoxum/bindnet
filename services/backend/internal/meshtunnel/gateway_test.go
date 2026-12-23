@@ -67,3 +67,20 @@ func TestGatewayNamesOnlyConcreteOwnNames(t *testing.T) {
 		t.Fatalf("gateway sem nomes nao pode encaminhar:\n%s", empty)
 	}
 }
+
+// Ficheiros: o envio entre pares e o link publico de ficheiros/caixas passam
+// pelo gateway com o limite de 128 MB (o resto de /_bindnet/pairing/ fica a 64k).
+func TestRenderGatewayRoutesFiles(t *testing.T) {
+	out := renderGateway("https://pangolin.example", nil, "8081", "8090")
+	for _, want := range []string{
+		"location ~ ^/_bindnet/pairing/[0-9a-f-]+/files/",
+		"rewrite ^/_bindnet/pairing/(.*)$ /api/mesh/pairing/$1 break;",
+		"location ~ ^/_bindnet/files/(s|box)/[A-Za-z0-9_-]+$",
+		"rewrite ^/_bindnet/files/(.*)$ /api/files/pub/$1 break;",
+		"client_max_body_size 64k;",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("gateway sem %q", want)
+		}
+	}
+}

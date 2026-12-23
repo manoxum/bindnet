@@ -17,6 +17,9 @@ func (p *Pool) Overview() (map[string]any, error) {
 		return nil, err
 	}
 	servers := p.catalog.Servers(status)
+	for i := range servers {
+		servers[i].Testing, servers[i].Queued = p.testState(servers[i].ID)
+	}
 	countries := []map[string]string{}
 	seen := map[string]bool{}
 	add := func(country string) {
@@ -31,7 +34,7 @@ func (p *Pool) Overview() (map[string]any, error) {
 	for _, profile := range profiles {
 		add(profile.Country)
 	}
-	return map[string]any{"status": summarize(status), "providers": providerRows, "servers": servers, "profiles": profiles, "countries": countries}, nil
+	return map[string]any{"status": summarize(status), "providers": providerRows, "servers": servers, "profiles": profiles, "countries": countries, "tests": p.TestProgress()}, nil
 }
 
 func (p *Pool) ServerExists(id string) bool { return p.catalog.ServerExists(id, p.snapshot()) }
@@ -46,6 +49,9 @@ func (p *Pool) RetryServer(id string) (bool, error) {
 	found, err := p.catalog.Retry(id)
 	if err != nil {
 		return false, err
+	}
+	if found && p.catalog.ServerExists(id, nil) {
+		p.QueueTests([]string{id}) // «Repetir» testa o servidor, não só retira a espera
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -88,5 +94,13 @@ func (p *Pool) ManageWorker(id, action string, generation uint64) bool {
 }
 
 // StartDiscovery e Discovery: descoberta em segundo plano e o seu estado.
-func (p *Pool) StartDiscovery() catalog.Job { return p.catalog.StartDiscovery(p.ctx) }
-func (p *Pool) Discovery() catalog.Job      { return p.catalog.Discovery() }
+func (p *Pool) StartDiscovery() catalog.Job {
+	job := p.catalog.StartDiscovery(p.ctx)
+	job.Tests = p.TestProgress()
+	return job
+}
+func (p *Pool) Discovery() catalog.Job {
+	job := p.catalog.Discovery()
+	job.Tests = p.TestProgress()
+	return job
+}

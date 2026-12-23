@@ -1,4 +1,4 @@
-import { formatBytes } from "@/components/diagnostics/format-bytes";
+import { formatBytes } from "@/lib/format-bytes";
 
 export interface DailyTotal {
   day: string;

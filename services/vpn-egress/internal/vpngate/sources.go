@@ -9,7 +9,11 @@ func identity(server Server) string {
 	if strings.HasPrefix(server.ID, "upload-") {
 		return server.ID
 	}
-	return server.IP + ":" + server.Port
+	protocol := server.Protocol
+	if protocol == "tcp" {
+		protocol = "tcp-client"
+	}
+	return server.Provider + "|" + server.IP + ":" + server.Port + "/" + protocol
 }
 
 func CountryCode(code string) string {

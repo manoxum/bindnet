@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useUpdateDeviceIdentity } from "@/components/hotspot/useHotspotMutations";
+import { DeviceVpnSelect } from "@/components/hotspot/device-detail/DeviceVpnSelect";
 import { DeviceProfileSelect } from "@/components/hotspot/device-detail/DeviceProfileSelect";
 import { blockStatusLabel, type HotspotClient } from "@/components/hotspot/HotspotClientsCard";
 import { WifiSignalIndicator } from "@/components/hotspot/WifiSignalIndicator";
@@ -94,6 +95,7 @@ export function DeviceOverviewTab({ client, online }: { client: HotspotClient; o
       <WifiSignalIndicator dbm={client.signalDbm} size="lg" />
       <AliasItem mac={client.mac} alias={client.alias} />
       <DeviceProfileSelect mac={client.mac} profileId={client.profileId} />
+      <DeviceVpnSelect mac={client.mac} />
     </div>
   );
 }

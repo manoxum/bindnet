@@ -62,3 +62,30 @@ func TestLocalProfilesDoNotFollowSymlinks(t *testing.T) {
 		t.Fatal("followed a profile symlink")
 	}
 }
+
+func TestImportedProfileWithHostnamePinsPublicIPv4(t *testing.T) {
+	old := lookupHost
+	defer func() { lookupHost = old }()
+	lookupHost = func(host string) ([]string, error) {
+		switch host {
+		case "de1.vpn.example":
+			return []string{"10.0.0.9", "2001:db8::1", "203.0.113.7"}, nil
+		case "lan.vpn.example":
+			return []string{"192.168.1.5"}, nil
+		}
+		return nil, os.ErrNotExist
+	}
+	raw := strings.Replace(validProfile(t), "remote 8.8.8.8", "remote de1.vpn.example", 1)
+	if raw == validProfile(t) {
+		t.Skip("o perfil de teste nao usa 8.8.8.8")
+	}
+	server, err := LocalProfile(raw)
+	if err != nil || server.IP != "203.0.113.7" || !strings.Contains(server.Profile, "remote 203.0.113.7 ") {
+		t.Fatalf("o nome devia fixar o IPv4 publico: %+v %v", server, err)
+	}
+	for _, host := range []string{"lan.vpn.example", "nope.vpn.example"} {
+		if _, err := LocalProfile(strings.Replace(raw, "de1.vpn.example", host, 1)); err == nil {
+			t.Fatal("devia recusar", host)
+		}
+	}
+}

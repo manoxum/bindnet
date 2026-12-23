@@ -13,16 +13,15 @@ import (
 	"os"
 	"path/filepath"
 
-	"bindnet/worker/internal/capture"
 	"bindnet/worker/internal/compose"
 	"bindnet/worker/internal/edge"
 	"bindnet/worker/internal/hotspot"
 	"bindnet/worker/internal/network"
 	"bindnet/worker/internal/peer"
 	"bindnet/worker/internal/shaping"
-	"bindnet/worker/internal/vpnsteer"
 	"bindnet/worker/internal/trust"
 	"bindnet/worker/internal/tunnel"
+	"bindnet/worker/internal/vpnsteer"
 )
 
 const socketPath = "/run/bindnet-admin/worker.sock"
@@ -57,7 +56,6 @@ func main() {
 	hotspot.RegisterClientRoutes(mux)
 	hotspot.RegisterFingerprintRoutes(mux)
 	network.RegisterRoutes(mux)
-	capture.RegisterRoutes(mux, capture.NewManager(), shaping.ResolveAPInterface)
 	peer.RegisterRoutes(mux)
 	trust.RegisterRoutes(mux)
 	shaping.RegisterShapingRoutes(mux)

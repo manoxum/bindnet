@@ -156,7 +156,7 @@ func main() {
 	go hotspot.StartHotspotReconciliationLoop(database, worker, auditClient, 15*time.Second)
 	go hotspot.StartHotspotUsageSamplingLoop(database, worker, creditTrace, speedHistory, time.Second)
 	go hotspot.StartContentBlocklistSyncLoop(database, 24*time.Hour)
-	registerFeatures(featureDeps{mux: mux, admin: admin, db: database, worker: worker, audit: auditClient, caPEM: ca.CertificatePEM, edge: nginxSites, siteCerts: cert.NewSiteCertificates(database, ca)})
+	registerFeatures(featureDeps{mux: mux, admin: admin, db: database, worker: worker, audit: auditClient, caPEM: ca.CertificatePEM, edge: nginxSites, siteCerts: cert.NewSiteCertificates(database, ca), pairings: pairings})
 
 	port := config.Getenv("BACKEND_PORT", "8090")
 	log.Println("[backend] ouvindo em :" + port)

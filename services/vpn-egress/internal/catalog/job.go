@@ -25,6 +25,17 @@ type Job struct {
 	Steps      []Step    `json:"steps"`
 	Servers    int       `json:"servers"`
 	Error      string    `json:"error,omitempty"`
+	// Tests e o progresso dos testes em segundo plano (preenchido pelo gateway).
+	Tests TestProgress `json:"tests"`
+}
+
+// TestProgress e o lote de testes de servidores: Batch muda quando um lote novo
+// arranca (o painel usa-o para abrir uma operacao nova).
+type TestProgress struct {
+	Running bool `json:"running"`
+	Batch   int  `json:"batch"`
+	Done    int  `json:"done"`
+	Total   int  `json:"total"`
 }
 
 type jobState struct {
@@ -89,6 +100,9 @@ func (s *Store) runDiscovery(ctx context.Context) {
 		return
 	}
 	s.jobs.job.State, s.jobs.job.Servers = "done", len(servers)
+	if hook := s.afterDiscovery; hook != nil {
+		go hook() // fora do trinco: a descoberta pedida pelo operador agenda os testes
+	}
 }
 
 func defaultProgress(ctx context.Context, root string, progress providers.Progress) ([]vpngate.Server, error) {

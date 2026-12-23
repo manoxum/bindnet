@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { countryFlag } from "@/lib/countries";
 import { api } from "@/lib/api";
 import { useVpnAction } from "@/components/vpn/useVpn";
 import { describePolicy, type VpnOverview, type VpnWorker } from "@/components/vpn/vpn-types";
@@ -58,7 +59,7 @@ export function VpnTunnelsCard({ overview }: { overview?: VpnOverview }) {
                 </TableCell>
                 <TableCell>
                   {worker.ready ? (
-                    <Badge variant="success">{worker.currentCountry || "Ligado"}</Badge>
+                    <Badge variant="success">{worker.currentCountry ? `${countryFlag(worker.currentCountry)} ${worker.currentCountry}` : "Ligado"}</Badge>
                   ) : (
                     <Badge variant="secondary">{worker.error ? "Falhou" : "A ligar…"}</Badge>
                   )}

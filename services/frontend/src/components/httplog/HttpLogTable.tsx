@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { formatBytes } from "@/components/diagnostics/format-bytes";
+import { formatBytes } from "@/lib/format-bytes";
 import type { HttpRequest } from "@/components/httplog/useHttpLog";
 
 function statusVariant(status: number) {

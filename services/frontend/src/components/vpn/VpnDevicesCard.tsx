@@ -3,11 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { countryFlag } from "@/lib/countries";
 import { api } from "@/lib/api";
-import { clientLabel } from "@/components/diagnostics/DiagnosticsDevicePicker";
-import type { HotspotClient } from "@/components/hotspot/HotspotClientsCard";
+import { clientLabel, type HotspotClient } from "@/components/hotspot/HotspotClientsCard";
 import { PolicyFields } from "@/components/vpn/PolicyFields";
-import { useVpnAction, useVpnDevices, useVpnOverview, VPN_KEYS } from "@/components/vpn/useVpn";
+import { useVpnAction, useVpnDevices, useVpnDynamicProfiles, useVpnOverview, VPN_KEYS } from "@/components/vpn/useVpn";
 import { describePolicy, type VpnClientState, type VpnPolicy } from "@/components/vpn/vpn-types";
 import { useState } from "react";
 
@@ -15,13 +15,14 @@ function stateBadge(state: VpnClientState) {
   if (state.source === "off") return <Badge variant="secondary">VPN desligada</Badge>;
   if (!state.policy.mode || state.policy.mode === "direct") return <Badge variant="outline">Direto</Badge>;
   if (state.error || state.slot < 0) return <Badge variant="destructive">Sem saída</Badge>;
-  return state.ready ? <Badge variant="success">{state.country || "VPN"}</Badge> : <Badge variant="warning">A ligar…</Badge>;
+  return state.ready ? <Badge variant="success">{state.country ? `${countryFlag(state.country)} ${state.country}` : "VPN"}</Badge> : <Badge variant="warning">A ligar…</Badge>;
 }
 
 // Política por dispositivo ligado ao hotspot; «Padrão» apaga a política própria.
 export function VpnDevicesCard() {
   const devices = useVpnDevices();
   const overview = useVpnOverview();
+  const dynamic = useVpnDynamicProfiles().data;
   const names = useQuery<HotspotClient[]>({
     queryKey: ["hotspot", "clients"],
     queryFn: () => api.get<HotspotClient[]>("/hotspot/clients"),
@@ -82,7 +83,7 @@ export function VpnDevicesCard() {
                     {open ? (
                       <PolicyFields value={editing.policy} overview={overview.data} onChange={(policy) => setEditing({ mac: state.mac, policy })} />
                     ) : (
-                      <span className="text-sm">{own ? describePolicy(own) : `Padrão (${describePolicy(state.policy)})`}</span>
+                      <span className="text-sm">{own ? describePolicy(own, dynamic) : `Padrão (${describePolicy(state.policy, dynamic)})`}</span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">

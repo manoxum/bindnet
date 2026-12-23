@@ -77,8 +77,6 @@ type shapingDevicePayload struct {
 	DownloadRateUnit  store.RateUnit `json:"downloadRateUnit"`
 	UploadRateValue   *float64       `json:"uploadRateValue"`
 	UploadRateUnit    store.RateUnit `json:"uploadRateUnit"`
-	// Impairment e a simulacao de rede ma ativa (netem); nil = nenhuma.
-	Impairment *deviceImpairment `json:"impairment,omitempty"`
 }
 
 // applyGlobalShaping garante so a contagem agregada de todo o hotspot
@@ -110,10 +108,6 @@ func ensureDeviceShaping(ctx context.Context, db *sql.DB, worker *workerapi.Clie
 		return err
 	}
 	download, upload := effectiveDeviceRates(limits)
-	impairment, err := activeDeviceImpairment(db, mac)
-	if err != nil {
-		return err
-	}
 	return worker.Call(ctx, http.MethodPost, "/hotspot/shaping/device", shapingDevicePayload{
 		Interface:         iface,
 		MAC:               mac,
@@ -123,7 +117,6 @@ func ensureDeviceShaping(ctx context.Context, db *sql.DB, worker *workerapi.Clie
 		DownloadRateUnit:  download.Unit,
 		UploadRateValue:   upload.Value,
 		UploadRateUnit:    upload.Unit,
-		Impairment:        impairment,
 	}, nil)
 }
 

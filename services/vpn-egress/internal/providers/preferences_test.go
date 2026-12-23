@@ -17,7 +17,7 @@ func TestProviderPreferencesPersistAndDisabledDiscoveryDoesNotNeedNetwork(t *tes
 		}
 	}
 	rows, err := List(root)
-	if err != nil || len(rows) != 2 || rows[0].Enabled || rows[1].Enabled {
+	if err != nil || len(rows) != 4 || rows[0].Enabled || rows[1].Enabled || rows[2].Enabled || rows[3].Enabled {
 		t.Fatalf("persisted settings: %+v %v", rows, err)
 	}
 	info, err := os.Stat(filepath.Join(root, "providers.json"))
@@ -54,5 +54,31 @@ func TestProviderFilterPreservesManualProfilesAndTheirPrivateConfiguration(t *te
 	}
 	if Allowed(root, rows[0]) || !Allowed(root, rows[2]) {
 		t.Fatal("fail-closed policy mismatch")
+	}
+}
+
+func TestNewProvidersDefaultOffAndOldPreferencesRemainValid(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "providers.json"), []byte(`{"vpngate":false,"vpnbook":true}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := List(root)
+	if err != nil || len(rows) != 4 || rows[0].Enabled || !rows[1].Enabled || rows[2].Enabled || rows[3].Enabled {
+		t.Fatal("existing preferences or conservative defaults changed")
+	}
+	for _, id := range []string{"riseup", "coopvpn"} {
+		row, err := SetEnabled(root, id, true)
+		if err != nil || !row.Enabled || row.Name == id {
+			t.Fatalf("provider toggle failed: %s %v", id, err)
+		}
+		if !Allowed(root, vpngate.Server{Provider: id}) {
+			t.Fatalf("enabled provider %s still blocked", id)
+		}
+		if _, err := SetEnabled(root, id, false); err != nil {
+			t.Fatal(err)
+		}
+		if Allowed(root, vpngate.Server{Provider: id}) {
+			t.Fatalf("disabled provider %s still allowed", id)
+		}
 	}
 }

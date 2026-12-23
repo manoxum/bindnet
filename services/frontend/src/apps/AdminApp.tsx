@@ -17,7 +17,6 @@ import { SettingsPage } from "@/pages/Settings";
 import { NginxPage } from "@/pages/Nginx";
 import { FiltersPage } from "@/pages/Filters";
 import { DnsQueriesPage } from "@/pages/DnsQueries";
-import { DiagnosticsPage } from "@/pages/Diagnostics";
 import { VpnPage } from "@/pages/Vpn";
 import { StatisticsPage } from "@/pages/Statistics";
 import { HomePage } from "@/pages/Home";
@@ -59,7 +58,6 @@ export default function AdminApp() {
         <Route path="hotspot" element={<HotspotPage />} />
         <Route path="hotspot/devices/:mac" element={<HotspotDeviceDetailPage />} />
         <Route path="hotspot/vouchers/batches/:id" element={<HotspotVoucherBatchDetailPage />} />
-        <Route path="diagnostics" element={<DiagnosticsPage />} />
         <Route path="statistics" element={<StatisticsPage />} />
         <Route path="vpn" element={<VpnPage />} />
         <Route path="dns" element={<DnsPage />} />

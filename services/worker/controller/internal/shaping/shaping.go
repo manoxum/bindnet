@@ -33,8 +33,6 @@ type shapingDeviceRequest struct {
 	DownloadRateUnit  string   `json:"downloadRateUnit"`
 	UploadRateValue   *float64 `json:"uploadRateValue"`
 	UploadRateUnit    string   `json:"uploadRateUnit"`
-	// Impairment e a simulacao de rede ma (netem); nil = nenhuma.
-	Impairment *impairment `json:"impairment,omitempty"`
 }
 
 type shapingStatsResponse struct {
@@ -82,10 +80,6 @@ func handleShapingDevice(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "campos 'interface', 'mac' e 'fwmark' obrigatorios", http.StatusBadRequest)
 		return
 	}
-	if err := req.Impairment.validate(); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
 
 	apIface, uplinkIface, err := resolveShapingInterfaces(req.Interface)
 	if err != nil {
@@ -101,7 +95,7 @@ func handleShapingDevice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.DownloadRateValue == nil && req.UploadRateValue == nil && !req.Impairment.active() {
+	if req.DownloadRateValue == nil && req.UploadRateValue == nil {
 		removeDeviceClass(apIface, req.Fwmark)
 		removeDeviceClass(uplinkIface, req.Fwmark)
 		w.WriteHeader(http.StatusNoContent)

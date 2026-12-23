@@ -18,7 +18,12 @@ type Store struct {
 	// descoberta em segundo plano (ver job.go)
 	discoverProgress func(context.Context, string, providers.Progress) ([]vpngate.Server, error)
 	jobs             jobState
+	// afterDiscovery corre depois de uma descoberta pedida pelo operador (ver gateway/tester.go).
+	afterDiscovery func()
 }
+
+// OnDiscovered regista o gancho que corre depois de cada descoberta em segundo plano concluida.
+func (s *Store) OnDiscovered(hook func()) { s.afterDiscovery = hook }
 
 func New(root string) *Store {
 	return &Store{root: root, discover: providers.DiscoverEnabled, refresh: make(chan struct{}, 1), discoverProgress: defaultProgress}
@@ -88,4 +93,56 @@ func (s *Store) ServerExists(id string, status map[string]any) bool {
 		}
 	}
 	return false
+}
+
+// RecordTest grava o resultado de um teste pelo ID do servidor (os indices mudam
+// em cada fusao do catalogo). Devolve false se o servidor ja nao existe.
+func (s *Store) RecordTest(id string, healthy bool, reason string, now time.Time) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	path := filepath.Join(s.root, "pool.json")
+	pool := vpngate.Load(path)
+	for index := range pool.Records {
+		if pool.Records[index].Server.ID == id {
+			pool.Result(index, healthy, reason, now)
+			return true, pool.Save(path)
+		}
+	}
+	return false, nil
+}
+
+// Pending lista os IDs de servidores ativos, garantindo espaço por provedor, que nunca
+// foram testados ou cujo teste e anterior a fresh (no maximo limit).
+func (s *Store) Pending(limit int, fresh time.Duration, now time.Time) []string {
+	if limit <= 0 {
+		return nil
+	}
+	pending := []Server{}
+	for _, row := range s.Servers(nil) {
+		if row.Enabled && (row.CheckedAt.IsZero() || now.Sub(row.CheckedAt) > fresh) {
+			pending = append(pending, row)
+		}
+	}
+	ids, selected, providers := []string{}, map[string]bool{}, map[string]bool{}
+	// Reserva um teste por provedor antes de completar o lote pela classificação.
+	// Catálogos grandes não podem impedir que uma fonte nova seja testada.
+	for _, row := range pending {
+		if !providers[row.Provider] {
+			ids = append(ids, row.ID)
+			selected[row.ID] = true
+			providers[row.Provider] = true
+		}
+		if len(ids) >= limit {
+			return ids
+		}
+	}
+	for _, row := range pending {
+		if !selected[row.ID] {
+			ids = append(ids, row.ID)
+		}
+		if len(ids) >= limit {
+			break
+		}
+	}
+	return ids
 }

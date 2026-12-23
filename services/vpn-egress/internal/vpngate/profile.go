@@ -6,6 +6,7 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type Server struct {
@@ -13,6 +14,8 @@ type Server struct {
 	Score, Speed                             int64
 	Local                                    bool
 	Username, Password, Provider             string
+	CertificateOnly                          bool
+	ExpiresAt                                time.Time
 }
 
 func Public(ip netip.Addr) bool {
@@ -67,7 +70,7 @@ func Profile(raw string, server Server) (Server, error) {
 				return Server{}, fmt.Errorf("invalid protocol")
 			}
 			protocol = fields[1]
-		case "cipher", "auth", "data-ciphers", "data-ciphers-fallback":
+		case "cipher", "auth", "data-ciphers", "data-ciphers-fallback", "tls-cipher", "tls-version-min":
 			if len(fields) != 2 || !validOption(fields[0], fields[1]) {
 				return Server{}, fmt.Errorf("invalid encryption option")
 			}
@@ -93,6 +96,9 @@ func Profile(raw string, server Server) (Server, error) {
 	if protocol == "tcp" {
 		server.Protocol = "tcp-client"
 	}
-	server.Profile = renderProfile(server.Protocol, remote, blocks, options)
+	if server.CertificateOnly && blocks["cert"] == "" {
+		return Server{}, fmt.Errorf("certificado de cliente obrigatório para autenticação por certificado")
+	}
+	server.Profile = renderProfile(server.Protocol, remote, blocks, options, server.CertificateOnly)
 	return server, nil
 }

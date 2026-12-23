@@ -3,8 +3,9 @@ import { Download, FolderOpen, QrCode, RefreshCw, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatBytes } from "@/components/diagnostics/format-bytes";
+import { formatBytes } from "@/lib/format-bytes";
 import { FileQrDialog } from "@/components/files/FileQrDialog";
+import { FileShareOptions } from "@/components/files/FileShareOptions";
 import { FileUploadButton } from "@/components/files/FileUploadButton";
 import { useSharedFiles, type SharedFile } from "@/components/files/useSharedFiles";
 import { portalUrl } from "@/lib/upload-file";
@@ -12,6 +13,7 @@ import { portalUrl } from "@/lib/upload-file";
 export function SharedFilesCard() {
   const { files, invalidate, remove, rotate } = useSharedFiles();
   const [qrFile, setQrFile] = useState<SharedFile | null>(null);
+  const [publicQr, setPublicQr] = useState<{ name: string; url: string } | null>(null);
 
   return (
     <Card>
@@ -39,8 +41,9 @@ export function SharedFilesCard() {
               <p className="text-xs text-muted-foreground">
                 {formatBytes(file.sizeBytes)} · {new Date(file.createdAt).toLocaleString("pt-PT")} · {file.downloads} download(s)
               </p>
+              <FileShareOptions file={file} onPublicLink={(url) => setPublicQr({ name: file.name, url })} />
             </div>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1 self-start">
               <a
                 href={`/api/files/item/${file.id}/download`}
                 aria-label="Descarregar"
@@ -67,6 +70,12 @@ export function SharedFilesCard() {
         description="Aponte a câmara de um dispositivo na mesma rede para descarregar."
         url={qrFile ? portalUrl(`/api/files/s/${qrFile.shareToken}`) : null}
         onClose={() => setQrFile(null)}
+      />
+      <FileQrDialog
+        title={publicQr?.name ?? ""}
+        description="Link público pelo gateway da malha (Pangolin): abre-se de qualquer rede."
+        url={publicQr?.url ?? null}
+        onClose={() => setPublicQr(null)}
       />
     </Card>
   );

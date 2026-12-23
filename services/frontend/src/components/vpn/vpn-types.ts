@@ -1,11 +1,13 @@
 // Tipos da API /api/vpn (ver services/backend/internal/vpn e SoT/vpn.md).
-export type VpnMode = "direct" | "automatic" | "profile" | "server" | "countries";
+export type VpnMode = "direct" | "automatic" | "profile" | "server" | "countries" | "dynamic";
 
 export interface VpnPolicy {
   mode: VpnMode;
   profileId?: string;
   serverId?: string;
   countries?: string[];
+  /** Perfil dinâmico (mode "dynamic"). */
+  dynamicId?: string;
 }
 
 export interface VpnWorker {
@@ -35,6 +37,9 @@ export interface VpnServer {
   healthy: boolean;
   failures: number;
   error?: string;
+  /** Um teste deste servidor está a correr / na fila (vpn-egress). */
+  testing?: boolean;
+  queued?: boolean;
 }
 
 export interface VpnProfile {
@@ -88,15 +93,18 @@ export const MODE_LABELS: Record<VpnMode, string> = {
   profile: "Perfil importado",
   server: "Servidor específico",
   countries: "Países",
+  dynamic: "Perfil dinâmico",
 };
 
-export function describePolicy(policy: VpnPolicy | undefined): string {
+export function describePolicy(policy: VpnPolicy | undefined, dynamic?: VpnDynamicProfile[]): string {
   if (!policy) return MODE_LABELS.direct;
   switch (policy.mode) {
     case "profile":
       return `Perfil ${policy.profileId ?? ""}`;
     case "server":
       return `Servidor ${policy.serverId ?? ""}`;
+    case "dynamic":
+      return `Perfil dinâmico: ${dynamic?.find((d) => d.id === policy.dynamicId)?.name ?? policy.dynamicId ?? ""}`;
     case "countries":
       return `Países: ${(policy.countries ?? []).join(", ")}`;
     default:
@@ -119,4 +127,27 @@ export interface VpnDiscoveryJob {
   steps: VpnDiscoveryStep[];
   servers: number;
   error?: string;
+  /** Testes de servidores em segundo plano, a seguir à descoberta ou ao «Repetir». */
+  tests?: VpnTestProgress;
+}
+
+export interface VpnTestProgress {
+  running: boolean;
+  batch: number;
+  done: number;
+  total: number;
+}
+
+/** Fonte de um perfil dinâmico: um país ou um perfil .ovpn; a posição é a prioridade. */
+export interface VpnSource {
+  kind: "country" | "profile";
+  value: string;
+}
+
+export interface VpnDynamicProfile {
+  id: string;
+  name: string;
+  sources: VpnSource[];
+  /** Provedores públicos permitidos para as fontes de país (vazio = todos). */
+  providers: string[];
 }

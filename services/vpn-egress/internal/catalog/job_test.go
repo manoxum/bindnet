@@ -59,3 +59,38 @@ func TestDiscoveryFailureIsReported(t *testing.T) {
 		t.Fatalf("%+v", job)
 	}
 }
+
+func TestDiscoveryHookRunsAfterSuccessAndPendingSkipsFreshTests(t *testing.T) {
+	s := New(t.TempDir())
+	s.discoverProgress = func(context.Context, string, providers.Progress) ([]vpngate.Server, error) {
+		return []vpngate.Server{
+			{ID: "a", IP: "203.0.113.5", Port: "1194", Protocol: "udp", Country: "JP", Score: 9, Profile: "client\nremote 203.0.113.5 1194\n"},
+			{ID: "b", IP: "203.0.113.6", Port: "1194", Protocol: "udp", Country: "JP", Score: 5, Profile: "client\nremote 203.0.113.6 1194\n"},
+		}, nil
+	}
+	fired := make(chan struct{}, 1)
+	s.OnDiscovered(func() { fired <- struct{}{} })
+	s.StartDiscovery(context.Background())
+	waitJob(t, s, "done")
+	select {
+	case <-fired:
+	case <-time.After(time.Second):
+		t.Fatal("o gancho pos-descoberta não correu")
+	}
+	now := time.Now()
+	if ids := s.Pending(10, time.Hour, now); len(ids) != 2 || ids[0] != "a" {
+		t.Fatalf("por testar = %v, esperava a (melhor) e b", ids)
+	}
+	if ok, err := s.RecordTest("a", true, "", now); !ok || err != nil {
+		t.Fatalf("RecordTest a: ok=%v err=%v", ok, err)
+	}
+	if ids := s.Pending(10, time.Hour, now); len(ids) != 1 || ids[0] != "b" {
+		t.Fatalf("depois de testar a, por testar = %v", ids)
+	}
+	if ids := s.Pending(1, time.Hour, now.Add(2*time.Hour)); len(ids) != 1 {
+		t.Fatalf("um teste antigo deve voltar à fila: %v", ids)
+	}
+	if ok, _ := s.RecordTest("desconhecido", true, "", now); ok {
+		t.Fatal("RecordTest de um ID desconhecido não deve gravar")
+	}
+}

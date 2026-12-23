@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { countryFlag } from "@/lib/countries";
 import { api } from "@/lib/api";
 import { useVpnAction } from "@/components/vpn/useVpn";
 import type { VpnOverview, VpnProfile } from "@/components/vpn/vpn-types";
@@ -103,7 +104,7 @@ export function VpnProfilesCard({ overview }: { overview?: VpnOverview }) {
                   <div className="font-medium">{profile.name}</div>
                   <div className="font-mono text-xs text-muted-foreground">{profile.id}</div>
                 </TableCell>
-                <TableCell className="hidden sm:table-cell">{profile.country || "—"}</TableCell>
+                <TableCell className="hidden sm:table-cell">{profile.country ? `${countryFlag(profile.country)} ${profile.country}` : "—"}</TableCell>
                 <TableCell className="hidden sm:table-cell">{profile.hasCredentials ? "Sim" : "Não"}</TableCell>
                 <TableCell className="text-right">
                   <Button size="sm" variant="outline" aria-label={`Remover ${profile.name}`} onClick={() => setRemoving(profile)}>

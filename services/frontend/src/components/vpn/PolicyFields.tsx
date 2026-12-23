@@ -1,5 +1,7 @@
+import { countryFlag } from "@/lib/countries";
 import { Input } from "@/components/ui/input";
 import { SelectNative } from "@/components/ui/select-native";
+import { useVpnDynamicProfiles } from "@/components/vpn/useVpn";
 import { MODE_LABELS, type VpnMode, type VpnOverview, type VpnPolicy } from "@/components/vpn/vpn-types";
 
 interface PolicyFieldsProps {
@@ -12,6 +14,7 @@ interface PolicyFieldsProps {
 
 // Editor de política de saída: modo + o campo que esse modo pede.
 export function PolicyFields({ value, overview, onChange, allowDirect = true }: PolicyFieldsProps) {
+  const dynamic = useVpnDynamicProfiles();
   const modes = (Object.keys(MODE_LABELS) as VpnMode[]).filter((m) => allowDirect || m !== "direct");
   return (
     <div className="grid gap-2 sm:grid-cols-2">
@@ -26,6 +29,20 @@ export function PolicyFields({ value, overview, onChange, allowDirect = true }: 
           </option>
         ))}
       </SelectNative>
+      {value.mode === "dynamic" && (
+        <SelectNative
+          aria-label="Perfil dinâmico"
+          value={value.dynamicId ?? ""}
+          onChange={(e) => onChange({ mode: "dynamic", dynamicId: e.target.value })}
+        >
+          <option value="">Escolha um perfil dinâmico…</option>
+          {(dynamic.data ?? []).map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </SelectNative>
+      )}
       {value.mode === "profile" && (
         <SelectNative
           aria-label="Perfil"
@@ -35,7 +52,7 @@ export function PolicyFields({ value, overview, onChange, allowDirect = true }: 
           <option value="">Escolha um perfil…</option>
           {(overview?.profiles ?? []).map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name} {p.country && `(${p.country})`}
+              {p.name} {p.country && `(${countryFlag(p.country)} ${p.country})`}
             </option>
           ))}
         </SelectNative>
@@ -49,7 +66,7 @@ export function PolicyFields({ value, overview, onChange, allowDirect = true }: 
           <option value="">Escolha um servidor…</option>
           {(overview?.servers ?? []).slice(0, 200).map((s) => (
             <option key={s.id} value={s.id}>
-              {s.country} · {s.ip} · {s.protocol}/{s.port}
+              {countryFlag(s.country)} {s.country} · {s.ip} · {s.protocol}/{s.port}
             </option>
           ))}
         </SelectNative>

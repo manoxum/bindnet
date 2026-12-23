@@ -8,7 +8,11 @@ import (
 )
 
 func Discover(ctx context.Context) ([]vpngate.Server, error) {
-	return discover(ctx, map[string]bool{"vpngate": true, "vpnbook": true})
+	enabled := map[string]bool{}
+	for _, source := range definitions {
+		enabled[source.id] = source.defaultEnabled
+	}
+	return discover(ctx, enabled)
 }
 
 func DiscoverEnabled(ctx context.Context, root string) ([]vpngate.Server, error) {
@@ -55,10 +59,7 @@ func discoverEach(ctx context.Context, enabled map[string]bool, progress Progres
 			progress(id, state, count, err)
 		}
 	}
-	sources := []struct {
-		id  string
-		run func(context.Context) ([]vpngate.Server, error)
-	}{{"vpngate", vpngate.Discover}, {"vpnbook", vpnbook}}
+	sources := definitions
 	results := make(map[string]chan outcome)
 	active := 0
 	for _, source := range sources {

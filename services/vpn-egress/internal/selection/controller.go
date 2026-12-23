@@ -104,10 +104,24 @@ func (c *Controller) NextAllowed(pool vpngate.Pool, now time.Time, allowed func(
 	c.mu.Lock()
 	p := c.desired
 	c.mu.Unlock()
+	if p.Mode != "ordered" {
+		return nextTier(pool, now, func(s vpngate.Server) bool { return allowed(s) && p.Matches(s) })
+	}
+	// Por prioridade: a 1.a fonte com algum candidato disponivel (fora de
+	// quarentena) ganha; so se nenhum servir se desce para a seguinte.
+	for tier := range p.Sources {
+		if index := nextTier(pool, now, func(s vpngate.Server) bool { return allowed(s) && p.Tier(s) == tier }); index >= 0 {
+			return index
+		}
+	}
+	return -1
+}
+
+func nextTier(pool vpngate.Pool, now time.Time, match func(vpngate.Server) bool) int {
 	subset := vpngate.Pool{UpdatedAt: pool.UpdatedAt}
 	indices := []int{}
 	for i, r := range pool.Records {
-		if allowed(r.Server) && p.Matches(r.Server) && (now.Sub(pool.UpdatedAt) <= 24*time.Hour || r.Server.Local) {
+		if match(r.Server) && (now.Sub(pool.UpdatedAt) <= 24*time.Hour || r.Server.Local) {
 			subset.Records = append(subset.Records, r)
 			indices = append(indices, i)
 		}

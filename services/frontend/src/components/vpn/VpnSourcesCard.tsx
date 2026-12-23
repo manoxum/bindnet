@@ -1,13 +1,18 @@
+import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SelectNative } from "@/components/ui/select-native";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { countryFlag } from "@/lib/countries";
 import { api } from "@/lib/api";
 import { useOperations } from "@/components/tasks/useOperations";
 import { useVpnAction, useVpnDiscovery, VPN_KEYS } from "@/components/vpn/useVpn";
-import type { VpnOverview } from "@/components/vpn/vpn-types";
+import { VpnJantitSource } from "@/components/vpn/VpnJantitSource";
+import { UseServerDialog } from "@/components/vpn/UseServerDialog";
+import type { VpnOverview, VpnServer } from "@/components/vpn/vpn-types";
 
 // Provedores públicos de descoberta (VPN Gate, VPNBook) e o catálogo de servidores.
 export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
@@ -24,8 +29,11 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
   );
   const { showOperations } = useOperations();
   const searching = discovery.data?.state === "running";
-  const retry = useVpnAction((id: string) => api.post(`/vpn/servers/${encodeURIComponent(id)}/retry`), "Espera retirada.");
-  const servers = (overview?.servers ?? []).slice(0, 100);
+  const retry = useVpnAction((id: string) => api.post(`/vpn/servers/${encodeURIComponent(id)}/retry`), "Teste agendado.", [VPN_KEYS.overview, VPN_KEYS.discovery]);
+  const [using, setUsing] = useState<VpnServer | null>(null);
+  const [providerFilter, setProviderFilter] = useState("");
+  const matchingServers = (overview?.servers ?? []).filter((server) => !providerFilter || server.provider === providerFilter);
+  const servers = matchingServers.slice(0, 100);
 
   return (
     <Card>
@@ -55,6 +63,21 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
             <RefreshCw className={`h-4 w-4 ${searching ? "animate-spin" : ""}`} /> {searching ? "A procurar…" : "Atualizar descoberta"}
           </Button>
         </div>
+        <p className="text-xs text-muted-foreground">
+          RiseupVPN e CoopVPN (beta) obtêm certificados automaticamente, sem conta nem CAPTCHA.
+          Ative as fontes pretendidas e atualize a descoberta. Só um teste de ligação confirma que um servidor funciona.
+        </p>
+        <VpnJantitSource />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <label htmlFor="vpn-provider-filter" className="space-y-1 text-sm sm:w-64">
+            <span>Filtrar por provedor</span>
+            <SelectNative id="vpn-provider-filter" value={providerFilter} onChange={(e) => setProviderFilter(e.target.value)}>
+              <option value="">Todos os provedores</option>
+              {(overview?.providers ?? []).map((provider) => <option key={provider.id} value={provider.id}>{provider.name}</option>)}
+            </SelectNative>
+          </label>
+          <p className="text-xs text-muted-foreground">{servers.length} de {matchingServers.length} servidor(es)</p>
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -73,15 +96,22 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
             {servers.map((server) => (
               <TableRow key={server.id}>
                 <TableCell>
-                  <div className="font-medium">{server.country || "??"} · {server.ip}</div>
+                  <div className="font-medium">{countryFlag(server.country)} {server.country || "??"} · {server.ip}</div>
                   <div className="text-xs text-muted-foreground">{server.protocol}/{server.port}</div>
                 </TableCell>
                 <TableCell>
-                  {server.healthy ? <Badge variant="success">Ligado</Badge> : server.failures > 0 ? <Badge variant="warning">Falhou {server.failures}×</Badge> : <Badge variant="secondary">Por testar</Badge>}
+                  {server.testing ? <Badge variant="secondary">A testar…</Badge>
+                    : server.queued ? <Badge variant="secondary">Na fila</Badge>
+                    : server.healthy ? <Badge variant="success">Funciona</Badge>
+                    : server.failures > 0 ? <span title={server.error}><Badge variant="warning">Falhou {server.failures}×</Badge></span>
+                    : <Badge variant="secondary">Por testar</Badge>}
                 </TableCell>
-                <TableCell className="hidden sm:table-cell">{server.provider}</TableCell>
+                <TableCell className="hidden sm:table-cell">{overview?.providers.find((provider) => provider.id === server.provider)?.name ?? server.provider}</TableCell>
                 <TableCell className="text-right">
-                  <Button size="sm" variant="outline" disabled={retry.isPending || server.healthy} onClick={() => retry.mutate(server.id)}>
+                  <Button size="sm" className="mr-1" disabled={!server.enabled} onClick={() => setUsing(server)}>
+                    Usar
+                  </Button>
+                  <Button size="sm" variant="outline" disabled={retry.isPending || server.testing || server.queued} onClick={() => retry.mutate(server.id)}>
                     Repetir
                   </Button>
                 </TableCell>
@@ -89,6 +119,7 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
             ))}
           </TableBody>
         </Table>
+        {using && <UseServerDialog server={using} onClose={() => setUsing(null)} />}
       </CardContent>
     </Card>
   );

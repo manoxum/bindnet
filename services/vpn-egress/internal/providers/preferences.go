@@ -18,7 +18,10 @@ type Metadata struct {
 var preferenceMu sync.Mutex
 
 func loadPreferences(root string) (map[string]bool, error) {
-	values := map[string]bool{"vpngate": true, "vpnbook": true}
+	values := map[string]bool{}
+	for _, source := range definitions {
+		values[source.id] = source.defaultEnabled
+	}
 	data, err := os.ReadFile(filepath.Join(root, "providers.json"))
 	if os.IsNotExist(err) {
 		return values, nil
@@ -46,8 +49,11 @@ func List(root string) ([]Metadata, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []Metadata{{ID: "vpngate", Name: "VPN Gate", Enabled: values["vpngate"]},
-		{ID: "vpnbook", Name: "VPNBook", Enabled: values["vpnbook"]}}, nil
+	rows := make([]Metadata, 0, len(definitions))
+	for _, source := range definitions {
+		rows = append(rows, Metadata{ID: source.id, Name: source.name, Enabled: values[source.id]})
+	}
+	return rows, nil
 }
 
 func SetEnabled(root, id string, enabled bool) (Metadata, error) {
@@ -77,7 +83,13 @@ func SetEnabled(root, id string, enabled bool) (Metadata, error) {
 	if err == nil {
 		err = os.Rename(file.Name(), filepath.Join(root, "providers.json"))
 	}
-	name := map[string]string{"vpngate": "VPN Gate", "vpnbook": "VPNBook"}[id]
+	name := id
+	for _, source := range definitions {
+		if source.id == id {
+			name = source.name
+			break
+		}
+	}
 	return Metadata{ID: id, Name: name, Enabled: enabled}, err
 }
 
@@ -98,7 +110,7 @@ func Filter(root string, servers []vpngate.Server) ([]vpngate.Server, error) {
 	allowed := []vpngate.Server{}
 	for _, server := range servers {
 		id := ID(server)
-		managed := id == "vpngate" || id == "vpnbook"
+		managed := Known(id)
 		if !managed || err == nil && values[id] {
 			allowed = append(allowed, server)
 		}
@@ -107,7 +119,7 @@ func Filter(root string, servers []vpngate.Server) ([]vpngate.Server, error) {
 }
 
 func Allowed(root string, server vpngate.Server) bool {
-	if id := ID(server); id != "vpngate" && id != "vpnbook" {
+	if id := ID(server); !Known(id) {
 		return true
 	}
 	servers, err := Filter(root, []vpngate.Server{server})

@@ -44,6 +44,7 @@ func Parse(raw string) ([]Server, error) {
 	}
 	reader := csv.NewReader(strings.NewReader(strings.Join(lines[2:], "\n")))
 	reader.FieldsPerRecord = -1
+	reader.LazyQuotes = true // campos livres (Message/Operator) trazem aspas soltas
 	servers, seen := []Server{}, map[string]bool{}
 	for len(servers) < 500 {
 		row, err := reader.Read()
@@ -51,7 +52,8 @@ func Parse(raw string) ([]Server, error) {
 			break
 		}
 		if err != nil {
-			return nil, fmt.Errorf("invalid VPN Gate CSV")
+			// Uma linha ma formada nao deita fora o resto da lista.
+			continue
 		}
 		if len(row) != 15 || row[14] == "" {
 			continue

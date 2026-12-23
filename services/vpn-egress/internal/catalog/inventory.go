@@ -10,6 +10,9 @@ import (
 	"time"
 )
 
+// VerifiedFor é quanto tempo um teste bem-sucedido continua a valer sem worker vivo.
+const VerifiedFor = 30 * time.Minute
+
 type Server struct {
 	ID        string    `json:"id"`
 	Provider  string    `json:"provider"`
@@ -25,6 +28,8 @@ type Server struct {
 	RetryAt   time.Time `json:"retryAt"`
 	Failures  int       `json:"failures"`
 	Error     string    `json:"error,omitempty"`
+	Testing   bool      `json:"testing,omitempty"`
+	Queued    bool      `json:"queued,omitempty"`
 }
 
 func (s *Store) Servers(status map[string]any) []Server {
@@ -37,7 +42,10 @@ func (s *Store) Servers(status map[string]any) []Server {
 		if strings.HasPrefix(server.ID, "upload-") {
 			continue
 		}
-		rows[server.ID] = Server{ID: server.ID, Provider: providers.ID(server), Country: server.Country,
+		// Um teste recente (gravado por RecordTest) conta como verificado; um resultado
+		// antigo não: só um worker vivo pode afirmar saúde para além desta janela.
+		fresh := (server.ExpiresAt.IsZero() || time.Now().Before(server.ExpiresAt)) && record.Healthy && !record.CheckedAt.IsZero() && time.Since(record.CheckedAt) < VerifiedFor
+		rows[server.ID] = Server{ID: server.ID, Healthy: fresh, Provider: providers.ID(server), Country: server.Country,
 			IP: server.IP, Protocol: server.Protocol, Port: server.Port, Score: server.Score, Speed: server.Speed,
 			CheckedAt: record.CheckedAt, RetryAt: record.RetryAt, Failures: record.Failures, Error: record.Error}
 	}

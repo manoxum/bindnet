@@ -40,7 +40,7 @@ func (p *Pool) Next(now time.Time) int {
 	}
 	next := -1
 	for i, r := range p.Records {
-		if now.Before(r.RetryAt) {
+		if now.Before(r.RetryAt) || (!r.Server.ExpiresAt.IsZero() && !now.Before(r.Server.ExpiresAt)) {
 			continue
 		}
 		if next < 0 || rank(r) < rank(p.Records[next]) ||

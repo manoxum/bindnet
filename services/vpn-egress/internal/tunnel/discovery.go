@@ -120,7 +120,9 @@ func (m *Manager) Run(ctx context.Context) {
 		m.client.CloseIdleConnections()
 		m.mu.Lock()
 		m.ready, m.current, m.exitIP = false, -1, ""
-		if err != nil && err.Error() != "VPN selection changed" {
+		// Parar o worker (fim de um teste, rotacao, paragem) cancela o contexto: isso
+		// nao e uma falha do servidor e nao pode apagar um veredicto saudavel.
+		if err != nil && ctx.Err() == nil && err.Error() != "VPN selection changed" {
 			m.lastError = err.Error()
 			m.pool.Result(index, false, err.Error(), time.Now())
 		}

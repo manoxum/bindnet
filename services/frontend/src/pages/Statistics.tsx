@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
-import { formatBytes } from "@/components/diagnostics/format-bytes";
+import { formatBytes } from "@/lib/format-bytes";
 import { DailyUsageChart, type DailyTotal } from "@/components/usage/DailyUsageChart";
 import { usePageHeader } from "@/hooks/usePageHeader";
 

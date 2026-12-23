@@ -1,5 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VpnDevicesCard } from "@/components/vpn/VpnDevicesCard";
+import { VpnDynamicProfilesCard } from "@/components/vpn/VpnDynamicProfilesCard";
 import { VpnHotspotCard } from "@/components/vpn/VpnHotspotCard";
 import { VpnProfilesCard } from "@/components/vpn/VpnProfilesCard";
 import { VpnSourcesCard } from "@/components/vpn/VpnSourcesCard";
@@ -32,7 +33,10 @@ export function VpnPage() {
         <VpnDevicesCard />
       </TabsContent>
       <TabsContent value="tunnels"><VpnTunnelsCard overview={overview.data} /></TabsContent>
-      <TabsContent value="profiles"><VpnProfilesCard overview={overview.data} /></TabsContent>
+      <TabsContent value="profiles" className="space-y-6">
+        <VpnDynamicProfilesCard overview={overview.data} />
+        <VpnProfilesCard overview={overview.data} />
+      </TabsContent>
       <TabsContent value="sources"><VpnSourcesCard overview={overview.data} /></TabsContent>
     </Tabs>
   );

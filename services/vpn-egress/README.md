@@ -33,3 +33,16 @@ O painel só chega a isto via `/api/vpn/*` do backend, com sessão.
 `go vet ./... && go test ./...` (pool, políticas, perfis, persistência,
 encaminhamento). Não há teste automático de kernel: exige contentor com
 NET_ADMIN e TUN. Servidores públicos têm disponibilidade variável.
+
+## Fontes de VPN no Bindnet
+
+O catálogo inclui VPN Gate, VPNBook, RiseupVPN e CoopVPN (beta). As duas fontes
+LEAP começam desativadas; ative-as no painel e peça a descoberta. Obtêm
+certificados anónimos automaticamente, sem conta ou CAPTCHA. Consulte
+[SoT/vpn.md](../../SoT/vpn.md) para autenticação, renovação, filtros e limites.
+
+O teste externo opcional de descoberta não liga túneis:
+
+```sh
+BINDNET_TEST_LIVE_PROVIDERS=1 go test ./internal/providers -run TestLiveLEAPDiscovery -count=1 -v
+```

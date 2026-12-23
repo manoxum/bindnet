@@ -9,6 +9,12 @@ import (
 )
 
 func validOption(key, value string) bool {
+	if key == "tls-version-min" {
+		return value == "1.2" || value == "1.3"
+	}
+	if key == "tls-cipher" {
+		return value == "TLS-ECDHE-ECDSA-WITH-AES-256-GCM-SHA384" || value == "TLS-ECDHE-RSA-WITH-AES-256-GCM-SHA384"
+	}
 	if key == "auth" {
 		return value == "SHA1" || value == "SHA256" || value == "SHA512"
 	}
@@ -22,7 +28,7 @@ func validOption(key, value string) bool {
 	return len(value) < 128
 }
 
-func renderProfile(protocol, remote string, blocks, options map[string]string) string {
+func renderProfile(protocol, remote string, blocks, options map[string]string, certificateOnly bool) string {
 	out := fmt.Sprintf(`client
 dev tun0
 proto %s
@@ -36,7 +42,6 @@ route-noexec
 remote-cert-tls server
 script-security 0
 auth-nocache
-auth-user-pass /run/vpn/auth
 verb 1
 keepalive 10 30
 data-ciphers %s
@@ -44,6 +49,14 @@ data-ciphers-fallback %s
 cipher %s
 auth %s
 `, protocol, remote, options["data-ciphers"], options["data-ciphers-fallback"], options["cipher"], options["auth"])
+	if !certificateOnly {
+		out += "auth-user-pass /run/vpn/auth\n"
+	}
+	for _, key := range []string{"tls-version-min", "tls-cipher"} {
+		if value := options[key]; value != "" {
+			out += key + " " + value + "\n"
+		}
+	}
 	if direction := options["key-direction"]; direction != "" {
 		out += "key-direction " + direction + "\n"
 	}

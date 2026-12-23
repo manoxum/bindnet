@@ -1,21 +1,25 @@
 import { useState } from "react";
-import { Inbox, QrCode, X } from "lucide-react";
+import { Folder, Globe, Inbox, QrCode, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { FileQrDialog } from "@/components/files/FileQrDialog";
+import { HostFolderPicker } from "@/components/files/HostFolderPicker";
 import { useSharedFiles, type DropBox } from "@/components/files/useSharedFiles";
 import { portalUrl } from "@/lib/upload-file";
 
-const boxUrl = (box: DropBox) => portalUrl(`/enviar/${box.id}`);
+const boxUrl = (box: DropBox) => portalUrl(`/api/files/box/${box.id}`);
 
 // Caixa de receção: um link/QR temporário por onde um telemóvel envia
 // ficheiros para este servidor sem login nem app.
 export function DropBoxesCard() {
-  const { boxes, createBox, closeBox } = useSharedFiles();
+  const { boxes, createBox, closeBox, setBoxPublic } = useSharedFiles();
   const [name, setName] = useState("");
   const [hours, setHours] = useState(1);
+  const [publicLink, setPublicLink] = useState(false);
+  const [hostFolder, setHostFolder] = useState("");
   const [qrBox, setQrBox] = useState<DropBox | null>(null);
 
   return (
@@ -42,11 +46,16 @@ export function DropBoxesCard() {
           </div>
           <Button
             disabled={createBox.isPending}
-            onClick={() => createBox.mutate({ name, hours }, { onSuccess: (box) => { setName(""); setQrBox(box); } })}
+            onClick={() => createBox.mutate({ name, hours, publicLink, hostFolder }, { onSuccess: (box) => { setName(""); setQrBox(box); } })}
           >
             Criar caixa
           </Button>
         </div>
+        <HostFolderPicker value={hostFolder} onChange={setHostFolder} />
+        <label className="flex items-center gap-2 text-sm">
+          <Switch aria-label="Link público" checked={publicLink} onCheckedChange={setPublicLink} />
+          <Globe className="h-4 w-4" /> Disponibilizar também pelo link público (gateway da malha / Pangolin)
+        </label>
         {(boxes.data ?? []).map((box) => (
           <div key={box.id} className="flex items-center justify-between gap-2 rounded-md border p-3">
             <div className="min-w-0">
@@ -54,8 +63,17 @@ export function DropBoxesCard() {
               <p className="text-xs text-muted-foreground">
                 {box.files} ficheiro(s) · expira {new Date(box.expiresAt).toLocaleString("pt-PT")}
               </p>
+              {box.hostFolder && (
+                <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                  <Folder className="h-3 w-3 shrink-0" /> {box.hostFolder === "." ? "Pasta do host (raiz)" : box.hostFolder}
+                </p>
+              )}
             </div>
-            <div className="flex gap-1">
+            <div className="flex items-center gap-1">
+              <label className="mr-1 flex items-center gap-1 text-xs text-muted-foreground">
+                <Switch aria-label="Link público" checked={!!box.publicLink} onCheckedChange={(enabled) => setBoxPublic.mutate({ id: box.id, enabled })} />
+                <Globe className="h-3.5 w-3.5" />
+              </label>
               <Button size="sm" variant="outline" aria-label="Mostrar QR" onClick={() => setQrBox(box)}>
                 <QrCode className="h-4 w-4" />
               </Button>
@@ -69,7 +87,7 @@ export function DropBoxesCard() {
       <FileQrDialog
         title={qrBox?.name ?? ""}
         description="Leia no telemóvel (na mesma rede) e escolha os ficheiros a enviar."
-        url={qrBox ? boxUrl(qrBox) : null}
+        url={qrBox ? (qrBox.publicUrl ?? boxUrl(qrBox)) : null}
         onClose={() => setQrBox(null)}
       />
     </Card>

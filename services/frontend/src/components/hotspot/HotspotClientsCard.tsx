@@ -196,3 +196,8 @@ export function HotspotClientsCard({
     </Card>
   );
 }
+
+/** Nome legível de um cliente do hotspot. */
+export function clientLabel(client: HotspotClient) {
+  return client.alias || client.hostname || client.vendor || client.mac;
+}

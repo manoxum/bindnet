@@ -1026,6 +1026,8 @@ model FileDropBox {
  id String @id
  name String @default("")
  expiresAt DateTime @map("expires_at") @db.Timestamptz
+ publicLink Boolean @default(false) @map("public_link")
+ hostFolder String @default("") @map("host_folder")
  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
  @@map("file_drop_boxes")
 }
@@ -1040,6 +1042,8 @@ model SharedFile {
  shareToken String? @unique @map("share_token")
  boxId String @default("") @map("box_id")
  downloads Int @default(0)
+ peerVisible Boolean @default(false) @map("peer_visible")
+ publicLink Boolean @default(false) @map("public_link")
  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
  @@index([boxId], map: "shared_files_box_idx")
  @@map("shared_files")
@@ -1090,4 +1094,28 @@ model IntegrationSite {
  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
  @@index([tokenId], map: "integration_sites_token_idx")
  @@map("integration_sites")
+}
+
+model VpnDynamicProfile {
+ id String @id
+ name String @default("")
+ sources String @default("[]")
+ providers String @default("[]")
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@map("vpn_dynamic_profiles")
+}
+
+// Ficheiros recebidos de Bindnets emparelhados (ver internal/files/peer_*.go).
+model PeerFileIn {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ pairingId String @default("") @map("pairing_id")
+ peerName String @default("") @map("peer_name")
+ name String @default("")
+ sizeBytes BigInt @default(0) @map("size_bytes")
+ contentType String @default("application/octet-stream") @map("content_type")
+ objectKey String @default("") @map("object_key")
+ state String @default("pending")
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@index([pairingId, state], map: "peer_files_in_pairing_idx")
+ @@map("peer_files_in")
 }

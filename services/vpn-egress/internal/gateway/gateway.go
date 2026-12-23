@@ -55,6 +55,7 @@ type Pool struct {
 	profiles   *profiles.Store
 	changed    chan struct{}
 	catalog    *catalog.Store
+	tests      testQueue
 }
 
 // New nao liga nenhum tunel: cada politica recebe o seu worker so quando algo o pede
@@ -72,6 +73,7 @@ func newPool(ctx context.Context, root string, limit int, create factory) *Pool 
 	p := &Pool{ctx: ctx, root: root, limit: limit, entries: map[string]*entry{}, slots: make([]*entry, limit),
 		makeWorker: create, profiles: profiles.New(filepath.Join(root, "uploads")), changed: make(chan struct{})}
 	p.catalog = catalog.New(root)
+	p.catalog.OnDiscovered(p.scheduleDiscoveredTests)
 	var nonce [8]byte
 	_, _ = rand.Read(nonce[:])
 	p.nonce = hex.EncodeToString(nonce[:])

@@ -4,41 +4,11 @@ Funcionalidades da área **Rede local** que não fazem parte do hotspot em si.
 Todas as operações privilegiadas passam por rotas específicas e validadas do
 `worker`; nenhuma aceita comando ou filtro livre vindo do backend.
 
-## Simular rede má (`services/worker/controller/internal/shaping/impairment.go`, `services/backend/internal/hotspot/hotspot_impairment*.go`)
-
-- Página **Rede local → Diagnóstico**. Para um dispositivo ligado ao
-  hotspot, acrescenta atraso (0–5000 ms), variação (≤ atraso,
-  distribuição normal), perda (0–100 %) e taxa máxima (kbit/s) com uma
-  qdisc `netem` pendurada na classe HTB do dispositivo, na interface do
-  AP. Afeta só o sentido servidor → dispositivo (downloads e respostas);
-  o atraso soma-se ao RTT. Há predefinições (3G, 2G/EDGE, Wi-Fi fraco,
-  satélite, perda 10 %).
-- É sempre temporária: `hotspot_device_impairments` (migração
-  `20261222194000_device_impairments`) guarda os valores com `expires_at`
-  (1 a 1440 minutos). Não há estado no worker: a simulação viaja no mesmo
-  pedido de shaping por dispositivo (`POST /hotspot/shaping/device`,
-  campo `impairment`) que o ciclo de reconciliação reenvia a cada 15 s.
-  Depois de expirar, o próximo ciclo retira a `netem`. Ativar ou repor
-  aplica na hora.
-- Sem limite de taxa configurado, o worker cria a classe do dispositivo
-  sem teto só para pendurar a `netem`, e remove-a quando a simulação
-  acaba. O worker valida todos os valores; nada chega ao `tc` como texto
-  livre. Cada ativação e reposição fica na auditoria.
-
-## Captura de pacotes (`services/worker/controller/internal/capture`, `services/backend/internal/diagnostics`)
-
-- Na mesma página: grava o tráfego de um dispositivo do hotspot
-  (`tcpdump host <IP>`) ou de todo o hotspot, na interface real do AP,
-  durante 5–120 s e no máximo 100 000 pacotes, para um `.pcap` que o
-  painel descarrega (para abrir no Wireshark). O filtro é montado no
-  worker a partir de um IP validado; não existe filtro livre.
-- Só uma captura de cada vez; o worker guarda as últimas 10 em
-  `/var/lib/bindnet-captures` (sistema de ficheiros do container, sem
-  volume: perdem-se ao recriar o worker). O backend transmite o ficheiro
-  sem o carregar inteiro em memória. Cada captura iniciada fica na
-  auditoria (`packet_capture_started`).
-- A imagem do worker passa a instalar `tcpdump`; é preciso reconstruir a
-  imagem para a captura funcionar.
+> A página **Diagnóstico** (simular rede má com `netem` e captura de pacotes com
+> `tcpdump`) foi removida: sem rotas no backend, sem endpoints no worker e sem
+> `tcpdump` na imagem do worker. A tabela `hotspot_device_impairments` (migração
+> `20261222194000_device_impairments`) fica por apagar numa migração futura; o
+> worker ainda retira qualquer `netem` antiga da classe de um dispositivo com limite.
 
 ## Estatísticas de consumo (`services/backend/internal/hotspot/hotspot_daily_usage*.go`)
 
@@ -72,8 +42,42 @@ dispositivos:
   para `http://bindnet.local.com/enviar/<token>`, uma página do portal onde
   um telemóvel envia ficheiros sem login (máx. 200 ficheiros por caixa).
   Fechar a caixa não apaga o que já chegou.
+- **Pasta de destino da caixa** (`file_drop_boxes.host_folder`, migração
+  `20261222235000_drop_box_host_folder`): ao criar a caixa escolhe-se (ou
+  cria-se) uma subpasta de `BINDNET_HOST_FILES_DIR` (por omissão
+  `$HOME/Bindnet`), montada em `/host-files` no `backend`. Cada ficheiro
+  recebido continua no painel e é também copiado para essa pasta do host
+  (`files/hostdir.go`): nunca substitui um ficheiro existente («nome (1).ext»),
+  só escreve dentro da raiz (caminhos relativos, sem `..`, ligações
+  simbólicas para fora recusadas) e dá aos ficheiros o dono da raiz. Uma
+  falha na cópia fica só no log. `""` = só no painel, `"."` = a própria raiz.
 - O envio é corpo cru (`POST ...?name=`), passado em fluxo para o disco. O
   nginx do frontend tem um `location /api/files` próprio, com
   `client_max_body_size 128m` e `proxy_request_buffering off`.
 - Os links funcionam para quem resolve `bindnet.local.com` para este
   servidor (DNS do Bindnet), o mesmo requisito da página da CA.
+
+### Páginas públicas e malha (migração `20261222232000_file_peers`)
+
+- O link de um ficheiro (`/api/files/s/<token>`) e o da caixa
+  (`/api/files/box/<id>`) mostram, num browser (`Accept: text/html`), uma
+  página própria e autocontida (`files/pages*.go`: CSS inline, claro/escuro,
+  animações com `prefers-reduced-motion`, CSP restrita); `curl`/`wget` e
+  `?download=1` continuam a receber o ficheiro. A caixa envia por XHR com
+  progresso e largar-e-enviar.
+- **Link público (Pangolin)**: «Link público» num ficheiro ou numa caixa
+  (`public_link`) disponibiliza-o pelo gateway da malha
+  (`https://<gateway>/_bindnet/files/s|box/<id>`, reescrito para
+  `/api/files/pub/...`, que só serve o que está marcado). Exige o gateway
+  configurado (Bindnets) e o nginx do gateway re-renderizado.
+- **Entre Bindnets emparelhados ativos** (rotas de par em
+  `/api/mesh/pairing/{id}/files/...`, assinadas como o resto do
+  emparelhamento; pelo gateway: `/_bindnet/pairing/<id>/files/`, 128 MB):
+  - *enviar* a um par (`PUT .../inbox`, corpo em fluxo; a assinatura cobre
+    nome, tamanho e SHA-256, confirmados no fim): fica em `peer_files_in`
+    como pendente e só entra em `shared_files` quando o operador do outro
+    lado o aceita (ou é descartado e o blob apagado). Limites por par: 20
+    pendentes, 1 GiB pendente, um envio de cada vez.
+  - *visível para pares* (`shared_files.peer_visible`): os pares ativos
+    listam-no e «Guardam aqui» (copiam-no, 128 MB).
+- Não testado com dois Bindnets reais.

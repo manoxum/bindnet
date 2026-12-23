@@ -34,6 +34,9 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, e
 	r := &routes{admin: admin, db: db, egress: egress, steer: steer, aud: aud}
 	r.registerProxy(mux)
 	r.registerPolicy(mux)
+	r.registerDynamic(mux)
+	r.registerUse(mux)
+	r.registerJantit(mux)
 }
 
 func (r *routes) registerProxy(mux *http.ServeMux) {

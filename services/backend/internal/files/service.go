@@ -26,6 +26,7 @@ const (
 type Service struct {
 	db    *sql.DB
 	blobs *blobstore.Store
+	host  HostDir
 }
 
 func NewService(db *sql.DB, blobs *blobstore.Store) *Service {

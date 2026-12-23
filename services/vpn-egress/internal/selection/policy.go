@@ -13,7 +13,20 @@ type Policy struct {
 	ProfileID string   `json:"profileId,omitempty"`
 	ServerID  string   `json:"serverId,omitempty"`
 	Countries []string `json:"countries,omitempty"`
+	// Mode "ordered": fontes por ordem de prioridade (a 1.ª que tiver um
+	// candidato disponivel ganha) e provedores permitidos para as fontes de pais.
+	Sources   []Source `json:"sources,omitempty"`
+	Providers []string `json:"providers,omitempty"`
 }
+
+// Source e uma fonte de saida: Kind "country" (Value = codigo de 2 letras) ou
+// "profile" (Value = id do perfil .ovpn importado).
+type Source struct {
+	Kind  string `json:"kind"`
+	Value string `json:"value"`
+}
+
+const maxSources = 32
 
 func (p Policy) Normalize() (Policy, error) {
 	if p.Mode == "" {
@@ -55,14 +68,23 @@ func (p Policy) Normalize() (Policy, error) {
 		}
 		sort.Strings(countries)
 		p.Countries = countries
+	case "ordered":
+		return p.normalizeOrdered()
 	default:
-		return p, fmt.Errorf("VPN policy must be automatic, profile, server or countries")
+		return p, fmt.Errorf("VPN policy must be automatic, profile, server, countries or ordered")
 	}
 	return p, nil
 }
 
 func (p Policy) Key() string {
-	return p.Mode + ":" + p.ProfileID + ":" + p.ServerID + ":" + strings.Join(p.Countries, ",")
+	key := p.Mode + ":" + p.ProfileID + ":" + p.ServerID + ":" + strings.Join(p.Countries, ",")
+	if p.Mode == "ordered" {
+		for _, source := range p.Sources {
+			key += "|" + source.Kind + "=" + source.Value
+		}
+		key += "#" + strings.Join(p.Providers, ",")
+	}
+	return key
 }
 func (p Policy) Matches(s vpngate.Server) bool {
 	switch p.Mode {
@@ -78,6 +100,8 @@ func (p Policy) Matches(s vpngate.Server) bool {
 				return true
 			}
 		}
+	case "ordered":
+		return p.Tier(s) >= 0
 	}
 	return false
 }

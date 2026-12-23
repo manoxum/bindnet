@@ -10,7 +10,6 @@ import {
   Server,
   ShieldBan,
   ScrollText,
-  Stethoscope,
   BarChart3,
   Activity,
   FolderOpen,
@@ -47,7 +46,6 @@ export const navGroups: NavGroup[] = [
       { to: "/hotspot", label: "Hotspot", icon: Wifi, description: "Rede Wi-Fi partilhada: dispositivos, perfis, vouchers e limites." },
       { to: "/statistics", label: "Estatísticas", icon: BarChart3, description: "Consumo de dados por dia e os dispositivos que mais usam." },
       { to: "/vpn", label: "VPN", icon: Lock, description: "Saída por túneis OpenVPN para os dispositivos do hotspot, com perfis e servidores públicos." },
-      { to: "/diagnostics", label: "Diagnóstico", icon: Stethoscope, description: "Simular rede má e capturar pacotes de um dispositivo." },
     ],
   },
   {

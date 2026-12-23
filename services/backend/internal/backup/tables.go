@@ -62,6 +62,7 @@ var tables = []table{
 	{name: "app_integrations"},
 	{name: "vpn_settings"},
 	{name: "hotspot_device_vpn"},
+	{name: "vpn_dynamic_profiles"},
 	{name: "dns_global_filter"},
 	{name: "dns_query_log_config"},
 	{name: "notify_config"},

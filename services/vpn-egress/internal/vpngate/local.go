@@ -1,12 +1,16 @@
 package vpngate
 
 import (
+	"context"
 	"crypto/sha256"
 	"fmt"
 	"io"
+	"net"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // LocalProfile accepts a public profile already identified by the operator.
@@ -21,7 +25,14 @@ func LocalProfile(raw string) (Server, error) {
 			continue
 		}
 		if fields[0] == "remote" && len(fields) == 3 {
-			address = fields[1]
+			// Provedores como o VPN Jantit dao um nome DNS: fixa-se o IPv4 publico
+			// que ele resolve agora (o resto do pipeline so aceita IPs publicos).
+			ip, err := resolvePublic(fields[1])
+			if err != nil {
+				return Server{}, err
+			}
+			address = ip
+			line = "remote " + ip + " " + fields[2]
 		}
 		if line == "script-security 0" || line == "route-nopull" || line == "route-noexec" || line == "auth-nocache" ||
 			line == "block-ipv6" || fields[0] == "redirect-gateway" || fields[0] == "keepalive" ||
@@ -96,4 +107,31 @@ func ReadLocal(dir string) ([]Server, error) {
 		servers = append(servers, server)
 	}
 	return servers, nil
+}
+
+// lookupHost e trocado nos testes.
+var lookupHost = func(host string) ([]string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return net.DefaultResolver.LookupHost(ctx, host)
+}
+
+// resolvePublic devolve o proprio IP (se ja for um) ou o 1.o IPv4 publico do nome.
+func resolvePublic(host string) (string, error) {
+	if _, err := netip.ParseAddr(host); err == nil {
+		return host, nil
+	}
+	if len(host) > 253 || strings.ContainsAny(host, " /\\:") {
+		return "", fmt.Errorf("invalid remote host")
+	}
+	addresses, err := lookupHost(host)
+	if err != nil {
+		return "", fmt.Errorf("could not resolve remote %q", host)
+	}
+	for _, text := range addresses {
+		if ip, err := netip.ParseAddr(text); err == nil && Public(ip) {
+			return text, nil
+		}
+	}
+	return "", fmt.Errorf("remote %q has no public IPv4 address", host)
 }

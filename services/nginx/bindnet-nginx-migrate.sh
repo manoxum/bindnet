@@ -81,6 +81,44 @@ for file in "$ROOT"/sites-available/* "$ROOT"/conf.d/*.conf; do
   rewrite "$file"
 done
 
+# 4. Cabecalho "Server": sem versao e com o nome "bnetweb". So o modulo
+# headers-more (compilado na imagem) troca o nome; o nginx oficial so mostra
+# "nginx" ou "nginx/versao". O load_module vai para o nginx.conf do volume (so
+# aceita o contexto principal) e o resto para conf.d. Se o nginx -t recusar por
+# causa disto, desfaz-se e o nginx arranca como antes.
+HM_MODULE=/usr/lib/nginx/modules/ngx_http_headers_more_filter_module.so
+server_conf="$ROOT/conf.d/01-bindnet-server.conf"
+if [ -f "$HM_MODULE" ]; then
+  added_load=false
+  added_conf=false
+  if ! grep -q 'ngx_http_headers_more_filter_module' "$ROOT/nginx.conf"; then
+    mkdir -p "$backup"
+    cp -p "$ROOT/nginx.conf" "$backup/nginx.conf"
+    tmp=$(mktemp)
+    { echo "load_module $HM_MODULE;"; cat "$ROOT/nginx.conf"; } > "$tmp"
+    cat "$tmp" > "$ROOT/nginx.conf"
+    rm -f "$tmp"
+    added_load=true
+  fi
+  if [ ! -f "$server_conf" ]; then
+    {
+      echo '# Gerado pelo nginx-migrate do Bindnet: cabecalho Server sem versao.'
+      if ! grep -Eqs '^[[:space:]]*server_tokens' "$ROOT/nginx.conf" "$ROOT"/conf.d/*.conf; then
+        echo 'server_tokens off;'
+      fi
+      echo 'more_set_headers "Server: bnetweb";'
+    } > "$server_conf"
+    added_conf=true
+  fi
+  if { $added_load || $added_conf; } && ! out=$(nginx -t 2>&1) && printf '%s' "$out" | grep -Eq 'headers_more|more_set_headers|01-bindnet-server|load_module'; then
+    log "aviso: o cabecalho Server nao foi aplicado (nginx -t recusou); revertido: $(printf '%s' "$out" | grep emerg | head -n 1)"
+    $added_conf && rm -f "$server_conf"
+    $added_load && cat "$backup/nginx.conf" > "$ROOT/nginx.conf"
+  elif $added_load || $added_conf; then
+    log "cabecalho Server configurado (bnetweb, sem versao)"
+  fi
+fi
+
 attempt=0
 while :; do
   if output=$(nginx -t 2>&1); then

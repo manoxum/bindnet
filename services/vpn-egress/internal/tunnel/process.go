@@ -5,7 +5,6 @@ import (
 	"bindnet/vpn-egress/internal/vpngate"
 	"context"
 	"fmt"
-	"io"
 	"net"
 	"os"
 	"os/exec"
@@ -19,6 +18,7 @@ type process struct {
 	done      chan error
 	device    string
 	directory string
+	tail      *logTail
 }
 
 func start(ctx context.Context, server vpngate.Server, config routing.Config) (*process, error) {
@@ -38,21 +38,21 @@ func start(ctx context.Context, server vpngate.Server, config routing.Config) (*
 	if err := os.WriteFile(filepath.Join(dir, "client.ovpn"), []byte(workerProfile(server.Profile, config.Device, dir)), 0600); err != nil {
 		return nil, err
 	}
-	username, password := "vpn", "vpn"
-	if server.Username != "" {
-		username, password = server.Username, server.Password
-	}
-	if err := os.WriteFile(filepath.Join(dir, "auth"), []byte(username+"\n"+password+"\n"), 0600); err != nil {
+	authArgs, err := prepareAuthentication(server, dir)
+	if err != nil {
 		return nil, err
 	}
-	cmd := exec.CommandContext(ctx, "openvpn", "--config", filepath.Join(dir, "client.ovpn"),
-		"--dev", config.Device, "--auth-user-pass", filepath.Join(dir, "auth"), "--route-noexec", "--route-nopull", "--disable-dco")
-	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
+	args := []string{"--config", filepath.Join(dir, "client.ovpn"), "--dev", config.Device, "--route-noexec", "--route-nopull", "--disable-dco"}
+	args = append(args, authArgs...)
+	cmd := exec.CommandContext(ctx, "openvpn", args...)
+
+	tail := &logTail{}
+	cmd.Stdout, cmd.Stderr = tail, tail
 	if err := cmd.Start(); err != nil {
 		return nil, err
 	}
 	started = true
-	p := &process{cmd: cmd, done: make(chan error, 1), device: config.Device, directory: dir}
+	p := &process{cmd: cmd, done: make(chan error, 1), device: config.Device, directory: dir, tail: tail}
 	go func() { p.done <- cmd.Wait() }()
 	return p, nil
 }
@@ -80,6 +80,9 @@ func (p *process) wait(ctx context.Context) error {
 		select {
 		case err := <-p.done:
 			p.done <- err
+			if reason := p.tail.reason(); reason != "" {
+				return fmt.Errorf("OpenVPN exited before probe: %s", reason)
+			}
 			return fmt.Errorf("OpenVPN exited before probe")
 		case <-ctx.Done():
 			return ctx.Err()

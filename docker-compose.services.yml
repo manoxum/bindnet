@@ -59,6 +59,9 @@ services:
       REDIS_HOST: 10.91.0.11
       NGINX_CONFIG_PATH: /nginx-config
       DISCOVER_PORT: ${DISCOVER_PORT:-8531}
+      # Caminho no host da pasta das caixas de rececao, so para o painel o
+      # mostrar (o backend escreve em /host-files, ver volumes).
+      BINDNET_HOST_FILES_DIR: ${BINDNET_HOST_FILES_DIR:-${HOME:-/root}/Bindnet}
       # Diagnostico temporario: loga toda consulta publica de cliente do
       # hotspot com a decisao (BLOCK/allow), para ver se um dominio chega
       # ao resolver ou o cliente desvia por DoH/DoT.
@@ -168,6 +171,9 @@ services:
       - nginx_config:/nginx-config
       - worker_ipc:/run/bindnet-admin
       - blob_data:/blobs
+      # Pasta do host para onde as caixas de rececao copiam os ficheiros
+      # recebidos (Servicos -> Ficheiros); o backend so escreve dentro dela.
+      - ${BINDNET_HOST_FILES_DIR:-${HOME:-/root}/Bindnet}:/host-files
       - clover_data:/clover
     depends_on:
       worker:

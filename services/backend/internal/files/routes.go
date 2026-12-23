@@ -8,8 +8,6 @@ import (
 	"log"
 	"net/http"
 	"regexp"
-	"strings"
-	"time"
 
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
@@ -23,6 +21,9 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, svc *Service,
 	session := func(h http.HandlerFunc) http.HandlerFunc { return auth.RequireSession(admin, h) }
 	mux.HandleFunc("GET /api/files", session(func(w http.ResponseWriter, r *http.Request) {
 		files, err := listFiles(r.Context(), svc.db, "", false)
+		for i := range files {
+			files[i].PublicURL = svc.publicURL(r.Context(), "s/"+files[i].ShareToken, files[i].PublicLink)
+		}
 		respond(w, files, err)
 	}))
 	mux.HandleFunc("POST /api/files", session(func(w http.ResponseWriter, r *http.Request) {
@@ -47,52 +48,71 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, svc *Service,
 		}
 		respond(w, map[string]string{"id": r.PathValue("id")}, err)
 	}))
-	mux.HandleFunc("GET /api/files/boxes", session(func(w http.ResponseWriter, r *http.Request) {
-		boxes, err := listBoxes(r.Context(), svc.db)
-		respond(w, boxes, err)
-	}))
-	mux.HandleFunc("POST /api/files/boxes", session(func(w http.ResponseWriter, r *http.Request) {
-		var req struct {
-			Name  string `json:"name"`
-			Hours int    `json:"hours"`
-		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&req); err != nil || req.Hours < 1 || req.Hours > 168 {
-			http.Error(w, "nome e validade (1 a 168 horas) obrigatorios", http.StatusBadRequest)
-			return
-		}
-		name := strings.TrimSpace(req.Name)
-		if name == "" || len(name) > 80 {
-			name = "Caixa de rececao"
-		}
-		box := DropBox{ID: newToken(), Name: name, ExpiresAt: time.Now().Add(time.Duration(req.Hours) * time.Hour)}
-		_, err := svc.db.ExecContext(r.Context(), `INSERT INTO file_drop_boxes (id, name, expires_at) VALUES ($1, $2, $3)`, box.ID, box.Name, box.ExpiresAt)
-		respond(w, box, err)
-	}))
-	mux.HandleFunc("DELETE /api/files/boxes/{id}", session(func(w http.ResponseWriter, r *http.Request) {
-		// Fechar a caixa nao apaga o que ja chegou: os ficheiros ficam na lista.
-		_, err := svc.db.ExecContext(r.Context(), `DELETE FROM file_drop_boxes WHERE id = $1`, r.PathValue("id"))
-		respond(w, map[string]string{"id": r.PathValue("id")}, err)
-	}))
+	registerBoxRoutes(mux, session, svc)
 	registerPublicRoutes(mux, svc)
+	RegisterPublicToggleRoutes(mux, admin, svc, aud)
 }
 
 func registerPublicRoutes(mux *http.ServeMux, svc *Service) {
-	mux.HandleFunc("GET /api/files/s/{token}", func(w http.ResponseWriter, r *http.Request) {
+	// Rede local (qualquer ficheiro/caixa com token) e link do gateway/Pangolin
+	// (so o que foi marcado como publico, ver public_routes.go).
+	mux.HandleFunc("GET /api/files/s/{token}", fileLink(svc, false))
+	mux.HandleFunc("GET /api/files/box/{id}", boxInfo(svc, false))
+	mux.HandleFunc("POST /api/files/box/{id}", boxUpload(svc, false))
+	mux.HandleFunc("GET /api/files/pub/s/{token}", fileLink(svc, true))
+	mux.HandleFunc("GET /api/files/pub/box/{id}", boxInfo(svc, true))
+	mux.HandleFunc("POST /api/files/pub/box/{id}", boxUpload(svc, true))
+}
+
+// fileLink serve o link de um ficheiro: pagina para o browser, ficheiro para o resto.
+func fileLink(svc *Service, public bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		token := r.PathValue("token")
 		if !tokenPattern.MatchString(token) {
 			http.NotFound(w, r)
 			return
 		}
-		serveFile(w, r, svc, func(ctx context.Context) (File, error) { return fileByToken(ctx, svc.db, token) })
-	})
-	mux.HandleFunc("GET /api/files/box/{id}", func(w http.ResponseWriter, r *http.Request) {
-		box, ok := publicBox(w, r, svc)
+		load := func(ctx context.Context) (File, error) {
+			f, err := fileByToken(ctx, svc.db, token)
+			if err == nil && public && !f.PublicLink {
+				err = sql.ErrNoRows
+			}
+			return f, err
+		}
+		if wantsHTML(r) {
+			f, err := load(r.Context())
+			if err != nil {
+				serveFilePage(w, nil)
+				return
+			}
+			serveFilePage(w, &f)
+			return
+		}
+		serveFile(w, r, svc, load)
+	}
+}
+
+func boxInfo(svc *Service, public bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if wantsHTML(r) {
+			box, err := activeBox(r.Context(), svc.db, r.PathValue("id"))
+			if err != nil || (public && !box.PublicLink) {
+				serveBoxPage(w, nil)
+				return
+			}
+			serveBoxPage(w, &box)
+			return
+		}
+		box, ok := publicBox(w, r, svc, public)
 		if ok {
 			respond(w, map[string]any{"name": box.Name, "expiresAt": box.ExpiresAt, "files": box.Files}, nil)
 		}
-	})
-	mux.HandleFunc("POST /api/files/box/{id}", func(w http.ResponseWriter, r *http.Request) {
-		box, ok := publicBox(w, r, svc)
+	}
+}
+
+func boxUpload(svc *Service, public bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		box, ok := publicBox(w, r, svc, public)
 		if !ok {
 			return
 		}
@@ -106,17 +126,21 @@ func registerPublicRoutes(mux *http.ServeMux, svc *Service) {
 			return
 		}
 		log.Printf("[backend] ficheiro %q (%d bytes) recebido na caixa %q", file.Name, file.SizeBytes, box.Name)
+		svc.copyToHost(r.Context(), box, file)
 		respond(w, map[string]any{"name": file.Name, "sizeBytes": file.SizeBytes}, nil)
-	})
+	}
 }
 
-func publicBox(w http.ResponseWriter, r *http.Request, svc *Service) (DropBox, bool) {
+func publicBox(w http.ResponseWriter, r *http.Request, svc *Service, public bool) (DropBox, bool) {
 	id := r.PathValue("id")
 	if !tokenPattern.MatchString(id) {
 		http.NotFound(w, r)
 		return DropBox{}, false
 	}
 	box, err := activeBox(r.Context(), svc.db, id)
+	if err == nil && public && !box.PublicLink {
+		err = sql.ErrNoRows
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		http.Error(w, "caixa inexistente ou expirada", http.StatusNotFound)
 		return box, false

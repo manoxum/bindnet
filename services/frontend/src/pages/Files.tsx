@@ -1,4 +1,5 @@
 import { DropBoxesCard } from "@/components/files/DropBoxesCard";
+import { PeerFilesCard } from "@/components/files/PeerFilesCard";
 import { SharedFilesCard } from "@/components/files/SharedFilesCard";
 import { usePageHeader } from "@/hooks/usePageHeader";
 
@@ -11,6 +12,7 @@ export function FilesPage() {
     <div className="space-y-6">
       <SharedFilesCard />
       <DropBoxesCard />
+      <PeerFilesCard />
     </div>
   );
 }

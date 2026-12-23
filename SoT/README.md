@@ -15,7 +15,7 @@ correspondente na mesma alteração.
 | [hotspot-recovery.md](hotspot-recovery.md) | encerramento, watchdog e auto-recuperação |
 | [hotspot-control.md](hotspot-control.md) | comandos do painel para iniciar, parar e recuperar rede |
 | [hotspot-clients.md](hotspot-clients.md) | dispositivos, vouchers, portal cativo e avisos |
-| [lan-tools.md](lan-tools.md) | simulação de rede, captura de pacotes e estatísticas |
+| [lan-tools.md](lan-tools.md) | estatísticas de consumo e partilha de ficheiros |
 | [vpn.md](vpn.md) | VPN do hotspot: `vpn-egress`, túneis OpenVPN, perfis, política por dispositivo, kill switch e DNS |
 | [content-and-isolation.md](content-and-isolation.md) | isolamento de clientes e políticas de conteúdo |
 | [dns.md](dns.md) | DNS split-horizon, TLDs locais e descoberta |

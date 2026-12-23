@@ -15,8 +15,6 @@ FROM alpine:3.22
 # shaping via tc (iproute2, ja instalado acima) - o worker roda esses
 # comandos direto no host porque compartilha o mesmo network_mode: host
 # do container "hotspot", sem precisar de "docker exec".
-# tcpdump: captura de pacotes por dispositivo (internal/capture), sempre
-# com duracao/pacotes limitados e filtro montado a partir de um IP validado.
-RUN apk add --no-cache docker-cli docker-cli-compose networkmanager networkmanager-cli iproute2 iptables iw ca-certificates nss-tools tcpdump
+RUN apk add --no-cache docker-cli docker-cli-compose networkmanager networkmanager-cli iproute2 iptables iw ca-certificates nss-tools
 COPY --from=build /out/worker /usr/local/bin/worker
 ENTRYPOINT ["/usr/local/bin/worker"]

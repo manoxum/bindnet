@@ -11,12 +11,18 @@ import (
 )
 
 // Policy e a politica de saida de um dispositivo. Mode "direct" = sem VPN;
-// os restantes sao os do vpn-egress (automatic, profile, server, countries).
+// "dynamic" usa um perfil dinamico do painel; os restantes sao os do
+// vpn-egress (automatic, profile, server, countries).
 type Policy struct {
 	Mode      string   `json:"mode"`
 	ProfileID string   `json:"profileId,omitempty"`
 	ServerID  string   `json:"serverId,omitempty"`
 	Countries []string `json:"countries,omitempty"`
+	// DynamicID aponta para um perfil dinamico (mode "dynamic"). Antes de ir ao
+	// vpn-egress o painel resolve-o numa politica "ordered" (Sources+Providers).
+	DynamicID string   `json:"dynamicId,omitempty"`
+	Sources   []Source `json:"sources,omitempty"`
+	Providers []string `json:"providers,omitempty"`
 }
 
 var (
@@ -42,6 +48,11 @@ func (p Policy) Normalize() (Policy, error) {
 			return Policy{}, fmt.Errorf("servidor invalido")
 		}
 		return Policy{Mode: "server", ServerID: p.ServerID}, nil
+	case "dynamic":
+		if !dynamicIDPattern.MatchString(p.DynamicID) {
+			return Policy{}, fmt.Errorf("perfil dinamico invalido")
+		}
+		return Policy{Mode: "dynamic", DynamicID: p.DynamicID}, nil
 	case "countries":
 		if len(p.Countries) == 0 || len(p.Countries) > 249 {
 			return Policy{}, fmt.Errorf("indique de 1 a 249 paises")

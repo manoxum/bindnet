@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
-import type { VpnDevices, VpnDiscoveryJob, VpnOverview, VpnSettings } from "@/components/vpn/vpn-types";
+import type { VpnDevices, VpnDiscoveryJob, VpnDynamicProfile, VpnOverview, VpnSettings } from "@/components/vpn/vpn-types";
 
 export const VPN_KEYS = {
   overview: ["vpn", "overview"],
   settings: ["vpn", "settings"],
   devices: ["vpn", "devices"],
   discovery: ["vpn", "discovery"],
+  dynamic: ["vpn", "dynamic-profiles"],
 };
 
 export function useVpnOverview() {
@@ -57,6 +58,13 @@ export function useVpnDiscovery() {
     queryKey: VPN_KEYS.discovery,
     queryFn: () => api.get<VpnDiscoveryJob>("/vpn/discovery"),
     retry: false,
-    refetchInterval: (query) => (query.state.data?.state === "running" ? 2_000 : false),
+    refetchInterval: (query) => (query.state.data?.state === "running" || query.state.data?.tests?.running ? 2_000 : false),
+  });
+}
+
+export function useVpnDynamicProfiles() {
+  return useQuery<VpnDynamicProfile[]>({
+    queryKey: VPN_KEYS.dynamic,
+    queryFn: () => api.get<VpnDynamicProfile[]>("/vpn/dynamic-profiles"),
   });
 }

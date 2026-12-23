@@ -90,7 +90,12 @@ func (s *Steerer) Reconcile(ctx context.Context, iface string, clients []LiveCli
 		log.Printf("[backend] vpn: falha ao ler politicas por dispositivo: %v", err)
 		return
 	}
-	states, wanted := computeStates(settings, overrides, clients)
+	_, dynamic, err := ListDynamic(ctx, s.db)
+	if err != nil {
+		log.Printf("[backend] vpn: falha ao ler perfis dinamicos: %v", err)
+		return
+	}
+	states, wanted := computeStates(settings, overrides, dynamicIndex(dynamic), clients)
 	if !settings.Enabled || len(wanted) == 0 {
 		s.release(ctx, iface, states)
 		return
@@ -113,6 +118,9 @@ func (s *Steerer) Reconcile(ctx context.Context, iface string, clients []LiveCli
 		r, ok := results[states[i].IP]
 		if !ok {
 			r = egressResult{IP: states[i].IP, Slot: -1, Error: "vpn-egress indisponivel"}
+			if states[i].Error != "" {
+				r.Error = states[i].Error
+			}
 		}
 		states[i].Slot, states[i].Ready, states[i].ExitIP = r.Slot, r.Ready, r.ExitIP
 		states[i].Country, states[i].Generation, states[i].Error = r.Country, r.Generation, r.Error
@@ -151,7 +159,7 @@ func (s *Steerer) release(ctx context.Context, iface string, states []ClientStat
 
 // computeStates resolve a politica efetiva de cada cliente (propria > padrao) e
 // a lista a enviar ao vpn-egress (so os que usam VPN, quando ligada).
-func computeStates(settings Settings, overrides map[string]Policy, clients []LiveClient) ([]ClientState, []egressClient) {
+func computeStates(settings Settings, overrides map[string]Policy, dynamic map[string]DynamicProfile, clients []LiveClient) ([]ClientState, []egressClient) {
 	states := make([]ClientState, 0, len(clients))
 	var wanted []egressClient
 	for _, c := range clients {
@@ -163,9 +171,28 @@ func computeStates(settings Settings, overrides map[string]Policy, clients []Liv
 			state.Source, state.Policy = "off", Policy{Mode: "direct"}
 		}
 		if state.Policy.UsesVPN() && c.IP != "" {
-			wanted = append(wanted, egressClient{IP: c.IP, Policy: state.Policy})
+			policy := state.Policy
+			if policy.Mode == "dynamic" {
+				profile, ok := dynamic[policy.DynamicID]
+				if !ok {
+					// Perfil apagado: sem saida (bloqueado), nunca direto.
+					state.Error = "perfil dinamico removido"
+					states = append(states, state)
+					continue
+				}
+				policy = profile.Resolve()
+			}
+			wanted = append(wanted, egressClient{IP: c.IP, Policy: policy})
 		}
 		states = append(states, state)
 	}
 	return states, wanted
+}
+
+func dynamicIndex(list []DynamicProfile) map[string]DynamicProfile {
+	out := make(map[string]DynamicProfile, len(list))
+	for _, d := range list {
+		out[d.ID] = d
+	}
+	return out
 }

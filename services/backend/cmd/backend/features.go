@@ -11,7 +11,6 @@ import (
 	"bindnet/backend/internal/backup"
 	"bindnet/backend/internal/blobstore"
 	"bindnet/backend/internal/cert"
-	"bindnet/backend/internal/diagnostics"
 	"bindnet/backend/internal/dns"
 	"bindnet/backend/internal/dnsfilter"
 	"bindnet/backend/internal/dnslog"
@@ -22,13 +21,14 @@ import (
 	"bindnet/backend/internal/monitor"
 	"bindnet/backend/internal/nginxsites"
 	"bindnet/backend/internal/notify"
+	"bindnet/backend/internal/pairing"
 	"bindnet/backend/internal/platform/config"
 	"bindnet/backend/internal/vpn"
 	"bindnet/backend/internal/workerapi"
 )
 
 // featureDeps reune o que as funcionalidades de ferramentas do painel
-// (inventario, diagnostico, monitor, backups...) precisam. Fica fora do
+// (inventario, monitor, backups...) precisam. Fica fora do
 // main.go para o wiring principal nao crescer a cada funcionalidade nova.
 type featureDeps struct {
 	mux    *http.ServeMux
@@ -41,6 +41,8 @@ type featureDeps struct {
 	edge *nginxsites.Manager
 	// siteCerts emite/renova os certificados dos sites das integracoes.
 	siteCerts *cert.SiteCertificates
+	// pairings: emparelhamentos entre Bindnets (troca de ficheiros com os pares).
+	pairings *pairing.Service
 }
 
 func registerFeatures(deps featureDeps) {
@@ -48,8 +50,6 @@ func registerFeatures(deps featureDeps) {
 	dnsfilter.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	dnslog.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	hotspot.RegisterHotspotContentScheduleRoutes(deps.mux, deps.admin, deps.db, deps.worker, deps.audit)
-	hotspot.RegisterHotspotImpairmentRoutes(deps.mux, deps.admin, deps.db, deps.worker, deps.audit)
-	diagnostics.RegisterCaptureRoutes(deps.mux, deps.admin, deps.db, deps.worker, deps.audit)
 	hotspot.RegisterHotspotDailyUsageRoutes(deps.mux, deps.admin, deps.db)
 	go hotspot.StartDailyUsageFlushLoop(ctx, deps.db, time.Minute)
 	registerVPN(deps)
@@ -59,7 +59,12 @@ func registerFeatures(deps featureDeps) {
 
 	blobs := blobstore.New(config.Getenv("BLOB_DIR", "/blobs"))
 	fileService := files.NewService(deps.db, blobs)
+	// Pasta do host das caixas de rececao (bind mount, ver docker-compose.services.yml).
+	fileService.UseHostDir(files.HostDir{Root: config.Getenv("HOST_FILES_DIR", "/host-files"), Label: config.Getenv("BINDNET_HOST_FILES_DIR", "")})
 	files.RegisterRoutes(deps.mux, deps.admin, fileService, deps.audit)
+	peerFiles := files.NewPeers(fileService, deps.pairings)
+	peerFiles.RegisterPeerRoutes(deps.mux)
+	peerFiles.RegisterPanelRoutes(deps.mux, deps.admin, deps.audit)
 
 	backups := backup.NewService(deps.db, blobs)
 	backup.RegisterRoutes(deps.mux, deps.admin, backups, deps.audit)
