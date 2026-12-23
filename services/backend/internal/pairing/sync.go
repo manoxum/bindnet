@@ -101,6 +101,10 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 	if err != nil {
 		return false
 	}
+	reshare, err := cleanReshare(remote.OfferReshare, services)
+	if err != nil {
+		return false
+	}
 	gateway := normalizeGateway(remote.Gateway)
 	// Os canais e a CA do outro so entram vindos de uma resposta assinada;
 	// os canais anunciados substituem os guardados (os IPs mudam).
@@ -113,7 +117,7 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 			caNow = remote.CA
 		}
 	}
-	if remote.OfferEnabled == p.PeerOfferEnabled && strings.Join(services, ",") == strings.Join(p.PeerOfferServices, ",") &&
+	if remote.OfferEnabled == p.PeerOfferEnabled && strings.Join(services, ",") == strings.Join(p.PeerOfferServices, ",") && strings.Join(reshare, ",") == strings.Join(p.PeerOfferReshare, ",") &&
 		sameTime(remote.ExpiresAt, p.PeerExpiresAt) && gateway == p.PeerGateway &&
 		strings.Join(channelsNow, ",") == strings.Join(p.Channels, ",") && caNow == p.PeerCA {
 		return false
@@ -125,6 +129,7 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 		return false
 	}
 	current.PeerOfferEnabled, current.PeerOfferServices, current.PeerExpiresAt = remote.OfferEnabled, services, remote.ExpiresAt
+	current.PeerOfferReshare = reshare
 	current.Channels, current.PeerCA = channelsNow, caNow
 	if gateway != "" || current.PeerGateway != "" {
 		current.PeerGateway = gateway

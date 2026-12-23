@@ -58,6 +58,18 @@ dns-provider responde a `/discover/routes` com lista vazia. Sem
 tabela) e o backend não cria túneis (os existentes saem no ciclo de 20 s).
 O acesso do próprio computador aos seus serviços não é afetado.
 
+## Repartilha (saltos A→B→C) — política do dono
+
+Ao oferecer um serviço, o dono (C) marca se o consumidor (B) o pode
+**repartilhar** a um terceiro (A). `offerReshare` é um subconjunto da oferta
+(`mesh_pairings.offer_reshare_services`; o outro lado guarda-o em
+`peer_offer_reshare_services`), vai no pedido, na aceitação e no `status`
+assinado, e define-se na lista «Adicionar serviços» (caixa «repartilhar»;
+`PUT /api/mesh/pairings/{id}/offer` com `reshare`). Sem a marca, quem está
+mais longe precisa do seu próprio emparelhamento com o dono. **Estado atual:
+só a política está implementada**; o B ainda não repassa rotas nem encaminha
+tráfego (ver «Saltos» abaixo quando existir).
+
 ## Reforço de canal
 
 Num emparelhamento ativo, «Reforçar canal» (`POST

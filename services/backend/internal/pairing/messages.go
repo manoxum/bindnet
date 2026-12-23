@@ -23,6 +23,7 @@ type requestMessage struct {
 	CA            string     `json:"ca"`
 	OfferEnabled  bool       `json:"offerEnabled"`
 	OfferServices []string   `json:"offerServices"`
+	OfferReshare  []string   `json:"offerReshare,omitempty"`
 	Consume       bool       `json:"consume"`
 	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
 }
@@ -38,6 +39,7 @@ type acceptMessage struct {
 	CA            string     `json:"ca"`
 	OfferEnabled  bool       `json:"offerEnabled"`
 	OfferServices []string   `json:"offerServices"`
+	OfferReshare  []string   `json:"offerReshare,omitempty"`
 	Consume       bool       `json:"consume"`
 	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
 }
@@ -54,6 +56,7 @@ type statusMessage struct {
 	Fingerprint   string     `json:"fingerprint,omitempty"`
 	OfferEnabled  bool       `json:"offerEnabled,omitempty"`
 	OfferServices []string   `json:"offerServices,omitempty"`
+	OfferReshare  []string   `json:"offerReshare,omitempty"`
 	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
 	Gateway       string     `json:"gateway,omitempty"`
 	// Channels e CA so seguem em respostas assinadas (pedido verificado):
@@ -134,6 +137,9 @@ func validateRequest(m *requestMessage) error {
 		return err
 	}
 	m.OfferServices = services
+	if m.OfferReshare, err = cleanReshare(m.OfferReshare, services); err != nil {
+		return err
+	}
 	return validCA(m.CA)
 }
 
@@ -149,5 +155,8 @@ func validateAccept(m *acceptMessage) error {
 		return err
 	}
 	m.OfferServices = services
+	if m.OfferReshare, err = cleanReshare(m.OfferReshare, services); err != nil {
+		return err
+	}
 	return validCA(m.CA)
 }

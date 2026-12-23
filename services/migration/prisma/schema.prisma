@@ -856,6 +856,8 @@ model MeshPairing {
   peerName          String    @default("") @map("peer_name")
   channels          String[]  @default([])
   manualChannels    String[]  @default([]) @map("manual_channels")
+  offerReshareServices     String[] @default([]) @map("offer_reshare_services")
+  peerOfferReshareServices String[] @default([]) @map("peer_offer_reshare_services")
   peerGateway       String    @default("") @map("peer_gateway")
   peerCa            String    @default("") @map("peer_ca")
   privateKey        String    @default("") @map("private_key")

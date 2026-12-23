@@ -55,7 +55,7 @@ func (s *Service) receiveRequest(ctx context.Context, remoteIP string, m request
 	p := Pairing{ID: m.ID, Role: RoleReceiver, State: StatePendingIn, PeerFingerprint: m.Fingerprint, PeerName: m.NodeName,
 		Channels: []string{}, PeerGateway: m.Gateway, PeerCA: m.CA, PeerPublicKey: m.PublicKey,
 		OfferEnabled: m.Consume, OfferServices: []string{}, PeerOfferEnabled: m.OfferEnabled,
-		PeerOfferServices: m.OfferServices, PeerExpiresAt: m.ExpiresAt}
+		PeerOfferServices: m.OfferServices, PeerOfferReshare: m.OfferReshare, PeerExpiresAt: m.ExpiresAt}
 	// Pelo gateway o IP visto e o do proxy deste no: nao e canal do outro.
 	if ip := net.ParseIP(remoteIP); ip != nil && !isHostOwn(ip) {
 		p.Channels = []string{net.JoinHostPort(remoteIP, m.DiscoverPort)}
@@ -113,7 +113,7 @@ func (s *Service) receiveAccept(ctx context.Context, r *http.Request, id string,
 		p.PeerGateway = m.Gateway
 	}
 	p.Channels = mergeChannels(p.Channels, withoutOwn(m.Channels))
-	p.PeerOfferEnabled, p.PeerOfferServices, p.PeerExpiresAt = m.OfferEnabled, m.OfferServices, m.ExpiresAt
+	p.PeerOfferEnabled, p.PeerOfferServices, p.PeerOfferReshare, p.PeerExpiresAt = m.OfferEnabled, m.OfferServices, m.OfferReshare, m.ExpiresAt
 	if !m.Consume {
 		p.OfferEnabled, p.OfferServices = false, []string{}
 	}
@@ -165,11 +165,11 @@ func (s *Service) status(ctx context.Context, r *http.Request, id string) (statu
 	message := statusMessage{State: p.State, Fingerprint: me.Fingerprint}
 	signed := p.State == StateActive && verified(r, p, nil)
 	if signed {
-		message.OfferEnabled, message.OfferServices, message.ExpiresAt, message.Gateway = p.OfferEnabled, p.OfferServices, p.ExpiresAt, me.Gateway
+		message.OfferEnabled, message.OfferServices, message.OfferReshare, message.ExpiresAt, message.Gateway = p.OfferEnabled, p.OfferServices, p.OfferReshare, p.ExpiresAt, me.Gateway
 		if !s.meshMode(ctx).CanSend() {
 			// A malha deste no nao envia: o outro ve que nada e oferecido
 			// (os termos guardados ficam, voltam quando o envio religar).
-			message.OfferEnabled, message.OfferServices = false, []string{}
+			message.OfferEnabled, message.OfferServices, message.OfferReshare = false, []string{}, []string{}
 		}
 		message.Channels, message.CA = announcedChannels(ctx, me), me.CA
 	}

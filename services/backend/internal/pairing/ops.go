@@ -78,14 +78,14 @@ func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Pairing, 
 		return p, err
 	}
 	message := acceptMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway, Channels: announcedChannels(ctx, me), PublicKey: public,
-		CA: me.CA, OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
+		CA: me.CA, OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, OfferReshare: terms.OfferReshare, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
 	if err := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/"+p.ID+"/accept", message, p.ID, shared, nil); err != nil {
 		touchContact(ctx, s.db, p.ID, err)
 		return p, err
 	}
 	now := time.Now()
 	p.State, p.PrivateKey, p.PublicKey, p.SharedKey = StateActive, private, public, shared
-	p.OfferEnabled, p.OfferServices, p.ExpiresAt = terms.OfferEnabled, terms.OfferServices, terms.ExpiresAt
+	p.OfferEnabled, p.OfferServices, p.OfferReshare, p.ExpiresAt = terms.OfferEnabled, terms.OfferServices, terms.OfferReshare, terms.ExpiresAt
 	p.PeerOfferEnabled = p.PeerOfferEnabled && terms.Consume
 	p.LastContactAt, p.LastError = &now, ""
 	if err := savePairing(ctx, s.db, p); err != nil {

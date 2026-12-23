@@ -34,7 +34,7 @@ func (s *Service) Issue(ctx context.Context, address string, extra []string, ter
 		return Pairing{}, err
 	}
 	p := Pairing{ID: newID(), Role: RoleIssuer, State: StatePendingOut, PrivateKey: private, PublicKey: public,
-		OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, PeerOfferEnabled: terms.Consume,
+		OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, OfferReshare: terms.OfferReshare, PeerOfferEnabled: terms.Consume,
 		PeerOfferServices: []string{}, ExpiresAt: terms.ExpiresAt, Channels: []string{}}
 	for _, item := range append([]string{channel}, extra...) {
 		item = normalizeChannel(item)
@@ -75,7 +75,7 @@ func (s *Service) Issue(ctx context.Context, address string, extra []string, ter
 // aceite, pela sincronizacao assinada.
 func (s *Service) requestFor(ctx context.Context, p Pairing, me Identity, terms Terms, channel string) requestMessage {
 	message := requestMessage{ID: p.ID, Fingerprint: me.Fingerprint, NodeName: me.NodeName, DiscoverPort: me.DiscoverPort,
-		PublicKey: p.PublicKey, CA: me.CA, OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices,
+		PublicKey: p.PublicKey, CA: me.CA, OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, OfferReshare: terms.OfferReshare,
 		Consume: terms.Consume, ExpiresAt: terms.ExpiresAt, Channels: []string{}}
 	if strings.HasPrefix(channel, "https://") {
 		message.Gateway = me.Gateway

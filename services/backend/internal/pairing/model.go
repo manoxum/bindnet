@@ -31,23 +31,27 @@ type Pairing struct {
 	Channels        []string `json:"channels"`
 	// ManualChannels sao os canais acrescentados a mao («reforco de canal»):
 	// a sincronizacao nao os substitui.
-	ManualChannels    []string   `json:"manualChannels"`
-	PeerGateway       string     `json:"peerGateway,omitempty"`
-	PeerCA            string     `json:"-"`
-	PrivateKey        string     `json:"-"`
-	PublicKey         string     `json:"-"`
-	PeerPublicKey     string     `json:"-"`
-	SharedKey         string     `json:"-"`
-	OfferEnabled      bool       `json:"offerEnabled"`
-	OfferServices     []string   `json:"offerServices"`
-	PeerOfferEnabled  bool       `json:"peerOfferEnabled"`
-	PeerOfferServices []string   `json:"peerOfferServices"`
-	ExpiresAt         *time.Time `json:"expiresAt,omitempty"`
-	PeerExpiresAt     *time.Time `json:"peerExpiresAt,omitempty"`
-	LastContactAt     *time.Time `json:"lastContactAt,omitempty"`
-	LastError         string     `json:"lastError,omitempty"`
-	CreatedAt         time.Time  `json:"createdAt"`
-	UpdatedAt         time.Time  `json:"updatedAt"`
+	ManualChannels    []string `json:"manualChannels"`
+	PeerGateway       string   `json:"peerGateway,omitempty"`
+	PeerCA            string   `json:"-"`
+	PrivateKey        string   `json:"-"`
+	PublicKey         string   `json:"-"`
+	PeerPublicKey     string   `json:"-"`
+	SharedKey         string   `json:"-"`
+	OfferEnabled      bool     `json:"offerEnabled"`
+	OfferServices     []string `json:"offerServices"`
+	PeerOfferEnabled  bool     `json:"peerOfferEnabled"`
+	PeerOfferServices []string `json:"peerOfferServices"`
+	// OfferReshare: servicos da oferta que o outro pode repartilhar a terceiros;
+	// PeerOfferReshare: o que o outro me deixa repartilhar.
+	OfferReshare     []string   `json:"offerReshare"`
+	PeerOfferReshare []string   `json:"peerOfferReshare"`
+	ExpiresAt        *time.Time `json:"expiresAt,omitempty"`
+	PeerExpiresAt    *time.Time `json:"peerExpiresAt,omitempty"`
+	LastContactAt    *time.Time `json:"lastContactAt,omitempty"`
+	LastError        string     `json:"lastError,omitempty"`
+	CreatedAt        time.Time  `json:"createdAt"`
+	UpdatedAt        time.Time  `json:"updatedAt"`
 }
 
 // EffectiveExpiry e a validade que vale: a menor das duas (nil = sem prazo).
@@ -110,6 +114,12 @@ func (p Pairing) Public(now time.Time) Public {
 	}
 	if view.Channels == nil {
 		view.Channels = []string{}
+	}
+	if view.OfferReshare == nil {
+		view.OfferReshare = []string{}
+	}
+	if view.PeerOfferReshare == nil {
+		view.PeerOfferReshare = []string{}
 	}
 	if view.ManualChannels == nil {
 		view.ManualChannels = []string{}

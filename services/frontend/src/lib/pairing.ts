@@ -33,6 +33,10 @@ export interface Pairing {
   /** O que o outro oferece a este (em pending_out: este pediu para usar os do outro). */
   peerOfferEnabled: boolean;
   peerOfferServices: string[];
+  /** Serviços da oferta que o outro Bindnet pode repartilhar a terceiros (saltos). */
+  offerReshare: string[];
+  /** Serviços do outro que este Bindnet pode repartilhar. */
+  peerOfferReshare: string[];
   expiresAt?: string;
   peerExpiresAt?: string;
   effectiveExpiresAt?: string;
@@ -156,8 +160,8 @@ export function usePairingMutations() {
     onError: (error) => toast.error(message(error, "Falha ao remover o registo")),
   });
   const updateOffer = useMutation({
-    mutationFn: ({ id, services }: { id: string; services: string[] }) =>
-      api.put<Pairing>(`/mesh/pairings/${id}/offer`, { services }),
+    mutationFn: ({ id, services, reshare }: { id: string; services: string[]; reshare: string[] }) =>
+      api.put<Pairing>(`/mesh/pairings/${id}/offer`, { services, reshare }),
     onSuccess: () => {
       toast.success("Serviços partilhados atualizados. O outro Bindnet vê a mudança na próxima sincronização.");
       refresh();

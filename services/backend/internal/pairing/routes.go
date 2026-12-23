@@ -83,12 +83,13 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 	mux.HandleFunc("PUT /api/mesh/pairings/{id}/offer", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		var input struct {
 			Services []string `json:"services"`
+			Reshare  []string `json:"reshare"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&input); err != nil {
 			http.Error(w, "corpo inválido", http.StatusBadRequest)
 			return
 		}
-		p, err := s.UpdateOffer(r.Context(), r.PathValue("id"), input.Services)
+		p, err := s.UpdateOffer(r.Context(), r.PathValue("id"), input.Services, input.Reshare)
 		if err != nil {
 			writeError(w, err)
 			return

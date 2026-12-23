@@ -11,10 +11,19 @@ export function ShareServicesDialog({ pairing, onClose }: { pairing: Pairing; on
   const exposures = useMeshExposures();
   const services = exposures.data?.exposures ?? [];
   const [selected, setSelected] = useState<string[]>(pairing.offerEnabled ? pairing.offerServices : []);
+  const [reshare, setReshare] = useState<string[]>(pairing.offerReshare ?? []);
   const name = pairing.peerName || "o outro Bindnet";
   const allSelected = services.length > 0 && services.every((service) => selected.includes(service.fqdn));
   const toggle = (fqdn: string) =>
-    setSelected((current) => (current.includes(fqdn) ? current.filter((item) => item !== fqdn) : [...current, fqdn]));
+    setSelected((current) => {
+      if (current.includes(fqdn)) {
+        setReshare((items) => items.filter((item) => item !== fqdn));
+        return current.filter((item) => item !== fqdn);
+      }
+      return [...current, fqdn];
+    });
+  const toggleReshare = (fqdn: string) =>
+    setReshare((current) => (current.includes(fqdn) ? current.filter((item) => item !== fqdn) : [...current, fqdn]));
 
   return (
     <div className="fixed inset-0 z-40 flex items-end bg-background/70 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
@@ -22,7 +31,7 @@ export function ShareServicesDialog({ pairing, onClose }: { pairing: Pairing; on
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <h2 className="font-semibold">Serviços partilhados com {name}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Marque os serviços seus que {name} pode usar.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Marque os serviços seus que {name} pode usar. Com «repartilhar», {name} também os pode oferecer a outros Bindnets (saltos); sem isso, quem estiver mais longe precisa do seu próprio emparelhamento consigo.</p>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">
             <X className="h-4 w-4" />
@@ -41,6 +50,12 @@ export function ShareServicesDialog({ pairing, onClose }: { pairing: Pairing; on
                 <input type="checkbox" checked={selected.includes(service.fqdn)} onChange={() => toggle(service.fqdn)} />
                 <span className="truncate font-mono text-xs">{service.fqdn}</span>
                 <span className="truncate text-xs text-muted-foreground">({service.service})</span>
+                {selected.includes(service.fqdn) && (
+                  <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                    <input type="checkbox" checked={reshare.includes(service.fqdn)} onChange={() => toggleReshare(service.fqdn)} />
+                    repartilhar
+                  </span>
+                )}
               </label>
             ))}
           </div>
@@ -49,7 +64,7 @@ export function ShareServicesDialog({ pairing, onClose }: { pairing: Pairing; on
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button disabled={updateOffer.isPending} onClick={() => updateOffer.mutate({ id: pairing.id, services: selected }, { onSuccess: onClose })}>
+          <Button disabled={updateOffer.isPending} onClick={() => updateOffer.mutate({ id: pairing.id, services: selected, reshare }, { onSuccess: onClose })}>
             {updateOffer.isPending ? "A guardar..." : "Guardar"}
           </Button>
         </div>

@@ -115,10 +115,12 @@ func newID() string {
 
 // Terms e o que um lado decide ao emitir ou aceitar.
 type Terms struct {
-	OfferEnabled  bool       `json:"offerEnabled"`
-	OfferServices []string   `json:"offerServices"`
-	Consume       bool       `json:"consume"`
-	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
+	OfferEnabled  bool     `json:"offerEnabled"`
+	OfferServices []string `json:"offerServices"`
+	// OfferReshare: servicos da oferta que o outro pode repartilhar (saltos).
+	OfferReshare []string   `json:"offerReshare"`
+	Consume      bool       `json:"consume"`
+	ExpiresAt    *time.Time `json:"expiresAt,omitempty"`
 }
 
 func (t *Terms) validate() error {
@@ -129,6 +131,10 @@ func (t *Terms) validate() error {
 	if !t.OfferEnabled {
 		services = []string{}
 	}
+	reshare, err := cleanReshare(t.OfferReshare, services)
+	if err != nil {
+		return err
+	}
 	if t.OfferEnabled && len(services) == 0 {
 		return errors.New("escolha pelo menos um serviço exposto para oferecer")
 	}
@@ -138,6 +144,6 @@ func (t *Terms) validate() error {
 	if t.ExpiresAt != nil && !t.ExpiresAt.After(time.Now()) {
 		return errors.New("a validade tem de ficar no futuro")
 	}
-	t.OfferServices = services
+	t.OfferServices, t.OfferReshare = services, reshare
 	return nil
 }

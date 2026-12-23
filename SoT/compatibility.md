@@ -97,6 +97,10 @@ alteração parece alheia à rede:
   (authorize, túneis, consulta de rotas); entre nós só muda o que já existia
   (oferta vazia no `status`, lista vazia em `/discover/routes`). Sem impacto no
   protocolo; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (repartilha, política): campo opcional `offerReshare` no pedido,
+  aceitação e `status`. Um Bindnet antigo ignora-o e um novo trata a ausência
+  como «sem repartilha» (o mais restritivo): sem quebra. MIN_COMPATIBLE:
+  mantido em v0.1.0.0.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

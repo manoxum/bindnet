@@ -9,7 +9,7 @@ function openUrl(name: string) {
   return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(name) ? `https://${name}/` : null;
 }
 
-function ServiceList({ names, empty, open }: { names: string[]; empty: string; open?: boolean }) {
+function ServiceList({ names, empty, open, reshare = [] }: { names: string[]; empty: string; open?: boolean; reshare?: string[] }) {
   if (names.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   return (
     <div className="divide-y rounded-md border">
@@ -18,6 +18,7 @@ function ServiceList({ names, empty, open }: { names: string[]; empty: string; o
         return (
           <div key={name} className="flex items-center justify-between gap-3 p-3">
             <span className="min-w-0 truncate font-mono text-sm">{name}</span>
+            {reshare.includes(name) && <span className="shrink-0 text-xs text-muted-foreground">repartilhável</span>}
             {url && (
               <a href={url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
                 <ExternalLink className="h-4 w-4" />
@@ -47,7 +48,7 @@ export function PairingServicesPanel({ pairing }: { pairing: Pairing }) {
           <CardDescription>Serviços de {name} que posso usar.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ServiceList names={received} empty={`${name} não está a partilhar serviços comigo.`} open />
+          <ServiceList names={received} reshare={pairing.peerOfferReshare} empty={`${name} não está a partilhar serviços comigo.`} open />
         </CardContent>
       </Card>
       <Card>
@@ -62,7 +63,7 @@ export function PairingServicesPanel({ pairing }: { pairing: Pairing }) {
           </Button>
         </CardHeader>
         <CardContent>
-          <ServiceList names={shared} empty={`Não estou a partilhar serviços com ${name}.`} />
+          <ServiceList names={shared} reshare={pairing.offerReshare} empty={`Não estou a partilhar serviços com ${name}.`} />
         </CardContent>
       </Card>
       {sharing && <ShareServicesDialog pairing={pairing} onClose={() => setSharing(false)} />}
