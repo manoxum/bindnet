@@ -101,6 +101,9 @@ alteração parece alheia à rede:
   aceitação e `status`. Um Bindnet antigo ignora-o e um novo trata a ausência
   como «sem repartilha» (o mais restritivo): sem quebra. MIN_COMPATIBLE:
   mantido em v0.1.0.0.
+- v1.0.1.0 (canal funcional): rota local do painel que usa o `status`
+  assinado existente; sem impacto no protocolo. MIN_COMPATIBLE: mantido em
+  v0.1.0.0.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

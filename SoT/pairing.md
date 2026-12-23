@@ -70,6 +70,16 @@ mais longe precisa do seu próprio emparelhamento com o dono. **Estado atual:
 só a política está implementada**; o B ainda não repassa rotas nem encaminha
 tráfego (ver «Saltos» abaixo quando existir).
 
+## Canal funcional
+
+`GET /api/mesh/pairings/{id}/channels/status` (sessão) testa cada canal do
+emparelhamento ativo em paralelo (4 s cada): só é **funcional** o canal em
+que o outro Bindnet responde ao `status` com o fingerprint certo e a
+assinatura da chave do emparelhamento. Devolve, por canal, `working`,
+`latencyMs`, `manual`, `gateway` e o `error`. O painel (cartão
+«Emparelhamento») lista os canais com os funcionais em destaque e no topo, e
+refaz o teste de 30 em 30 s.
+
 ## Reforço de canal
 
 Num emparelhamento ativo, «Reforçar canal» (`POST

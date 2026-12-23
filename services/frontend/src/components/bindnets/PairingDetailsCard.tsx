@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ReinforceChannelDialog } from "@/components/bindnets/ReinforceChannelDialog";
 import { PairingRequestDialog } from "@/components/bindnets/PairingRequestDialog";
 import { PairingAcceptDialog } from "@/components/bindnets/PairingAcceptDialog";
+import { PairingChannels } from "@/components/bindnets/PairingChannels";
 import { PairingStatusBadge } from "@/components/bindnets/PairingStatusBadge";
 import { formatSeen } from "@/lib/mesh";
 import { directionText, formatExpiry, isOpenPairing, usePairingMutations, type Pairing } from "@/lib/pairing";
@@ -59,7 +60,10 @@ export function PairingDetailsCard({ pairing }: { pairing: Pairing }) {
         <Row label={`Validade (${name})`} value={formatExpiry(pairing.peerExpiresAt)} />
         {!pending && <Row label="Válido até" value={formatExpiry(pairing.effectiveExpiresAt)} />}
         {pairing.verificationCode && <Row label="Código de verificação" value={`${pairing.verificationCode} (tem de ser igual no painel de ${name})`} />}
-        <Row label="Canais" value={[...pairing.channels, ...pairing.manualChannels, pairing.peerGateway].filter(Boolean).join(", ") || "nenhum conhecido"} />
+        <div className="grid gap-1 sm:grid-cols-[12rem_1fr]">
+          <span className="text-xs text-muted-foreground">Canais</span>
+          <PairingChannels pairing={pairing} />
+        </div>
         <Row label="Último contacto" value={pairing.lastContactAt ? formatSeen(pairing.lastContactAt) : "nunca"} />
         {pairing.lastError && <Row label="Aviso" value={pairing.lastError} />}
         <div className="flex flex-wrap justify-end gap-2 pt-2">

@@ -113,6 +113,14 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 		record(r, "mesh_pairing_channel_added", p.ID)
 		writeJSON(w, http.StatusOK, p.Public(p.UpdatedAt))
 	}))
+	mux.HandleFunc("GET /api/mesh/pairings/{id}/channels/status", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		statuses, err := s.ProbeChannels(r.Context(), r.PathValue("id"))
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, statuses)
+	}))
 	mux.HandleFunc("DELETE /api/mesh/pairings/{id}/channels", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		p, err := s.RemoveChannel(r.Context(), r.PathValue("id"), r.URL.Query().Get("address"))
 		if err != nil {

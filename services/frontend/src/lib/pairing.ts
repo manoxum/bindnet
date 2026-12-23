@@ -124,6 +124,25 @@ export function usePairings() {
   return useQuery<Pairing[]>({ queryKey: ["mesh", "pairings"], queryFn: () => api.get<Pairing[]>("/mesh/pairings"), refetchInterval: 10000 });
 }
 
+export interface ChannelStatus {
+  channel: string;
+  manual: boolean;
+  gateway: boolean;
+  working: boolean;
+  latencyMs: number;
+  error?: string;
+}
+
+/** Testa cada canal do emparelhamento (só os ativos); refaz de 30 em 30 s. */
+export function useChannelStatus(pairing: Pairing) {
+  return useQuery<ChannelStatus[]>({
+    queryKey: ["bindnets", "pairing-channels", pairing.id, pairing.channels, pairing.manualChannels],
+    queryFn: () => api.get<ChannelStatus[]>(`/mesh/pairings/${pairing.id}/channels/status`),
+    enabled: pairing.status === "active",
+    refetchInterval: 30000,
+  });
+}
+
 export function usePairingMutations() {
   const queryClient = useQueryClient();
   const refresh = () => {

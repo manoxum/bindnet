@@ -1,16 +1,14 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Cable, Globe2, LayoutGrid, Route, Server, ServerCog, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Cable, Globe2, LayoutGrid, Route, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, ApiError } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import {
   allAddresses,
   metricCards,
   neighborRows,
-  nodeTone,
   remoteRoutes,
   routesViaNode,
   serviceRowsForNode,
@@ -78,17 +76,6 @@ export function BindnetDetailPage() {
           <ArrowLeft className="h-4 w-4" />
           Bindnets
         </Button>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className={cn("flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border", nodeTone(node.kind))}>
-              {node.kind === "local" ? <ServerCog className="h-7 w-7" /> : <Server className="h-7 w-7" />}
-            </div>
-            <div className="min-w-0">
-              <h1 className="truncate text-2xl font-semibold">{node.name}</h1>
-              <p className="truncate text-sm text-muted-foreground">{allAddresses(node).join(", ")}</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>

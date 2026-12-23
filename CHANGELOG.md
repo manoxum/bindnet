@@ -3,6 +3,9 @@
 ## Unreleased
 ### Chat 6f10c246-b6d3-46f2-b98e-3ee1a1d582ea (2026-12-23)
 
+- **Canal funcional em destaque**: o cartão «Emparelhamento» lista cada canal testado (`GET /api/mesh/pairings/{id}/channels/status`: o outro tem de responder com a chave do emparelhamento), com o funcional destacado e no topo («funcional · N ms», «sem resposta» + motivo), atualizado de 30 em 30 s.
+- **Cabeçalho duplicado**: a página de detalhe de um Bindnet repetia o nome e os endereços que o cabeçalho da aplicação já mostra; ficou só o cabeçalho da aplicação (e o botão «Bindnets» de voltar). Compatibilidade: só painel, sem protocolo; `MIN_COMPATIBLE` mantido em `v0.1.0.0`. `backend` e `frontend` têm de ser reconstruídos.
+
 - **Repartilha por serviço (primeira etapa dos saltos A→B→C)**: ao oferecer serviços, o dono marca quais o consumidor pode repartilhar (`offerReshare`, subconjunto da oferta; caixa «repartilhar» em «Adicionar serviços»). Vai no pedido, na aceitação e no `status` assinado; coluna nova (`migração 20261223210000`). Ainda **sem efeito no tráfego**: repasse de rotas e encaminhamento no B não estão feitos. Compatibilidade: campo opcional, ausência = sem repartilha; `MIN_COMPATIBLE` mantido em `v0.1.0.0`. `migration`, `backend` e `frontend` têm de ser reconstruídos.
 
 - **Ligar e desligar a malha por sentido**: cartão «Malha» na página Bindnets com *nos dois sentidos*, *só receber*, *só enviar* e *desligada* (`MESH_MODE` em `dns_config`, validado no `PATCH /api/dns/config`). Sem envio, o outro Bindnet deixa de usar os teus serviços (`authorize`), vê oferta vazia no `status` e `/discover/routes` responde vazio; sem receção, o dns-provider não consulta rotas e o backend remove os túneis. Emparelhamentos e termos não se tocam. Compatibilidade: efeito só local, sem mudança de protocolo; `MIN_COMPATIBLE` mantido em `v0.1.0.0`. `backend`, `dns-provider` e `frontend` têm de ser reconstruídos.

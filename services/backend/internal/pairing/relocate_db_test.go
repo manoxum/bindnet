@@ -149,3 +149,19 @@ func TestAddChannelChecksReachability(t *testing.T) {
 		t.Fatalf("remover canal: %v %v", p.ManualChannels, err)
 	}
 }
+
+// A lista de canais diz qual funciona: so o que chega ao Bindnet certo com a
+// chave do emparelhamento conta.
+func TestProbeChannelsMarksWorkingOne(t *testing.T) {
+	a, _, id, _ := pairedNodes(t)
+	setChannels(t, a, id, "127.0.0.9:8531", "127.0.0.1:8531")
+	statuses, err := a.ProbeChannels(context.Background(), id)
+	if err != nil || len(statuses) != 2 {
+		t.Fatalf("%v %v", statuses, err)
+	}
+	for _, status := range statuses {
+		if want := status.Channel == "127.0.0.1:8531"; status.Working != want || (!status.Working && status.Error == "") {
+			t.Fatalf("canal %s: funcional=%v erro=%q", status.Channel, status.Working, status.Error)
+		}
+	}
+}
