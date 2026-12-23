@@ -120,6 +120,7 @@ func (s *Service) receiveAccept(ctx context.Context, r *http.Request, id string,
 	if err := savePairing(ctx, s.db, p); err != nil {
 		return http.StatusInternalServerError, err
 	}
+	dropStale(ctx, s.db, p.PeerFingerprint, p.ID)
 	s.changed()
 	return http.StatusNoContent, nil
 }

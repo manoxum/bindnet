@@ -102,11 +102,19 @@ func countPendingIn(ctx context.Context, db *sql.DB) (int, error) {
 	return count, err
 }
 
-// supersedePending remove pedidos pendentes antigos do mesmo no (um pedido
-// novo do mesmo fingerprint substitui o anterior).
+// supersedePending remove os registos antigos do mesmo no que ja nao valem
+// (pendentes, recusados, cancelados ou revogados): um pedido novo do mesmo
+// fingerprint substitui-os, para o no nao aparecer duas vezes na lista. O
+// emparelhamento ativo nunca e tocado.
 func supersedePending(ctx context.Context, db *sql.DB, fingerprint string) error {
-	_, err := db.ExecContext(ctx, `DELETE FROM mesh_pairings WHERE peer_fingerprint = $1 AND state IN ($2, $3)`, fingerprint, StatePendingIn, StatePendingOut)
+	_, err := db.ExecContext(ctx, `DELETE FROM mesh_pairings WHERE peer_fingerprint = $1 AND state <> $2`, fingerprint, StateActive)
 	return err
+}
+
+// dropStale apaga os outros registos inativos do mesmo no quando um
+// emparelhamento passa a ativo (ex.: um recusado antigo que sobrou).
+func dropStale(ctx context.Context, db *sql.DB, fingerprint, keepID string) {
+	_, _ = db.ExecContext(ctx, `DELETE FROM mesh_pairings WHERE peer_fingerprint = $1 AND id <> $2::uuid AND state <> $3`, fingerprint, keepID, StateActive)
 }
 
 func touchContact(ctx context.Context, db *sql.DB, id string, contactErr error) {

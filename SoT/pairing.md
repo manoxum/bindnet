@@ -85,6 +85,19 @@ terceiros.
   e um cartão por emparelhamento com o estado real (pedido enviado/recebido,
   emparelhado, sem contacto, expirado, recusado, cancelado, revogado por mim
   ou pelo outro).
+- Um pedido novo (enviado ou recebido) do mesmo Bindnet apaga os registos
+  antigos dele que já não valem (pendentes, recusados, cancelados,
+  revogados), para não aparecer duas vezes na lista; e ao ficar ativo um
+  emparelhamento, apagam-se os restos inativos do mesmo Bindnet. O
+  emparelhamento ativo nunca é tocado. Num registo terminado, o detalhe
+  oferece «Pedir emparelhamento novamente» (usa todos os canais conhecidos) e
+  «Remover registo».
+- Aba Serviços de um Bindnet emparelhado (ativo): «A receber» (o que o outro
+  oferece, com «Abrir») e «A partilhar» (o que eu ofereço) com «Adicionar
+  serviços», que abre a escolha dos meus serviços expostos (com «Marcar
+  todos»). `PUT /api/mesh/pairings/{id}/offer` (`{"services": [...]}`) troca a
+  oferta do emparelhamento ativo; o outro lado lê-a na próxima sincronização
+  (`status` assinado), sem novo pedido.
 - Localização (`DISCOVER_VISIBLE`, interruptor na página Bindnets, padrão
   ligada, vale na hora): desligada, a busca na rede de outros Bindnets não
   encontra este servidor (`/discover/info?scan=1` responde 404) e os pedidos de

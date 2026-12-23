@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useMeshExposures } from "@/lib/exposures";
+import { usePairingMutations, type Pairing } from "@/lib/pairing";
+
+// Escolher os serviços meus (expostos na malha) que este emparelhamento
+// partilha com o outro Bindnet: marca-se o que se quer partilhar e guarda-se.
+export function ShareServicesDialog({ pairing, onClose }: { pairing: Pairing; onClose: () => void }) {
+  const { updateOffer } = usePairingMutations();
+  const exposures = useMeshExposures();
+  const services = exposures.data?.exposures ?? [];
+  const [selected, setSelected] = useState<string[]>(pairing.offerEnabled ? pairing.offerServices : []);
+  const name = pairing.peerName || "o outro Bindnet";
+  const allSelected = services.length > 0 && services.every((service) => selected.includes(service.fqdn));
+  const toggle = (fqdn: string) =>
+    setSelected((current) => (current.includes(fqdn) ? current.filter((item) => item !== fqdn) : [...current, fqdn]));
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-end bg-background/70 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
+      <div className="max-h-[90vh] w-full overflow-y-auto rounded-lg border bg-card p-5 shadow-xl sm:max-w-lg">
+        <div className="mb-4 flex items-start justify-between gap-4">
+          <div>
+            <h2 className="font-semibold">Serviços partilhados com {name}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Marque os serviços seus que {name} pode usar.</p>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        {services.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nenhum serviço exposto na malha. Exponha um serviço na aba Serviços do nó local.</p>
+        ) : (
+          <div className="max-h-72 space-y-1 overflow-y-auto rounded-md border p-3">
+            <label className="flex items-center gap-2 border-b pb-1 text-sm font-medium">
+              <input type="checkbox" checked={allSelected} onChange={() => setSelected(allSelected ? [] : services.map((item) => item.fqdn))} />
+              Marcar todos ({services.length})
+            </label>
+            {services.map((service) => (
+              <label key={service.fqdn} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={selected.includes(service.fqdn)} onChange={() => toggle(service.fqdn)} />
+                <span className="truncate font-mono text-xs">{service.fqdn}</span>
+                <span className="truncate text-xs text-muted-foreground">({service.service})</span>
+              </label>
+            ))}
+          </div>
+        )}
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={updateOffer.isPending} onClick={() => updateOffer.mutate({ id: pairing.id, services: selected }, { onSuccess: onClose })}>
+            {updateOffer.isPending ? "A guardar..." : "Guardar"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

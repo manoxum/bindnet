@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/bindnets/EmptyState";
 import { BindnetCaSection } from "@/components/bindnets/BindnetCaSection";
 import { BindnetOverviewTab } from "@/components/bindnets/BindnetOverviewTab";
 import { PairingDetailsCard } from "@/components/bindnets/PairingDetailsCard";
+import { PairingServicesPanel } from "@/components/bindnets/PairingServicesPanel";
 import { BindnetServicesTab } from "@/components/bindnets/BindnetServicesTab";
 import { LocalServicesTab } from "@/components/bindnets/LocalServicesTab";
 import { BindnetNeighborsTab } from "@/components/bindnets/BindnetNeighborsTab";
@@ -123,7 +124,10 @@ export function BindnetDetailPage() {
           {node.kind === "local" ? (
             <LocalServicesTab services={data?.localServices ?? []} />
           ) : (
-            <BindnetServicesTab services={services} />
+            <>
+              {node.pairing?.status === "active" && <PairingServicesPanel pairing={node.pairing} />}
+              <BindnetServicesTab services={services} />
+            </>
           )}
         </TabsContent>
         <TabsContent value="neighbors">

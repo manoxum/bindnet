@@ -3,6 +3,7 @@ import { Handshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { PairingRequestDialog } from "@/components/bindnets/PairingRequestDialog";
 import { PairingAcceptDialog } from "@/components/bindnets/PairingAcceptDialog";
 import { PairingStatusBadge } from "@/components/bindnets/PairingStatusBadge";
 import { formatSeen } from "@/lib/mesh";
@@ -28,6 +29,8 @@ export function PairingDetailsCard({ pairing }: { pairing: Pairing }) {
   const { end, forget } = usePairingMutations();
   const [confirm, setConfirm] = useState(false);
   const [accepting, setAccepting] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  const knownChannels = [...pairing.channels, pairing.peerGateway].filter((item): item is string => !!item);
   const name = pairing.peerName || "o outro Bindnet";
   const pending = pairing.status === "pending_in" || pairing.status === "pending_out";
   const [endLabel, endDescription] = endText[pairing.status] ?? ["", ""];
@@ -64,6 +67,11 @@ export function PairingDetailsCard({ pairing }: { pairing: Pairing }) {
               {endLabel}
             </Button>
           )}
+          {!isOpenPairing(pairing) && knownChannels.length > 0 && (
+            <Button size="sm" onClick={() => setRequesting(true)}>
+              Pedir emparelhamento novamente
+            </Button>
+          )}
           {!isOpenPairing(pairing) && (
             <Button size="sm" variant="outline" disabled={forget.isPending} onClick={() => forget.mutate(pairing.id)}>
               Remover registo
@@ -81,6 +89,14 @@ export function PairingDetailsCard({ pairing }: { pairing: Pairing }) {
         pending={end.isPending}
         onConfirm={() => end.mutate(pairing.id, { onSuccess: () => setConfirm(false) })}
       />
+      {requesting && (
+        <PairingRequestDialog
+          initialAddress={knownChannels[0]}
+          channels={knownChannels}
+          peerName={pairing.peerName}
+          onClose={() => setRequesting(false)}
+        />
+      )}
       {accepting && <PairingAcceptDialog pairing={pairing} onClose={() => setAccepting(false)} />}
     </Card>
   );

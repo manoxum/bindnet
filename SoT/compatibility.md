@@ -73,6 +73,11 @@ alteração parece alheia à rede:
   pedidos de emparelhamento deixam de anunciar `channels`. Aditivo: quem
   consulta sem `scan` (vizinhos emparelhados) e versões antigas continuam a
   funcionar. Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (serviços do emparelhamento): `PUT /api/mesh/pairings/{id}/offer`
+  é só do painel local e a oferta nova segue pelos campos que o `status`
+  assinado já trazia (`offerEnabled`, `offerServices`); apagar registos
+  inativos é local. Sem impacto no protocolo entre nós; MIN_COMPATIBLE:
+  mantido em v0.1.0.0.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

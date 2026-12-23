@@ -153,6 +153,7 @@ func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Pairing, 
 	if err := savePairing(ctx, s.db, p); err != nil {
 		return p, err
 	}
+	dropStale(ctx, s.db, p.PeerFingerprint, p.ID)
 	s.changed()
 	return p, nil
 }

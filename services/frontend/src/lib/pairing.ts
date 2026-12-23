@@ -153,5 +153,14 @@ export function usePairingMutations() {
     onSuccess: refresh,
     onError: (error) => toast.error(message(error, "Falha ao remover o registo")),
   });
-  return { request, accept, end, forget };
+  const updateOffer = useMutation({
+    mutationFn: ({ id, services }: { id: string; services: string[] }) =>
+      api.put<Pairing>(`/mesh/pairings/${id}/offer`, { services }),
+    onSuccess: () => {
+      toast.success("Serviços partilhados atualizados. O outro Bindnet vê a mudança na próxima sincronização.");
+      refresh();
+    },
+    onError: (error) => toast.error(message(error, "Falha ao atualizar os serviços partilhados")),
+  });
+  return { request, accept, end, forget, updateOffer };
 }

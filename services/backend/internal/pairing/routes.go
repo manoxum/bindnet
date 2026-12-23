@@ -81,6 +81,22 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 		record(r, "mesh_pairing_accepted", p.ID)
 		writeJSON(w, http.StatusOK, p.Public(p.UpdatedAt))
 	}))
+	mux.HandleFunc("PUT /api/mesh/pairings/{id}/offer", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		var input struct {
+			Services []string `json:"services"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&input); err != nil {
+			http.Error(w, "corpo inválido", http.StatusBadRequest)
+			return
+		}
+		p, err := s.UpdateOffer(r.Context(), r.PathValue("id"), input.Services)
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		record(r, "mesh_pairing_offer_updated", p.ID)
+		writeJSON(w, http.StatusOK, p.Public(p.UpdatedAt))
+	}))
 	mux.HandleFunc("POST /api/mesh/pairings/{id}/end", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		p, err := s.End(r.Context(), r.PathValue("id"))
 		if err != nil {
