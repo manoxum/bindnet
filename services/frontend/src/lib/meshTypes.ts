@@ -12,6 +12,8 @@ export interface DiscoveredPeer {
   domains?: string[];
   /** Entrada pública (gateway Pangolin) anunciada pelo servidor. */
   gateway?: string;
+  /** Versão do Bindnet (só aparecem versões compatíveis com a deste). */
+  version?: string;
 }
 
 export interface DiscoverRoute {

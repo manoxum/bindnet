@@ -21,6 +21,9 @@ func groupDiscoveredPeers(peers []discoveredPeer, localFingerprint string) []dis
 		if localFingerprint != "" && peer.Fingerprint == localFingerprint {
 			continue
 		}
+		if !compatibleVersion(localVersion(), peer.Version) {
+			continue
+		}
 		key := "address:" + peer.Address
 		if peer.Fingerprint != "" {
 			key = "fingerprint:" + peer.Fingerprint

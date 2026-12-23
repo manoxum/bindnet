@@ -26,7 +26,7 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h2 className="font-semibold">Bindnets encontrados</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Selecione um servidor para configurar.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Selecione um servidor para configurar. Só aparecem Bindnets de versão compatível com a deste.</p>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">
             <X className="h-4 w-4" />
@@ -49,6 +49,7 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                   <div className="min-w-0 space-y-1">
                     <p className="truncate text-sm font-medium">
                       {peer.nodeName || peer.address}
+                      {peer.version && <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{peer.version}</span>}
                       {pairing && (
                         <span className="ml-2 text-xs font-normal text-sky-600 dark:text-sky-400">{pairingStatusLabel(pairing)}</span>
                       )}

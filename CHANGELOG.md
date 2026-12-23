@@ -6,6 +6,7 @@
 - **Emparelhamento direto pelo nginx de borda**: o canal direto chamava `IP:8090`, porta que só existe em `10.91.0.1`, e falhava com «connection refused». Agora o pedido (e a troca de ficheiros) vai a `http://IP:80/_bindnet/pairing` com `Host: mesh-direct.bindnet.internal`, servido pelo novo site `bindnet-mesh-direct` gerado pelo `backend`. Os dois Bindnets têm de ter esta versão. Testado só com `go build`/`go vet` e `vite build`; o teste de ponta a ponta (duas bases Postgres) não correu.
 - **Emparelhamento por busca**: o endereço deixa de ser editável e todos os canais anunciados (rede e túnel Pangolin) são enviados e guardados no emparelhamento (`channels` em `POST /api/mesh/pairings`).
 - **Serviços partilhados**: caixa «Marcar todos» no diálogo de emparelhamento.
+- **Versão na busca de Bindnets**: cada Bindnet anuncia a sua versão (`BINDNET_VERSION`, igual à etiqueta `VERSION` das imagens) em `/discover/info`; a lista «Bindnets encontrados» mostra-a e só oferece versões compatíveis com a deste, isto é, a mesma versão maior (`v1.x`), mais nova ou mais antiga. Bindnets que não anunciam versão (anteriores a esta alteração) deixam de aparecer; se este nó não tem versão numerada (`latest`, `dev`) não há filtro. Nova coluna `discover_peers.version` (migração `20261223170000_discover_peer_version`): `migration`, `backend`, `dns-provider`, `worker` e `frontend` têm de ser reconstruídos. Testado com `go test` (regra de compatibilidade), `go build`/`vet` e `vite build`; não numa busca real.
 
 
 ### Chat 6e64ac1a-e3d7-4504-ab4a-cfb6ec8b1b29 (2026-12-22)

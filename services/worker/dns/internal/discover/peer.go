@@ -36,6 +36,9 @@ type discoverInfo struct {
 	// Gateway e a entrada publica (Pangolin) deste no: a busca na rede
 	// mostra-a e os vizinhos podem adiciona-la como canal.
 	Gateway string `json:"gateway,omitempty"`
+	// Version e a versao deste no: a busca na rede so oferece versoes
+	// compativeis com a de quem procura.
+	Version string `json:"version,omitempty"`
 }
 
 // ownRoutes calcula quais dominios este no anuncia como dono direto
@@ -139,6 +142,7 @@ func StartServer(cfg *core.Config, port string) {
 			Fingerprint: cfg.Fingerprint,
 			Domains:     routeDomains(ownRoutes(cfg)),
 			Gateway:     cfg.Gateway(),
+			Version:     localVersion(),
 		})
 	})
 	// As rotas so saem para um Bindnet emparelhado (pedido assinado com a

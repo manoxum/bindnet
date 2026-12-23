@@ -58,6 +58,8 @@ services:
       POSTGRES_HOST: 10.91.0.10
       REDIS_HOST: 10.91.0.11
       NGINX_CONFIG_PATH: /nginx-config
+      # Versao anunciada na descoberta (a busca na rede so lista versoes compativeis).
+      BINDNET_VERSION: ${VERSION:-}
       DISCOVER_PORT: ${DISCOVER_PORT:-8531}
       # Caminho no host da pasta das caixas de rececao, so para o painel o
       # mostrar (o backend escreve em /host-files, ver volumes).
@@ -134,6 +136,7 @@ services:
     restart: unless-stopped
     environment:
       TZ: ${TZ:-}
+      BINDNET_VERSION: ${VERSION:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       BACKEND_PORT: ${BACKEND_PORT:-8090}
