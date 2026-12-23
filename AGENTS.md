@@ -193,15 +193,32 @@ máquina do usuário da rede Wi-Fi ou da internet.
   `services/frontend/src/components/ui/`) e reuse-o em vez de
   reimplementar.
 
-## Compatibilidade entre versões de Bindnets
+## Compatibilidade entre versões de Bindnets — obrigatório em toda alteração
 
-Ao criar ou evoluir qualquer coisa que dois Bindnets trocam entre si
-(`/discover/*`, `/api/mesh/pairing/*`, troca de ficheiros entre pares,
-CA remota, caminhos `/_bindnet/*`), analise até que versão para trás ela
-continua compatível e atualize `MIN_COMPATIBLE`
-(`x-bindnet-compat` em `docker-compose.services.yml`) quando houver quebra,
-registando a decisão em `SoT/compatibility.md`. Preferir mudanças aditivas.
-Detalhes e a regra da busca na rede estão nesse documento.
+Todo o código deste projeto é alterado por agentes de IA a pedido do
+operador, e o `MIN_COMPATIBLE` (`x-bindnet-compat` em
+`docker-compose.services.yml`) é manual: **só os agentes o mantêm correto**.
+Por isso, **antes de dar qualquer tarefa por concluída** (mesmo a que parece
+não tocar em rede, e mesmo quando outro agente já mexeu nele), o agente tem de
+**recalcular** o valor, sem exceções:
+
+1. Veja o que a alteração muda entre dois Bindnets: `/discover/*`,
+   `/api/mesh/pairing/*`, troca de ficheiros entre pares, CA remota,
+   caminhos `/_bindnet/*` e sites do nginx que os servem, mensagens e campos
+   trocados, valores de `version`/`minCompatible`.
+2. Decida até que versão para trás o Bindnet alterado continua a funcionar
+   com um que não tem a alteração, e vice-versa. Se houver quebra, suba
+   `MIN_COMPATIBLE` para a primeira versão que já tem a mudança; senão,
+   deixe-o. Prefira mudanças aditivas (campos opcionais, rotas antigas
+   mantidas) para não ter de subir.
+3. Registe **sempre** a decisão em `SoT/compatibility.md` (Histórico) e numa
+   linha `Compatibilidade:` na entrada do `CHANGELOG.md` — «sem impacto no
+   protocolo entre nós» também se regista, para ficar claro que foi avaliado.
+4. Diga na resposta final ao operador o resultado: `MIN_COMPATIBLE` mantido
+   em `vX` ou alterado de `vX` para `vY`, e porquê.
+
+Uma tarefa sem este passo está incompleta. Detalhes, o que conta como
+protocolo entre nós e a regra da busca na rede: `SoT/compatibility.md`.
 
 ## Como validar mudanças
 
