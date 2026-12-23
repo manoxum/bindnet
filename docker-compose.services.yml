@@ -6,7 +6,7 @@ include:
 # unico sitio a mexer quando uma alteracao quebra o protocolo entre nos.
 x-bindnet-compat: &bindnet-compat
   BINDNET_VERSION: ${VERSION:-}
-  BINDNET_MIN_COMPATIBLE: ${MIN_COMPATIBLE:-v1.0.1}
+  BINDNET_MIN_COMPATIBLE: ${MIN_COMPATIBLE:-v0.1.0.0}
 
 services:
   migration:

@@ -23,6 +23,9 @@ const (
 	// KeyAutoExpose liga a exposicao automatica dos servicos locais na
 	// malha (ver internal/exposure).
 	KeyAutoExpose = "MESH_AUTO_EXPOSE"
+	// KeyVisible liga a localizacao: os outros Bindnets encontram este na
+	// busca e recebem os seus enderecos no emparelhamento (ver SoT/pairing.md).
+	KeyVisible = "DISCOVER_VISIBLE"
 )
 
 var dnsConfigAllowed = map[string]bool{
@@ -31,6 +34,7 @@ var dnsConfigAllowed = map[string]bool{
 	KeyNodeName:     true,
 	KeyRemoteRoutes: true,
 	KeyAutoExpose:   true,
+	KeyVisible:      true,
 }
 
 // dnsConfigDefaults espelha os defaults do proprio dns-provider, para o
@@ -39,6 +43,7 @@ var dnsConfigDefaults = map[string]string{
 	KeyLocalTLDs:    "local.com,local,test,example",
 	KeyRemoteRoutes: "auto",
 	KeyAutoExpose:   "false",
+	KeyVisible:      "true",
 }
 
 // discoverPort e a unica chave da secao que continua vindo do ambiente:

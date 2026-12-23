@@ -83,7 +83,7 @@ func (s *Service) Issue(ctx context.Context, address string, extra []string, ter
 		}
 	}
 	message := requestMessage{ID: p.ID, Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway,
-		DiscoverPort: me.DiscoverPort, Channels: localChannels(me.DiscoverPort), PublicKey: public, CA: me.CA, OfferEnabled: terms.OfferEnabled,
+		DiscoverPort: me.DiscoverPort, Channels: announcedChannels(me), PublicKey: public, CA: me.CA, OfferEnabled: terms.OfferEnabled,
 		OfferServices: terms.OfferServices, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
 	var peer identityMessage
 	if err := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/inbox", message, "", "", &peer); err != nil {
@@ -139,7 +139,7 @@ func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Pairing, 
 	if err != nil {
 		return p, err
 	}
-	message := acceptMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway, Channels: localChannels(me.DiscoverPort), PublicKey: public,
+	message := acceptMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway, Channels: announcedChannels(me), PublicKey: public,
 		CA: me.CA, OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
 	if err := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/"+p.ID+"/accept", message, p.ID, shared, nil); err != nil {
 		touchContact(ctx, s.db, p.ID, err)

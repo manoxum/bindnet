@@ -4,6 +4,7 @@
 package discover
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -135,9 +136,15 @@ func hostOf(addr string) string {
 // servidor HTTP do dns-provider, que ate aqui so tinha sockets UDP:53.
 // Sobe mesmo sem peer direto configurado, porque um no "folha" ainda
 // precisa responder quando outro no o lista como vizinho.
-func StartServer(cfg *core.Config, port string) {
+func StartServer(cfg *core.Config, port string, db *sql.DB) {
 	mux := http.NewServeMux()
+	visible := newVisibility(db)
 	mux.HandleFunc("GET /discover/info", func(w http.ResponseWriter, r *http.Request) {
+		// Localizacao desligada: a busca na rede nao ve este no.
+		if r.URL.Query().Get(scanQuery) != "" && !visible.visible() {
+			http.NotFound(w, r)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(discoverInfo{
 			NodeName:      cfg.NodeName,

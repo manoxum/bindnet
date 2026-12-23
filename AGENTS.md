@@ -217,6 +217,10 @@ não tocar em rede, e mesmo quando outro agente já mexeu nele), o agente tem de
 4. Diga na resposta final ao operador o resultado: `MIN_COMPATIBLE` mantido
    em `vX` ou alterado de `vX` para `vY`, e porquê.
 
+Versões têm **4 segmentos** (`vMAJOR.MINOR.PATCH.BUILD`, ex.: `v1.0.1.0`) no
+ficheiro `VERSION`, em `MIN_COMPATIBLE` e nos registos; ao tocar neles,
+mantenha esse formato. `MIN_COMPATIBLE` nunca fica acima da versão em uso.
+
 Uma tarefa sem este passo está incompleta. Detalhes, o que conta como
 protocolo entre nós e a regra da busca na rede: `SoT/compatibility.md`.
 

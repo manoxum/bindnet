@@ -71,6 +71,10 @@ func RegisterDNSRoutes(mux *http.ServeMux, worker *workerapi.Client, admin *auth
 				return
 			}
 		}
+		if visible, ok := cfg[KeyVisible]; ok && visible != "true" && visible != "false" {
+			http.Error(w, "DISCOVER_VISIBLE deve ser true ou false", http.StatusBadRequest)
+			return
+		}
 		if domains, ok := cfg[KeyDomains]; ok {
 			if err := validateDomains(domains); err != nil {
 				http.Error(w, err.Error(), http.StatusBadRequest)

@@ -157,6 +157,15 @@ func mergeChannels(lists ...[]string) []string {
 	return result
 }
 
+// announcedChannels sao os canais que este no anuncia ao outro: nenhum com a
+// localizacao desligada.
+func announcedChannels(me Identity) []string {
+	if !me.Visible {
+		return nil
+	}
+	return localChannels(me.DiscoverPort)
+}
+
 // localChannels sao os IPv4 deste computador (o backend corre na rede do
 // host) com a porta da descoberta, fora loopback e pontes Docker.
 func localChannels(discoverPort string) []string {

@@ -6,12 +6,20 @@ Dois Bindnets só trabalham juntos se falarem o mesmo protocolo entre nós:
 pares, a CA remota e os caminhos `/_bindnet/*` do nginx. Cada versão declara
 até onde recua.
 
+## Formato da versão
+
+O ficheiro `VERSION` da raiz e todas as versões deste documento usam **4
+segmentos**: `vMAJOR.MINOR.PATCH.BUILD` (ex.: `v1.0.1.0`). A comparação é
+numérica por segmento e um segmento em falta vale 0 (`v0.1.0` = `v0.1.0.0`),
+por isso versões antigas de 3 segmentos continuam comparáveis. Escreva sempre
+4 segmentos em `VERSION`, em `MIN_COMPATIBLE` e no histórico.
+
 ## Como funciona
 
 - `VERSION` (etiqueta das imagens) chega aos serviços como `BINDNET_VERSION`.
 - `MIN_COMPATIBLE` é a **versão mais antiga com que este build ainda
   interopera**. Vive num só sítio: `x-bindnet-compat` em
-  `docker-compose.services.yml` (padrão `v1.0.1`, `BINDNET_MIN_COMPATIBLE`).
+  `docker-compose.services.yml` (padrão `v0.1.0.0`, `BINDNET_MIN_COMPATIBLE`). A comparação limita o mínimo à própria versão, para um valor mal posto não tornar um nó incompatível consigo mesmo.
 - O `dns-provider` anuncia `version` e `minCompatible` em `/discover/info`;
   o `worker` passa-os na busca e o `backend` guarda-os em
   `discover_peers.version` / `min_compatible`.
@@ -52,11 +60,19 @@ alteração parece alheia à rede:
 
 ## Histórico
 
-- v1.0.1: mínimo inicial. Primeira versão a anunciar `version` e
-  `minCompatible`. O canal direto do emparelhamento passou a entrar pelo
+- v1.0.1.0 (primeiro registo): `version` e `minCompatible` anunciados em
+  `/discover/info`; o canal direto do emparelhamento passou a entrar pelo
   nginx (`http://IP:80/_bindnet/pairing`, `Host` `mesh-direct.bindnet.internal`)
-  em vez de `IP:8090`: um Bindnet sem o site `bindnet-mesh-direct` não atende
-  este canal, por isso as versões anteriores não entram na busca.
+  em vez de `IP:8090` (um Bindnet sem o site `bindnet-mesh-direct` não atende
+  este canal). MIN_COMPATIBLE: definido inicialmente em v1.0.1 e corrigido
+  para v0.1.0.0, a versão que as instalações realmente correm (as etiquetas
+  das imagens eram `v0.1.0`); com `v1.0.1` cada nó ficava abaixo do próprio
+  mínimo e a busca não listava ninguém.
+- v1.0.1.0 (localização): `GET /discover/info?scan=1` (o pedido da busca) passa
+  a responder 404 quando o nó desligou a localização (`DISCOVER_VISIBLE`), e os
+  pedidos de emparelhamento deixam de anunciar `channels`. Aditivo: quem
+  consulta sem `scan` (vizinhos emparelhados) e versões antigas continuam a
+  funcionar. Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

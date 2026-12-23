@@ -52,6 +52,17 @@ func compareVersions(a, b []int) int {
 	return 0
 }
 
+// cappedMin devolve o minimo anunciado, nunca acima da propria versao (um
+// no nao pode ser incompativel consigo mesmo por um minimo mal configurado);
+// sem minimo valido conta como a propria versao.
+func cappedMin(min string, version []int) []int {
+	parsed, ok := parseVersion(min)
+	if !ok || compareVersions(parsed, version) > 0 {
+		return version
+	}
+	return parsed
+}
+
 // compatibleVersion diz se um Bindnet da busca serve para emparelhar com
 // este. Cada lado anuncia a sua versao e a mais antiga com que interopera
 // (min); so serve se a versao de cada um alcanca o minimo do outro, seja a
@@ -68,13 +79,7 @@ func compatibleVersion(localVersion, localMin, remoteVersion, remoteMin string) 
 	if !ok {
 		return false
 	}
-	myMin, ok := parseVersion(localMin)
-	if !ok {
-		myMin = mine
-	}
-	theirMin, ok := parseVersion(remoteMin)
-	if !ok {
-		theirMin = theirs
-	}
+	myMin := cappedMin(localMin, mine)
+	theirMin := cappedMin(remoteMin, theirs)
 	return compareVersions(theirs, myMin) >= 0 && compareVersions(mine, theirMin) >= 0
 }

@@ -17,6 +17,7 @@ func TestCompatibleVersion(t *testing.T) {
 		{"sem versao anunciada", "v1.0.1", "v1.0.1", "", "", false},
 		{"versao nao numerada do remoto", "v1.0.1", "v1.0.1", "latest", "", false},
 		{"sem minimo remoto conta como a propria versao", "v1.2.0", "v1.0.0", "v1.5.0", "", false},
+		{"minimo acima da propria versao conta como a propria versao", "v0.1.0", "v1.0.1", "v0.1.0", "v1.0.1", true},
 		{"este no sem versao numerada", "latest", "", "v3.1.0", "v3.0.0", true},
 	}
 	for _, c := range cases {

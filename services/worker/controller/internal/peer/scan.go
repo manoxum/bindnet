@@ -145,7 +145,7 @@ func probeBindnetPeer(ctx context.Context, ip, port string) (peerScanResult, boo
 	requestCtx, cancel := context.WithTimeout(ctx, peerScanRequestTimeout)
 	defer cancel()
 
-	url := "http://" + net.JoinHostPort(ip, port) + "/discover/info"
+	url := "http://" + net.JoinHostPort(ip, port) + "/discover/info?scan=1"
 	req, err := http.NewRequestWithContext(requestCtx, http.MethodGet, url, nil)
 	if err != nil {
 		return peerScanResult{}, false

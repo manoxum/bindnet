@@ -85,6 +85,12 @@ terceiros.
   e um cartão por emparelhamento com o estado real (pedido enviado/recebido,
   emparelhado, sem contacto, expirado, recusado, cancelado, revogado por mim
   ou pelo outro).
+- Localização (`DISCOVER_VISIBLE`, interruptor na página Bindnets, padrão
+  ligada, vale na hora): desligada, a busca na rede de outros Bindnets não
+  encontra este servidor (`/discover/info?scan=1` responde 404) e os pedidos de
+  emparelhamento não anunciam os seus endereços de rede, por isso só se
+  emparelha com ele se o outro Bindnet indicar o endereço à mão. O gateway
+  Pangolin e os vizinhos já emparelhados não são afetados.
 - Botão "+": pedir emparelhamento à mão ou a partir da busca (servidores
   com emparelhamento aberto aparecem marcados).
 - Detalhe do servidor: cartão Emparelhamento com direção, serviços de cada

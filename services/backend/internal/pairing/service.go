@@ -22,6 +22,9 @@ type Identity struct {
 	Gateway      string
 	CA           string
 	DiscoverPort string
+	// Visible: localizacao ligada; desligada, os pedidos nao anunciam os
+	// enderecos de rede deste no (o outro usa o endereco de onde o pedido veio).
+	Visible bool
 }
 
 // Service gere os emparelhamentos deste no.
@@ -56,6 +59,7 @@ func (s *Service) identity(ctx context.Context) (Identity, error) {
 	if err != nil {
 		return identity, err
 	}
+	identity.Visible = settings[dns.KeyVisible] != "false"
 	identity.NodeName = strings.TrimSpace(settings[dns.KeyNodeName])
 	if identity.NodeName == "" {
 		identity.NodeName, _ = os.Hostname()

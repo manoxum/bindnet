@@ -173,7 +173,7 @@ func main() {
 	queries := querylog.NewRecorder()
 	go queries.Start(db)
 
-	go discover.StartServer(cfg, discoverPort)
+	go discover.StartServer(cfg, discoverPort, db)
 	go discover.PollPeers(cfg)
 
 	for _, gateway := range dockerGateways {
