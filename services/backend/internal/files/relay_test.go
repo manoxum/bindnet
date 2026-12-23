@@ -246,3 +246,11 @@ func TestRelayRestoreKeepsLinkAcrossReloads(t *testing.T) {
 		t.Fatalf("partilha retirada devia dar errRelayGone, deu %v", err)
 	}
 }
+
+// O ecra cheio (.lb) usa display:flex e anulava o atributo hidden: a pagina do
+// link ficava coberta por uma camada desfocada e nao listava nada.
+func TestViewerCSSKeepsHiddenElementsHidden(t *testing.T) {
+	if !strings.Contains(string(viewerCSS), "[hidden]{display:none!important}") {
+		t.Fatal("o CSS da pagina do link tem de esconder os elementos com o atributo hidden")
+	}
+}

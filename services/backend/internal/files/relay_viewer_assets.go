@@ -8,6 +8,7 @@ import "html/template"
 var viewerCSS = pageCSS + template.CSS(`
 :root{--bg1:#0c1211;--bg2:#131c1b;--card:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--text:#e7edeb;--mute:rgba(231,237,235,.58);--acc:#6bb8a0;--acc2:#8cc9b5}
 @media(prefers-color-scheme:light){:root{--bg1:#f5f8f7;--bg2:#e9f0ee;--card:rgba(255,255,255,.8);--line:rgba(15,40,35,.12);--text:#14211e;--mute:rgba(20,33,30,.6);--acc:#2f8a70;--acc2:#4aa389}}
+[hidden]{display:none!important}
 body.vw{display:block;height:100vh;padding:12px;overflow:hidden}
 .vw .blob{opacity:.1}
 .vw *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 26%,transparent) transparent}
