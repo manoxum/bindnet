@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"strings"
 
+	"bindnet/backend/internal/meshmode"
 	"bindnet/backend/internal/platform/config"
 )
 
@@ -26,6 +27,8 @@ const (
 	// KeyVisible liga a localizacao: os outros Bindnets encontram este na
 	// busca e recebem os seus enderecos no emparelhamento (ver SoT/pairing.md).
 	KeyVisible = "DISCOVER_VISIBLE"
+	// KeyMeshMode liga a malha: both, receive, send ou off (ver internal/meshmode).
+	KeyMeshMode = meshmode.Key
 )
 
 var dnsConfigAllowed = map[string]bool{
@@ -35,6 +38,7 @@ var dnsConfigAllowed = map[string]bool{
 	KeyRemoteRoutes: true,
 	KeyAutoExpose:   true,
 	KeyVisible:      true,
+	KeyMeshMode:     true,
 }
 
 // dnsConfigDefaults espelha os defaults do proprio dns-provider, para o
@@ -44,6 +48,7 @@ var dnsConfigDefaults = map[string]string{
 	KeyRemoteRoutes: "auto",
 	KeyAutoExpose:   "false",
 	KeyVisible:      "true",
+	KeyMeshMode:     string(meshmode.Both),
 }
 
 // discoverPort e a unica chave da secao que continua vindo do ambiente:

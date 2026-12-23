@@ -18,33 +18,40 @@ const KeyVisible = "DISCOVER_VISIBLE"
 // quem consulta um vizinho ja emparelhado nao a envia e continua a responder.
 const scanQuery = "scan"
 
-// visibility le a chave do Postgres com uma pequena cache: o painel altera-a
-// sem reiniciar o dns-provider.
-type visibility struct {
+// settings le o dns_config do Postgres com uma pequena cache: o painel
+// altera as chaves sem reiniciar o dns-provider.
+type settings struct {
 	db     *sql.DB
 	mu     sync.Mutex
-	value  bool
+	values map[string]string
 	readAt time.Time
 	loaded bool
 }
 
-func newVisibility(db *sql.DB) *visibility { return &visibility{db: db} }
+func newSettings(db *sql.DB) *settings { return &settings{db: db} }
 
-func (v *visibility) visible() bool {
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	if v.loaded && time.Since(v.readAt) < 3*time.Second {
-		return v.value
+// get devolve o valor de uma chave ("" se nao existe); se a leitura falhar
+// mantem os valores anteriores, e sem nenhum devolve ok=false.
+func (s *settings) get(key string) (string, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.loaded && time.Since(s.readAt) < 3*time.Second {
+		return s.values[key], true
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	config, err := store.LoadDNSConfig(ctx, v.db)
+	config, err := store.LoadDNSConfig(ctx, s.db)
 	if err != nil {
-		if v.loaded {
-			return v.value
+		if s.loaded {
+			return s.values[key], true
 		}
-		return true
+		return "", false
 	}
-	v.value, v.readAt, v.loaded = config[KeyVisible] != "false", time.Now(), true
-	return v.value
+	s.values, s.readAt, s.loaded = config, time.Now(), true
+	return s.values[key], true
+}
+
+func (s *settings) visible() bool {
+	value, ok := s.get(KeyVisible)
+	return !ok || value != "false"
 }

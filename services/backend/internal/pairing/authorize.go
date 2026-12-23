@@ -116,6 +116,11 @@ func (s *Service) authorize(ctx context.Context, r *http.Request) bool {
 			return true
 		}
 	}
+	// Malha sem envio (so a receber, ou desligada): os outros Bindnets
+	// deixam de usar os servicos deste no, mesmo com emparelhamento valido.
+	if !s.meshMode(ctx).CanSend() {
+		return false
+	}
 	token := strings.TrimSpace(r.Header.Get(HeaderToken))
 	id, _, ok := strings.Cut(token, ".")
 	if !ok || host == "" || !uuidPattern.MatchString(id) {

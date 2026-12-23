@@ -45,6 +45,19 @@ emparelhamento ativo não trocam rotas nem serviços.
   servidor, e a recusa dele não revoga nada. Um Bindnet mais antigo, sem
   `/identity`, nunca fica revogado por este caminho.
 
+## Modo da malha (ligar/desligar por sentido)
+
+`MESH_MODE` (`dns_config`, painel «Malha» na página Bindnets, vale em
+segundos): `both` (padrão), `receive` (só usa os serviços dos outros),
+`send` (só oferece os seus) ou `off`. Os emparelhamentos ficam ativos em
+qualquer modo (estado, canais, chaves e termos continuam a sincronizar); só
+pára o tráfego. Sem **envio**: o `authorize` recusa o token do outro, o
+`status` anuncia oferta vazia (os termos guardados voltam ao religar) e o
+dns-provider responde a `/discover/routes` com lista vazia. Sem
+**receção**: o dns-provider não consulta ninguém (as rotas remotas saem da
+tabela) e o backend não cria túneis (os existentes saem no ciclo de 20 s).
+O acesso do próprio computador aos seus serviços não é afetado.
+
 ## Reforço de canal
 
 Num emparelhamento ativo, «Reforçar canal» (`POST

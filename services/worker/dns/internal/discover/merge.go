@@ -40,6 +40,11 @@ func pollOnce(cfg *core.Config) {
 	}
 
 	peers, pairings := pairedPeers(cfg)
+	if !currentMeshMode(cfg.DB).receive {
+		// Malha sem receber: nao consulta ninguem e as rotas remotas
+		// aprendidas saem da tabela (so ficam as deste no).
+		peers, pairings = nil, map[string]core.Pairing{}
+	}
 	probes := probeChannels(peers, pairings)
 	for _, probe := range probes {
 		if probe.Err != nil {

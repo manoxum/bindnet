@@ -12,6 +12,7 @@ import (
 
 	"bindnet/backend/internal/dns"
 	"bindnet/backend/internal/exposure"
+	"bindnet/backend/internal/meshmode"
 	"bindnet/backend/internal/pairing"
 	"bindnet/backend/internal/workerapi"
 )
@@ -54,6 +55,11 @@ func (s *Service) Reconcile(ctx context.Context) error {
 	routes, err := loadRemoteRoutes(ctx, s.db)
 	if err != nil {
 		return err
+	}
+	if !meshmode.Parse(config[meshmode.Key]).CanReceive() {
+		// Malha sem receber: nenhum servico remoto tem tunel (os que havia
+		// saem do nginx e do DNS neste ciclo).
+		routes = nil
 	}
 	existing, err := listTunnels(ctx, s.db)
 	if err != nil {

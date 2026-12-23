@@ -4,6 +4,7 @@ import (
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
 	"bindnet/backend/internal/hotspot/store"
+	"bindnet/backend/internal/meshmode"
 	"bindnet/backend/internal/platform/config"
 	"bindnet/backend/internal/workerapi"
 	"context"
@@ -73,6 +74,10 @@ func RegisterDNSRoutes(mux *http.ServeMux, worker *workerapi.Client, admin *auth
 		}
 		if visible, ok := cfg[KeyVisible]; ok && visible != "true" && visible != "false" {
 			http.Error(w, "DISCOVER_VISIBLE deve ser true ou false", http.StatusBadRequest)
+			return
+		}
+		if mode, ok := cfg[KeyMeshMode]; ok && !meshmode.Valid(mode) {
+			http.Error(w, "MESH_MODE deve ser both, receive, send ou off", http.StatusBadRequest)
 			return
 		}
 		if domains, ok := cfg[KeyDomains]; ok {

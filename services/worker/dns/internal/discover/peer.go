@@ -138,7 +138,12 @@ func hostOf(addr string) string {
 // precisa responder quando outro no o lista como vizinho.
 func StartServer(cfg *core.Config, port string, db *sql.DB) {
 	mux := http.NewServeMux()
-	visible := newVisibility(db)
+	var visible *settings
+	if db != nil {
+		visible = settingsOf(db)
+	} else {
+		visible = newSettings(nil)
+	}
 	mux.HandleFunc("GET /discover/info", func(w http.ResponseWriter, r *http.Request) {
 		// Localizacao desligada: a busca na rede nao ve este no.
 		if r.URL.Query().Get(scanQuery) != "" && !visible.visible() {
@@ -165,6 +170,11 @@ func StartServer(cfg *core.Config, port string, db *sql.DB) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
+		// Malha sem envio: o emparelhamento responde, mas nao oferece nada.
+		if !currentMeshMode(cfg.DB).send {
+			_ = json.NewEncoder(w).Encode([]advertisedRoute{})
+			return
+		}
 		_ = json.NewEncoder(w).Encode(offeredRoutes(cfg, p))
 	})
 	addr := ":" + port

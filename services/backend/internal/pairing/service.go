@@ -35,6 +35,7 @@ type Service struct {
 	onChange  func()
 	mu        sync.Mutex
 	auth      authCache
+	modes     modeCache
 	locate    Locator
 	reach     reachState
 }

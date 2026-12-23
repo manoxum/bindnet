@@ -4,6 +4,7 @@ import { useMeshData, type BindnetNode } from "@/lib/mesh";
 import { usePairingMutations } from "@/lib/pairing";
 import { AddBindnetFab } from "@/components/bindnets/AddBindnetFab";
 import { BindnetList } from "@/components/bindnets/BindnetList";
+import { MeshModeCard } from "@/components/bindnets/MeshModeCard";
 import { LocationToggle } from "@/components/bindnets/LocationToggle";
 import { PairingInbox } from "@/components/bindnets/PairingInbox";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -20,6 +21,7 @@ export function BindnetsPage() {
   return (
     <div className="space-y-6">
       <PairingInbox />
+      <MeshModeCard />
       <LocationToggle />
       <BindnetList nodes={nodes} data={data} isLoading={mesh.isLoading} onUnlink={setRevokeTarget} />
       <AddBindnetFab pairings={data?.pairings} />

@@ -166,6 +166,11 @@ func (s *Service) status(ctx context.Context, r *http.Request, id string) (statu
 	signed := p.State == StateActive && verified(r, p, nil)
 	if signed {
 		message.OfferEnabled, message.OfferServices, message.ExpiresAt, message.Gateway = p.OfferEnabled, p.OfferServices, p.ExpiresAt, me.Gateway
+		if !s.meshMode(ctx).CanSend() {
+			// A malha deste no nao envia: o outro ve que nada e oferecido
+			// (os termos guardados ficam, voltam quando o envio religar).
+			message.OfferEnabled, message.OfferServices = false, []string{}
+		}
 		message.Channels, message.CA = announcedChannels(ctx, me), me.CA
 	}
 	return message, p, signed, http.StatusOK
