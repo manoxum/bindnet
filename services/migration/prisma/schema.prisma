@@ -155,6 +155,7 @@ model DiscoverPeer {
   domains     String[] @default([])
   gateway     String   @default("")
   version     String   @default("")
+  minCompatible String @default("") @map("min_compatible")
   source      String   @default("manual-scan")
   lastSeenAt  DateTime @default(now()) @map("last_seen_at") @db.Timestamptz
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz

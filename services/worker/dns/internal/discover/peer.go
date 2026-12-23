@@ -39,6 +39,8 @@ type discoverInfo struct {
 	// Version e a versao deste no: a busca na rede so oferece versoes
 	// compativeis com a de quem procura.
 	Version string `json:"version,omitempty"`
+	// MinCompatible e a versao mais antiga com que este no ainda interopera.
+	MinCompatible string `json:"minCompatible,omitempty"`
 }
 
 // ownRoutes calcula quais dominios este no anuncia como dono direto
@@ -138,11 +140,12 @@ func StartServer(cfg *core.Config, port string) {
 	mux.HandleFunc("GET /discover/info", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(discoverInfo{
-			NodeName:    cfg.NodeName,
-			Fingerprint: cfg.Fingerprint,
-			Domains:     routeDomains(ownRoutes(cfg)),
-			Gateway:     cfg.Gateway(),
-			Version:     localVersion(),
+			NodeName:      cfg.NodeName,
+			Fingerprint:   cfg.Fingerprint,
+			Domains:       routeDomains(ownRoutes(cfg)),
+			Gateway:       cfg.Gateway(),
+			Version:       localVersion(),
+			MinCompatible: localMinCompatible(),
 		})
 	})
 	// As rotas so saem para um Bindnet emparelhado (pedido assinado com a

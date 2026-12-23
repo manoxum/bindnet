@@ -17,21 +17,22 @@ import (
 )
 
 type discoveredPeer struct {
-	Address     string   `json:"address"`
-	Addresses   []string `json:"addresses,omitempty"`
-	NodeName    string   `json:"nodeName"`
-	Fingerprint string   `json:"fingerprint,omitempty"`
-	Source      string   `json:"source"`
-	LastSeenAt  string   `json:"lastSeenAt"`
-	Domains     []string `json:"domains,omitempty"`
-	Gateway     string   `json:"gateway,omitempty"`
-	Version     string   `json:"version,omitempty"`
+	Address       string   `json:"address"`
+	Addresses     []string `json:"addresses,omitempty"`
+	NodeName      string   `json:"nodeName"`
+	Fingerprint   string   `json:"fingerprint,omitempty"`
+	Source        string   `json:"source"`
+	LastSeenAt    string   `json:"lastSeenAt"`
+	Domains       []string `json:"domains,omitempty"`
+	Gateway       string   `json:"gateway,omitempty"`
+	Version       string   `json:"version,omitempty"`
+	MinCompatible string   `json:"minCompatible,omitempty"`
 }
 
 func RegisterDNSPeerRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, worker *workerapi.Client, audit *audit.Client) {
 	mux.HandleFunc("GET /api/dns/peers", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.QueryContext(r.Context(), `
-			SELECT address, node_name, COALESCE(fingerprint, ''), COALESCE(array_to_string(domains, ','), ''), gateway, version, source, last_seen_at
+			SELECT address, node_name, COALESCE(fingerprint, ''), COALESCE(array_to_string(domains, ','), ''), gateway, version, min_compatible, source, last_seen_at
 			FROM discover_peers ORDER BY node_name, address
 		`)
 		if err != nil {
@@ -44,7 +45,7 @@ func RegisterDNSPeerRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sq
 		for rows.Next() {
 			var peer discoveredPeer
 			var domains string
-			if err := rows.Scan(&peer.Address, &peer.NodeName, &peer.Fingerprint, &domains, &peer.Gateway, &peer.Version, &peer.Source, &peer.LastSeenAt); err != nil {
+			if err := rows.Scan(&peer.Address, &peer.NodeName, &peer.Fingerprint, &domains, &peer.Gateway, &peer.Version, &peer.MinCompatible, &peer.Source, &peer.LastSeenAt); err != nil {
 				http.Error(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
@@ -92,9 +93,9 @@ func replaceDiscoveredPeers(ctx context.Context, db *sql.DB, peers []discoveredP
 			continue
 		}
 		if _, err := db.ExecContext(ctx, `
-			INSERT INTO discover_peers (address, node_name, fingerprint, domains, gateway, version, source, last_seen_at)
-			VALUES ($1, $2, NULLIF($3, ''), string_to_array($4, ','), $5, $6, 'manual-scan', now())
-		`, peer.Address, fallbackPeerName(peer), strings.TrimSpace(peer.Fingerprint), strings.Join(normalizeDomains(peer.Domains), ","), normalizePeerGateway(peer.Gateway), strings.TrimSpace(peer.Version)); err != nil {
+			INSERT INTO discover_peers (address, node_name, fingerprint, domains, gateway, version, min_compatible, source, last_seen_at)
+			VALUES ($1, $2, NULLIF($3, ''), string_to_array($4, ','), $5, $6, $7, 'manual-scan', now())
+		`, peer.Address, fallbackPeerName(peer), strings.TrimSpace(peer.Fingerprint), strings.Join(normalizeDomains(peer.Domains), ","), normalizePeerGateway(peer.Gateway), strings.TrimSpace(peer.Version), strings.TrimSpace(peer.MinCompatible)); err != nil {
 			return err
 		}
 	}

@@ -4,21 +4,24 @@ import "testing"
 
 func TestCompatibleVersion(t *testing.T) {
 	cases := []struct {
-		local, remote string
-		want          bool
+		name                                             string
+		localVersion, localMin, remoteVersion, remoteMin string
+		want                                             bool
 	}{
-		{"v1.0.1", "v1.4.0", true},
-		{"v1.4.0", "v1.0.1", true},
-		{"v1.0.1", "v2.0.0", false},
-		{"v2.0.0", "v1.9.9", false},
-		{"v1.0.1", "", false},
-		{"v1.0.1", "latest", false},
-		{"", "", true},
-		{"latest", "v3.1.0", true},
+		{"remoto mais novo, ainda recua ate o meu", "v1.2.0", "v1.0.0", "v1.5.0", "v1.1.0", true},
+		{"remoto mais novo, ja nao recua ate mim", "v1.2.0", "v1.0.0", "v1.5.0", "v1.3.0", false},
+		{"remoto mais antigo, acima do meu minimo", "v1.5.0", "v1.1.0", "v1.2.0", "v1.0.0", true},
+		{"remoto mais antigo, abaixo do meu minimo", "v1.5.0", "v1.3.0", "v1.2.0", "v1.0.0", false},
+		{"versoes iguais", "v1.0.1", "v1.0.1", "v1.0.1", "v1.0.1", true},
+		{"quatro segmentos", "v1.0.1", "v1.0.0.1", "v1.0.0.1", "v1.0.0.1", true},
+		{"sem versao anunciada", "v1.0.1", "v1.0.1", "", "", false},
+		{"versao nao numerada do remoto", "v1.0.1", "v1.0.1", "latest", "", false},
+		{"sem minimo remoto conta como a propria versao", "v1.2.0", "v1.0.0", "v1.5.0", "", false},
+		{"este no sem versao numerada", "latest", "", "v3.1.0", "v3.0.0", true},
 	}
 	for _, c := range cases {
-		if got := compatibleVersion(c.local, c.remote); got != c.want {
-			t.Errorf("compatibleVersion(%q, %q) = %v, esperado %v", c.local, c.remote, got, c.want)
+		if got := compatibleVersion(c.localVersion, c.localMin, c.remoteVersion, c.remoteMin); got != c.want {
+			t.Errorf("%s: = %v, esperado %v", c.name, got, c.want)
 		}
 	}
 }

@@ -42,14 +42,17 @@ type peerScanResult struct {
 	Gateway string `json:"gateway,omitempty"`
 	// Version e a versao anunciada pelo Bindnet encontrado (vazia nas antigas).
 	Version string `json:"version,omitempty"`
+	// MinCompatible e a versao mais antiga com que o Bindnet encontrado interopera.
+	MinCompatible string `json:"minCompatible,omitempty"`
 }
 
 type remoteDiscoverInfo struct {
-	NodeName    string   `json:"nodeName"`
-	Fingerprint string   `json:"fingerprint"`
-	Domains     []string `json:"domains"`
-	Gateway     string   `json:"gateway"`
-	Version     string   `json:"version"`
+	NodeName      string   `json:"nodeName"`
+	Fingerprint   string   `json:"fingerprint"`
+	Domains       []string `json:"domains"`
+	Gateway       string   `json:"gateway"`
+	Version       string   `json:"version"`
+	MinCompatible string   `json:"minCompatible"`
 }
 
 func handlePeerScan(w http.ResponseWriter, r *http.Request) {
@@ -167,14 +170,15 @@ func probeBindnetPeer(ctx context.Context, ip, port string) (peerScanResult, boo
 	}
 	log.Printf("[worker] busca de peers: encontrado %s (%s) fingerprint=%s", address, nodeName, strings.TrimSpace(info.Fingerprint))
 	return peerScanResult{
-		Address:     address,
-		NodeName:    nodeName,
-		Fingerprint: strings.TrimSpace(info.Fingerprint),
-		Source:      "manual-scan",
-		LastSeenAt:  time.Now().Format(time.RFC3339),
-		Domains:     info.Domains,
-		Gateway:     strings.TrimSpace(info.Gateway),
-		Version:     strings.TrimSpace(info.Version),
+		Address:       address,
+		NodeName:      nodeName,
+		Fingerprint:   strings.TrimSpace(info.Fingerprint),
+		Source:        "manual-scan",
+		LastSeenAt:    time.Now().Format(time.RFC3339),
+		Domains:       info.Domains,
+		Gateway:       strings.TrimSpace(info.Gateway),
+		Version:       strings.TrimSpace(info.Version),
+		MinCompatible: strings.TrimSpace(info.MinCompatible),
 	}, true
 }
 

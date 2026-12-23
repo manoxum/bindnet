@@ -193,6 +193,16 @@ máquina do usuário da rede Wi-Fi ou da internet.
   `services/frontend/src/components/ui/`) e reuse-o em vez de
   reimplementar.
 
+## Compatibilidade entre versões de Bindnets
+
+Ao criar ou evoluir qualquer coisa que dois Bindnets trocam entre si
+(`/discover/*`, `/api/mesh/pairing/*`, troca de ficheiros entre pares,
+CA remota, caminhos `/_bindnet/*`), analise até que versão para trás ela
+continua compatível e atualize `MIN_COMPATIBLE`
+(`x-bindnet-compat` em `docker-compose.services.yml`) quando houver quebra,
+registando a decisão em `SoT/compatibility.md`. Preferir mudanças aditivas.
+Detalhes e a regra da busca na rede estão nesse documento.
+
 ## Como validar mudanças
 
 - Shell scripts: `bash -n <arquivo>` (sintaxe) no mínimo; para
