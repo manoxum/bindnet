@@ -163,3 +163,19 @@ func TestSiteInfoZoneAndBrokenAbsoluteLinks(t *testing.T) {
 		t.Fatal("zona inexistente nao pode contar como usada")
 	}
 }
+
+func TestRenderRewritesOriginAndRefererToOriginalName(t *testing.T) {
+	for _, wildcard := range []bool{false, true} {
+		config := render("flowkey.ahmed.bnet.com", "flowkey.local.com", true, wildcard)
+		for _, want := range []string{
+			"proxy_set_header Origin $exposure_origin;",
+			"proxy_set_header Referer $exposure_referer;",
+			`set $exposure_origin "$1://$2flowkey.local.com";`,
+			`set $exposure_referer "$1://$2flowkey.local.com$3";`,
+		} {
+			if !strings.Contains(config, want) {
+				t.Fatalf("wildcard=%v: falta %q em:\n%s", wildcard, want, config)
+			}
+		}
+	}
+}
