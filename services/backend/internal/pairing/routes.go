@@ -51,14 +51,15 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 	}))
 	mux.HandleFunc("POST /api/mesh/pairings", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		var input struct {
-			Address string `json:"address"`
+			Address  string   `json:"address"`
+			Channels []string `json:"channels"`
 			Terms
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&input); err != nil {
 			http.Error(w, "corpo inválido", http.StatusBadRequest)
 			return
 		}
-		p, err := s.Issue(r.Context(), input.Address, input.Terms)
+		p, err := s.Issue(r.Context(), input.Address, input.Channels, input.Terms)
 		if err != nil {
 			writeError(w, err)
 			return

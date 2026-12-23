@@ -125,7 +125,7 @@ export function usePairingMutations() {
     queryClient.invalidateQueries({ queryKey: ["bindnets", "mesh"] });
   };
   const request = useMutation({
-    mutationFn: (body: PairingTerms & { address: string }) => api.post<Pairing>("/mesh/pairings", body, { timeoutMs: 60000 }),
+    mutationFn: (body: PairingTerms & { address: string; channels?: string[] }) => api.post<Pairing>("/mesh/pairings", body, { timeoutMs: 60000 }),
     onSuccess: () => {
       toast.success("Pedido de emparelhamento enviado. O outro Bindnet tem de o aceitar.");
       refresh();

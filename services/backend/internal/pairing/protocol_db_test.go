@@ -51,7 +51,11 @@ func testNode(t *testing.T, dsn, fingerprint, exposed string) (*Service, *httpte
 	s := NewService(db, testCA(t), nil)
 	mux := http.NewServeMux()
 	registerPeerRoutes(mux, s)
-	server := httptest.NewServer(mux)
+	// O canal direto fala com o nginx do outro no (/_bindnet/pairing).
+	server := httptest.NewServer(http.StripPrefix("/_bindnet/pairing", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.URL.Path = "/api/mesh/pairing" + r.URL.Path
+		mux.ServeHTTP(w, r)
+	})))
 	t.Cleanup(server.Close)
 	return s, server
 }
@@ -84,10 +88,10 @@ func TestPairingProtocolEndToEnd(t *testing.T) {
 	a.panelPort, b.panelPort = port(serverB), port(serverA)
 
 	inHour, inHalf := time.Now().Add(time.Hour), time.Now().Add(30*time.Minute)
-	if _, err := a.Issue(ctx, "127.0.0.1:8531", Terms{OfferEnabled: true, OfferServices: []string{"nao.exposto.bnet.com"}, Consume: true}); err == nil {
+	if _, err := a.Issue(ctx, "127.0.0.1:8531", nil, Terms{OfferEnabled: true, OfferServices: []string{"nao.exposto.bnet.com"}, Consume: true}); err == nil {
 		t.Fatal("oferecer um nome nao exposto devia falhar")
 	}
-	issued, err := a.Issue(ctx, "127.0.0.1:8531", Terms{OfferEnabled: true, OfferServices: []string{"flowcore.a.bnet.com"}, Consume: true, ExpiresAt: &inHour})
+	issued, err := a.Issue(ctx, "127.0.0.1:8531", nil, Terms{OfferEnabled: true, OfferServices: []string{"flowcore.a.bnet.com"}, Consume: true, ExpiresAt: &inHour})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +141,7 @@ func TestPairingProtocolEndToEnd(t *testing.T) {
 	}
 
 	// Recusa de um pedido novo.
-	again, err := a.Issue(ctx, "127.0.0.1:8531", Terms{Consume: true})
+	again, err := a.Issue(ctx, "127.0.0.1:8531", nil, Terms{Consume: true})
 	if err != nil {
 		t.Fatal(err)
 	}

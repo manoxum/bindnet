@@ -9,7 +9,7 @@ import { expiryFromHours, usePairingMutations } from "@/lib/pairing";
 
 interface PairingRequestDialogProps {
   initialAddress: string;
-  /** Outros endereços do servidor encontrado na busca (só informativo). */
+  /** Todos os canais do servidor encontrado na busca (rede e túnel Pangolin): vão guardados no emparelhamento. */
   channels: string[];
   peerName?: string;
   onClose: () => void;
@@ -21,6 +21,8 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
   const { request } = usePairingMutations();
   const [address, setAddress] = useState(initialAddress);
   const [error, setError] = useState("");
+  // Vindo da busca, o endereço é o que o outro Bindnet anunciou: não se edita.
+  const fromSearch = channels.length > 0;
   const [terms, setTerms] = useState<TermsState>({ offerEnabled: false, offerServices: [], consume: true, validityHours: 24 * 30 });
 
   const submit = () => {
@@ -31,6 +33,7 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
     request.mutate(
       {
         address: address.trim(),
+        channels: fromSearch ? channels : undefined,
         offerEnabled: terms.offerEnabled,
         offerServices: terms.offerEnabled ? terms.offerServices : [],
         consume: terms.consume,
@@ -60,16 +63,21 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
             <Input
               id="pairing-address"
               autoFocus={!initialAddress}
+              readOnly={fromSearch}
+              className={fromSearch ? "bg-muted text-muted-foreground" : undefined}
               placeholder="10.0.0.2:8531 ou https://bindnet.exemplo.com"
               value={address}
               onChange={(event) => setAddress(event.target.value)}
             />
-            {channels.length > 1 && (
-              <p className="text-xs text-muted-foreground">Outros canais deste servidor: {channels.filter((item) => item !== address).join(", ")}.</p>
+            {fromSearch ? (
+              <p className="text-xs text-muted-foreground">
+                Todos os canais anunciados por este Bindnet ficam guardados (rede e túnel Pangolin): {channels.join(", ")}.
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Na mesma rede, IP e porta da descoberta. À distância, o túnel Pangolin que o outro Bindnet escolheu como entrada.
+              </p>
             )}
-            <p className="text-xs text-muted-foreground">
-              Na mesma rede, IP e porta da descoberta. À distância, o túnel Pangolin que o outro Bindnet escolheu como entrada.
-            </p>
           </div>
           <PairingTermsFields value={terms} onChange={setTerms} peerName={peerName || "O outro Bindnet"} />
           {error && <p className="text-sm text-destructive">{error}</p>}

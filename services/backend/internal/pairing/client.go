@@ -61,6 +61,7 @@ func callChannel(ctx context.Context, channel, panelPort, method, suffix string,
 	if err != nil {
 		return err
 	}
+	ApplyHost(request)
 	request.Header.Set("Content-Type", "application/json")
 	if sharedKey != "" {
 		timestamp := time.Now().Unix()

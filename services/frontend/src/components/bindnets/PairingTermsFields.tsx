@@ -35,6 +35,9 @@ export function PairingTermsFields({ value, onChange, peerName, offerLocked, con
         : [...value.offerServices, fqdn],
     });
 
+  const allSelected = services.length > 0 && services.every((service) => value.offerServices.includes(service.fqdn));
+  const toggleAll = () => set({ offerServices: allSelected ? [] : services.map((service) => service.fqdn) });
+
   return (
     <div className="space-y-4">
       <div className="space-y-2 rounded-md border p-3">
@@ -50,6 +53,12 @@ export function PairingTermsFields({ value, onChange, peerName, offerLocked, con
         {offerLocked && <p className="text-xs text-muted-foreground">{peerName} não pediu para usar os seus serviços.</p>}
         {value.offerEnabled && (
           <div className="max-h-40 space-y-1 overflow-y-auto pt-1">
+            {services.length > 0 && (
+              <label className="flex items-center gap-2 border-b pb-1 text-sm font-medium">
+                <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+                Marcar todos ({services.length})
+              </label>
+            )}
             {services.length === 0 && (
               <p className="text-xs text-muted-foreground">Nenhum serviço exposto na malha. Exponha um serviço na aba Serviços do nó local.</p>
             )}

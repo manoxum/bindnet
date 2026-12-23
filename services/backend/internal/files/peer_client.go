@@ -48,6 +48,7 @@ func (p *Peers) peerRequest(ctx context.Context, pr pairing.Pairing, method, suf
 		if err != nil {
 			return nil, err
 		}
+		pairing.ApplyHost(req)
 		if open != nil {
 			req.ContentLength = size
 			req.Header.Set("Content-Type", "application/octet-stream")

@@ -2,6 +2,7 @@ package pairing
 
 import (
 	"net"
+	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
@@ -46,7 +47,24 @@ func normalizeChannel(raw string) string {
 	return net.JoinHostPort(strings.ToLower(host), port)
 }
 
-// pairingBase devolve a base da API de emparelhamento do outro no.
+// DirectDomain e o Host que o nginx de borda do outro no reconhece para o
+// canal direto (ver meshtunnel.renderDirect): o backend nao e publicado fora
+// do host, so o nginx (porta 80), que encaminha /_bindnet/pairing/.
+const DirectDomain = "mesh-direct.bindnet.internal"
+
+// directPort e a porta HTTP do nginx de borda do outro no.
+const directPort = "80"
+
+// ApplyHost poe o Host do canal direto nos pedidos HTTP em claro (os do
+// gateway, HTTPS, ja levam o dominio publico).
+func ApplyHost(req *http.Request) {
+	if req.URL.Scheme == "http" {
+		req.Host = DirectDomain
+	}
+}
+
+// pairingBase devolve a base da API de emparelhamento do outro no; o
+// canal direto passa pelo nginx de borda (panelPort e a porta dele).
 func pairingBase(channel, panelPort string) string {
 	if strings.HasPrefix(channel, "https://") {
 		return channel + "/_bindnet/pairing"
@@ -55,7 +73,7 @@ func pairingBase(channel, panelPort string) string {
 	if err != nil {
 		return ""
 	}
-	return "http://" + net.JoinHostPort(host, panelPort) + "/api/mesh/pairing"
+	return "http://" + net.JoinHostPort(host, panelPort) + "/_bindnet/pairing"
 }
 
 // orderedChannels poe os canais diretos antes do gateway.

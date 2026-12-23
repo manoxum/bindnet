@@ -103,7 +103,11 @@ func (s *Service) Reconcile(ctx context.Context) error {
 	if err != nil {
 		log.Printf("[backend] gateway da malha: %v", err)
 	}
-	if len(written) == 0 && len(removed) == 0 && !gatewayChanged {
+	directChanged, err := s.syncDirect()
+	if err != nil {
+		log.Printf("[backend] canal direto da malha: %v", err)
+	}
+	if len(written) == 0 && len(removed) == 0 && !gatewayChanged && !directChanged {
 		return nil
 	}
 	if err := s.worker.Call(ctx, http.MethodPost, "/edge/activate", config, nil); err != nil {
@@ -115,6 +119,9 @@ func (s *Service) Reconcile(ctx context.Context) error {
 		}
 		if gatewayWritten {
 			_ = removeNamedSite(s.root, gatewaySiteName)
+		}
+		if directChanged {
+			_ = removeNamedSite(s.root, directSiteName)
 		}
 		return fmt.Errorf("falha ao ativar os tuneis no nginx: %w", err)
 	}

@@ -13,10 +13,12 @@
 - Exceções inerentes a `network_mode: host`: DNS (53/udp+tcp) e DHCP do
   `dns-provider`/`hotspot`, e a porta de descoberta da malha
   (`DISCOVER_PORT`, 8531) — o DNS não passa por um proxy HTTP.
-- O emparelhamento direto entre Bindnets da malha ainda contacta
-  `http://<host>:<BACKEND_PORT>/api/mesh/pairing`; com o backend restrito
-  a `10.91.0.1`, só os canais pelo gateway (`https://…/_bindnet/pairing`)
-  funcionam entre máquinas até o canal direto passar pelo nginx (porta 80).
+- O emparelhamento direto entre Bindnets (e a troca de ficheiros) entra
+  pelo nginx de borda: `http://<host>:80/_bindnet/pairing` com
+  `Host: mesh-direct.bindnet.internal` (site `bindnet-mesh-direct`, gerado
+  pelo backend em `meshtunnel/direct_site.go`, que só encaminha o
+  emparelhamento para `10.91.0.1:<BACKEND_PORT>`). O gateway Pangolin usa o
+  mesmo caminho por HTTPS.
 
 ## Gestão do nginx (substitui o nginx-ui)
 

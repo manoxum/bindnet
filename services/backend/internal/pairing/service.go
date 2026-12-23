@@ -37,7 +37,7 @@ type Service struct {
 // NewService monta o servico; onChange e chamado quando um emparelhamento
 // muda de forma que afeta tuneis e acessos (ex.: reconciliar os tuneis).
 func NewService(db *sql.DB, caPEM string, onChange func()) *Service {
-	return &Service{db: db, caPEM: caPEM, panelPort: config.Getenv("BACKEND_PORT", "8090"), onChange: onChange, auth: newAuthCache()}
+	return &Service{db: db, caPEM: caPEM, panelPort: directPort, onChange: onChange, auth: newAuthCache()}
 }
 
 func (s *Service) changed() {

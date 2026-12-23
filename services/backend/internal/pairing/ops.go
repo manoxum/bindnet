@@ -43,8 +43,10 @@ func (s *Service) activeWith(ctx context.Context, fingerprint string) (bool, err
 	return false, nil
 }
 
-// Issue envia um pedido de emparelhamento para o endereco indicado.
-func (s *Service) Issue(ctx context.Context, address string, terms Terms) (Pairing, error) {
+// Issue envia um pedido de emparelhamento para o endereco indicado. extra sao
+// os outros canais do mesmo Bindnet (da busca na rede): os diretos e o
+// gateway Pangolin ficam guardados e usados por ordem.
+func (s *Service) Issue(ctx context.Context, address string, extra []string, terms Terms) (Pairing, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	channel := normalizeChannel(address)
@@ -68,16 +70,23 @@ func (s *Service) Issue(ctx context.Context, address string, terms Terms) (Pairi
 	p := Pairing{ID: newID(), Role: RoleIssuer, State: StatePendingOut, PrivateKey: private, PublicKey: public,
 		OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, PeerOfferEnabled: terms.Consume,
 		PeerOfferServices: []string{}, ExpiresAt: terms.ExpiresAt, Channels: []string{}}
-	if strings.HasPrefix(channel, "https://") {
-		p.PeerGateway = channel
-	} else {
-		p.Channels = []string{channel}
+	for _, item := range append([]string{channel}, extra...) {
+		item = normalizeChannel(item)
+		switch {
+		case item == "":
+		case strings.HasPrefix(item, "https://"):
+			if p.PeerGateway == "" {
+				p.PeerGateway = item
+			}
+		default:
+			p.Channels = mergeChannels(p.Channels, []string{item})
+		}
 	}
 	message := requestMessage{ID: p.ID, Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway,
 		DiscoverPort: me.DiscoverPort, Channels: localChannels(me.DiscoverPort), PublicKey: public, CA: me.CA, OfferEnabled: terms.OfferEnabled,
 		OfferServices: terms.OfferServices, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
 	var peer identityMessage
-	if err := callPeer(ctx, []string{channel}, s.panelPort, "POST", "/inbox", message, "", "", &peer); err != nil {
+	if err := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/inbox", message, "", "", &peer); err != nil {
 		return Pairing{}, err
 	}
 	if !fingerprintPattern.MatchString(peer.Fingerprint) {
