@@ -81,6 +81,13 @@ func registerSSHRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service
 		line, _ := authorizedKeyLine(clientKey)
 		writeJSON(w, http.StatusOK, map[string]any{"peers": peers, "requests": requests, "gatewayKey": line})
 	}))
+	mux.HandleFunc("GET /api/mesh/ssh/host-users", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		users, available := listHostUsers()
+		if users == nil {
+			users = []HostUser{}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"available": available, "users": users})
+	}))
 	mux.HandleFunc("PUT /api/mesh/pairings/{id}/ssh", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		var input struct {
 			Offer       bool   `json:"offer"`
@@ -123,6 +130,12 @@ func registerSSHRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service
 		if err := validateSSHAccount(item); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
+		}
+		if item.Offer {
+			if known, exists := hostUserExists(item.HostUser); known && !exists {
+				http.Error(w, "o utilizador "+item.HostUser+" não existe no host (ou não tem sessão de login)", http.StatusBadRequest)
+				return
+			}
 		}
 		password := ""
 		if item.Offer && (input.NewPassword || item.PasswordHash == "") {

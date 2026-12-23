@@ -3,6 +3,7 @@ package pairing
 import (
 	"bytes"
 	"net"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -203,5 +204,32 @@ func TestDecideSSHWithoutWaiter(t *testing.T) {
 	}
 	if err := s.DecideSSH(7, true); err == nil {
 		t.Error("segunda decisao devia falhar")
+	}
+}
+
+func TestListHostUsersFiltersSystemAccounts(t *testing.T) {
+	path := t.TempDir() + "/passwd"
+	content := "root:x:0:0:root:/root:/bin/bash\n" +
+		"daemon:x:1:1::/usr/sbin:/usr/sbin/nologin\n" +
+		"zootakuxy:x:1000:1000:Z:/home/zootakuxy:/bin/bash\n" +
+		"deploy:x:1001:1001::/srv/deploy:/bin/zsh\n" +
+		"svc:x:1002:1002::/var/svc:/usr/sbin/nologin\n" +
+		"nobody:x:65534:65534::/nonexistent:/usr/sbin/nologin\n"
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	old := hostPasswdPath
+	hostPasswdPath = path
+	defer func() { hostPasswdPath = old }()
+	users, available := listHostUsers()
+	if !available || len(users) != 2 || users[0].Name != "deploy" || users[1].Name != "zootakuxy" {
+		t.Fatalf("so utilizadores normais com shell: %+v", users)
+	}
+	if known, exists := hostUserExists("root"); !known || exists {
+		t.Error("root nunca pode ser mapeado")
+	}
+	hostPasswdPath = path + ".inexistente"
+	if known, exists := hostUserExists("qualquer"); known || !exists {
+		t.Error("sem lista montada, o nome escrito passa (so a validacao de formato)")
 	}
 }

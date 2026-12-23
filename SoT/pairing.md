@@ -70,7 +70,7 @@ emparelhamento (canais diretos ou gateway), por isso não há nome nem túnel no
 - **Conta dedicada por nó** (aba *SSH* do nó, `PUT /api/mesh/pairings/{id}/ssh`):
   utilizador `bn-<nome>` e senha gerada (160 bits, mostrada **uma vez**; só o
   hash `scrypt` fica em `mesh_ssh_peers`). Cada conta tem um **mapeamento**:
-  `host_user` (utilizador do host cujos privilégios o nó herda; **nunca root**) e
+  `host_user` (utilizador do host cujos privilégios o nó herda; **nunca root**, escolhido num select alimentado por `GET /api/mesh/ssh/host-users`, que lê o `/etc/passwd` do host montado só para leitura em `/host-passwd` e valida o nome ao gravar) e
   `start_dir` opcional. «Desligar» apaga a senha.
 - **Gateway SSH do Bindnet** (`golang.org/x/crypto/ssh`): o nó entra no gateway com
   a conta dedicada; o Bindnet abre a sessão no `sshd` do host (`target`, por

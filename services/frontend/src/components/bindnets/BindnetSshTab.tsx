@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNative } from "@/components/ui/select-native";
 import { Switch } from "@/components/ui/switch";
 import { api, ApiError } from "@/lib/api";
 import type { Pairing } from "@/lib/pairing";
@@ -32,6 +33,12 @@ interface SshRequest {
   decidedBy: string;
   createdAt: string;
 }
+interface HostUser {
+  name: string;
+  uid: number;
+  home: string;
+  shell: string;
+}
 interface SshOverview {
   peers: SshPeer[];
   requests: SshRequest[];
@@ -50,6 +57,7 @@ async function copy(text: string, what: string) {
 export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
   const queryClient = useQueryClient();
   const overview = useQuery<SshOverview>({ queryKey: ["mesh-ssh"], queryFn: () => api.get("/mesh/ssh"), refetchInterval: 3_000 });
+  const hostUsers = useQuery<{ available: boolean; users: HostUser[] }>({ queryKey: ["mesh-ssh-host-users"], queryFn: () => api.get("/mesh/ssh/host-users"), staleTime: 60_000 });
   const peer = overview.data?.peers.find((item) => item.pairingId === pairing.id);
   const requests = (overview.data?.requests ?? []).filter((item) => item.pairingId === pairing.id);
   const [form, setForm] = useState({ offer: false, trusted: false, hostUser: "", startDir: "", username: "", target: "10.91.0.1:22" });
@@ -136,11 +144,25 @@ export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="ssh-host-user">Utilizador do host equivalente</Label>
-                  <Input id="ssh-host-user" value={form.hostUser} placeholder="ex.: deploy" onChange={(event) => setForm({ ...form, hostUser: event.target.value })} />
+                  {hostUsers.data?.available ? (
+                    <SelectNative id="ssh-host-user" value={form.hostUser} onChange={(event) => setForm({ ...form, hostUser: event.target.value })}>
+                      <option value="">Escolha um utilizador…</option>
+                      {/* Um utilizador guardado que já não existe no host continua visível, para se poder trocar. */}
+                      {form.hostUser && !hostUsers.data.users.some((user) => user.name === form.hostUser) && <option value={form.hostUser}>{form.hostUser} (não existe no host)</option>}
+                      {hostUsers.data.users.map((user) => (
+                        <option key={user.name} value={user.name}>
+                          {user.name} — {user.home}
+                        </option>
+                      ))}
+                    </SelectNative>
+                  ) : (
+                    <Input id="ssh-host-user" value={form.hostUser} placeholder="ex.: deploy" onChange={(event) => setForm({ ...form, hostUser: event.target.value })} />
+                  )}
+                  {hostUsers.data && !hostUsers.data.available && <p className="text-xs text-muted-foreground">Lista do host indisponível (monte /etc/passwd no backend); escreva o nome.</p>}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="ssh-dir">Pasta inicial (opcional)</Label>
-                  <Input id="ssh-dir" value={form.startDir} placeholder="/srv/app (vazio = pasta pessoal)" onChange={(event) => setForm({ ...form, startDir: event.target.value })} />
+                  <Input id="ssh-dir" value={form.startDir} placeholder={hostUsers.data?.users.find((user) => user.name === form.hostUser)?.home ?? "/srv/app (vazio = pasta pessoal)"} onChange={(event) => setForm({ ...form, startDir: event.target.value })} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="ssh-target">sshd do host</Label>

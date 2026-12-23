@@ -184,6 +184,10 @@ services:
       # recebidos (Servicos -> Ficheiros); o backend so escreve dentro dela.
       - ${BINDNET_HOST_FILES_DIR:-${HOME:-/root}/Bindnet}:/host-files
       - clover_data:/clover
+      # Lista de utilizadores do host (so leitura, sem senhas) para escolher o
+      # utilizador equivalente do SSH pela malha. Um ficheiro unico: se o host o
+      # substituir (useradd), reinicie o backend para ver o utilizador novo.
+      - /etc/passwd:/host-passwd:ro
     depends_on:
       worker:
         condition: service_started
