@@ -135,8 +135,12 @@ func registerRelayRoutes(mux *http.ServeMux, session func(http.HandlerFunc) http
 		respond(w, map[string]string{"direction": direction}, err)
 	}))
 	mux.HandleFunc("GET /api/files/r/{token}", relayLink(svc, false))
+	// Com o nome no fim do caminho: se um intermediario perder o Content-Disposition,
+	// o browser ainda guarda o ficheiro com o nome (e tipo) original, nao com o token.
+	mux.HandleFunc("GET /api/files/r/{token}/{name...}", relayLink(svc, false))
 	// Pelo gateway (Pangolin) so serve o que foi marcado como publico.
 	mux.HandleFunc("GET /api/files/pub/r/{token}", relayLink(svc, true))
+	mux.HandleFunc("GET /api/files/pub/r/{token}/{name...}", relayLink(svc, true))
 }
 
 // relayEvents e o canal SSE por onde o backend pede bytes a aba dona.

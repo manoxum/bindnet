@@ -91,6 +91,7 @@ dispositivos:
   `https://<gateway>/_bindnet/files/r/<token>` → `/api/files/pub/r/<token>`, que só
   serve o que está marcado (location própria no nginx do gateway, sem buffering).
   Envio a pares não existe para partilhas por relay.
+- **Nome no caminho**: os links de descarga/pré-visualização usam `…/r/<token>/<nome>` (o nome é ignorado pelo servidor; serve só para o browser guardar com o nome certo se faltar o `Content-Disposition`).
 - **Página do link** (`relay_viewer*.go`): ocupa a janela toda, paleta calma e três
   modos — *árvore* (com pré-visualização ao lado), *lista* e *grelha* com
   miniaturas (só imagens até 6 MB, carregadas quando ficam visíveis, 3 de cada vez)

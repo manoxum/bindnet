@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"mime"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -36,6 +37,7 @@ func owner(t *testing.T, svc *Service, clientID string, contents map[int][]byte)
 func relayServer(svc *Service) *httptest.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/files/r/{token}", relayLink(svc, false))
+	mux.HandleFunc("GET /api/files/r/{token}/{name...}", relayLink(svc, false))
 	return httptest.NewServer(mux)
 }
 
@@ -253,4 +255,29 @@ func TestViewerCSSKeepsHiddenElementsHidden(t *testing.T) {
 	if !strings.Contains(string(viewerCSS), "[hidden]{display:none!important}") {
 		t.Fatal("o CSS da pagina do link tem de esconder os elementos com o atributo hidden")
 	}
+}
+
+func TestRelayDownloadKeepsOriginalNameAndType(t *testing.T) {
+	svc := &Service{relay: newTestHub()}
+	data := []byte("conteudo do dump")
+	share, err := svc.relay.Register("client-dddd", "pasta", "folder", []relayEntry{{Path: "pasta/dump/cc24.dump", Size: int64(len(data))}, {Path: "pasta/Relatório final.pdf", Size: int64(len(data))}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner(t, svc, "client-dddd", map[int][]byte{0: data, 1: data})
+	srv := relayServer(svc)
+	defer srv.Close()
+	// O nome no caminho (cc24.dump) nao muda o que e servido: o ficheiro vem do ?f=.
+	for query, want := range map[string]string{"/cc24.dump?f=0&download=1": "cc24.dump", "/Relat%C3%B3rio%20final.pdf?f=1&download=1": "Relatório final.pdf", "?f=0&download=1": "cc24.dump"} {
+		resp, _ := get(t, srv.URL+"/api/files/r/"+share.Token+query, "")
+		_, params, err := mime.ParseMediaType(resp.Header.Get("Content-Disposition"))
+		if err != nil || params["filename"] != want || !strings.HasPrefix(resp.Header.Get("Content-Disposition"), "attachment") {
+			t.Errorf("%s: Content-Disposition = %q, queria o nome %q", query, resp.Header.Get("Content-Disposition"), want)
+		}
+	}
+}
+
+func TestRelayRoutesHaveNoConflicts(t *testing.T) {
+	mux := http.NewServeMux()
+	registerRelayRoutes(mux, func(h http.HandlerFunc) http.HandlerFunc { return h }, newTestService(), nil, nil)
 }

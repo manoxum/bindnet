@@ -83,7 +83,11 @@ var D=window.__D,F=D.files,view=document.getElementById('view'),q=document.getEl
 var ICON={image:'🖼️',video:'🎞️',audio:'🎵',pdf:'📕',text:'📝','':'📄'};
 var THUMB_MAX=6*1048576,online=D.online,cur=-1,mode=D.folder?(localStorage.getItem('bn-mode')||'tree'):'tree',sort=localStorage.getItem('bn-sort')||'name',cwd=[];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function url(f,m){return D.folder?'?f='+f.i+'&'+m+'=1':'?'+m+'=1'}
+// O nome do ficheiro vai no fim do caminho (.../r/<token>/<nome>): mesmo que um
+// intermediario perca o Content-Disposition, o browser guarda com o nome e o tipo originais.
+var BASE=location.pathname.replace(/(\/r\/[A-Za-z0-9_-]+).*$/,'$1');
+function leaf(f){var r=f.p;return r.slice(r.lastIndexOf('/')+1)}
+function url(f,m){return BASE+'/'+encodeURIComponent(D.folder?leaf(f):D.name)+(D.folder?'?f='+f.i+'&'+m+'=1':'?'+m+'=1')}
 var pre=D.folder?D.name+'/':'';
 function rel(f){return pre&&f.p.indexOf(pre)===0?f.p.slice(pre.length):f.p}
 function base(f){var r=rel(f);return r.slice(r.lastIndexOf('/')+1)}
@@ -206,5 +210,6 @@ if(!D.folder){document.getElementById('tb').hidden=true}
 function setOnline(v){var was=online;online=v;banner.hidden=v;if(was!==v)render()}
 function poll(){fetch('?status=1',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){setOnline(!!s.online)}).catch(function(){})}
 banner.hidden=online;setInterval(poll,5000);document.addEventListener('visibilitychange',function(){if(!document.hidden)poll()});
+var zip=document.querySelector('.vh a.btn');if(zip)zip.href=BASE+'/'+encodeURIComponent(D.folder?D.name+'.zip':D.name)+'?download=1';
 render();
 })();`)
