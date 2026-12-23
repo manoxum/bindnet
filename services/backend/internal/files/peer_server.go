@@ -150,6 +150,7 @@ func (p *Peers) receive(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	log.Printf("[backend] ficheiros: %q (%d bytes) recebido do Bindnet %q, a aguardar aceitação", name, size, pr.PeerName)
+	p.svc.emit("📨 Ficheiro de "+pr.PeerName, name+" ("+humanSize(size)+") aguarda a sua aceitação.", "/files#mesh")
 	respondStatus(w, map[string]string{"id": rec.ID}, nil, http.StatusInternalServerError)
 }
 

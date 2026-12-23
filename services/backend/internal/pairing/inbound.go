@@ -69,6 +69,7 @@ func (s *Service) receiveRequest(ctx context.Context, remoteIP string, m request
 	if err := savePairing(ctx, s.db, p); err != nil {
 		return identityMessage{}, http.StatusInternalServerError, err
 	}
+	s.emit("🤝 Pedido de emparelhamento", p.PeerName+" quer emparelhar com este Bindnet. Aceite ou recuse em Bindnets.", true)
 	return identityMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName}, http.StatusOK, nil
 }
 
@@ -122,6 +123,7 @@ func (s *Service) receiveAccept(ctx context.Context, r *http.Request, id string,
 		return http.StatusInternalServerError, err
 	}
 	dropStale(ctx, s.db, p.PeerFingerprint, p.ID)
+	s.emit("🤝 Emparelhamento ativo", p.PeerName+" aceitou o emparelhamento.", true)
 	s.changed()
 	return http.StatusNoContent, nil
 }

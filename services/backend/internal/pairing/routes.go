@@ -194,6 +194,10 @@ func registerPeerRoutes(mux *http.ServeMux, s *Service) {
 		}
 		writeSignedStatus(w, r, message, p, signed)
 	})
+	// Aviso assinado do outro lado: algo mudou la, sincronizar ja.
+	mux.HandleFunc("POST /api/mesh/pairing/{id}/changed", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(s.receiveChanged(r.Context(), r, r.PathValue("id")))
+	})
 	mux.HandleFunc("GET /api/mesh/pairing/identity", func(w http.ResponseWriter, r *http.Request) {
 		identity, ok := s.publicIdentity(r.Context())
 		if !ok {

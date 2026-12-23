@@ -45,6 +45,22 @@ emparelhamento ativo não trocam rotas nem serviços.
   servidor, e a recusa dele não revoga nada. Um Bindnet mais antigo, sem
   `/identity`, nunca fica revogado por este caminho.
 
+## Sincronização em tempo real
+
+- Quando uma oferta muda (`PUT /api/mesh/pairings/{id}/offer`), o backend avisa o
+  outro lado com um pedido assinado `POST /api/mesh/pairing/{id}/changed` (por
+  canais ou gateway, como o `status`). Quem recebe sincroniza logo
+  (`syncNow`: o mesmo `status` assinado, sem esperar pelo ciclo) e reconcilia os
+  túneis. O ciclo periódico passou de 30 s para 10 s e é a rede de segurança
+  (um Bindnet mais antigo, sem `/changed`, responde 404 e fica no ciclo). O
+  `dns-provider` consulta os pares de 5 s em 5 s (rotas marcadas paradas só
+  após 45 s sem resposta). Um serviço novo oferecido por um par aparece em
+  segundos.
+- **Notificações do emparelhamento** (centro de notificações, ver
+  [operations.md](operations.md#centro-de-notificações-do-painel)): pedido
+  recebido, emparelhamento ativo, terminado pelo outro lado, serviços
+  oferecidos/retirados pelo par, par sem resposta/de volta.
+
 ## Modo da malha (ligar/desligar por sentido)
 
 `MESH_MODE` (`dns_config`, painel «Malha» na página Bindnets, vale em

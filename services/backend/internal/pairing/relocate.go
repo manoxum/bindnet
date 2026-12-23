@@ -35,17 +35,20 @@ type reachState struct {
 	lastScan time.Time
 }
 
-func (r *reachState) set(id string, failing bool) {
+// set regista se o canal falha e devolve o estado anterior.
+func (r *reachState) set(id string, failing bool) (was bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.failing == nil {
 		r.failing = map[string]bool{}
 	}
+	was = r.failing[id]
 	if failing {
 		r.failing[id] = true
 	} else {
 		delete(r.failing, id)
 	}
+	return was
 }
 
 func (r *reachState) isFailing(id string) bool {

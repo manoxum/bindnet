@@ -39,5 +39,6 @@ func (s *Service) UpdateOffer(ctx context.Context, id string, services, reshare 
 		return p, err
 	}
 	s.changed()
+	s.pushChanged(p)
 	return p, nil
 }

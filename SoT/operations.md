@@ -86,6 +86,24 @@ esses contratos com dependências simuladas, sem operar hardware.
 - Um envio falhado só fica no log; nunca interrompe a verificação ou a
   amostragem que o pediu.
 
+## Centro de notificações do painel
+
+- **Sino no cabeçalho** (`notify/feed.go`, tabela `panel_notifications`, migração
+  `20261223230000`): lista os últimos 30 dias (máx. 500) e o total por ler;
+  `GET /api/notifications`, `POST /api/notifications/read`, `DELETE /api/notifications`.
+  O painel consulta de 4 em 4 s, mostra um aviso no ecrã para cada novidade e,
+  com a permissão do browser (botão no sino), uma notificação do sistema quando a
+  aba está em segundo plano. Clicar leva à página do evento.
+- `notify.Publish(kind, título, mensagem, link, external)` regista no sino e, com
+  `external`, envia também a ntfy/Telegram. `notify.Send` (monitor, consumo alto,
+  cópias de segurança) passou a registar sempre no sino.
+- Eventos: malha/emparelhamento (pedido recebido, ativo, terminado, serviços
+  oferecidos/retirados, par sem resposta/de volta — externos), ficheiros (recebido
+  numa caixa, descarregado por relay, ficheiro de um par à espera — só no sino, para
+  não inundar o Telegram).
+- Push com o painel fechado (Web Push/VAPID) continua por fazer: precisa de um
+  serviço push na internet.
+
 ## Cópias de segurança da configuração (`services/backend/internal/backup`)
 
 - **Sistema → Cópias de segurança.** Uma cópia é o conteúdo das tabelas de

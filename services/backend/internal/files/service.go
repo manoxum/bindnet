@@ -27,10 +27,14 @@ type Service struct {
 	db    *sql.DB
 	blobs *blobstore.Store
 	host  HostDir
+	// relay: partilhas servidas em fluxo a partir do browser de quem partilha.
+	relay *Hub
+	// notifier: centro de notificacoes do painel (opcional).
+	notifier Notifier
 }
 
 func NewService(db *sql.DB, blobs *blobstore.Store) *Service {
-	return &Service{db: db, blobs: blobs}
+	return &Service{db: db, blobs: blobs, relay: newHub()}
 }
 
 // Store grava o corpo em disco, em fluxo, e os metadados no Postgres.
@@ -92,4 +96,18 @@ func cleanName(name string) string {
 		name = name[len(name)-200:]
 	}
 	return name
+}
+
+// Notifier regista um evento no centro de notificacoes do painel.
+type Notifier func(kind, title, message, link string, external bool)
+
+// SetNotifier liga as notificacoes (feito no arranque).
+func (s *Service) SetNotifier(n Notifier) { s.notifier = n }
+
+// emit avisa o painel; ficheiros nunca vao para os canais externos (ntfy,
+// Telegram): uma caixa pode receber dezenas de ficheiros de seguida.
+func (s *Service) emit(title, message, link string) {
+	if s.notifier != nil {
+		s.notifier("files", title, message, link, false)
+	}
 }

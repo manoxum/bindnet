@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"bindnet/backend/internal/audit"
@@ -15,6 +16,34 @@ import (
 var chatIDPattern = regexp.MustCompile(`^-?[0-9]{1,20}$|^@[A-Za-z0-9_]{4,64}$`)
 
 func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, aud *audit.Client) {
+	// Centro de notificacoes do painel (sino).
+	mux.HandleFunc("GET /api/notifications", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+		items, unread, err := List(r.Context(), db, limit)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, map[string]any{"items": items, "unread": unread})
+	}))
+	mux.HandleFunc("POST /api/notifications/read", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			IDs []int64 `json:"ids"`
+		}
+		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req)
+		if err := MarkRead(r.Context(), db, req.IDs); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	mux.HandleFunc("DELETE /api/notifications", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		if err := Clear(r.Context(), db); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
 	mux.HandleFunc("GET /api/notify/config", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		cfg, err := Load(r.Context(), db)
 		if err != nil {

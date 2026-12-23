@@ -61,6 +61,9 @@ func registerFeatures(deps featureDeps) {
 	fileService := files.NewService(deps.db, blobs)
 	// Pasta do host das caixas de rececao (bind mount, ver docker-compose.services.yml).
 	fileService.UseHostDir(files.HostDir{Root: config.Getenv("HOST_FILES_DIR", "/host-files"), Label: config.Getenv("BINDNET_HOST_FILES_DIR", "")})
+	fileService.SetNotifier(func(kind, title, message, link string, external bool) {
+		notify.Publish(context.Background(), deps.db, kind, title, message, link, external)
+	})
 	files.RegisterRoutes(deps.mux, deps.admin, fileService, deps.audit)
 	peerFiles := files.NewPeers(fileService, deps.pairings)
 	peerFiles.RegisterPeerRoutes(deps.mux)

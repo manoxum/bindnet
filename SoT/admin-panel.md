@@ -110,8 +110,10 @@ Regras:
   local confiada (ou `localhost`). Sem isso o painel funciona igual,
   mas não é instalável. `sw.js` e o manifest são servidos com
   `Cache-Control: no-cache`.
-- Notificações push ainda não existem (precisam de chaves VAPID e de
-  acesso a um serviço push na internet).
+- O sino do cabeçalho mostra os eventos (malha, emparelhamento, ficheiros, alertas)
+  e usa a API `Notification` do browser com o painel aberto em segundo plano. Push
+  com o painel fechado (Web Push) ainda não existe: precisa de chaves VAPID e de
+  acesso a um serviço push na internet.
 
 ## Túneis Pangolin
 

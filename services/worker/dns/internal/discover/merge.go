@@ -10,9 +10,12 @@ import (
 )
 
 const (
-	pollInterval = 15 * time.Second
+	// 5 s: um servico novo oferecido por um par aparece em segundos (o aviso
+	// assinado do emparelhamento ja atualizou a oferta). staleAfter fica nos
+	// 45 s de sempre: uma falha passageira nao marca rotas como paradas.
+	pollInterval = 5 * time.Second
 	maxHops      = 16
-	staleAfter   = 3 * pollInterval
+	staleAfter   = 45 * time.Second
 )
 
 // PollPeers roda para sempre, consultando cada peer direto configurado no

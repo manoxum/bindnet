@@ -11,6 +11,7 @@ import (
 
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
+	"bindnet/backend/internal/platform/requestip"
 )
 
 var tokenPattern = regexp.MustCompile(`^[0-9a-f]{48}$`)
@@ -49,6 +50,7 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, svc *Service,
 		respond(w, map[string]string{"id": r.PathValue("id")}, err)
 	}))
 	registerBoxRoutes(mux, session, svc)
+	registerRelayRoutes(mux, session, svc, aud, admin)
 	registerPublicRoutes(mux, svc)
 	RegisterPublicToggleRoutes(mux, admin, svc, aud)
 }
@@ -127,6 +129,8 @@ func boxUpload(svc *Service, public bool) http.HandlerFunc {
 		}
 		log.Printf("[backend] ficheiro %q (%d bytes) recebido na caixa %q", file.Name, file.SizeBytes, box.Name)
 		svc.copyToHost(r.Context(), box, file)
+		svc.emit("📥 Ficheiro recebido", file.Name+" ("+humanSize(file.SizeBytes)+") chegou à caixa «"+box.Name+"».", "/files#receive")
+		svc.logHistory(historyRow{Direction: "received", Name: file.Name, Size: file.SizeBytes, Remote: requestip.ClientIP(r), Bytes: file.SizeBytes, Status: "completed", Origin: box.Name})
 		respond(w, map[string]any{"name": file.Name, "sizeBytes": file.SizeBytes}, nil)
 	}
 }

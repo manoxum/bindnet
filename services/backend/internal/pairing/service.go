@@ -38,6 +38,7 @@ type Service struct {
 	modes     modeCache
 	locate    Locator
 	reach     reachState
+	notifier  Notifier
 }
 
 // NewService monta o servico; onChange e chamado quando um emparelhamento

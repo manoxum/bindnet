@@ -80,18 +80,27 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 			next = StateCancelledRemote
 		}
 		_ = setState(ctx, s.db, p.ID, next, "o outro Bindnet já não reconhece este emparelhamento")
+		s.emit("🔌 Emparelhamento terminado", p.PeerName+" já não reconhece este emparelhamento.", true)
 		return true
 	}
 	if err == nil && remote.Fingerprint != "" && remote.Fingerprint != p.PeerFingerprint {
 		err = errors.New("o canal respondeu com outro servidor (fingerprint diferente)")
 	}
 	touchContact(ctx, s.db, p.ID, err)
-	s.reach.set(p.ID, err != nil)
+	was := s.reach.set(p.ID, err != nil)
+	if p.State == StateActive && (err != nil) != was {
+		if err != nil {
+			s.emit("📡 "+p.PeerName+" sem resposta", "O Bindnet emparelhado deixou de responder; os serviços dele ficam indisponíveis até voltar.", true)
+		} else {
+			s.emit("✅ "+p.PeerName+" voltou", "O Bindnet emparelhado voltou a responder.", false)
+		}
+	}
 	if err != nil {
 		return false
 	}
 	if next, ended := ends[remote.State]; ended {
 		_ = setState(ctx, s.db, p.ID, next, "")
+		s.emit("🔌 Emparelhamento terminado", p.PeerName+" terminou o emparelhamento ("+remote.State+").", true)
 		return true
 	}
 	if p.State != StateActive || remote.State != StateActive {
@@ -134,7 +143,23 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 	if gateway != "" || current.PeerGateway != "" {
 		current.PeerGateway = gateway
 	}
-	return savePairing(ctx, s.db, current) == nil
+	if savePairing(ctx, s.db, current) != nil {
+		return false
+	}
+	before := p.PeerOfferServices
+	if !p.PeerOfferEnabled {
+		before = nil
+	}
+	after := services
+	if !remote.OfferEnabled {
+		after = nil
+	}
+	if added, removed := diffServices(before, after); len(added) > 0 {
+		s.emit("🔗 "+p.PeerName+" partilhou serviços", "Novo(s): "+strings.Join(added, ", "), true)
+	} else if len(removed) > 0 {
+		s.emit("🔗 "+p.PeerName+" retirou serviços", "Retirado(s): "+strings.Join(removed, ", "), false)
+	}
+	return true
 }
 
 // retryNotice repete o aviso de fim que nao chegou ao outro lado.

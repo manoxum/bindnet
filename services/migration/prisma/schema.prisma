@@ -1054,6 +1054,36 @@ model SharedFile {
  @@map("shared_files")
 }
 
+// Historico de ficheiros enviados (relay pelo browser) e recebidos (caixas).
+model FileHistory {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ direction String @default("sent")
+ kind String @default("file")
+ name String @default("")
+ sizeBytes BigInt @default(0) @map("size_bytes")
+ items Int @default(1)
+ remote String @default("")
+ bytes BigInt @default(0)
+ status String @default("completed")
+ origin String @default("")
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@index([direction, createdAt(sort: Desc)], map: "file_history_direction_idx")
+ @@map("file_history")
+}
+
+// Centro de notificacoes do painel (sino).
+model PanelNotification {
+ id BigInt @id @default(autoincrement())
+ kind String @default("system")
+ title String @default("")
+ message String @default("")
+ link String @default("")
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ readAt DateTime? @map("read_at") @db.Timestamptz
+ @@index([createdAt(sort: Desc)], map: "panel_notifications_created_idx")
+ @@map("panel_notifications")
+}
+
 // Configuracao das copias de seguranca (linha unica; segredos so no banco).
 model BackupConfig {
  id Int @id @default(1)

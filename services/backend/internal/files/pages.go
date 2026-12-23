@@ -31,7 +31,7 @@ var filePage = template.Must(template.New("file").Parse(pageHead + `
 // wantsHTML: um browser a abrir o link ve a pagina; curl/wget e o `?download=1`
 // continuam a receber o ficheiro diretamente.
 func wantsHTML(r *http.Request) bool {
-	if r.URL.Query().Get("download") != "" {
+	if r.URL.Query().Get("download") != "" || r.URL.Query().Get("view") != "" {
 		return false
 	}
 	return r.URL.Query().Get("page") == "1" || strings.Contains(r.Header.Get("Accept"), "text/html")

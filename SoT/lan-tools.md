@@ -57,6 +57,59 @@ dispositivos:
 - Os links funcionam para quem resolve `bindnet.local.com` para este
   servidor (DNS do Bindnet), o mesmo requisito da página da CA.
 
+### Relay do browser, painéis e histórico (`files/relay*.go`, `files/history.go`)
+
+- **Enviar não guarda nada no Bindnet.** O painel («Enviar») aceita largar, colar
+  (Ctrl+V) e escolher ficheiros e pastas (`webkitdirectory`). Cada ficheiro solto
+  é uma partilha; cada pasta é uma partilha com os seus ficheiros (até 5000).
+  A partilha (`POST /api/files/relay/shares`) vive **só em memória** no backend
+  (`Hub`) e o `File` fica na aba que a criou.
+- **Pipe sob pedido**: `GET /api/files/r/<token>` (sem login; 48 hex) faz o backend
+  enviar um evento `pull` (início/fim) pelo SSE da aba dona; a aba lê
+  `file.slice()` e envia blocos de ≤ 1 MiB com `PUT /api/files/relay/transfers/{id}?offset=`,
+  e o backend só responde ao bloco depois de o escrever no cliente (contrapressão).
+  Há `Range` (um intervalo), `HEAD` sem tocar na aba, 30 s de limite entre blocos e
+  503 se a aba estiver offline. Pasta: `.zip` sem compressão gerado em fluxo
+  (entradas pedidas uma a uma) ou `?f=<índice>&download=1` por ficheiro; a página do
+  link lista até 300 ficheiros.
+- **Sobrevive a recarregar e a fechar o painel.** Em Chromium as partilhas usam
+  handles da File System Access API (`showOpenFilePicker`/`showDirectoryPicker`,
+  ou o handle de um item largado), guardados no IndexedDB (`lib/relay-store.ts`).
+  Ao abrir o painel (`startRelay` no `AppLayout`) e a cada 8 s, o browser retoma
+  as guardadas com o **mesmo id e link** (`POST /api/files/relay/shares` com `id` e
+  `token`; também repõe as que um reinício do backend apagou). Se o browser pede
+  permissão de leitura, a partilha mostra «Permitir leitura» (precisa de um clique).
+  Com o painel fechado o link continua válido mas responde 503 («em espera») até
+  um browser do dono o reabrir: o Bindnet não lê o disco do dono sem o browser.
+  Ficheiros colados e browsers sem a API dão partilhas **temporárias** (só vivem
+  enquanto a aba estiver aberta). Se outra aba já serve a partilha, a nova recebe
+  409 e tenta de novo; uma partilha retirada de propósito fica com lápide no
+  backend (410) e nenhum browser a ressuscita. Os links de abas offline duram 7
+  dias. Até 200 partilhas por aba e 4 pedidos servidos em paralelo.
+- **Link público pela malha (Pangolin)**: cada partilha tem o interruptor «Link público»
+  (`POST /api/files/relay/shares/{id}/public`, exige o gateway configurado):
+  `https://<gateway>/_bindnet/files/r/<token>` → `/api/files/pub/r/<token>`, que só
+  serve o que está marcado (location própria no nginx do gateway, sem buffering).
+  Envio a pares não existe para partilhas por relay.
+- **Página do link** (`relay_viewer*.go`): ocupa a janela toda, paleta calma e três
+  modos — *árvore* (com pré-visualização ao lado), *lista* e *grelha* com
+  miniaturas (só imagens até 6 MB, carregadas quando ficam visíveis, 3 de cada vez)
+  — com pesquisa, ordenação, navegação por pastas, ecrã cheio (setas, Esc) e
+  pré-visualização direta de imagem, vídeo, áudio, PDF e texto (primeiros 256 KB),
+  por `?view=1` (tipo fixado pela extensão, texto sempre `text/plain`, CSP com
+  `sandbox`; não entra no histórico nem conta como download). `?status=1` devolve
+  `{found, online}`: a página mostra «offline» e retoma sozinha.
+- **Receber**: caixas de receção, ficheiros guardados no servidor (caixas, pares e
+  envios antigos) e histórico.
+- **Histórico** (`file_history`, migração `20261223220000_file_history`): `sent`
+  regista a criação da partilha (`shared`) e cada descarga (`completed`/`failed`, IP,
+  bytes; os pedidos com `Range` entram no histórico mas não contam como download);
+  `received` regista cada ficheiro chegado por uma caixa (IP e nome da caixa).
+  `GET|DELETE /api/files/history?direction=sent|received` (sessão). Apagar um
+  ficheiro recebido não apaga a sua entrada.
+- O SSE precisa de `proxy_buffering off` nos proxies (já está no frontend e nos sites
+  gerados) e o backend envia `X-Accel-Buffering: no`.
+
 ### Páginas públicas e malha (migração `20261222232000_file_peers`)
 
 - O link de um ficheiro (`/api/files/s/<token>`) e o da caixa

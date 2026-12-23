@@ -15,10 +15,15 @@ import (
 
 var client = &http.Client{Timeout: 10 * time.Second}
 
-// Send envia a mensagem a todos os canais configurados. Sem canal nenhum,
-// nao faz nada. Erros so sao registados: uma notificacao falhada nunca
-// interrompe quem a pediu.
+// Send regista a mensagem no sino do painel e envia-a a todos os canais
+// configurados (usado por monitor, hotspot e copias de seguranca).
 func Send(ctx context.Context, db *sql.DB, title, message string) {
+	Publish(ctx, db, KindSystem, title, message, "", true)
+}
+
+// Send2 envia so aos canais externos. Sem canal nenhum, nao faz nada. Erros
+// so sao registados: uma notificacao falhada nunca interrompe quem a pediu.
+func Send2(ctx context.Context, db *sql.DB, title, message string) {
 	cfg, err := Load(ctx, db)
 	if err != nil {
 		log.Printf("[backend] notificacao: falha ao ler configuracao: %v", err)
