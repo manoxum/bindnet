@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat 98cfbeca-bbf3-4449-9e03-24b2bd08830e (2026-12-23)
+
+_(reserved — no entries yet)_
+
+
 ### Chat 6f10c246-b6d3-46f2-b98e-3ee1a1d582ea (2026-12-23)
 
 - **Canal funcional em destaque**: o cartão «Emparelhamento» lista cada canal testado (`GET /api/mesh/pairings/{id}/channels/status`: o outro tem de responder com a chave do emparelhamento), com o funcional destacado e no topo («funcional · N ms», «sem resposta» + motivo), atualizado de 30 em 30 s.
