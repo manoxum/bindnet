@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 )
 
@@ -43,67 +42,6 @@ func (s *Service) activeWith(ctx context.Context, fingerprint string) (bool, err
 	return false, nil
 }
 
-// Issue envia um pedido de emparelhamento para o endereco indicado. extra sao
-// os outros canais do mesmo Bindnet (da busca na rede): os diretos e o
-// gateway Pangolin ficam guardados e usados por ordem.
-func (s *Service) Issue(ctx context.Context, address string, extra []string, terms Terms) (Pairing, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	channel := normalizeChannel(address)
-	if channel == "" {
-		return Pairing{}, errors.New("use host:porta (rede) ou o endereço do gateway Pangolin (https://dominio)")
-	}
-	if err := terms.validate(); err != nil {
-		return Pairing{}, err
-	}
-	if err := s.checkOwnServices(ctx, terms.OfferServices); err != nil {
-		return Pairing{}, err
-	}
-	me, err := s.identity(ctx)
-	if err != nil {
-		return Pairing{}, err
-	}
-	private, public, err := newKeyPair()
-	if err != nil {
-		return Pairing{}, err
-	}
-	p := Pairing{ID: newID(), Role: RoleIssuer, State: StatePendingOut, PrivateKey: private, PublicKey: public,
-		OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, PeerOfferEnabled: terms.Consume,
-		PeerOfferServices: []string{}, ExpiresAt: terms.ExpiresAt, Channels: []string{}}
-	for _, item := range append([]string{channel}, extra...) {
-		item = normalizeChannel(item)
-		switch {
-		case item == "":
-		case strings.HasPrefix(item, "https://"):
-			if p.PeerGateway == "" {
-				p.PeerGateway = item
-			}
-		default:
-			p.Channels = mergeChannels(p.Channels, []string{item})
-		}
-	}
-	message := requestMessage{ID: p.ID, Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway,
-		DiscoverPort: me.DiscoverPort, Channels: announcedChannels(me), PublicKey: public, CA: me.CA, OfferEnabled: terms.OfferEnabled,
-		OfferServices: terms.OfferServices, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
-	var peer identityMessage
-	if err := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/inbox", message, "", "", &peer); err != nil {
-		return Pairing{}, err
-	}
-	if !fingerprintPattern.MatchString(peer.Fingerprint) {
-		return Pairing{}, errors.New("o outro Bindnet não devolveu uma identidade válida")
-	}
-	if peer.Fingerprint == me.Fingerprint {
-		return Pairing{}, errors.New("este endereço é o próprio Bindnet")
-	}
-	p.PeerFingerprint, p.PeerName = peer.Fingerprint, cleanName(peer.NodeName)
-	if err := supersedePending(ctx, s.db, p.PeerFingerprint); err != nil {
-		return Pairing{}, err
-	}
-	now := time.Now()
-	p.LastContactAt = &now
-	return p, savePairing(ctx, s.db, p)
-}
-
 // Accept aceita um pedido recebido com os termos deste lado.
 func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Pairing, error) {
 	s.mu.Lock()
@@ -139,7 +77,7 @@ func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Pairing, 
 	if err != nil {
 		return p, err
 	}
-	message := acceptMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway, Channels: announcedChannels(me), PublicKey: public,
+	message := acceptMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway, Channels: announcedChannels(ctx, me), PublicKey: public,
 		CA: me.CA, OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
 	if err := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/"+p.ID+"/accept", message, p.ID, shared, nil); err != nil {
 		touchContact(ctx, s.db, p.ID, err)

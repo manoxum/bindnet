@@ -855,6 +855,7 @@ model MeshPairing {
   peerFingerprint   String    @default("") @map("peer_fingerprint")
   peerName          String    @default("") @map("peer_name")
   channels          String[]  @default([])
+  manualChannels    String[]  @default([]) @map("manual_channels")
   peerGateway       String    @default("") @map("peer_gateway")
   peerCa            String    @default("") @map("peer_ca")
   privateKey        String    @default("") @map("private_key")

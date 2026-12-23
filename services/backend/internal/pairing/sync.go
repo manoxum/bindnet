@@ -39,6 +39,11 @@ func (s *Service) syncOnce(ctx context.Context) bool {
 		}
 		cancel()
 	}
+	locateCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	if s.relocate(locateCtx, pairings) {
+		changed = true
+	}
 	return changed
 }
 
@@ -64,6 +69,9 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 	}
 	var remote statusMessage
 	err := callPeer(ctx, channels, s.panelPort, "GET", "/"+p.ID+"/status", nil, p.ID, key, &remote)
+	if peerGone(err) && !s.peerIsExpected(ctx, p, channels) {
+		err = errors.New("os canais guardados respondem por outro servidor: o emparelhamento mantém-se até o reencontrar")
+	}
 	if peerGone(err) {
 		next := StateRevokedRemote
 		if p.State == StatePendingOut {
@@ -78,6 +86,7 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 		err = errors.New("o canal respondeu com outro servidor (fingerprint diferente)")
 	}
 	touchContact(ctx, s.db, p.ID, err)
+	s.reach.set(p.ID, err != nil)
 	if err != nil {
 		return false
 	}
@@ -93,8 +102,20 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 		return false
 	}
 	gateway := normalizeGateway(remote.Gateway)
+	// Os canais e a CA do outro so entram vindos de uma resposta assinada;
+	// os canais anunciados substituem os guardados (os IPs mudam).
+	channelsNow, caNow := p.Channels, p.PeerCA
+	if remote.Authenticated {
+		if announced := withoutOwn(cleanChannels(remote.Channels)); len(announced) > 0 {
+			channelsNow = announced
+		}
+		if validCA(remote.CA) == nil {
+			caNow = remote.CA
+		}
+	}
 	if remote.OfferEnabled == p.PeerOfferEnabled && strings.Join(services, ",") == strings.Join(p.PeerOfferServices, ",") &&
-		sameTime(remote.ExpiresAt, p.PeerExpiresAt) && gateway == p.PeerGateway {
+		sameTime(remote.ExpiresAt, p.PeerExpiresAt) && gateway == p.PeerGateway &&
+		strings.Join(channelsNow, ",") == strings.Join(p.Channels, ",") && caNow == p.PeerCA {
 		return false
 	}
 	s.mu.Lock()
@@ -104,6 +125,7 @@ func (s *Service) syncPairing(ctx context.Context, p Pairing) bool {
 		return false
 	}
 	current.PeerOfferEnabled, current.PeerOfferServices, current.PeerExpiresAt = remote.OfferEnabled, services, remote.ExpiresAt
+	current.Channels, current.PeerCA = channelsNow, caNow
 	if gateway != "" || current.PeerGateway != "" {
 		current.PeerGateway = gateway
 	}

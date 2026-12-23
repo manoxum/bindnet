@@ -3,7 +3,6 @@ package pairing
 import (
 	"encoding/json"
 	"errors"
-	"net"
 	"net/http"
 
 	"bindnet/backend/internal/audit"
@@ -97,6 +96,31 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 		record(r, "mesh_pairing_offer_updated", p.ID)
 		writeJSON(w, http.StatusOK, p.Public(p.UpdatedAt))
 	}))
+	mux.HandleFunc("POST /api/mesh/pairings/{id}/channels", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		var input struct {
+			Address string `json:"address"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&input); err != nil {
+			http.Error(w, "corpo inválido", http.StatusBadRequest)
+			return
+		}
+		p, err := s.AddChannel(r.Context(), r.PathValue("id"), input.Address)
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		record(r, "mesh_pairing_channel_added", p.ID)
+		writeJSON(w, http.StatusOK, p.Public(p.UpdatedAt))
+	}))
+	mux.HandleFunc("DELETE /api/mesh/pairings/{id}/channels", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		p, err := s.RemoveChannel(r.Context(), r.PathValue("id"), r.URL.Query().Get("address"))
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		record(r, "mesh_pairing_channel_removed", p.ID)
+		writeJSON(w, http.StatusOK, p.Public(p.UpdatedAt))
+	}))
 	mux.HandleFunc("POST /api/mesh/pairings/{id}/end", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		p, err := s.End(r.Context(), r.PathValue("id"))
 		if err != nil {
@@ -123,8 +147,7 @@ func registerPeerRoutes(mux *http.ServeMux, s *Service) {
 			http.Error(w, "corpo inválido", http.StatusBadRequest)
 			return
 		}
-		remoteIP, _, _ := net.SplitHostPort(r.RemoteAddr)
-		identity, status, err := s.receiveRequest(r.Context(), remoteIP, m)
+		identity, status, err := s.receiveRequest(r.Context(), requestSource(r), m)
 		if err != nil {
 			http.Error(w, err.Error(), status)
 			return
@@ -155,12 +178,20 @@ func registerPeerRoutes(mux *http.ServeMux, s *Service) {
 		w.WriteHeader(status)
 	})
 	mux.HandleFunc("GET /api/mesh/pairing/{id}/status", func(w http.ResponseWriter, r *http.Request) {
-		message, status := s.status(r.Context(), r, r.PathValue("id"))
+		message, p, signed, status := s.status(r.Context(), r, r.PathValue("id"))
 		if status != http.StatusOK {
 			http.Error(w, "emparelhamento desconhecido", status)
 			return
 		}
-		writeJSON(w, status, message)
+		writeSignedStatus(w, r, message, p, signed)
+	})
+	mux.HandleFunc("GET /api/mesh/pairing/identity", func(w http.ResponseWriter, r *http.Request) {
+		identity, ok := s.publicIdentity(r.Context())
+		if !ok {
+			http.Error(w, "identidade indisponível", http.StatusServiceUnavailable)
+			return
+		}
+		writeJSON(w, http.StatusOK, identity)
 	})
 	// auth_request do nginx: 204 passa, 403 recusa.
 	mux.HandleFunc("GET /api/mesh/pairing/authorize", func(w http.ResponseWriter, r *http.Request) {

@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -155,15 +156,43 @@ func (s *Service) receiveEnd(ctx context.Context, r *http.Request, id, action st
 
 // status responde ao outro lado: so o estado sem assinatura; com ela, a
 // oferta, a validade e o gateway deste no.
-func (s *Service) status(ctx context.Context, r *http.Request, id string) (statusMessage, int) {
+func (s *Service) status(ctx context.Context, r *http.Request, id string) (statusMessage, Pairing, bool, int) {
 	p, err := getPairing(ctx, s.db, id)
 	if err != nil {
-		return statusMessage{}, http.StatusNotFound
+		return statusMessage{}, p, false, http.StatusNotFound
 	}
 	me, _ := s.identity(ctx)
 	message := statusMessage{State: p.State, Fingerprint: me.Fingerprint}
-	if p.State == StateActive && verified(r, p, nil) {
+	signed := p.State == StateActive && verified(r, p, nil)
+	if signed {
 		message.OfferEnabled, message.OfferServices, message.ExpiresAt, message.Gateway = p.OfferEnabled, p.OfferServices, p.ExpiresAt, me.Gateway
+		message.Channels, message.CA = announcedChannels(ctx, me), me.CA
 	}
-	return message, http.StatusOK
+	return message, p, signed, http.StatusOK
+}
+
+// writeSignedStatus responde ao status; quando o pedido veio assinado a
+// resposta tambem vai assinada com a chave partilhada, para o outro lado so
+// confiar nos canais e na CA de quem tem a chave.
+func writeSignedStatus(w http.ResponseWriter, r *http.Request, message statusMessage, p Pairing, signed bool) {
+	body, err := json.Marshal(message)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if signed {
+		timestamp := time.Now().Unix()
+		w.Header().Set(HeaderTimestamp, strconv.FormatInt(timestamp, 10))
+		w.Header().Set(HeaderSignature, Sign(p.SharedKey, responseMethod, r.URL.Path, timestamp, body))
+	}
+	_, _ = w.Write(body)
+}
+
+// identity responde so com o que ja e publico na descoberta (nome e
+// fingerprint): serve ao outro lado para confirmar quem esta num canal antes
+// de dar um emparelhamento por terminado.
+func (s *Service) publicIdentity(ctx context.Context) (identityMessage, bool) {
+	me, err := s.identity(ctx)
+	return identityMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName}, err == nil
 }

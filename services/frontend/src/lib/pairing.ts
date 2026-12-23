@@ -24,6 +24,8 @@ export interface Pairing {
   peerFingerprint: string;
   peerName: string;
   channels: string[];
+  /** Canais acrescentados à mão (reforço de canal); a sincronização não os substitui. */
+  manualChannels: string[];
   peerGateway?: string;
   /** O que este Bindnet oferece ao outro (em pending_in: o outro pediu para usar os deste). */
   offerEnabled: boolean;
@@ -162,5 +164,18 @@ export function usePairingMutations() {
     },
     onError: (error) => toast.error(message(error, "Falha ao atualizar os serviços partilhados")),
   });
-  return { request, accept, end, forget, updateOffer };
+  const addChannel = useMutation({
+    mutationFn: ({ id, address }: { id: string; address: string }) => api.post<Pairing>(`/mesh/pairings/${id}/channels`, { address }, { timeoutMs: 60000 }),
+    onSuccess: () => {
+      toast.success("Canal confirmado e guardado: chega ao Bindnet emparelhado.");
+      refresh();
+    },
+    onError: (error) => toast.error(message(error, "Falha ao reforçar o canal")),
+  });
+  const removeChannel = useMutation({
+    mutationFn: ({ id, address }: { id: string; address: string }) => api.del<Pairing>(`/mesh/pairings/${id}/channels?address=${encodeURIComponent(address)}`),
+    onSuccess: refresh,
+    onError: (error) => toast.error(message(error, "Falha ao remover o canal")),
+  });
+  return { request, accept, end, forget, updateOffer, addChannel, removeChannel };
 }

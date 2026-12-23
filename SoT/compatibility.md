@@ -78,6 +78,21 @@ alteração parece alheia à rede:
   assinado já trazia (`offerEnabled`, `offerServices`); apagar registos
   inativos é local. Sem impacto no protocolo entre nós; MIN_COMPATIBLE:
   mantido em v0.1.0.0.
+- v1.0.1.0 (exposição mínima e canais voláteis): o pedido de emparelhamento
+  passa a levar um único caminho de resposta (sem os outros canais nem o
+  gateway num pedido direto; a CA e a porta de descoberta continuam, pois os
+  recetores existentes as exigem); canais e CA seguem depois de aceite no
+  `status` assinado, cuja resposta passa a ser assinada; nova rota pública
+  `GET /api/mesh/pairing/identity`; um 4xx só revoga se a identidade do canal
+  conferir; re-localização por fingerprint. Aditivo: um Bindnet antigo
+  ignora os campos novos, e respostas de `status` sem assinatura (antigos)
+  continuam a valer só pelo estado, sem aproveitar canais nem CA. Efeito
+  com um Bindnet antigo: não é revogado por um 4xx (não tem `/identity`).
+  Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (reforço de canal): `manual_channels` e as rotas
+  `POST|DELETE /api/mesh/pairings/{id}/channels` são locais do painel; o teste
+  do canal usa o `status` assinado que já existe. Sem impacto no protocolo
+  entre nós; MIN_COMPATIBLE: mantido em v0.1.0.0.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

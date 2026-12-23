@@ -23,12 +23,15 @@ const (
 // Pairing e um emparelhamento visto por este no. Offer* e o que este no
 // oferece ao outro; PeerOffer* o que o outro oferece a este.
 type Pairing struct {
-	ID                string     `json:"id"`
-	Role              string     `json:"role"`
-	State             string     `json:"state"`
-	PeerFingerprint   string     `json:"peerFingerprint"`
-	PeerName          string     `json:"peerName"`
-	Channels          []string   `json:"channels"`
+	ID              string   `json:"id"`
+	Role            string   `json:"role"`
+	State           string   `json:"state"`
+	PeerFingerprint string   `json:"peerFingerprint"`
+	PeerName        string   `json:"peerName"`
+	Channels        []string `json:"channels"`
+	// ManualChannels sao os canais acrescentados a mao («reforco de canal»):
+	// a sincronizacao nao os substitui.
+	ManualChannels    []string   `json:"manualChannels"`
 	PeerGateway       string     `json:"peerGateway,omitempty"`
 	PeerCA            string     `json:"-"`
 	PrivateKey        string     `json:"-"`
@@ -107,6 +110,9 @@ func (p Pairing) Public(now time.Time) Public {
 	}
 	if view.Channels == nil {
 		view.Channels = []string{}
+	}
+	if view.ManualChannels == nil {
+		view.ManualChannels = []string{}
 	}
 	return view
 }

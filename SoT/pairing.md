@@ -10,11 +10,16 @@ emparelhamento ativo não trocam rotas nem serviços.
   endereço (`IP:porta` da descoberta ou a URL do gateway Pangolin) e os seus
   termos. O backend gera um par X25519 e envia ao backend do outro nó
   (`POST /api/mesh/pairing/inbox`, porta do painel, ou
-  `<gateway>/_bindnet/pairing/inbox`) a identidade (fingerprint, nome,
-  gateway, IPs próprios), a chave pública, a CA pública e os termos. Fica
-  `pending_out` de um lado e `pending_in` do outro (no máximo 20 pedidos
-  pendentes recebidos; um novo pedido do mesmo fingerprint substitui o
-  anterior). O IP de origem do pedido e os IPs anunciados viram canais.
+  `<gateway>/_bindnet/pairing/inbox`) o **mínimo**: identidade (fingerprint,
+  nome), a chave pública, a CA pública, os termos (incluindo os serviços que
+  oferece, que o outro precisa de ver para decidir) e **um único caminho de
+  resposta**: o IP de origem que este computador usa para chegar àquele
+  canal (pedido direto) ou o gateway próprio (pedido pelo gateway do outro).
+  Os outros canais e o gateway num pedido direto só seguem **depois de
+  aceite**, pela sincronização assinada. Fica `pending_out` de um lado e
+  `pending_in` do outro (no máximo 20 pedidos pendentes recebidos; um novo
+  pedido do mesmo fingerprint substitui o anterior). O IP de origem do
+  pedido vira o canal do recetor.
 - **Aceitação** (`POST /api/mesh/pairings/{id}/accept`, sessão): o recetor
   escolhe os seus termos, que só podem estreitar a proposta (só oferece se
   o outro pediu para usar; só usa se o outro ofereceu). Gera o seu par de
@@ -29,8 +34,49 @@ emparelhamento ativo não trocam rotas nem serviços.
   emparelhamentos terminados.
 - **Sincronização** (a cada 30s): cada lado consulta o estado do outro
   (`GET /api/mesh/pairing/{id}/status`, assinado) e atualiza ofertas,
-  validade, gateway e o estado (um 401/403/404/410 do outro lado marca o
-  fim remoto). `lastContactAt`/`lastError` mostram se o outro responde.
+  validade, gateway e o estado. A resposta a um pedido assinado vem também
+  assinada (cabeçalhos `X-Bindnet-Timestamp`/`X-Bindnet-Signature`, método
+  `RESPONSE`) e traz os **canais** e a **CA** do outro; só uma resposta
+  com assinatura válida atualiza esses dois (os canais anunciados
+  substituem os guardados). `lastContactAt`/`lastError` mostram se o outro
+  responde. Um 401/403/404/410 só marca o fim remoto se um canal confirmar
+  (`GET /api/mesh/pairing/identity`, público: fingerprint e nome) que quem
+  responde é mesmo o Bindnet esperado; o IP guardado pode ser agora de outro
+  servidor, e a recusa dele não revoga nada. Um Bindnet mais antigo, sem
+  `/identity`, nunca fica revogado por este caminho.
+
+## Reforço de canal
+
+Num emparelhamento ativo, «Reforçar canal» (`POST
+/api/mesh/pairings/{id}/channels`, `{"address": "host:porta" | "https://..."}`)
+acrescenta à mão mais um caminho até o outro Bindnet. Antes de guardar, o
+backend testa o canal com um `status` assinado: tem de responder o outro
+Bindnet (fingerprint igual), com a **assinatura da chave do emparelhamento**
+e estado ativo; senão recusa com o motivo (inalcançável, outro servidor,
+sem prova da chave — por exemplo um Bindnet mais antigo). Os canais ficam em
+`mesh_pairings.manual_channels` (máx. 8), entram na ordem de tentativa com os
+restantes e **a sincronização não os substitui** (só substitui os anunciados
+pelo outro). `DELETE /api/mesh/pairings/{id}/channels?address=` remove um.
+
+## Canais voláteis e re-localização
+
+Os canais (IPs) mudam de um dia para o outro; o que não muda é o
+fingerprint e a chave partilhada do emparelhamento (par X25519 trocado no
+pedido/aceitação, que assina pedidos e respostas dentro da validade). Quando
+todos os canais de um emparelhamento ativo e válido falham, o backend (no
+máximo de 5 em 5 minutos) pede ao worker uma busca na rede
+(`POST /network/peer-scan`), procura o **fingerprint** do emparelhamento e
+experimenta o endereço novo: só o adota se o outro responder ao `status`
+com assinatura válida (o fingerprint localiza, a assinatura prova). Limite:
+a busca não vê um Bindnet com a localização desligada (ver abaixo); esse
+só se reencontra indicando o endereço à mão. Emparelhamentos terminados ou
+expirados nunca são reavivados por isto.
+
+O backend corre numa ponte Docker (`10.91.0.x`) e não vê as interfaces do
+computador: os IPs reais e o IP de origem para um destino vêm do worker
+(`GET /network/host-addresses?to=IP`). O nginx marca por onde entrou o
+pedido de emparelhamento (`X-Bindnet-Channel: direct|gateway`) e dá o IP
+real em `X-Forwarded-For` (só se confia nele no canal direto).
 
 ## Termos e direção
 

@@ -19,6 +19,10 @@ import (
 //     oferece esse nome ao outro no.
 // Os vizinhos na mesma rede, sem emparelhamento, ficam de fora.
 
+// hostFromNginx e o IP do computador na ponte "proxy": e por ele que o
+// nginx ve os pedidos do browser local.
+const hostFromNginx = "10.91.0.1"
+
 const (
 	headerOriginalHost = "X-Original-Host"
 	headerOriginalIP   = "X-Original-IP"
@@ -83,7 +87,12 @@ func hostOwnIP(ip net.IP) bool {
 	ownIPs.mu.Lock()
 	defer ownIPs.mu.Unlock()
 	if time.Now().After(ownIPs.until) {
-		ownIPs.set = map[string]bool{}
+		ownIPs.set = map[string]bool{hostFromNginx: true}
+		if info, ok := lookupHost(context.Background(), ""); ok {
+			for _, address := range info.Addresses {
+				ownIPs.set[address] = true
+			}
+		}
 		if addresses, err := net.InterfaceAddrs(); err == nil {
 			for _, address := range addresses {
 				if network, ok := address.(*net.IPNet); ok {

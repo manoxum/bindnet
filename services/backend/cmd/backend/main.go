@@ -146,6 +146,7 @@ func main() {
 		}
 	})
 	meshTunnels.SetPairings(pairings)
+	wirePairingHost(pairings, worker)
 	pairing.RegisterRoutes(mux, admin, pairings, auditClient)
 	go pairings.StartSyncLoop(context.Background(), 30*time.Second)
 	go exposures.StartRefreshLoop(context.Background(), 5*time.Minute)

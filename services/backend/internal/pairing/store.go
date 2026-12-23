@@ -12,7 +12,7 @@ const pairingColumns = `id, role, state, peer_fingerprint, peer_name, COALESCE(a
 	peer_gateway, peer_ca, private_key, public_key, peer_public_key, shared_key,
 	offer_enabled, COALESCE(array_to_string(offer_services, ','), ''), peer_offer_enabled,
 	COALESCE(array_to_string(peer_offer_services, ','), ''), expires_at, peer_expires_at,
-	last_contact_at, last_error, created_at, updated_at`
+	last_contact_at, last_error, created_at, updated_at, COALESCE(array_to_string(manual_channels, ','), '')`
 
 // ErrNotFound indica emparelhamento inexistente.
 var ErrNotFound = errors.New("emparelhamento não encontrado")
@@ -28,11 +28,12 @@ type scanner interface{ Scan(...any) error }
 
 func scanPairing(row scanner) (Pairing, error) {
 	var p Pairing
-	var channels, offer, peerOffer string
+	var channels, offer, peerOffer, manual string
 	err := row.Scan(&p.ID, &p.Role, &p.State, &p.PeerFingerprint, &p.PeerName, &channels, &p.PeerGateway, &p.PeerCA,
 		&p.PrivateKey, &p.PublicKey, &p.PeerPublicKey, &p.SharedKey, &p.OfferEnabled, &offer, &p.PeerOfferEnabled,
-		&peerOffer, &p.ExpiresAt, &p.PeerExpiresAt, &p.LastContactAt, &p.LastError, &p.CreatedAt, &p.UpdatedAt)
+		&peerOffer, &p.ExpiresAt, &p.PeerExpiresAt, &p.LastContactAt, &p.LastError, &p.CreatedAt, &p.UpdatedAt, &manual)
 	p.Channels, p.OfferServices, p.PeerOfferServices = splitList(channels), splitList(offer), splitList(peerOffer)
+	p.ManualChannels = splitList(manual)
 	return p, err
 }
 
@@ -67,10 +68,10 @@ func joinList(values []string) string { return strings.Join(values, ",") }
 func savePairing(ctx context.Context, db *sql.DB, p Pairing) error {
 	_, err := db.ExecContext(ctx, `INSERT INTO mesh_pairings (id, role, state, peer_fingerprint, peer_name, channels,
 	peer_gateway, peer_ca, private_key, public_key, peer_public_key, shared_key, offer_enabled, offer_services,
-	peer_offer_enabled, peer_offer_services, expires_at, peer_expires_at, last_contact_at, last_error, updated_at)
+	peer_offer_enabled, peer_offer_services, expires_at, peer_expires_at, last_contact_at, last_error, manual_channels, updated_at)
 VALUES ($1::uuid, $2, $3, $4, $5, COALESCE(string_to_array(NULLIF($6, ''), ','), '{}'), $7, $8, $9, $10, $11, $12, $13,
 	COALESCE(string_to_array(NULLIF($14, ''), ','), '{}'), $15, COALESCE(string_to_array(NULLIF($16, ''), ','), '{}'),
-	$17, $18, $19, $20, CURRENT_TIMESTAMP)
+	$17, $18, $19, $20, COALESCE(string_to_array(NULLIF($21, ''), ','), '{}'), CURRENT_TIMESTAMP)
 ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, state = EXCLUDED.state, peer_fingerprint = EXCLUDED.peer_fingerprint,
 	peer_name = EXCLUDED.peer_name, channels = EXCLUDED.channels, peer_gateway = EXCLUDED.peer_gateway,
 	peer_ca = EXCLUDED.peer_ca, private_key = EXCLUDED.private_key, public_key = EXCLUDED.public_key,
@@ -78,10 +79,10 @@ ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, state = EXCLUDED.state, pee
 	offer_services = EXCLUDED.offer_services, peer_offer_enabled = EXCLUDED.peer_offer_enabled,
 	peer_offer_services = EXCLUDED.peer_offer_services, expires_at = EXCLUDED.expires_at,
 	peer_expires_at = EXCLUDED.peer_expires_at, last_contact_at = EXCLUDED.last_contact_at,
-	last_error = EXCLUDED.last_error, updated_at = CURRENT_TIMESTAMP`,
+	last_error = EXCLUDED.last_error, manual_channels = EXCLUDED.manual_channels, updated_at = CURRENT_TIMESTAMP`,
 		p.ID, p.Role, p.State, p.PeerFingerprint, p.PeerName, joinList(p.Channels), p.PeerGateway, p.PeerCA,
 		p.PrivateKey, p.PublicKey, p.PeerPublicKey, p.SharedKey, p.OfferEnabled, joinList(p.OfferServices),
-		p.PeerOfferEnabled, joinList(p.PeerOfferServices), p.ExpiresAt, p.PeerExpiresAt, p.LastContactAt, p.LastError)
+		p.PeerOfferEnabled, joinList(p.PeerOfferServices), p.ExpiresAt, p.PeerExpiresAt, p.LastContactAt, p.LastError, joinList(p.ManualChannels))
 	return err
 }
 

@@ -82,19 +82,42 @@ func callChannel(ctx context.Context, channel, panelPort, method, suffix string,
 		return &peerError{status: response.StatusCode, message: strings.TrimSpace(string(data))}
 	}
 	if out != nil && len(data) > 0 {
-		return json.Unmarshal(data, out)
+		if err := json.Unmarshal(data, out); err != nil {
+			return err
+		}
+		if status, ok := out.(*statusMessage); ok && sharedKey != "" {
+			return checkSignedStatus(response, sharedKey, "/api/mesh/pairing"+suffix, data, status)
+		}
 	}
 	return nil
 }
 
+// checkSignedStatus confere a assinatura da resposta de status. Sem
+// assinatura (Bindnet mais antigo) a resposta vale so pelo estado: os canais
+// e a CA que trouxesse nao sao aproveitados.
+func checkSignedStatus(response *http.Response, sharedKey, path string, body []byte, status *statusMessage) error {
+	signature := response.Header.Get(HeaderSignature)
+	if signature == "" {
+		status.Channels, status.CA = nil, ""
+		return nil
+	}
+	if err := Verify(sharedKey, responseMethod, path, response.Header.Get(HeaderTimestamp), signature, body, time.Now()); err != nil {
+		return fmt.Errorf("resposta do outro Bindnet sem assinatura válida: %w", err)
+	}
+	status.Authenticated = true
+	return nil
+}
+
 // callPeer tenta os canais do outro no por ordem (diretos, depois o
-// gateway) e devolve o primeiro que responder. Uma recusa explicita (4xx)
-// do outro no encerra a tentativa: os outros canais levam ao mesmo no.
+// gateway) e devolve o primeiro que responder. Uma recusa explicita (4xx) de
+// um canal so conta se nenhum outro canal responder: um IP guardado pode ter
+// passado para outro servidor.
 func callPeer(ctx context.Context, channels []string, panelPort, method, suffix string, body any, pairingID, sharedKey string, out any) error {
 	if len(channels) == 0 {
 		return errors.New("nenhum canal conhecido para o outro Bindnet")
 	}
 	var failures []string
+	var refusal error
 	for _, channel := range channels {
 		err := callChannel(ctx, channel, panelPort, method, suffix, body, pairingID, sharedKey, out)
 		if err == nil {
@@ -102,9 +125,17 @@ func callPeer(ctx context.Context, channels []string, panelPort, method, suffix 
 		}
 		var refused *peerError
 		if errors.As(err, &refused) && refused.status < 500 {
-			return err
+			// Um IP guardado pode ja ser de outro servidor: a recusa so
+			// vale se nenhum outro canal chegar ao Bindnet certo.
+			if refusal == nil {
+				refusal = err
+			}
+			continue
 		}
 		failures = append(failures, channel+": "+err.Error())
+	}
+	if refusal != nil {
+		return refusal
 	}
 	return fmt.Errorf("o outro Bindnet não respondeu (%s)", strings.Join(failures, "; "))
 }

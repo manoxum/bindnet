@@ -134,6 +134,7 @@ func renderGateway(publicURL string, names []gatewayName, discoverPort, backendP
     location /_bindnet/pairing/ {
         client_max_body_size 64k;
         proxy_pass http://%s:%s/api/mesh/pairing/;
+        proxy_set_header X-Bindnet-Channel gateway;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
     location ~ ^/_bindnet/pairing/[0-9a-f-]+/files/ {

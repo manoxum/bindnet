@@ -24,6 +24,7 @@ const (
 // RegisterRoutes expoe a busca manual de peers Bindnet na rede local.
 func RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /network/peer-scan", handlePeerScan)
+	mux.HandleFunc("GET /network/host-addresses", handleHostAddresses)
 }
 
 type peerScanRequest struct {

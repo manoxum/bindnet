@@ -56,6 +56,13 @@ type statusMessage struct {
 	OfferServices []string   `json:"offerServices,omitempty"`
 	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
 	Gateway       string     `json:"gateway,omitempty"`
+	// Channels e CA so seguem em respostas assinadas (pedido verificado):
+	// depois de aceite, e a forma de os dois lados atualizarem os canais.
+	Channels []string `json:"channels,omitempty"`
+	CA       string   `json:"ca,omitempty"`
+	// Authenticated diz que a resposta veio com assinatura valida (so o
+	// cliente o preenche).
+	Authenticated bool `json:"-"`
 }
 
 var (

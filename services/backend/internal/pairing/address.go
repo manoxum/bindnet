@@ -80,7 +80,7 @@ func pairingBase(channel, panelPort string) string {
 func orderedChannels(p Pairing) []string {
 	var direct, gateways []string
 	seen := map[string]bool{}
-	for _, channel := range append(append([]string{}, p.Channels...), p.PeerGateway) {
+	for _, channel := range append(append(append([]string{}, p.Channels...), p.ManualChannels...), p.PeerGateway) {
 		if channel == "" || seen[channel] {
 			continue
 		}
@@ -155,38 +155,4 @@ func mergeChannels(lists ...[]string) []string {
 		}
 	}
 	return result
-}
-
-// announcedChannels sao os canais que este no anuncia ao outro: nenhum com a
-// localizacao desligada.
-func announcedChannels(me Identity) []string {
-	if !me.Visible {
-		return nil
-	}
-	return localChannels(me.DiscoverPort)
-}
-
-// localChannels sao os IPv4 deste computador (o backend corre na rede do
-// host) com a porta da descoberta, fora loopback e pontes Docker.
-func localChannels(discoverPort string) []string {
-	interfaces, err := net.Interfaces()
-	if err != nil {
-		return nil
-	}
-	var channels []string
-	for _, iface := range interfaces {
-		name := iface.Name
-		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagRunning == 0 || iface.Flags&net.FlagLoopback != 0 ||
-			strings.HasPrefix(name, "docker") || strings.HasPrefix(name, "br-") || strings.HasPrefix(name, "veth") ||
-			strings.HasPrefix(name, "virbr") || strings.HasPrefix(name, "bn-") {
-			continue
-		}
-		addresses, _ := iface.Addrs()
-		for _, address := range addresses {
-			if network, ok := address.(*net.IPNet); ok && network.IP.To4() != nil {
-				channels = append(channels, net.JoinHostPort(network.IP.String(), discoverPort))
-			}
-		}
-	}
-	return cleanChannels(channels)
 }

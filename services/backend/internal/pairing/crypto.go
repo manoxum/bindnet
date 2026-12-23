@@ -72,6 +72,9 @@ func mac(keyHex string, parts ...string) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// responseMethod separa a assinatura de uma resposta da de um pedido.
+const responseMethod = "RESPONSE"
+
 // Sign assina um pedido entre nos (metodo, caminho, instante e corpo).
 func Sign(keyHex, method, path string, timestamp int64, body []byte) string {
 	sum := sha256.Sum256(body)

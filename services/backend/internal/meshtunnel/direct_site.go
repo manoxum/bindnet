@@ -26,6 +26,7 @@ server {
     location /_bindnet/pairing/ {
         client_max_body_size 64k;
         proxy_pass http://%[2]s:%[3]s/api/mesh/pairing/;
+        proxy_set_header X-Bindnet-Channel direct;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
     location ~ ^/_bindnet/pairing/[0-9a-f-]+/files/ {
@@ -35,6 +36,7 @@ server {
         proxy_send_timeout 1800s;
         rewrite ^/_bindnet/pairing/(.*)$ /api/mesh/pairing/$1 break;
         proxy_pass http://%[2]s:%[3]s;
+        proxy_set_header X-Bindnet-Channel direct;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
     location / { return 404; }

@@ -35,6 +35,8 @@ type Service struct {
 	onChange  func()
 	mu        sync.Mutex
 	auth      authCache
+	locate    Locator
+	reach     reachState
 }
 
 // NewService monta o servico; onChange e chamado quando um emparelhamento
