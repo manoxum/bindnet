@@ -6,11 +6,12 @@ import { countryFlag } from "@/lib/countries";
 import { api } from "@/lib/api";
 import { clientLabel, type HotspotClient } from "@/components/hotspot/HotspotClientsCard";
 import { useVpnAction, useVpnDevices, VPN_KEYS } from "@/components/vpn/useVpn";
-import type { VpnServer } from "@/components/vpn/vpn-types";
+import type { VpnProfile, VpnServer } from "@/components/vpn/vpn-types";
 
 // Usa um servidor já descoberto diretamente da lista: no padrão do hotspot, em
 // dispositivos concretos, ou em todos (padrão + remove as políticas próprias).
-export function UseServerDialog({ server, onClose }: { server: VpnServer; onClose: () => void }) {
+// Serve também para um perfil .ovpn importado (`profile`).
+export function UseServerDialog({ server, profile, onClose }: { server?: VpnServer; profile?: VpnProfile; onClose: () => void }) {
   const devices = useVpnDevices();
   const names = useQuery<HotspotClient[]>({
     queryKey: ["hotspot", "clients"],
@@ -21,8 +22,8 @@ export function UseServerDialog({ server, onClose }: { server: VpnServer; onClos
   const [hotspot, setHotspot] = useState(true);
   const [macs, setMacs] = useState<string[]>([]);
   const use = useVpnAction(
-    () => api.post("/vpn/use", { serverId: server.id, hotspot: hotspot || all, all, macs: all ? [] : macs }),
-    "Servidor aplicado.",
+    () => api.post("/vpn/use", { ...(profile ? { profileId: profile.id } : { serverId: server?.id }), hotspot: hotspot || all, all, macs: all ? [] : macs }),
+    profile ? "Perfil aplicado." : "Servidor aplicado.",
     [VPN_KEYS.devices, VPN_KEYS.settings],
   );
   const live = devices.data?.live ?? [];
@@ -37,9 +38,11 @@ export function UseServerDialog({ server, onClose }: { server: VpnServer; onClos
     <Dialog open onOpenChange={(open) => { if (!open && !use.isPending) onClose(); }}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Usar este servidor</DialogTitle>
+          <DialogTitle>{profile ? "Usar este perfil" : "Usar este servidor"}</DialogTitle>
           <DialogDescription>
-            {countryFlag(server.country)} {server.country || "??"} · {server.ip} ({server.protocol}/{server.port}). Escolha onde a saída por este servidor passa a valer.
+            {profile
+              ? `${countryFlag(profile.country)} ${profile.name}`
+              : `${countryFlag(server?.country)} ${server?.country || "??"} · ${server?.ip} (${server?.protocol}/${server?.port})`}. Escolha onde a saída por {profile ? "este perfil" : "este servidor"} passa a valer.
             A VPN do hotspot é ligada se estiver desligada.
           </DialogDescription>
         </DialogHeader>

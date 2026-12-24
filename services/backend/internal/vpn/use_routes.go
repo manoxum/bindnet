@@ -12,10 +12,12 @@ import (
 // o padrão do hotspot (quem não tem política própria), clientes concretos, ou
 // todos (padrão + remover as políticas próprias, para ninguém ficar de fora).
 type useRequest struct {
-	ServerID string   `json:"serverId"`
-	Hotspot  bool     `json:"hotspot"`
-	All      bool     `json:"all"`
-	MACs     []string `json:"macs"`
+	ServerID string `json:"serverId"`
+	// ProfileID usa um perfil .ovpn importado em vez de um servidor do catálogo.
+	ProfileID string   `json:"profileId"`
+	Hotspot   bool     `json:"hotspot"`
+	All       bool     `json:"all"`
+	MACs      []string `json:"macs"`
 }
 
 func (r *routes) registerUse(mux *http.ServeMux) {
@@ -25,7 +27,11 @@ func (r *routes) registerUse(mux *http.ServeMux) {
 			http.Error(w, "corpo invalido", http.StatusBadRequest)
 			return
 		}
-		policy, err := Policy{Mode: "server", ServerID: in.ServerID}.Normalize()
+		wanted := Policy{Mode: "server", ServerID: in.ServerID}
+		if in.ProfileID != "" {
+			wanted = Policy{Mode: "profile", ProfileID: in.ProfileID}
+		}
+		policy, err := wanted.Normalize()
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -71,7 +77,7 @@ func (r *routes) registerUse(mux *http.ServeMux) {
 			return
 		}
 		user, _ := auth.SessionUser(req, r.admin)
-		r.aud.Record(ctx, "vpn_server_used", user, map[string]any{"server": in.ServerID, "hotspot": in.Hotspot || in.All, "all": in.All, "devices": len(macs)})
+		r.aud.Record(ctx, "vpn_server_used", user, map[string]any{"server": in.ServerID, "profile": in.ProfileID, "hotspot": in.Hotspot || in.All, "all": in.All, "devices": len(macs)})
 		w.WriteHeader(http.StatusNoContent)
 	}))
 }

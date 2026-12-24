@@ -94,6 +94,7 @@ func (r *routes) registerProxy(mux *http.ServeMux) {
 	proxy("GET /api/vpn/profiles", http.MethodGet, fixed("/vpn/profiles"), "")
 	proxy("POST /api/vpn/profiles", http.MethodPost, fixed("/vpn/profiles"), "vpn_profile_added")
 	proxy("DELETE /api/vpn/profiles/{id}", http.MethodDelete, withID("/vpn/profiles/%s", "id"), "vpn_profile_removed")
+	proxy("POST /api/vpn/profiles/{id}/test", http.MethodPost, withID("/vpn/profiles/%s/test", "id"), "")
 	proxy("POST /api/vpn/providers/refresh", http.MethodPost, fixed("/vpn/providers/refresh"), "vpn_providers_refreshed")
 	proxy("POST /api/vpn/providers/{id}", http.MethodPost, withID("/vpn/providers/%s", "id"), "vpn_provider_toggled")
 	proxy("POST /api/vpn/servers/{id}/retry", http.MethodPost, withID("/vpn/servers/%s/retry", "id"), "")

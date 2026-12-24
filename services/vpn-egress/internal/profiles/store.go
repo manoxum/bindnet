@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 )
 
 type Metadata struct {
@@ -20,6 +21,18 @@ type Metadata struct {
 	Country        string `json:"country"`
 	Provider       string `json:"provider"`
 	HasCredentials bool   `json:"hasCredentials"`
+	// Test e o resultado do ultimo teste de ligacao (nil = nunca testado).
+	Test *Test `json:"test,omitempty"`
+	// ExpiresAt e o fim de validade da conta por tras do perfil (contas gratuitas
+	// como a do VPN Jantit); depois disso o perfil e removido sozinho. Nil = sem fim.
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+}
+
+// Test e o veredicto de um teste de ligacao real do perfil.
+type Test struct {
+	CheckedAt time.Time `json:"checkedAt"`
+	Healthy   bool      `json:"healthy"`
+	Error     string    `json:"error,omitempty"`
 }
 type Upload struct {
 	Name     string `json:"name"`
@@ -27,6 +40,8 @@ type Upload struct {
 	Profile  string `json:"profile"`
 	Username string `json:"username,omitempty"`
 	Password string `json:"password,omitempty"`
+	// ExpiresAt (opcional) agenda a remocao automatica do perfil.
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 }
 type saved struct {
 	Metadata Metadata
@@ -93,6 +108,49 @@ func (s *Store) Servers() ([]vpngate.Server, error) {
 		out = append(out, row.Server)
 	}
 	return out, err
+}
+
+// IsProfileID diz se id tem a forma de um perfil importado.
+func IsProfileID(id string) bool { return validID(id) }
+
+// RecordTest grava o resultado do teste de ligacao; false se o perfil ja nao existe.
+func (s *Store) RecordTest(id string, healthy bool, reason string, now time.Time) (bool, error) {
+	if !validID(id) {
+		return false, nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rows, err := s.load()
+	if err != nil {
+		return false, err
+	}
+	for _, row := range rows {
+		if row.Metadata.ID == id {
+			row.Metadata.Test = &Test{CheckedAt: now, Healthy: healthy, Error: reason}
+			return true, s.write(row)
+		}
+	}
+	return false, nil
+}
+
+// RemoveExpired apaga os perfis cuja validade ja passou e devolve os seus IDs.
+func (s *Store) RemoveExpired(now time.Time) ([]string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rows, err := s.load()
+	if err != nil {
+		return nil, err
+	}
+	removed := []string{}
+	for _, row := range rows {
+		if exp := row.Metadata.ExpiresAt; exp != nil && !exp.After(now) {
+			if err := os.Remove(filepath.Join(s.dir, row.Metadata.ID+".json")); err != nil && !os.IsNotExist(err) {
+				return removed, err
+			}
+			removed = append(removed, row.Metadata.ID)
+		}
+	}
+	return removed, nil
 }
 func (s *Store) Delete(id string) error {
 	if !validID(id) {

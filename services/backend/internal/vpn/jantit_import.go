@@ -4,6 +4,9 @@ import (
 	"bindnet/backend/internal/vpn/jantit"
 	"context"
 	"fmt"
+	"os"
+	"strconv"
+	"time"
 )
 
 // O nome inclui o utilizador gerado da sessão. Consultá-lo antes de importar
@@ -24,8 +27,10 @@ func (r *routes) importJantit(ctx context.Context, session *jantit.Session, prof
 	var result struct {
 		Profile map[string]any `json:"profile"`
 	}
+	// A conta gratuita expira: o vpn-egress remove o perfil sozinho nessa altura.
 	err := r.egress.Call(ctx, "POST", "/vpn/profiles", map[string]string{
 		"name": name, "profile": profile.Raw, "username": session.Account(), "password": session.Password,
+		"country": session.Country, "expiresAt": time.Now().Add(accountLifetime()).UTC().Format(time.RFC3339),
 	}, &result)
 	if err != nil {
 		return nil, err
@@ -34,4 +39,13 @@ func (r *routes) importJantit(ctx context.Context, session *jantit.Session, prof
 		return nil, fmt.Errorf("resposta de importação inválida")
 	}
 	return result, nil
+}
+
+// accountLifetime é a validade de uma conta gratuita do Jantit (JANTIT_ACCOUNT_DAYS,
+// 7 por omissão); passado esse prazo o perfil é removido automaticamente.
+func accountLifetime() time.Duration {
+	if days, err := strconv.Atoi(os.Getenv("JANTIT_ACCOUNT_DAYS")); err == nil && days > 0 && days <= 365 {
+		return time.Duration(days) * 24 * time.Hour
+	}
+	return 7 * 24 * time.Hour
 }

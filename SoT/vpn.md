@@ -138,7 +138,7 @@ Não há promessa de resolução automática de todos os CAPTCHAs.
 
 Rotas autenticadas: `GET /api/vpn/jantit/locations`,
 `GET /api/vpn/jantit/servers/{location}`, `POST /api/vpn/jantit/sessions`
-(`{server}`) e `POST /api/vpn/jantit/sessions/{id}/complete`
+(`{server, country?}`) e `POST /api/vpn/jantit/sessions/{id}/complete`
 (`{token}` ou `{manual:true,username,password}`). Cookies e campos ocultos do
 formulário são mantidos por sessão; o token é enviado nos dois campos que o
 SDK oficial coloca no formulário (`h-captcha-response` e
@@ -230,3 +230,9 @@ Validação sem túnel: `BINDNET_TEST_LIVE_PROVIDERS=1 go test ./internal/provid
 as APIs e valida os perfis reais. A suíte normal usa respostas simuladas e não
 contacta estas fontes. Não foi validado tráfego real por estes provedores; esse
 teste exige a operação de rede autorizada descrita em «Validação pendente».
+
+## Teste, uso e validade dos perfis importados
+
+- Um perfil `.ovpn` importado (`POST /vpn/profiles`) é testado automaticamente: o `vpn-egress` mete-o na fila de testes dos servidores (`QueueTests`) e liga um túnel de política `profile`; o veredicto (`test`: `checkedAt`, `healthy`, `error`) é gravado no perfil. `POST /api/vpn/profiles/{id}/test` repete o teste; `POST /api/vpn/use` aceita `profileId` em vez de `serverId`.
+- Perfil com `expiresAt` (contas gratuitas, p. ex. VPN Jantit, `JANTIT_ACCOUNT_DAYS`, 7 por omissão) é removido pelo `vpn-egress` quando a data passa (verificação a cada 10 min). Quem o usava fica sem saída (nunca direto), como num perfil apagado.
+- O perfil Jantit leva o país (código ISO do servidor) para mostrar a bandeira.

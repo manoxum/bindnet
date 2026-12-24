@@ -61,9 +61,11 @@ type Pool struct {
 // New nao liga nenhum tunel: cada politica recebe o seu worker so quando algo o pede
 // (assim uma instalacao sem VPN nunca contacta relays publicos). A full pool only retires idle workers, after their processes terminate.
 func New(ctx context.Context, dataRoot string, maxWorkers int) *Pool {
-	return newPool(ctx, dataRoot, maxWorkers, func(path, root, device string, mark uint32, policy selection.Policy) worker {
+	p := newPool(ctx, dataRoot, maxWorkers, func(path, root, device string, mark uint32, policy selection.Policy) worker {
 		return tunnel.NewWorker(path, root, device, mark, policy)
 	})
+	go p.reapExpiredProfiles()
+	return p
 }
 
 func newPool(ctx context.Context, root string, limit int, create factory) *Pool {

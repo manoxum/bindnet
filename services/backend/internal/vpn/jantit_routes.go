@@ -15,7 +15,8 @@ func (r *routes) registerJantit(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/vpn/jantit/sessions", auth.RequireSession(r.admin, func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		var in struct {
-			Server string `json:"server"`
+			Server  string `json:"server"`
+			Country string `json:"country"`
 		}
 		decoder := json.NewDecoder(http.MaxBytesReader(w, req.Body, 1024))
 		decoder.DisallowUnknownFields()
@@ -36,6 +37,7 @@ func (r *routes) registerJantit(mux *http.ServeMux) {
 			http.Error(w, err.Error(), 429)
 			return
 		}
+		session.Country = jantit.CountryOf(in.Country, in.Server)
 		writeJSON(w, session)
 	}))
 	mux.HandleFunc("POST /api/vpn/jantit/sessions/{id}/complete", auth.RequireSession(r.admin, func(w http.ResponseWriter, req *http.Request) {

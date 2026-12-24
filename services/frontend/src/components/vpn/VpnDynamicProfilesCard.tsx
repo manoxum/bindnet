@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { countryFlag } from "@/lib/countries";
@@ -43,7 +44,7 @@ export function VpnDynamicProfilesCard({ overview }: { overview?: VpnOverview })
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {(profiles.data ?? []).length === 0 && !form && <p className="text-sm text-muted-foreground">Nenhum perfil dinâmico criado.</p>}
+        {(profiles.data ?? []).length === 0 && <p className="text-sm text-muted-foreground">Nenhum perfil dinâmico criado.</p>}
         <ul className="space-y-2">
           {(profiles.data ?? []).map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2">
@@ -61,9 +62,17 @@ export function VpnDynamicProfilesCard({ overview }: { overview?: VpnOverview })
             </li>
           ))}
         </ul>
-        {form ? (
-          <div className="space-y-4 rounded-lg border p-4">
-            <div className="space-y-2">
+        <Button variant="outline" onClick={() => setForm(EMPTY)}><Plus className="h-4 w-4" /> Novo perfil dinâmico</Button>
+      </CardContent>
+      <Dialog open={!!form} onOpenChange={(open) => { if (!open && !save.isPending) setForm(null); }}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{form?.id ? "Editar perfil dinâmico" : "Novo perfil dinâmico"}</DialogTitle>
+            <DialogDescription>Fontes por ordem de prioridade e provedores públicos permitidos.</DialogDescription>
+          </DialogHeader>
+          {form && (
+            <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+              <div className="space-y-2">
               <Label htmlFor="vpn-dyn-name">Nome</Label>
               <Input id="vpn-dyn-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
@@ -83,17 +92,16 @@ export function VpnDynamicProfilesCard({ overview }: { overview?: VpnOverview })
               </div>
               <p className="text-xs text-muted-foreground">Sem nenhum marcado, vale qualquer provedor. Os perfis .ovpn próprios não são afetados.</p>
             </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
-              <Button disabled={save.isPending || !form.name.trim() || form.sources.length === 0} onClick={() => save.mutate(form, { onSuccess: () => setForm(null) })}>
-                Guardar
-              </Button>
             </div>
-          </div>
-        ) : (
-          <Button variant="outline" onClick={() => setForm(EMPTY)}><Plus className="h-4 w-4" /> Novo perfil dinâmico</Button>
-        )}
-      </CardContent>
+          )}
+          <DialogFooter>
+            <Button variant="outline" disabled={save.isPending} onClick={() => setForm(null)}>Cancelar</Button>
+            <Button disabled={save.isPending || !form || !form.name.trim() || form.sources.length === 0} onClick={() => form && save.mutate(form, { onSuccess: () => setForm(null) })}>
+              Guardar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <ConfirmDialog
         open={!!removing}
         onOpenChange={(open) => !open && setRemoving(null)}

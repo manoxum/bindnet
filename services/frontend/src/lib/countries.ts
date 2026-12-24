@@ -28,3 +28,30 @@ export function countryLabel(code?: string): string {
   const name = countryName(c);
   return `${countryFlag(c)} ${c}${name !== c ? ` — ${name}` : ""}`;
 }
+
+const englishNames = (() => {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" });
+  } catch {
+    return null;
+  }
+})();
+let codeByName: Map<string, string> | undefined;
+
+/** «united-states» / «Canada» → «US» / «CA»; vazio se não reconhecer. */
+export function countryCodeByName(name?: string): string {
+  if (!englishNames) return "";
+  if (!codeByName) {
+    codeByName = new Map();
+    for (let a = 65; a <= 90; a++) {
+      for (let b = 65; b <= 90; b++) {
+        const code = String.fromCharCode(a, b);
+        const label = englishNames.of(code);
+        if (label && label !== code) codeByName.set(label.toLowerCase(), code);
+      }
+    }
+    codeByName.set("usa", "US");
+    codeByName.set("uk", "GB");
+  }
+  return codeByName.get((name ?? "").replace(/-/g, " ").trim().toLowerCase()) ?? "";
+}

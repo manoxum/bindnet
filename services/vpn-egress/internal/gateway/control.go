@@ -2,9 +2,17 @@ package gateway
 
 import (
 	"bindnet/vpn-egress/internal/catalog"
+	"bindnet/vpn-egress/internal/profiles"
 	"bindnet/vpn-egress/internal/providers"
 	"context"
 )
+
+// profileRow e um perfil importado com o estado do seu teste na fila.
+type profileRow struct {
+	profiles.Metadata
+	Testing bool `json:"testing,omitempty"`
+	Queued  bool `json:"queued,omitempty"`
+}
 
 func (p *Pool) Overview() (map[string]any, error) {
 	status := p.snapshot()
@@ -20,6 +28,12 @@ func (p *Pool) Overview() (map[string]any, error) {
 	for i := range servers {
 		servers[i].Testing, servers[i].Queued = p.testState(servers[i].ID)
 	}
+	profileRows := make([]profileRow, 0, len(profiles))
+	for _, profile := range profiles {
+		row := profileRow{Metadata: profile}
+		row.Testing, row.Queued = p.testState(profile.ID)
+		profileRows = append(profileRows, row)
+	}
 	countries := []map[string]string{}
 	seen := map[string]bool{}
 	add := func(country string) {
@@ -34,7 +48,7 @@ func (p *Pool) Overview() (map[string]any, error) {
 	for _, profile := range profiles {
 		add(profile.Country)
 	}
-	return map[string]any{"status": summarize(status), "providers": providerRows, "servers": servers, "profiles": profiles, "countries": countries, "tests": p.TestProgress()}, nil
+	return map[string]any{"status": summarize(status), "providers": providerRows, "servers": servers, "profiles": profileRows, "countries": countries, "tests": p.TestProgress()}, nil
 }
 
 func (p *Pool) ServerExists(id string) bool { return p.catalog.ServerExists(id, p.snapshot()) }

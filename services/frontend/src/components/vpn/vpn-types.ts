@@ -48,6 +48,12 @@ export interface VpnProfile {
   country: string;
   provider: string;
   hasCredentials: boolean;
+  /** Último teste de ligação real (ausente = nunca testado). */
+  test?: { checkedAt: string; healthy: boolean; error?: string };
+  testing?: boolean;
+  queued?: boolean;
+  /** Fim de validade da conta (ex.: Jantit); o perfil é removido sozinho depois. */
+  expiresAt?: string;
 }
 
 export interface VpnProvider {

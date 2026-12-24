@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"bindnet/vpn-egress/internal/catalog"
+	"bindnet/vpn-egress/internal/profiles"
 	"bindnet/vpn-egress/internal/selection"
 	"context"
 	"errors"
@@ -104,6 +105,10 @@ func (p *Pool) testServer(id string) {
 	ctx, cancel := context.WithTimeout(p.ctx, testTimeout)
 	defer cancel()
 	policy := selection.Policy{Mode: "server", ServerID: id}
+	isProfile := profiles.IsProfileID(id)
+	if isProfile { // perfil .ovpn importado: o worker tem um unico candidato, o proprio perfil
+		policy = selection.Policy{Mode: "profile", ProfileID: id}
+	}
 	var hold *Hold
 	for {
 		var err error
@@ -131,7 +136,13 @@ func (p *Pool) testServer(id string) {
 		worker.RetryCandidate(id) // o teste ignora a espera de falhas anteriores
 	}
 	healthy, reason := verdict(ctx, hold, id, started)
-	if _, err := p.catalog.RecordTest(id, healthy, reason, time.Now()); err != nil {
+	var err error
+	if isProfile {
+		_, err = p.profiles.RecordTest(id, healthy, reason, time.Now())
+	} else {
+		_, err = p.catalog.RecordTest(id, healthy, reason, time.Now())
+	}
+	if err != nil {
 		log.Printf("[vpn-egress] não foi possível gravar o teste de %s: %v", id, err)
 	}
 }

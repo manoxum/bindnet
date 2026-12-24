@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 type resolver []netip.Addr
@@ -106,5 +107,34 @@ func TestWorkerProfileKeepsSelectedIdentityCredentialsAndSanitization(t *testing
 	server.Profile += "up /bin/sh\n"
 	if err := store.InstallWorker(server); err == nil {
 		t.Fatal("unsafe worker profile accepted")
+	}
+}
+
+func TestRecordTestAndRemoveExpired(t *testing.T) {
+	store := New(t.TempDir())
+	res := resolver{netip.MustParseAddr("8.8.8.8")}
+	now := time.Now()
+	past, future := now.Add(-time.Hour), now.Add(time.Hour)
+	expired, err := store.Import(context.Background(), Upload{Name: "old", Profile: profile(t), ExpiresAt: &past}, res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept, err := store.Import(context.Background(), Upload{Name: "new", Profile: profile(t), ExpiresAt: &future}, res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := store.RecordTest(kept.ID, false, "sem resposta", now); err != nil || !ok {
+		t.Fatalf("RecordTest = %v, %v", ok, err)
+	}
+	if ok, _ := store.RecordTest("upload-"+strings.Repeat("0", 32), true, "", now); ok {
+		t.Fatal("perfil inexistente não pode gravar teste")
+	}
+	removed, err := store.RemoveExpired(now)
+	if err != nil || len(removed) != 1 || removed[0] != expired.ID {
+		t.Fatalf("RemoveExpired = %v, %v", removed, err)
+	}
+	rows, _ := store.List()
+	if len(rows) != 1 || rows[0].ID != kept.ID || rows[0].Test == nil || rows[0].Test.Healthy || rows[0].Test.Error != "sem resposta" {
+		t.Fatalf("perfis = %+v", rows)
 	}
 }

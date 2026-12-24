@@ -15,7 +15,8 @@ export function useVpnOverview() {
   return useQuery<VpnOverview>({
     queryKey: VPN_KEYS.overview,
     queryFn: () => api.get<VpnOverview>("/vpn/overview"),
-    refetchInterval: 10_000,
+    // Mais depressa enquanto há testes de ligação a correr (servidores ou perfis).
+    refetchInterval: (query) => (query.state.data?.profiles?.some((p) => p.testing || p.queued) || query.state.data?.servers?.some((s) => s.testing || s.queued) ? 3_000 : 10_000),
   });
 }
 

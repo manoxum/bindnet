@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Chat 6037456e-bbdb-4853-a0de-f41423c85903 (2026-12-24)
+
+- **SSH da malha: «column "username" does not exist» ao guardar**: a migração `20261224000000_mesh_ssh` tinha sido aplicada sem as colunas da conta dedicada. Nova migração `20261224010000_mesh_ssh_account` (`ADD COLUMN IF NOT EXISTS` de `username`, `password_hash`, `host_user`, `start_dir`), segura em bases novas e antigas. `migration` tem de correr.
+- **Perfis OpenVPN: teste automático, «Testar» e «Usar»**: um perfil `.ovpn` importado (incluindo os do VPN Jantit) é testado logo, com um túnel verdadeiro como os servidores; a tabela de perfis mostra o estado (Por testar / Na fila / A testar / Funciona / Falhou), o botão **Testar** (`POST /api/vpn/profiles/{id}/test`) e **Usar** (`POST /api/vpn/use` aceita `profileId`). O resultado fica no próprio perfil (`test`). `vpn-egress`, `backend` e `frontend` têm de ser reconstruídos.
+- **VPN → Perfis: formulários em modal**: «Importar perfil» (botão no cabeçalho de *Perfis OpenVPN*) e «Novo/Editar perfil dinâmico» abrem num diálogo em vez de ficarem inline na página; a lista fica sempre à vista. Só `frontend`.
+- **VPN Jantit: perfil com bandeira do país e remoção ao expirar a conta**: o país escolhido (ou o prefixo do servidor, `ca1` → CA) passa ao perfil, e a lista de localizações mostra a bandeira. O perfil guarda `expiresAt` (validade da conta: `JANTIT_ACCOUNT_DAYS`, 7 por omissão, **confirmar no Jantit**) e o `vpn-egress` apaga-o sozinho depois (verificação a cada 10 min).
+
 ### Chat 98cfbeca-bbf3-4449-9e03-24b2bd08830e (2026-12-23)
 
 - **Serviços expostos na malha recebem o DNS original também em Origin e Referer**: o site de exposição já trocava o `Host` pelo do serviço original, mas o browser continuava a enviar `Origin`/`Referer` com o nome da malha (`flowkey.ahmed.bnet.com`) e apps com verificação CSRF/CORS respondiam «Este pedido não é aceite a partir desta origem» no login. O nginx gerado (`exposure/render.go`) passa a reescrever ambos para o nome do serviço original (também em zonas wildcard, mantendo o subdomínio). Preciso regenerar os sites de exposição (o backend refaz ao reiniciar/reaplicar). Teste `TestRenderRewritesOriginAndRefererToOriginalName`; sintaxe validada com `nginx -t`.

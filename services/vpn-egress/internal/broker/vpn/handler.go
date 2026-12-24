@@ -89,7 +89,29 @@ func (h *Handler) profiles(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, err.Error(), 422)
 			return
 		}
+		// Um perfil novo é testado logo (liga um túnel verdadeiro), sem o operador pedir.
+		if tester, ok := h.gate.(interface{ QueueTests([]string) int }); ok {
+			tester.QueueTests([]string{row.ID})
+		}
 		reply(w, 201, map[string]any{"profile": row})
+	case strings.HasPrefix(r.URL.Path, "/vpn/profiles/") && strings.HasSuffix(r.URL.Path, "/test") && r.Method == "POST":
+		id := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/vpn/profiles/"), "/test")
+		rows, err := h.store.List()
+		found := false
+		for _, row := range rows {
+			found = found || row.ID == id
+		}
+		tester, ok := h.gate.(interface{ QueueTests([]string) int })
+		if err != nil || !ok {
+			http.Error(w, "VPN profile tests unavailable", 503)
+			return
+		}
+		if !found {
+			http.Error(w, "uploaded VPN profile not found", 404)
+			return
+		}
+		tester.QueueTests([]string{id})
+		reply(w, 202, map[string]bool{"queued": true})
 	case strings.HasPrefix(r.URL.Path, "/vpn/profiles/") && r.Method == "DELETE":
 		id := strings.TrimPrefix(r.URL.Path, "/vpn/profiles/")
 		if err := h.store.Delete(id); err != nil {

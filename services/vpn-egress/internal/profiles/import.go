@@ -42,7 +42,7 @@ func (s *Store) Import(ctx context.Context, input Upload, resolver Resolver) (Me
 	}
 	server.ID, server.Country, server.Provider = id, input.Country, "uploaded"
 	server.Username, server.Password = input.Username, input.Password
-	metadata := Metadata{ID: id, Name: input.Name, Country: input.Country, Provider: "uploaded", HasCredentials: input.Username != ""}
+	metadata := Metadata{ID: id, Name: input.Name, Country: input.Country, Provider: "uploaded", HasCredentials: input.Username != "", ExpiresAt: input.ExpiresAt}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rows, err := s.load()

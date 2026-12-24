@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { api } from "@/lib/api";
+import { countryCodeByName, countryFlag } from "@/lib/countries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -17,7 +18,7 @@ export function VpnJantitSource() {
   const locations = useQuery({ queryKey: ["vpn", "jantit", "locations"], queryFn: () => api.get<JantitOption[]>("/vpn/jantit/locations"), enabled: expanded, retry: false, staleTime: 300_000 });
   const servers = useQuery({ queryKey: ["vpn", "jantit", "servers", location], queryFn: () => api.get<JantitOption[]>(`/vpn/jantit/servers/${encodeURIComponent(location)}`), enabled: expanded && !!location, retry: false, staleTime: 300_000 });
   const create = useMutation({
-    mutationFn: () => api.post<JantitSession>("/vpn/jantit/sessions", { server }),
+    mutationFn: () => api.post<JantitSession>("/vpn/jantit/sessions", { server, country: countryCodeByName(locations.data?.find((item) => item.id === location)?.name) }),
     onSuccess: setSession,
   });
   return (
@@ -37,7 +38,7 @@ export function VpnJantitSource() {
               <Label htmlFor="jantit-location">Localização</Label>
               <select id="jantit-location" required className="flex h-10 w-full rounded-md border border-input bg-background px-3" value={location} onChange={(e) => { setLocation(e.target.value); setServer(""); }}>
                 <option value="">{locations.isFetching ? "A procurar localizações…" : "Escolha a localização"}</option>
-                {locations.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {locations.data?.map((item) => <option key={item.id} value={item.id}>{countryFlag(countryCodeByName(item.name))} {item.name}</option>)}
               </select>
             </div>
             <div className="space-y-1">
