@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bindnet</string>
+    <string name="share_target">Enviar ao computador</string>
+    <string name="assistant_name">Bindnet: instalar certificado</string>
+    <string name="assistant_description">Faz por si os toques nas definições para instalar o certificado do seu computador. Só trabalha quando toca em «Instalar certificado», para no aviso e no código do celular, que são sempre seus, e desliga-se sozinho no fim.</string>
+</resources>

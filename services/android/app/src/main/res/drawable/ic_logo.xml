@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logótipo do Bindnet (services/frontend/public/bindnet-logo.svg). O Android
+     não tem máscaras em vetores: os recortes do entrelaçado são traços na cor do
+     fundo, e a metade do arco escuro que passa por cima é desenhada de novo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:fillColor="#F4F8F5"
+        android:pathData="M26,0H94A26,26 0,0 1,120 26V94A26,26 0,0 1,94 120H26A26,26 0,0 1,0 94V26A26,26 0,0 1,26 0Z" />
+    <path
+        android:pathData="M22,38.73A54,54 0,0 1,66.09 53.91A54,54 0,0 1,81.27 98"
+        android:strokeWidth="12"
+        android:strokeColor="#0B2B24"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M56.41,68.43A54,54 0,0 1,43.24 6.16"
+        android:strokeWidth="19"
+        android:strokeColor="#F4F8F5" />
+    <path
+        android:pathData="M98,81.27A54,54 0,0 1,53.91 66.09A54,54 0,0 1,38.73 22"
+        android:strokeWidth="12"
+        android:strokeColor="#1E8A64"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M63.59,51.57A54,54 0,0 1,76.76 113.84"
+        android:strokeWidth="19"
+        android:strokeColor="#F4F8F5" />
+    <path
+        android:pathData="M62.62,50.72A54,54 0,0 1,81.27 98"
+        android:strokeWidth="12"
+        android:strokeColor="#0B2B24" />
+    <path
+        android:fillColor="#0B2B24"
+        android:pathData="M75.27,98a6,6 0,1 1,12 0a6,6 0,1 1,-12 0Z" />
+    <path
+        android:fillColor="#B8F24A"
+        android:pathData="M17.48,91.52a11,11 0,1 1,22 0a11,11 0,1 1,-22 0Z" />
+    <path
+        android:fillColor="#0B2B24"
+        android:pathData="M80.52,28.48a11,11 0,1 1,22 0a11,11 0,1 1,-22 0Z" />
+</vector>
