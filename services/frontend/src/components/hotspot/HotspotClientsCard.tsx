@@ -90,13 +90,13 @@ export function HotspotClientsCard({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>MAC</TableHead>
-              <TableHead>Endereço</TableHead>
               <TableHead>Identificação</TableHead>
-              <TableHead className="hidden md:table-cell">Perfil</TableHead>
-              <TableHead className="hidden md:table-cell">Sinal</TableHead>
-              <TableHead className="hidden md:table-cell">Velocidade</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead className="hidden 2xl:table-cell">Endereço</TableHead>
+              <TableHead className="hidden 2xl:table-cell">MAC</TableHead>
+              <TableHead className="hidden lg:table-cell">Perfil</TableHead>
+              <TableHead className="hidden xl:table-cell">Sinal</TableHead>
+              <TableHead className="hidden xl:table-cell">Velocidade</TableHead>
+              <TableHead className="hidden sm:table-cell">Status</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
@@ -109,16 +109,9 @@ export function HotspotClientsCard({
                 className="cursor-pointer"
                 onClick={() => navigate(`/hotspot/devices/${encodeURIComponent(client.mac)}`)}
               >
-                <TableCell className="font-mono text-xs">{client.mac}</TableCell>
-                <TableCell>
-                  <div className="space-y-1">
-                    <p className="font-medium">{client.ip}</p>
-                    <p className="text-xs text-muted-foreground">{client.hostname || "sem hostname"}</p>
-                  </div>
-                </TableCell>
                 <TableCell>
                   {client.alias || client.deviceName || client.vendor || client.osName ? (
-                    <div className="max-w-[320px] space-y-1">
+                    <div className="max-w-[11rem] sm:max-w-[16rem]">
                       <p className="truncate font-medium">{client.alias || client.deviceName || client.vendor}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {[client.vendor, client.osName, client.confidence ? `${client.confidence}%` : ""]
@@ -129,15 +122,24 @@ export function HotspotClientsCard({
                   ) : (
                     <span className="text-sm text-muted-foreground">Sem identificação</span>
                   )}
+                  {/* Nos ecrãs estreitos o endereço e o MAC descem para aqui. */}
+                  <p className="font-mono text-xs text-muted-foreground 2xl:hidden">{client.ip}</p>
+                  <p className="font-mono text-xs text-muted-foreground 2xl:hidden">{client.mac}</p>
+                  <Badge variant={blockStatusLabel(client).variant} className="mt-1 sm:hidden">{blockStatusLabel(client).label}</Badge>
                 </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  <span className="text-sm">{client.profileName || "Padrão"}</span>
+                <TableCell className="hidden 2xl:table-cell">
+                  <p>{client.ip}</p>
+                  <p className="max-w-[12rem] truncate text-xs text-muted-foreground">{client.hostname || "sem hostname"}</p>
                 </TableCell>
-                <TableCell className="hidden md:table-cell">
+                <TableCell className="hidden whitespace-nowrap font-mono text-xs 2xl:table-cell">{client.mac}</TableCell>
+                <TableCell className="hidden lg:table-cell">
+                  <span>{client.profileName || "Padrão"}</span>
+                </TableCell>
+                <TableCell className="hidden xl:table-cell">
                   <WifiSignalIndicator dbm={client.signalDbm} />
                 </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+                <TableCell className="hidden xl:table-cell">
+                  <div className="flex flex-col gap-0.5 whitespace-nowrap text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                       {formatSpeedNow(clientStats?.downloadBps ?? 0, "bit")}
@@ -148,24 +150,26 @@ export function HotspotClientsCard({
                     </span>
                   </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden sm:table-cell">
                   {(() => {
                     const status = blockStatusLabel(client);
                     return <Badge variant={status.variant}>{status.label}</Badge>;
                   })()}
                 </TableCell>
                 <TableCell onClick={(e) => e.stopPropagation()}>
-                  <div className="flex flex-wrap justify-end gap-2">
+                  <div className="flex justify-end gap-1.5">
                     <Button
                       variant="outline"
                       size="sm"
                       aria-label="Identificar"
+                      title="Identificar"
                       onClick={() => setIdentifyMac(client.mac)}
                     >
                       <ScanSearch className="h-4 w-4" />
-                      <span className="hidden sm:inline">Identificar</span>
+                      <span className="sr-only">Identificar</span>
                     </Button>
                     <HotspotDeviceBlockActions
+                      compact
                       mac={client.mac}
                       blocked={!!client.blocked}
                       blockPendingMac={blockPendingMac}
@@ -180,7 +184,7 @@ export function HotspotClientsCard({
             })}
             {running && clients.length === 0 && (
               <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground">
+                <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
                   Nenhum cliente conectado.
                 </TableCell>
               </TableRow>

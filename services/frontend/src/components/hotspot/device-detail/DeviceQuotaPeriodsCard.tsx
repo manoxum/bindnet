@@ -16,10 +16,12 @@ export function DeviceQuotaPeriodsCard({ mac }: { mac: string }) {
   }
 
   return (
+    <div className="rounded-lg border bg-card p-5">
     <HotspotQuotaPeriodBars
       periods={periods.data}
       onReset={(period: QuotaPeriod) => reset.mutate(period)}
       resetPending={reset.isPending ? (reset.variables as QuotaPeriod) ?? null : null}
     />
+    </div>
   );
 }

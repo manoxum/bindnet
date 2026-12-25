@@ -30,7 +30,7 @@ export function MovementDetailDialog({ mac, entry, nature, onOpenChange }: Movem
       {/* flex-col + header fora do scroll: so o corpo (abaixo) rola,
           nunca o titulo - antes o overflow-y-auto estava no
           DialogContent inteiro e arrastava o cabecalho junto. */}
-      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-2xl">
+      <DialogContent className="flex max-h-[85dvh] flex-col sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{entry ? ENTRY_LABELS[entry.entryType] : "Detalhe"}</DialogTitle>
         </DialogHeader>
@@ -88,7 +88,7 @@ function SessionConsumptionDetail({ mac, sessionId, nature }: { mac: string; ses
           {/* Tabela com altura maxima e scroll proprio, independente do
               corpo do dialogo - uma sessao longa nao deve empurrar o
               grafico/dl pra fora de vista. */}
-          <div className="max-h-64 overflow-y-auto rounded-md border">
+          <div className="max-h-64 overflow-y-auto rounded-md border [&>div]:mx-0">
             <Table>
               <TableHeader>
                 <TableRow>

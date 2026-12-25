@@ -1,5 +1,4 @@
 import { RefreshCw } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -22,7 +21,7 @@ export function HotspotContentCategoriesCard() {
           Categorias populadas de blocklists públicas (ou embutidas). Use-as nas regras de um plano em vez de cadastrar
           site por site.
         </p>
-        <div className="overflow-auto">
+        <div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -77,9 +76,7 @@ export function HotspotContentCategoriesCard() {
             </TableBody>
           </Table>
         </div>
-        <Badge variant="outline" className="mt-4">
-          A sincronização das listas públicas roda 1x/dia automaticamente.
-        </Badge>
+        <p className="mt-4 text-xs text-muted-foreground">A sincronização das listas públicas roda 1x/dia automaticamente.</p>
       </CardContent>
     </Card>
   );

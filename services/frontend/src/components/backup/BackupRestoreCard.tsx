@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { History, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNative } from "@/components/ui/select-native";
 import { formatBytes } from "@/lib/format-bytes";
 import { backupError, downloadResponse, useBackup } from "@/components/backup/useBackup";
 
@@ -56,19 +57,16 @@ export function BackupRestoreCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <History className="h-5 w-5 text-primary" />
-          Restaurar
-        </CardTitle>
+        <CardTitle>Restaurar</CardTitle>
         <CardDescription>
           Substitui toda a configuração pela da cópia. Antes de mexer em qualquer coisa, o Bindnet guarda uma cópia do
           estado atual neste servidor; se essa cópia falhar, o restauro não acontece.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 [&>*]:max-w-3xl">
         {restored && (
-          <div className="flex gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+          <div className="flex gap-2 rounded-lg border border-warning/40 bg-warning/5 p-3 text-sm">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
             <p>
               Restaurado. O estado anterior ficou em «{restored}». Reinicie o serviço backend para carregar a CA e as
               configurações restauradas; o painel não o reinicia sozinho.
@@ -77,14 +75,14 @@ export function BackupRestoreCard() {
         )}
         <div className="space-y-2">
           <Label htmlFor="restore-source">Cópia a restaurar</Label>
-          <select id="restore-source" className="h-10 w-full rounded-md border bg-background px-2 text-sm" value={localId} onChange={(e) => setLocalId(e.target.value)}>
+          <SelectNative id="restore-source" value={localId} onChange={(e) => setLocalId(e.target.value)}>
             <option value="">Ficheiro do computador…</option>
             {(local.data ?? []).map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name} · {formatBytes(item.sizeBytes)}
               </option>
             ))}
-          </select>
+          </SelectNative>
           {!localId && <Input type="file" accept=".bnbk" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />}
           {localId && (
             <Button variant="link" size="sm" className="px-0" onClick={() => download(localId, "bindnet.bnbk")}>
@@ -92,7 +90,7 @@ export function BackupRestoreCard() {
             </Button>
           )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid items-end gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="restore-passphrase">Frase-passe da cópia</Label>
             <Input id="restore-passphrase" type="password" autoComplete="off" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />

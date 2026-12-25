@@ -19,8 +19,10 @@ import { PortalCaInstructions } from "@/components/portal/PortalCaInstructions";
 // blob no browser.
 export function PortalCaPage() {
   return (
-    <div className="portal-surface portal-grid flex min-h-screen items-start justify-center bg-[#06120f] p-4 py-8 text-[#e9fff6] sm:py-14">
-      <Card className="w-full max-w-lg rounded-3xl border-white/10 bg-[#0b211b]/95 shadow-[0_24px_80px_rgba(0,0,0,0.35)]">
+    <div className="portal-surface relative flex min-h-screen items-start justify-center bg-[#06120f] p-4 py-8 text-[#e9fff6] sm:py-14">
+      {/* a grelha tem máscara: fica numa camada própria para não apagar o conteúdo */}
+      <div aria-hidden="true" className="portal-grid pointer-events-none absolute inset-0 opacity-35" />
+      <Card className="relative w-full max-w-lg rounded-2xl border-white/10 bg-[#0b211b]">
         <CardHeader>
           <div className="flex items-center gap-2">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#a8ee63]/10">
@@ -33,7 +35,7 @@ export function PortalCaPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="rounded-2xl border border-white/10 bg-[#061713]/75 p-4 text-sm leading-6 text-[#d0e1da]">
+          <div className="rounded-xl border border-white/10 bg-[#061713]/75 p-4 text-sm leading-6 text-[#d0e1da]">
             Esta rede usa uma autoridade de certificação própria. Sem ela instalada, o seu navegador mostra “ligação
             não privada” ao abrir os endereços internos. O ficheiro contém apenas a parte <strong>pública</strong> do
             certificado.
@@ -52,14 +54,14 @@ export function PortalCaPage() {
               instalação no Safari, sem passar pela app Ficheiros. */}
           <a
             href="/api/mesh/ca.mobileconfig"
-            className={cn(buttonVariants({ variant: "outline" }), "h-11 w-full border-white/20 bg-transparent text-[#e8fff4]")}
+            className={cn(buttonVariants({ variant: "outline" }), "h-11 w-full border-white/20 bg-transparent text-[#e8fff4] hover:border-white/40 hover:bg-white/5")}
           >
             <Download className="h-4 w-4" />
             Perfil para iPhone / iPad
           </a>
 
-          <div className="space-y-3 rounded-2xl border border-[#9bc8aa] bg-[#dff1e6] p-4">
-            <p className="text-sm font-bold text-[#13291e]">Como instalar</p>
+          <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.04] p-4">
+            <p className="text-sm font-semibold text-[#e8fff4]">Como instalar</p>
             <PortalCaInstructions />
           </div>
 
@@ -67,11 +69,11 @@ export function PortalCaPage() {
             to="/"
             className={cn(
               buttonVariants({ variant: "ghost" }),
-              "h-11 w-full bg-[#b8f24a] !text-[#102017] shadow-none hover:bg-[#c9ff78] hover:!text-[#102017]",
+              "h-11 w-full text-[#c5d9d1] hover:bg-white/5",
             )}
           >
             <ArrowLeft className="h-4 w-4" />
-            <span className="text-[#e8fff4]">Voltar</span>
+            Voltar
           </Link>
         </CardContent>
       </Card>

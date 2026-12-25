@@ -47,13 +47,13 @@ export function DynamicSourcesEditor({ value, overview, onChange, providers = []
             <span className="w-5 text-center text-xs font-semibold text-muted-foreground">{index + 1}</span>
             {source.kind === "country" ? <Globe className="h-4 w-4 text-muted-foreground" /> : <KeyRound className="h-4 w-4 text-muted-foreground" />}
             <span className="min-w-0 flex-1 truncate">{label(source)}</span>
-            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Subir prioridade" disabled={index === 0} onClick={() => move(index, -1)}>
+            <Button type="button" variant="ghost" size="icon" className="h-9 w-9" aria-label="Subir prioridade" disabled={index === 0} onClick={() => move(index, -1)}>
               <ArrowUp className="h-4 w-4" />
             </Button>
-            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Descer prioridade" disabled={index === value.length - 1} onClick={() => move(index, 1)}>
+            <Button type="button" variant="ghost" size="icon" className="h-9 w-9" aria-label="Descer prioridade" disabled={index === value.length - 1} onClick={() => move(index, 1)}>
               <ArrowDown className="h-4 w-4" />
             </Button>
-            <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Remover fonte" onClick={() => onChange(value.filter((_, i) => i !== index))}>
+            <Button type="button" variant="ghost" size="icon" className="h-9 w-9" aria-label="Remover fonte" onClick={() => onChange(value.filter((_, i) => i !== index))}>
               <X className="h-4 w-4" />
             </Button>
           </li>

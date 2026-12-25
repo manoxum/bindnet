@@ -2,29 +2,24 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useMeshData, type BindnetNode } from "@/lib/mesh";
 import { usePairingMutations } from "@/lib/pairing";
-import { AddBindnetFab } from "@/components/bindnets/AddBindnetFab";
 import { BindnetList } from "@/components/bindnets/BindnetList";
-import { MeshModeCard } from "@/components/bindnets/MeshModeCard";
-import { LocationToggle } from "@/components/bindnets/LocationToggle";
+import { LocalBindnetPanel } from "@/components/bindnets/LocalBindnetPanel";
 import { PairingInbox } from "@/components/bindnets/PairingInbox";
 import { usePageHeader } from "@/hooks/usePageHeader";
 
 export function BindnetsPage() {
-  usePageHeader({ title: "Servidores Bindnet", description: "Emparelhamentos, serviços e rotas da malha." });
+  usePageHeader({ title: "Servidores Bindnet", description: "Este servidor, os Bindnets e os celulares ligados a ele." });
 
   const [revokeTarget, setRevokeTarget] = useState<BindnetNode | null>(null);
   const mesh = useMeshData();
   const { end } = usePairingMutations();
   const data = mesh.data;
-  const nodes = data?.nodes ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PairingInbox />
-      <MeshModeCard />
-      <LocationToggle />
-      <BindnetList nodes={nodes} data={data} isLoading={mesh.isLoading} onUnlink={setRevokeTarget} />
-      <AddBindnetFab pairings={data?.pairings} />
+      <LocalBindnetPanel node={data?.nodes.find((node) => node.kind === "local")} data={data} />
+      <BindnetList data={data} onUnlink={setRevokeTarget} />
       <ConfirmDialog
         open={!!revokeTarget}
         onOpenChange={(open) => !open && setRevokeTarget(null)}

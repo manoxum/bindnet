@@ -25,7 +25,7 @@ export function PairingChannels({ pairing }: { pairing: Pairing }) {
   const working = sorted.filter((item) => item.working).length;
   return (
     <div className="space-y-2">
-      <p className={cn("text-xs", working > 0 ? "text-emerald-500" : "text-destructive")}>
+      <p className={cn("text-xs", working > 0 ? "text-success" : "text-destructive")}>
         {working > 0 ? `${working} de ${sorted.length} canais funcionais` : "Nenhum canal responde neste momento"}
       </p>
       <ul className="space-y-1">
@@ -37,7 +37,7 @@ export function PairingChannels({ pairing }: { pairing: Pairing }) {
               item.working ? "border-emerald-500/40 bg-emerald-500/10" : "text-muted-foreground",
             )}
           >
-            {item.working ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" /> : <CircleOff className="h-4 w-4 shrink-0" />}
+            {item.working ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success" /> : <CircleOff className="h-4 w-4 shrink-0" />}
             <span className="break-all font-mono text-xs">{item.channel}</span>
             <span className="text-xs">
               {item.working ? `funcional · ${item.latencyMs} ms` : `sem resposta${item.error ? ` (${item.error})` : ""}`}

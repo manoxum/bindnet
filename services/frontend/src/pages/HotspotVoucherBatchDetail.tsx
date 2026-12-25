@@ -52,7 +52,7 @@ export function HotspotVoucherBatchDetailPage() {
   if (batch.isError) {
     return (
       <div className="space-y-4">
-        <Button variant="ghost" className="px-0" onClick={() => navigate("/hotspot")}>
+        <Button variant="ghost" size="sm" className="-ml-3 text-muted-foreground" onClick={() => navigate("/hotspot")}>
           <ArrowLeft className="h-4 w-4" />
           Hotspot
         </Button>
@@ -69,24 +69,13 @@ export function HotspotVoucherBatchDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        <Button variant="ghost" className="px-0" onClick={() => navigate("/hotspot")}>
-          <ArrowLeft className="h-4 w-4" />
-          Hotspot
-        </Button>
-        <div>
-          <h1 className="text-2xl font-semibold">Lote de vouchers</h1>
-          <p className="font-mono text-sm text-muted-foreground">{batch.data.id}</p>
-        </div>
-      </div>
-
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle>
             {batch.data.quantity} voucher(s) de {amountLabel}
             {batch.data.note ? ` · ${batch.data.note}` : ""}
           </CardTitle>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 xl:shrink-0">
             <Button
               size="sm"
               variant="outline"
@@ -121,20 +110,20 @@ export function HotspotVoucherBatchDetailPage() {
             <TableBody>
               {(vouchers.data ?? []).map((voucher) => (
                 <TableRow key={voucher.code}>
-                  <TableCell className="font-mono text-xs">{voucher.code}</TableCell>
+                  <TableCell className="whitespace-nowrap font-mono text-xs">{voucher.code}</TableCell>
                   <TableCell>
                     <Badge variant={STATUS_BADGE_VARIANT[voucher.status]}>{STATUS_LABELS[voucher.status]}</Badge>
                   </TableCell>
                   <TableCell className="hidden font-mono text-xs sm:table-cell">
                     {voucher.redeemedByMac ? `${voucher.redeemedByMac} · ${new Date(voucher.redeemedAt!).toLocaleString()}` : "-"}
                   </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-2">
-                      <Button variant="outline" size="sm" onClick={() => setQrCode(voucher.code)}>
+                  <TableCell className="pl-0 sm:pl-3">
+                    <div className="flex justify-end gap-0 sm:gap-2">
+                      <Button variant="ghost" size="sm" aria-label="Ver QR code" title="Ver QR code" onClick={() => setQrCode(voucher.code)}>
                         <QrCode className="h-4 w-4" />
                       </Button>
                       {voucher.status === "active" && (
-                        <Button variant="outline" size="sm" onClick={() => setRevoking(voucher)}>
+                        <Button variant="ghost" size="sm" aria-label="Anular voucher" title="Anular voucher" onClick={() => setRevoking(voucher)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       )}
@@ -144,7 +133,7 @@ export function HotspotVoucherBatchDetailPage() {
               ))}
               {vouchers.data?.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground">
+                  <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
                     Nenhum voucher neste lote.
                   </TableCell>
                 </TableRow>

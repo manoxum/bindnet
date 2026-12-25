@@ -62,14 +62,14 @@ export function DeviceMovementsCard({ mac }: { mac: string }) {
             <CardTitle>Movimentações</CardTitle>
             <CardDescription>Créditos (carregamento, recarga, voucher) e débitos (sessões) da conta.</CardDescription>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="grid w-full grid-cols-1 gap-3 lg:flex lg:w-auto lg:items-center">
             <div className="flex items-center gap-2">
-              <Label htmlFor="movementsFilter" className="text-xs text-muted-foreground">
+              <Label htmlFor="movementsFilter" className="w-16 shrink-0 text-xs text-muted-foreground lg:w-auto">
                 Filtrar
               </Label>
               <SelectNative
                 id="movementsFilter"
-                className="w-48"
+                className="w-full sm:w-48"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value as MovementFilter)}
               >
@@ -81,12 +81,12 @@ export function DeviceMovementsCard({ mac }: { mac: string }) {
               </SelectNative>
             </div>
             <div className="flex items-center gap-2">
-              <Label htmlFor="movementsNature" className="text-xs text-muted-foreground">
+              <Label htmlFor="movementsNature" className="w-16 shrink-0 text-xs text-muted-foreground lg:w-auto">
                 Grandeza
               </Label>
               <SelectNative
                 id="movementsNature"
-                className="w-24"
+                className="w-full sm:w-24"
                 value={nature}
                 onChange={(e) => setNature(e.target.value as ByteNature)}
               >
@@ -102,32 +102,35 @@ export function DeviceMovementsCard({ mac }: { mac: string }) {
           <TableHeader>
             <TableRow>
               <TableHead>Data</TableHead>
-              <TableHead>Tipo</TableHead>
+              <TableHead className="hidden sm:table-cell">Tipo</TableHead>
               <TableHead className="text-right">Valor</TableHead>
-              <TableHead className="text-right">Saldo após</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Saldo após</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {entries.map((entry, index) => (
               <TableRow key={`${entry.createdAt}-${index}`} className="cursor-pointer" onClick={() => setSelectedEntry(entry)}>
-                <TableCell>{new Date(entry.createdAt).toLocaleString()}</TableCell>
-                <TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {new Date(entry.createdAt).toLocaleString()}
+                  <Badge variant="outline" className="mt-1 flex w-fit sm:hidden">{ENTRY_LABELS[entry.entryType]}</Badge>
+                </TableCell>
+                <TableCell className="hidden sm:table-cell">
                   <Badge variant={creditEntryKind(entry.entryType) === "debit" ? "secondary" : "outline"}>
                     {ENTRY_LABELS[entry.entryType]}
                   </Badge>
                 </TableCell>
-                <TableCell className="text-right font-mono text-xs">
+                <TableCell className="whitespace-nowrap text-right font-mono text-xs">
                   {entry.amountBytes >= 0 ? "+" : ""}
                   {formatAutoScaleBytes(entry.amountBytes, nature)}
                 </TableCell>
-                <TableCell className="text-right font-mono text-xs">
+                <TableCell className="hidden text-right font-mono text-xs sm:table-cell">
                   {entry.balanceAfterBytes !== undefined ? formatAutoScaleBytes(entry.balanceAfterBytes, nature) : "—"}
                 </TableCell>
               </TableRow>
             ))}
             {entries.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-muted-foreground">
+                <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
                   Nenhuma movimentação encontrada.
                 </TableCell>
               </TableRow>

@@ -25,7 +25,7 @@ export function SetupAreasStep({ initialAreas, onNext }: SetupAreasStepProps) {
       <CardContent>
         <AreasPicker value={selected} onChange={setSelected} />
       </CardContent>
-      <CardFooter className="justify-end border-t pt-4">
+      <CardFooter className="justify-end border-t py-4">
         <Button disabled={selected.length === 0} onClick={() => onNext(selected)}>
           Continuar
         </Button>

@@ -32,7 +32,7 @@ export function AreasCard({ settings, save }: AreasCardProps) {
       <CardContent>
         <AreasPicker value={selected} onChange={setSelected} />
       </CardContent>
-      <CardFooter className="justify-end border-t pt-4">
+      <CardFooter className="justify-end border-t py-4">
         <Button
           disabled={save.isPending || selected.length === 0}
           onClick={() => save.mutate({ areas: selected })}

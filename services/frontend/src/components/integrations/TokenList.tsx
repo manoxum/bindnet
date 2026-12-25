@@ -20,7 +20,7 @@ export function TokenList({
 }) {
   if (!items.length)
     return (
-      <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+      <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
         Nenhum token emitido.
       </p>
     );
@@ -29,11 +29,11 @@ export function TokenList({
       {items.map((item) => (
         <div
           key={item.id}
-          className="flex items-start gap-3 rounded-xl border p-4"
+          className="flex items-start gap-3 rounded-lg border bg-card p-4"
         >
           <KeyRound className="mt-1 shrink-0 text-muted-foreground" size={17} />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">
+            <p className="break-words font-medium">
               {item.name}
               <span className="ml-2 text-xs font-normal text-muted-foreground">
                 {item.revokedAt

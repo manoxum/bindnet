@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNative } from "@/components/ui/select-native";
 import type { MonitorTarget, MonitorTargetRequest } from "@/components/monitor/useMonitor";
 
 const empty: MonitorTargetRequest = { name: "", kind: "http", target: "https://", intervalSeconds: 60, enabled: true };
@@ -36,9 +37,8 @@ export function MonitorTargetDialog({ open, target, pending, onOpenChange, onSav
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="monitor-kind">Tipo</Label>
-              <select
+              <SelectNative
                 id="monitor-kind"
-                className="h-10 w-full rounded-md border bg-background px-2 text-sm"
                 value={form.kind}
                 onChange={(e) => {
                   const kind = e.target.value as "http" | "tcp";
@@ -47,7 +47,7 @@ export function MonitorTargetDialog({ open, target, pending, onOpenChange, onSav
               >
                 <option value="http">HTTP(S)</option>
                 <option value="tcp">Porta TCP</option>
-              </select>
+              </SelectNative>
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="monitor-target">{form.kind === "http" ? "URL" : "Host:porta"}</Label>

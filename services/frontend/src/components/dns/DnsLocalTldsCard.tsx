@@ -123,10 +123,10 @@ export function DnsLocalTldsCard({ config, tldConfigs, mutations, showActions = 
           {tlds.map((entry, index) => {
             const isEditing = editingIndex === index;
             return (
-              <div key={index} className="grid gap-2 rounded-md border p-3 sm:grid-cols-[minmax(9rem,1fr)_13rem_12rem_auto] sm:items-center">
+              <div key={index} className="grid gap-2 rounded-lg border p-3 sm:grid-cols-2 xl:grid-cols-[minmax(9rem,1fr)_13rem_12rem_auto] sm:items-center">
                 <div className="relative">
                   <Input aria-label="TLD local" className="pr-9 font-mono" value={entry.tld} disabled={!isEditing} onChange={(event) => updateTld(index, { tld: event.target.value })} onBlur={(event) => updateTld(index, { tld: event.target.value.trim().toLowerCase().replace(/^[*.]+/, "").replace(/\.+$/, "") })} />
-                  <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-9 w-9" aria-label={`Copiar .${entry.tld}`} disabled={!entry.tld} onClick={() => copyValue(entry.tld, "TLD")}><Copy className="h-4 w-4" /></Button>
+                  <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0" aria-label={`Copiar .${entry.tld}`} disabled={!entry.tld} onClick={() => copyValue(entry.tld, "TLD")}><Copy className="h-4 w-4" /></Button>
                 </div>
                 <SelectNative disabled={!isEditing} value={entry.mode} onChange={(event) => updateTld(index, { mode: event.target.value as LocalTldConfig["mode"], address: event.target.value === "automatic" ? undefined : entry.address })}>
                   <option value="automatic">IP local automático</option>
@@ -134,7 +134,7 @@ export function DnsLocalTldsCard({ config, tldConfigs, mutations, showActions = 
                 </SelectNative>
                 <div className="relative">
                   <Input disabled={!isEditing || entry.mode !== "static"} className="pr-9" placeholder="IPv4 estático" value={entry.address ?? ""} onChange={(event) => updateTld(index, { address: event.target.value })} />
-                  <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-9 w-9" aria-label={`Copiar IP de .${entry.tld}`} disabled={!entry.address} onClick={() => copyValue(entry.address ?? "", "IP")}><Copy className="h-4 w-4" /></Button>
+                  <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0" aria-label={`Copiar IP de .${entry.tld}`} disabled={!entry.address} onClick={() => copyValue(entry.address ?? "", "IP")}><Copy className="h-4 w-4" /></Button>
                 </div>
                 <div className="flex justify-end gap-1">
                   {isEditing && showActions ? <>
@@ -142,13 +142,13 @@ export function DnsLocalTldsCard({ config, tldConfigs, mutations, showActions = 
                     <Button type="button" variant="ghost" size="icon" aria-label="Cancelar edição" disabled={mutations.saveLocalTlds.isPending} onClick={cancelEditing}><X className="h-4 w-4" /></Button>
                   </> : <Button type="button" variant="ghost" size="icon" aria-label={`Editar .${entry.tld}`} disabled={editingIndex !== null || mutations.saveLocalTlds.isPending} onClick={() => startEditing(index)}><Pencil className="h-4 w-4" /></Button>}
                   <Button type="button" variant="ghost" size="icon" aria-label={`Duplicar .${entry.tld}`} disabled={editingIndex !== null || mutations.saveLocalTlds.isPending} onClick={() => duplicateTld(index)}><CopyPlus className="h-4 w-4" /></Button>
-                  <Button type="button" variant="ghost" size="icon" aria-label={`Remover .${entry.tld}`} disabled={mutations.saveLocalTlds.isPending} onClick={() => setRemovingIndex(index)}><Trash2 className="h-4 w-4" /></Button>
+                  <Button type="button" variant="ghost" size="icon" aria-label={`Remover .${entry.tld}`} disabled={mutations.saveLocalTlds.isPending} onClick={() => setRemovingIndex(index)}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>
                 </div>
               </div>
             );
           })}
         </div>
-        <div className="grid gap-2 rounded-md border border-dashed p-3 sm:grid-cols-[minmax(9rem,1fr)_13rem_12rem_auto] sm:items-center">
+        <div className="grid gap-2 rounded-lg border border-dashed p-3 sm:grid-cols-2 xl:grid-cols-[minmax(9rem,1fr)_13rem_12rem_auto] sm:items-center">
           <Input placeholder="Novo TLD, ex.: local" value={newTld} onChange={(event) => setNewTld(event.target.value)} onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), addTld())} />
           <SelectNative value={newMode} onChange={(event) => setNewMode(event.target.value as LocalTldConfig["mode"])}><option value="automatic">IP local automático</option><option value="static">IP estático</option></SelectNative>
           <Input disabled={newMode !== "static"} placeholder="IPv4 estático" value={newAddress} onChange={(event) => setNewAddress(event.target.value)} onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), addTld())} />

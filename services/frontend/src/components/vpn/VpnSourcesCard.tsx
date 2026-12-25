@@ -35,6 +35,16 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
   const matchingServers = (overview?.servers ?? []).filter((server) => !providerFilter || server.provider === providerFilter);
   const servers = matchingServers.slice(0, 100);
 
+  const serverState = (server: VpnOverview["servers"][number]) => (
+    <>
+          {server.testing ? <Badge variant="secondary">A testar…</Badge>
+            : server.queued ? <Badge variant="secondary">Na fila</Badge>
+            : server.healthy ? <Badge variant="success">Funciona</Badge>
+            : server.failures > 0 ? <span title={server.error}><Badge variant="warning">Falhou {server.failures}×</Badge></span>
+            : <Badge variant="secondary">Por testar</Badge>}
+    </>
+  );
+
   return (
     <Card>
       <CardHeader>
@@ -46,7 +56,7 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap gap-x-5 gap-y-3">
             {(overview?.providers ?? []).map((provider) => (
               <label key={provider.id} className="flex items-center gap-2 text-sm">
                 <Switch
@@ -59,17 +69,17 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
               </label>
             ))}
           </div>
-          <Button variant="outline" disabled={refresh.isPending || searching} onClick={() => { showOperations(); refresh.mutate(undefined); }}>
+          <Button size="sm" variant="outline" className="shrink-0" disabled={refresh.isPending || searching} onClick={() => { showOperations(); refresh.mutate(undefined); }}>
             <RefreshCw className={`h-4 w-4 ${searching ? "animate-spin" : ""}`} /> {searching ? "A procurar…" : "Atualizar descoberta"}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="max-w-3xl text-xs text-muted-foreground">
           RiseupVPN e CoopVPN (beta) obtêm certificados automaticamente, sem conta nem CAPTCHA.
           Ative as fontes pretendidas e atualize a descoberta. Só um teste de ligação confirma que um servidor funciona.
         </p>
         <VpnJantitSource />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <label htmlFor="vpn-provider-filter" className="space-y-1 text-sm sm:w-64">
+          <label htmlFor="vpn-provider-filter" className="space-y-1.5 text-sm sm:w-64">
             <span>Filtrar por provedor</span>
             <SelectNative id="vpn-provider-filter" value={providerFilter} onChange={(e) => setProviderFilter(e.target.value)}>
               <option value="">Todos os provedores</option>
@@ -82,7 +92,7 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
           <TableHeader>
             <TableRow>
               <TableHead>Servidor</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead className="hidden sm:table-cell">Estado</TableHead>
               <TableHead className="hidden sm:table-cell">Provedor</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
@@ -90,7 +100,7 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
           <TableBody>
             {servers.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="text-sm text-muted-foreground">Nenhum servidor descoberto ainda.</TableCell>
+                <TableCell colSpan={4} className="py-8 text-center text-sm text-muted-foreground">Nenhum servidor descoberto ainda.</TableCell>
               </TableRow>
             )}
             {servers.map((server) => (
@@ -98,22 +108,19 @@ export function VpnSourcesCard({ overview }: { overview?: VpnOverview }) {
                 <TableCell>
                   <div className="font-medium">{countryFlag(server.country)} {server.country || "??"} · {server.ip}</div>
                   <div className="text-xs text-muted-foreground">{server.protocol}/{server.port}</div>
+                  <div className="mt-1 sm:hidden">{serverState(server)}</div>
                 </TableCell>
-                <TableCell>
-                  {server.testing ? <Badge variant="secondary">A testar…</Badge>
-                    : server.queued ? <Badge variant="secondary">Na fila</Badge>
-                    : server.healthy ? <Badge variant="success">Funciona</Badge>
-                    : server.failures > 0 ? <span title={server.error}><Badge variant="warning">Falhou {server.failures}×</Badge></span>
-                    : <Badge variant="secondary">Por testar</Badge>}
-                </TableCell>
+                <TableCell className="hidden sm:table-cell">{serverState(server)}</TableCell>
                 <TableCell className="hidden sm:table-cell">{overview?.providers.find((provider) => provider.id === server.provider)?.name ?? server.provider}</TableCell>
-                <TableCell className="text-right">
-                  <Button size="sm" className="mr-1" disabled={!server.enabled} onClick={() => setUsing(server)}>
+                <TableCell>
+                  <div className="flex justify-end gap-1.5">
+                  <Button size="sm" disabled={!server.enabled} onClick={() => setUsing(server)}>
                     Usar
                   </Button>
                   <Button size="sm" variant="outline" disabled={retry.isPending || server.testing || server.queued} onClick={() => retry.mutate(server.id)}>
                     Repetir
                   </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

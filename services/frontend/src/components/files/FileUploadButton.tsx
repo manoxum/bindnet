@@ -1,17 +1,19 @@
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { MAX_SHARE_FILE_BYTES, uploadFile } from "@/lib/upload-file";
 
 interface FileUploadButtonProps {
   url: string;
   label?: string;
+  variant?: ButtonProps["variant"];
+  size?: ButtonProps["size"];
   onUploaded: () => void;
 }
 
 // Escolhe um ou mais ficheiros e envia-os um a um, com progresso.
-export function FileUploadButton({ url, label = "Enviar ficheiros", onUploaded }: FileUploadButtonProps) {
+export function FileUploadButton({ url, label = "Enviar ficheiros", variant, size, onUploaded }: FileUploadButtonProps) {
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<string | null>(null);
 
@@ -36,7 +38,7 @@ export function FileUploadButton({ url, label = "Enviar ficheiros", onUploaded }
   return (
     <>
       <input ref={input} type="file" multiple className="hidden" onChange={(event) => send(event.target.files)} />
-      <Button disabled={progress !== null} onClick={() => input.current?.click()}>
+      <Button variant={variant} size={size} disabled={progress !== null} onClick={() => input.current?.click()}>
         <Upload className="h-4 w-4" />
         {progress ?? label}
       </Button>

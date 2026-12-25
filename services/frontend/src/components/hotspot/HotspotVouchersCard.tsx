@@ -70,7 +70,7 @@ export function HotspotVouchersCard() {
             ))}
             {batches.data?.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground">
+                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
                   Nenhum lote de vouchers emitido ainda.
                 </TableCell>
               </TableRow>

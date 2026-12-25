@@ -109,7 +109,7 @@ export function HotspotProfilesCard() {
               <TableRow key={profile.id}>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">{profile.name}</span>
+                    <span className="break-words font-medium">{profile.name}</span>
                     {profile.isDefault && <Badge variant="secondary">Padrão</Badge>}
                   </div>
                 </TableCell>
@@ -122,7 +122,7 @@ export function HotspotProfilesCard() {
                       Editar
                     </Button>
                     {!profile.isDefault && (
-                      <Button variant="outline" size="sm" onClick={() => setDeleting(profile)}>
+                      <Button variant="ghost" size="sm" aria-label={`Remover ${profile.name}`} onClick={() => setDeleting(profile)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     )}
@@ -132,7 +132,7 @@ export function HotspotProfilesCard() {
             ))}
             {profiles.data?.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
                   Nenhum perfil cadastrado.
                 </TableCell>
               </TableRow>
@@ -142,7 +142,7 @@ export function HotspotProfilesCard() {
       </CardContent>
 
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{editing?.id ? "Editar perfil" : "Novo perfil"}</DialogTitle>
           </DialogHeader>

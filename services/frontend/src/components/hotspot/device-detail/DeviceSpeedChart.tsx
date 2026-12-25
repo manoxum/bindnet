@@ -20,7 +20,7 @@ import { SPEED_CHART_WINDOWS } from "@/components/hotspot/device-detail/speed-ch
 function WindowSelect({ windowMinutes, onChange }: { windowMinutes: number; onChange: (minutes: number) => void }) {
   return (
     <SelectNative
-      className="h-8 w-28 text-xs"
+      aria-label="Janela de tempo" className="h-9 w-28 text-xs"
       value={windowMinutes}
       onChange={(e) => onChange(Number(e.target.value))}
     >
@@ -41,7 +41,7 @@ const UNIT_NATURES: { nature: ByteNature; label: string }[] = [
 function UnitSelect({ nature, onChange }: { nature: ByteNature; onChange: (nature: ByteNature) => void }) {
   return (
     <SelectNative
-      className="h-8 w-24 text-xs"
+      aria-label="Grandeza" className="h-9 w-24 text-xs"
       value={nature}
       onChange={(e) => onChange(e.target.value as ByteNature)}
     >

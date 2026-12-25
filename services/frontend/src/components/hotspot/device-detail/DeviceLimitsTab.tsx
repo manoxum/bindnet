@@ -29,7 +29,7 @@ export function DeviceLimitsTab({ mac }: { mac: string }) {
         <HotspotDeviceLimitsForm value={limits.data} onSubmit={(value) => save.mutate(value)} pending={save.isPending} />
       ) : (
         <Card>
-          <CardContent className="space-y-3 pt-6">
+          <CardContent className="space-y-3 pt-5">
             <p className="text-sm text-muted-foreground">
               Limite herdado do perfil <span className="font-medium text-foreground">{limits.data.profileName}</span>.
             </p>

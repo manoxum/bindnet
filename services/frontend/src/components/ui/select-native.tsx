@@ -10,7 +10,7 @@ const SelectNative = React.forwardRef<HTMLSelectElement, SelectNativeProps>(
     <select
       ref={ref}
       className={cn(
-        "flex h-10 w-full rounded-lg border border-input bg-background px-3 py-1 text-sm shadow-soft transition-all hover:border-foreground/25 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full rounded-lg border border-input bg-background px-3 py-1 text-sm transition-colors hover:border-foreground/25 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}

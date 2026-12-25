@@ -78,12 +78,12 @@ export function HotspotIsolationCard({ knownDevices }: HotspotIsolationCardProps
             setRuleDialogOpen(true);
           }}
         >
-          <Plus className="mr-1 h-4 w-4" />
+          <Plus className="h-4 w-4" />
           Nova regra
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
-        <label className="flex items-start gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5 text-sm">
+        <label className="flex items-start gap-3 rounded-lg border px-3 py-2.5 text-sm">
           <input
             type="checkbox"
             className="mt-0.5 h-4 w-4 accent-primary"
@@ -100,8 +100,8 @@ export function HotspotIsolationCard({ knownDevices }: HotspotIsolationCardProps
           </span>
         </label>
 
-        <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-muted-foreground">
-          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+        <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2.5 text-xs text-muted-foreground">
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           <span>
             Ligar/desligar o interruptor só vale de fato após <span className="font-medium">reiniciar o hotspot</span>{" "}
             (parar e iniciar no cartão acima) — as regras abaixo aplicam ao vivo, sem reiniciar. Com o isolamento

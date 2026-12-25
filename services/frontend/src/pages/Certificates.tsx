@@ -83,8 +83,8 @@ export function CertificatesPage() {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
-        Nada escuta mais nas portas 80/443 - a emissão agora é sempre uma ação explícita aqui. O
+      <p className="max-w-3xl text-sm text-muted-foreground">
+        Nada escuta mais nas portas 80/443 — a emissão agora é sempre uma ação explícita aqui. O
         download/instalação da CA raiz agora fica em "Servidores Bindnet", junto com os outros nós da malha.
       </p>
 

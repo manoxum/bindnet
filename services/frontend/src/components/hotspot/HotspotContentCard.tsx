@@ -35,14 +35,14 @@ export function HotspotContentCard() {
         <CardHeader>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle>Planos de conteúdo</CardTitle>
-            <Button onClick={openCreate} className="gap-2">
+            <Button size="sm" onClick={openCreate}>
               <Plus className="h-4 w-4" />
               Novo plano
             </Button>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="overflow-auto">
+          <div>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -76,7 +76,7 @@ export function HotspotContentCard() {
                 ))}
                 {(plans.data?.length ?? 0) === 0 && (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center text-sm text-muted-foreground">
+                    <TableCell colSpan={3} className="py-8 text-center text-sm text-muted-foreground">
                       Nenhum plano ainda. Crie um e vincule a um perfil ou dispositivo.
                     </TableCell>
                   </TableRow>

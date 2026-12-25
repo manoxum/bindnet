@@ -33,8 +33,8 @@ const KINDS: Record<string, { icon: LucideIcon; label: string }> = {
 
 type Tone = "ok" | "warn" | "info";
 const TONES: Record<Tone, string> = {
-  ok: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-  warn: "bg-amber-500/14 text-amber-600 dark:text-amber-400",
+  ok: "bg-success/10 text-success",
+  warn: "bg-warning/10 text-warning",
   info: "bg-primary/10 text-primary",
 };
 
@@ -132,10 +132,10 @@ export function NotificationBell() {
 
   return (
     <>
-      <Button variant="ghost" size="sm" className="relative" aria-label={unread > 0 ? `${unread} notificações por ler` : "Notificações"} onClick={() => toggle(true)}>
+      <Button variant="ghost" size="icon" className="relative" aria-label={unread > 0 ? `${unread} notificações por ler` : "Notificações"} onClick={() => toggle(true)}>
         {unread > 0 ? <BellRing className="h-4 w-4 text-primary" /> : <Bell className="h-4 w-4" />}
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -149,7 +149,7 @@ export function NotificationBell() {
           {items.length > 0 && (
             <div className="flex items-center gap-2 px-5 pb-3">
               <Tabs value={filter} onValueChange={setFilter} className="min-w-0 flex-1">
-                <TabsList className="h-8 w-full justify-start overflow-x-auto">
+                <TabsList className="sm:w-full">
                   <TabsTrigger value="all" className="text-xs">Todas</TabsTrigger>
                   <TabsTrigger value="new" className="text-xs">Por ler</TabsTrigger>
                   {kinds.map((kind) => (
@@ -160,7 +160,7 @@ export function NotificationBell() {
             </div>
           )}
           {canAsk && (
-            <button type="button" onClick={askPermission} className="mx-5 mb-3 flex items-center gap-2.5 rounded-lg bg-primary/8 px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:bg-primary/12">
+            <button type="button" onClick={askPermission} className="mx-5 mb-3 flex items-center gap-2.5 rounded-lg bg-primary/10 px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:bg-primary/15">
               <BellRing className="h-4 w-4 shrink-0 text-primary" />
               <span><span className="font-medium text-foreground">Ativar avisos do sistema</span> para saber de novidades com a aba em segundo plano.</span>
             </button>
@@ -212,11 +212,11 @@ export function NotificationBell() {
           </div>
           {items.length > 0 && (
             <div className="flex items-center justify-between border-t px-4 py-2.5">
-              <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => { markRead.mutate(); setSeenOnOpen(new Set()); }} disabled={unread === 0}>
+              <Button size="sm" variant="ghost" className="text-xs" onClick={() => { markRead.mutate(); setSeenOnOpen(new Set()); }} disabled={unread === 0}>
                 <CheckCheck className="h-4 w-4" />
                 Marcar como lidas
               </Button>
-              <Button size="sm" variant="ghost" className="h-8 text-xs text-muted-foreground hover:text-destructive" onClick={() => clear.mutate()}>
+              <Button size="sm" variant="ghost" className="text-xs text-muted-foreground hover:text-destructive" onClick={() => clear.mutate()}>
                 <Trash2 className="h-4 w-4" />
                 Limpar tudo
               </Button>

@@ -55,15 +55,15 @@ export function VpnDevicesCard() {
           <TableHeader>
             <TableRow>
               <TableHead>Dispositivo</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead className="hidden md:table-cell">Política</TableHead>
+              <TableHead className="hidden sm:table-cell">Estado</TableHead>
+              <TableHead className="hidden lg:table-cell">Política</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {live.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="text-sm text-muted-foreground">
+                <TableCell colSpan={4} className="py-8 text-center text-sm text-muted-foreground">
                   Nenhum dispositivo ligado (ou o hotspot está desligado).
                 </TableCell>
               </TableRow>
@@ -75,19 +75,20 @@ export function VpnDevicesCard() {
                 <TableRow key={state.mac}>
                   <TableCell>
                     <div className="font-medium">{label(state.mac)}</div>
-                    <div className="font-mono text-xs text-muted-foreground">{state.ip} · {state.mac}</div>
+                    <div className="font-mono text-xs text-muted-foreground"><span className="whitespace-nowrap">{state.ip}</span> · <span className="whitespace-nowrap">{state.mac}</span></div>
                     {state.exitIp && <div className="font-mono text-xs text-muted-foreground">saída {state.exitIp}</div>}
+                    <div className="mt-1 sm:hidden">{stateBadge(state)}</div>
                   </TableCell>
-                  <TableCell>{stateBadge(state)}</TableCell>
-                  <TableCell className="hidden md:table-cell">
+                  <TableCell className="hidden sm:table-cell">{stateBadge(state)}</TableCell>
+                  <TableCell className="hidden lg:table-cell">
                     {open ? (
                       <PolicyFields value={editing.policy} overview={overview.data} onChange={(policy) => setEditing({ mac: state.mac, policy })} />
                     ) : (
-                      <span className="text-sm">{own ? describePolicy(own, dynamic) : `Padrão (${describePolicy(state.policy, dynamic)})`}</span>
+                      <span>{own ? describePolicy(own, dynamic) : `Padrão (${describePolicy(state.policy, dynamic)})`}</span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex flex-wrap justify-end gap-1">
+                    <div className="flex flex-col items-end justify-end gap-1.5 sm:flex-row">
                       {open ? (
                         <>
                           <Button size="sm" disabled={save.isPending} onClick={() => save.mutate(editing, { onSuccess: () => setEditing(null) })}>Guardar</Button>
@@ -96,7 +97,7 @@ export function VpnDevicesCard() {
                       ) : (
                         <>
                           <Button size="sm" variant="outline" onClick={() => setEditing({ mac: state.mac, policy: own ?? { mode: "automatic" } })}>Alterar</Button>
-                          <Button size="sm" variant="outline" disabled={!own || clear.isPending} onClick={() => clear.mutate(state.mac)}>Padrão</Button>
+                          <Button size="sm" variant="ghost" title="Voltar à política padrão" disabled={!own || clear.isPending} onClick={() => clear.mutate(state.mac)}>Padrão</Button>
                         </>
                       )}
                     </div>

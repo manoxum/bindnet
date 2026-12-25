@@ -45,14 +45,14 @@ export function StatisticsPage() {
         <p className="text-sm text-muted-foreground">
           {formatBytes(total)} nos últimos {range} dias. Atualizado a cada minuto.
         </p>
-        <div className="flex gap-1" role="group" aria-label="Período">
+        <div className="flex w-full gap-0.5 rounded-lg bg-muted p-1 sm:w-auto" role="group" aria-label="Período">
           {RANGES.map((value) => (
             <button
               key={value}
               type="button"
               aria-pressed={range === value}
               onClick={() => setRange(value)}
-              className={`h-9 rounded-md border px-3 text-sm ${range === value ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+              className={`h-9 flex-1 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors sm:flex-none ${range === value ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}
             >
               {value} dias
             </button>
@@ -61,7 +61,7 @@ export function StatisticsPage() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Consumo total por dia</CardTitle>
+          <CardTitle>Consumo total por dia</CardTitle>
         </CardHeader>
         <CardContent>
           <DailyUsageChart days={days} />
@@ -69,14 +69,14 @@ export function StatisticsPage() {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Dispositivos que mais consumiram</CardTitle>
+          <CardTitle>Dispositivos que mais consumiram</CardTitle>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Dispositivo</TableHead>
-                <TableHead className="text-right">Download</TableHead>
+                <TableHead className="hidden text-right min-[420px]:table-cell">Download</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Upload</TableHead>
                 <TableHead className="text-right">Total</TableHead>
               </TableRow>
@@ -85,14 +85,21 @@ export function StatisticsPage() {
               {(usage.data?.topDevices ?? []).map((device) => (
                 <TableRow key={device.mac}>
                   <TableCell>
-                    <span className="font-medium">{device.name || device.mac}</span>
+                    <span className="block max-w-[9rem] truncate font-medium sm:max-w-xs">{device.name || device.mac}</span>
                     <span className="block font-mono text-xs text-muted-foreground">{device.mac}</span>
                   </TableCell>
-                  <TableCell className="text-right">{formatBytes(device.downloadBytes)}</TableCell>
-                  <TableCell className="hidden text-right sm:table-cell">{formatBytes(device.uploadBytes)}</TableCell>
-                  <TableCell className="text-right font-medium">{formatBytes(device.downloadBytes + device.uploadBytes)}</TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-right tabular-nums min-[420px]:table-cell">{formatBytes(device.downloadBytes)}</TableCell>
+                  <TableCell className="hidden whitespace-nowrap text-right tabular-nums sm:table-cell">{formatBytes(device.uploadBytes)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-right font-medium tabular-nums">{formatBytes(device.downloadBytes + device.uploadBytes)}</TableCell>
                 </TableRow>
               ))}
+              {usage.data && (usage.data.topDevices ?? []).length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">
+                    Ainda sem consumo registado neste período.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

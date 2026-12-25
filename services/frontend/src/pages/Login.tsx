@@ -53,8 +53,8 @@ export function LoginPage() {
             <span className="text-xl font-semibold tracking-tight">bindnet</span>
           </div>
 
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Bem-vindo de volta</h2>
-          <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Bem-vindo de volta</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Entre com as credenciais definidas durante a instalação do Bindnet.
           </p>
 

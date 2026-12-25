@@ -56,8 +56,8 @@ export function HotspotGlobalSpeedPanel() {
   );
 
   return (
-    <div className="flex w-full flex-1 flex-col items-center gap-4 rounded-xl border border-border/60 bg-muted/20 p-4 sm:flex-row sm:items-center">
-      <div className="flex shrink-0 items-center justify-center gap-4">
+    <div className="flex w-full min-w-0 flex-1 flex-col items-center gap-4 rounded-lg border p-4 xl:flex-row">
+      <div className="flex w-full max-w-[24rem] shrink-0 items-center justify-center gap-4 xl:w-[19rem]">
         <SpeedGauge
           valueBps={toBitsPerSecond(stats.data?.downloadBps ?? 0)}
           maxBps={avgDownloadBps !== undefined ? toBitsPerSecond(avgDownloadBps) * 2 : undefined}
@@ -71,8 +71,8 @@ export function HotspotGlobalSpeedPanel() {
           size="lg"
         />
       </div>
-      <div className="hidden self-stretch border-l border-border/60 sm:block" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="hidden self-stretch border-l xl:block" />
+      <div className="flex w-full min-w-0 flex-1 flex-col gap-1.5">
         <p className="text-xs font-medium text-muted-foreground">Tendência geral · últimos 5 min</p>
         {hasTrend ? (
           <Chart options={options} series={series} type="area" height={140} />

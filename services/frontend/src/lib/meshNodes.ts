@@ -18,7 +18,7 @@ export function isLocalRoute(route: DiscoverRoute, localName: string, localFinge
 function pairingNodes(pairings: Pairing[]): BindnetNode[] {
   return pairings.map((pairing): BindnetNode => {
     const addresses = unique([...pairing.channels, pairing.peerGateway]);
-    const address = addresses[0] ?? pairing.peerFingerprint;
+    const address = addresses[0] ?? (pairing.mobile ? "celular Android" : pairing.peerFingerprint);
     return {
       id: `pairing:${pairing.id}`,
       name: pairing.peerName || address,

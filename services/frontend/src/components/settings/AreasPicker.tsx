@@ -15,7 +15,7 @@ export function AreasPicker({ value, onChange }: AreasPickerProps) {
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {areas.map((area) => {
         const selected = value.includes(area.id);
         return (
@@ -25,8 +25,8 @@ export function AreasPicker({ value, onChange }: AreasPickerProps) {
             aria-pressed={selected}
             onClick={() => toggle(area.id)}
             className={cn(
-              "flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-accent",
-              selected && "border-primary bg-primary/5",
+              "flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50",
+              selected && "border-primary/50 bg-primary/5",
             )}
           >
             <span
@@ -37,7 +37,7 @@ export function AreasPicker({ value, onChange }: AreasPickerProps) {
             >
               {selected && <Check className="h-3.5 w-3.5" />}
             </span>
-            <span className="space-y-0.5">
+            <span className="min-w-0 space-y-0.5">
               <span className="block text-sm font-medium">{area.label}</span>
               <span className="block text-xs text-muted-foreground">{area.description}</span>
             </span>

@@ -166,7 +166,7 @@ export function TunnelPublicationForm({
           create.isPending || !domainReady || (!createSite && !watch("siteId"))
         }
       >
-        <Plus className="mr-2 h-4 w-4" />
+        <Plus className="h-4 w-4" />
         {create.isPending
           ? "Preparando publicação…"
           : createSite

@@ -6,7 +6,13 @@ import type { SharedFile } from "@/components/files/useSharedFiles";
 export interface FilePeer {
   id: string;
   name: string;
+  /** Celular: recebe ficheiros mas não tem uma lista para partilhar. */
+  mobile: boolean;
+  /** Computador da malha por onde se chega a este celular. */
+  via?: string;
 }
+
+export const peerLabel = (peer: FilePeer) => (peer.via ? `${peer.name} · ${peer.via}` : peer.name);
 
 export interface ReceivedFile {
   id: string;
@@ -34,7 +40,10 @@ export function usePeerFiles(selectedPeer: string) {
   });
   const send = useMutation({
     mutationFn: (v: { id: string; peer: string }) => api.post(`/files/item/${v.id}/send/${v.peer}`),
-    onSuccess: () => toast.success("Ficheiro enviado: o outro Bindnet tem de o aceitar."),
+    onSuccess: (_, { peer }) => {
+      const phone = peers.data?.some((p) => p.id === peer && p.mobile);
+      toast.success(phone ? "Ficheiro enviado: já aparece no app do celular." : "Ficheiro enviado: o outro Bindnet tem de o aceitar.");
+    },
     onError: failed,
   });
   const accept = useMutation({ mutationFn: (id: string) => api.post(`/files/inbox/${id}/accept`), onSuccess: refresh, onError: failed });

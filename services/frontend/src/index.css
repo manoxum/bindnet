@@ -77,8 +77,16 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     line-height: 1.55;
   }
+  /* sem isto, um texto comprido alarga a coluna da grelha e a página inteira */
+  .grid > * {
+    min-width: 0;
+  }
   h1, h2, h3 {
     letter-spacing: -0.015em;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: hsl(var(--primary));
   }
   ::selection {
     background: hsl(var(--primary) / 0.22);
@@ -96,6 +104,10 @@
 }
 
 @layer utilities {
+  /* o vermelho dos botões é escuro demais para texto sobre fundo escuro */
+  .dark .text-destructive {
+    color: hsl(0 84% 67%);
+  }
   .portal-surface {
     color-scheme: dark;
     --background: 165 48% 7%;
@@ -137,7 +149,7 @@
 
   .portal-reveal,
   .login-reveal {
-    animation: surface-reveal 0.55s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    animation: surface-reveal 0.55s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
   }
 
   .portal-orbit::before,
@@ -169,7 +181,7 @@
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
   }
 
@@ -199,7 +211,7 @@
 
   /* entrada escalonada: filhos diretos entram em sequência */
   .stagger > * {
-    animation: surface-reveal 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    animation: surface-reveal 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
   }
   .stagger > *:nth-child(2) { animation-delay: 50ms; }
   .stagger > *:nth-child(3) { animation-delay: 100ms; }
@@ -226,7 +238,6 @@
     .float-slow,
     .float-slower,
     .stagger > *,
-    .page-enter,
     .shimmer {
       animation: none;
     }
@@ -253,9 +264,16 @@
     background-color: hsl(var(--muted-foreground) / 0.5);
   }
 
-  /* transição sutil de entrada ao trocar de página */
+  /* transição sutil de entrada ao trocar de página; só `backwards`: com `both`
+     a animação mantém um contexto de transform e prende à página os diálogos
+     `fixed` abertos dentro dela, que apareciam fora do ecrã */
   .page-enter {
-    animation: page-enter 0.28s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    animation: page-enter 0.28s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-enter {
+      animation: none;
+    }
   }
   @keyframes page-enter {
     from {
@@ -264,7 +282,7 @@
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
   }
 }

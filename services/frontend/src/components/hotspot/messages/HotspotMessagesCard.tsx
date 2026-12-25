@@ -21,7 +21,7 @@ export function HotspotMessagesCard() {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+        <div className="min-w-0 space-y-1">
           <CardTitle>Avisos aos dispositivos</CardTitle>
           <CardDescription>
             Mensagens que aparecem no portal do dispositivo; urgentes também forçam o balão "Entrar na rede".
@@ -29,7 +29,7 @@ export function HotspotMessagesCard() {
         </div>
         <Button size="sm" onClick={() => setCreating(true)}>
           <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">Novo aviso</span>
+          Novo aviso
         </Button>
       </CardHeader>
       <CardContent>
@@ -46,7 +46,7 @@ export function HotspotMessagesCard() {
           <TableBody>
             {(messages.data ?? []).map((message) => (
               <TableRow key={message.id}>
-                <TableCell className="max-w-[16rem]">
+                <TableCell className="max-w-[12rem] sm:max-w-md">
                   {message.title && <p className="font-medium">{message.title}</p>}
                   <p className="truncate text-sm text-muted-foreground">{message.body}</p>
                 </TableCell>

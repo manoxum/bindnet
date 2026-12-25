@@ -66,13 +66,13 @@ function autoValue(configured: string | undefined, resolved: string | undefined)
 // (HotspotGlobalSpeedPanel) a direita, no mesmo CardContent.
 function ConfigItem({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-2 py-1.5 transition-colors hover:bg-muted/60">
-      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+    <div className="flex items-center min-w-0 gap-2 rounded-lg border px-2.5 py-2">
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
         <Icon className="h-3.5 w-3.5" />
       </div>
       <div className="min-w-0">
-        <p className="text-[0.6875rem] leading-tight text-muted-foreground">{label}</p>
-        <p className="truncate text-xs font-semibold leading-tight">{value || "—"}</p>
+        <p className="truncate text-xs leading-tight text-muted-foreground">{label}</p>
+        <p className="mt-0.5 line-clamp-2 break-words text-sm font-medium leading-tight" title={value}>{value || "—"}</p>
       </div>
     </div>
   );
@@ -105,9 +105,9 @@ export function HotspotSummaryCard({
 
   return (
     <Card>
-      <CardHeader className="flex flex-col gap-4 border-b border-border/60 pb-5 sm:flex-row sm:items-start sm:justify-between space-y-0">
-        <div className="flex items-center gap-3">
-          <div>
+      <CardHeader className="flex flex-col gap-4 space-y-0 border-b pb-5 xl:flex-row xl:items-start xl:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0">
             <CardTitle>Configuração atual</CardTitle>
             <CardDescription>Valores em vigor no hotspot neste momento.</CardDescription>
           </div>
@@ -126,15 +126,17 @@ export function HotspotSummaryCard({
           onEdit={onEdit}
         />
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 pt-5 lg:flex-row lg:items-stretch lg:justify-between">
+      <CardContent className="flex flex-col gap-5 pt-5 lg:flex-row lg:items-start">
         {ssid && (open || password) && (
-          <div className="flex flex-col gap-2">
+          <div className="mx-auto flex w-full max-w-60 shrink-0 flex-col gap-2 lg:mx-0">
             <HotspotWifiQr ssid={ssid} password={password} open={open} />
             <HotspotGuestScreenDialog ssid={ssid} password={password} open={open} />
           </div>
         )}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:w-auto lg:shrink-0">
-          <ConfigItem icon={Wifi} label="SSID" value={ssid} />
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
+        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {/* o nome da rede é o mais comprido: ocupa a linha até haver 4 colunas */}
+          <div className="col-span-full 2xl:col-span-2"><ConfigItem icon={Wifi} label="SSID" value={ssid} /></div>
           <HotspotInterfaceQuickSwitch
             icon={open ? Unlock : Lock}
             label="Segurança"
@@ -168,7 +170,6 @@ export function HotspotSummaryCard({
           />
           <ConfigItem icon={Hash} label="Canal" value={autoValue(config.WIFI_CHANNEL, currentChannel)} />
         </div>
-        <div className="flex min-w-0 flex-1 items-stretch">
           <Suspense fallback={<div className="h-full min-h-[140px] w-full animate-pulse rounded-xl bg-muted/30" />}>
             <HotspotGlobalSpeedPanel />
           </Suspense>

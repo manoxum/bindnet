@@ -22,11 +22,11 @@ export function ReinforceChannelDialog({ pairing, onClose }: { pairing: Pairing;
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end bg-background/70 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
-      <div className="max-h-[90vh] w-full overflow-y-auto rounded-lg border bg-card p-5 shadow-xl sm:max-w-lg">
+    <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
+      <div className="max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-xl border bg-background p-5 shadow-elevated sm:max-w-lg">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-semibold">Reforçar canal com {name}</h2>
+            <h2 className="break-words text-lg font-semibold leading-snug">Reforçar canal com {name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Acrescente mais um endereço para chegar a {name}. Só é guardado se o teste confirmar que chega mesmo a ele.
             </p>

@@ -36,15 +36,15 @@ export function HotspotWifiQr({ ssid, password, open }: HotspotWifiQrProps) {
       onClick={toggle}
       onKeyDown={handleKeyDown}
       aria-label={flipped ? "Mostrar QR code para conectar" : "Mostrar nome da rede e senha"}
-      className="h-full shrink-0 cursor-pointer select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="shrink-0 cursor-pointer select-none rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
       style={{ perspective: 1000 }}
     >
       <div
-        className="relative h-full w-full rounded-2xl bg-gradient-to-br from-primary/30 via-primary/10 to-transparent p-[3px] shadow-elevated transition-transform duration-500 hover:scale-[1.02]"
+        className="relative h-full w-full rounded-xl border bg-white transition-transform duration-500 dark:bg-card"
         style={{ transformStyle: "preserve-3d", transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
       >
         <div
-          className="flex h-full min-w-[190px] flex-col items-center justify-center gap-4 rounded-[calc(1rem-1px)] bg-white px-6 py-5"
+          className="flex h-full min-w-[190px] flex-col items-center justify-center gap-3 rounded-[calc(theme(borderRadius.xl)-1px)] bg-white px-6 py-5"
           style={{ backfaceVisibility: "hidden" }}
         >
           <div className="relative">
@@ -56,29 +56,29 @@ export function HotspotWifiQr({ ssid, password, open }: HotspotWifiQrProps) {
             </div>
           </div>
           <p className="text-xs font-medium text-emerald-700">Escaneie para conectar</p>
-          <p className="text-[0.6875rem] text-emerald-700/60">toque para ver a senha</p>
+          <p className="text-[0.6875rem] text-emerald-800/80">toque para ver a senha</p>
         </div>
 
         <div
-          className="absolute inset-0 flex h-full min-w-[190px] flex-col items-center justify-center gap-4 rounded-[calc(1rem-1px)] bg-white px-6 py-5 dark:bg-slate-900"
+          className="absolute inset-0 flex h-full min-w-[190px] flex-col items-center justify-center gap-3 rounded-[calc(theme(borderRadius.xl)-1px)] bg-white px-6 py-5 dark:bg-card"
           style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-emerald-600 shadow-sm dark:border-slate-900">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-emerald-600 shadow-sm dark:border-card">
             <Wifi className="h-5 w-5 text-white" />
           </div>
           <div className="flex w-full flex-col items-center gap-1">
-            <span className="text-[0.6875rem] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">Rede</span>
+            <span className="text-[0.6875rem] uppercase tracking-wide text-emerald-800/80 dark:text-muted-foreground">Rede</span>
             <p className="max-w-full truncate text-sm font-semibold text-emerald-900 dark:text-emerald-100">{ssid}</p>
           </div>
           <div className="flex w-full flex-col items-center gap-1">
-            <span className="flex items-center gap-1 text-[0.6875rem] uppercase tracking-wide text-emerald-700/60 dark:text-emerald-300/60">
+            <span className="flex items-center gap-1 text-[0.6875rem] uppercase tracking-wide text-emerald-800/80 dark:text-muted-foreground">
               <KeyRound className="h-3 w-3" /> Senha
             </span>
             <p className="max-w-full truncate font-mono text-sm font-semibold text-emerald-900 dark:text-emerald-100">
               {open ? "Rede aberta (sem senha)" : password}
             </p>
           </div>
-          <p className="flex items-center gap-1 text-[0.6875rem] text-emerald-700/60 dark:text-emerald-300/60">
+          <p className="flex items-center gap-1 text-[0.6875rem] text-emerald-800/80 dark:text-muted-foreground">
             <Eye className="h-3 w-3" /> toque para ver o QR
           </p>
         </div>

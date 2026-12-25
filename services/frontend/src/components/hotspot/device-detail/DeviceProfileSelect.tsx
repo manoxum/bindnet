@@ -15,8 +15,8 @@ export function DeviceProfileSelect({ mac, profileId }: { mac: string; profileId
   const defaultProfile = profiles.data?.find((profile) => profile.isDefault);
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+    <div className="flex items-center gap-3 min-w-0 rounded-lg border bg-card px-3 py-2.5">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
         <UserCog className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">

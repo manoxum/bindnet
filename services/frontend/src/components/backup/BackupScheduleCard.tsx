@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,10 +18,7 @@ export function BackupScheduleCard({ config }: { config: BackupConfig }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <CalendarClock className="h-5 w-5 text-primary" />
-          Cópias automáticas
-        </CardTitle>
+        <CardTitle>Cópias automáticas</CardTitle>
         <CardDescription>
           {config.lastRunAt
             ? `Última cópia: ${new Date(config.lastRunAt).toLocaleString("pt-PT")}${config.lastError ? ` (com falhas: ${config.lastError})` : ""}.`
@@ -34,7 +30,7 @@ export function BackupScheduleCard({ config }: { config: BackupConfig }) {
           <Switch id="backup-schedule" checked={form.scheduleEnabled} onCheckedChange={(scheduleEnabled) => set({ scheduleEnabled })} />
           <Label htmlFor="backup-schedule">Fazer cópias automaticamente</Label>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid items-end gap-4 sm:grid-cols-3">
           <div className="space-y-2">
             <Label htmlFor="backup-interval">A cada (horas)</Label>
             <Input id="backup-interval" type="number" min={1} max={720} value={form.intervalHours} onChange={(e) => set({ intervalHours: Number(e.target.value) || 24 })} />
@@ -55,13 +51,13 @@ export function BackupScheduleCard({ config }: { config: BackupConfig }) {
             />
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="max-w-3xl text-xs text-muted-foreground">
           A frase-passe fica guardada no servidor para cifrar as cópias automáticas: protege as cópias nos destinos, não
           contra quem tenha acesso à base de dados. Guarde-a também fora daqui, porque é ela que permite restaurar.
         </p>
         <BackupDestinations form={form} config={config} set={set} />
       </CardContent>
-      <CardFooter className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:justify-end">
+      <CardFooter className="flex flex-col items-stretch gap-2 border-t py-4 sm:flex-row sm:justify-end">
         <Button variant="outline" disabled={runNow.isPending || !config.passphraseSet} onClick={() => runNow.mutate()}>
           {runNow.isPending ? "A copiar…" : "Fazer cópia agora"}
         </Button>

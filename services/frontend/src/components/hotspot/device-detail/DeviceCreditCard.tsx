@@ -79,12 +79,12 @@ export function DeviceCreditCard({ mac }: { mac: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-4 py-3">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs text-muted-foreground">Saldo atual</p>
           <p className="text-xl font-semibold">{bytesToGB(credit.data.balanceBytes).toFixed(2)}GB</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {credit.data.blockedByCredit && <Badge variant="destructive">bloqueado por falta de crédito</Badge>}
           <Button variant="outline" onClick={() => setRechargeOpen(true)}>
             Recarregar

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Wifi, Globe, Server, Database } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -38,35 +39,37 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       {hotspotNeedsSetup && (
-        <Card className="border-primary/50">
+        <Card className="border-primary/40">
           <CardHeader className="flex flex-row items-center gap-2 space-y-0 pb-2">
             <Wifi className="h-4 w-4 text-primary" />
-            <CardTitle className="text-sm font-medium">Hotspot ainda não configurado</CardTitle>
+            <CardTitle>Hotspot ainda não configurado</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="mb-2 text-xs text-muted-foreground">
+            <p className="mb-3 max-w-3xl text-sm text-muted-foreground">
               Defina o SSID, a senha e a interface Wi-Fi antes de ligar o hotspot. Este card some sozinho assim que a
               configuração for concluída.
             </p>
-            <Link to="/hotspot" className="text-xs text-primary underline">
+            <Link to="/hotspot" className={buttonVariants({ size: "sm" })}>
               Configurar hotspot
             </Link>
           </CardContent>
         </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
         {(data ?? Object.keys(serviceInfo).map((key) => ({ key, running: false, status: "" }))).map((service) => {
           const info = serviceInfo[service.key];
           if (!info) return null;
           const Icon = info.icon;
           return (
             <Card key={service.key}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{info.title}</CardTitle>
-                <Icon className="h-4 w-4 text-muted-foreground" />
+              <CardHeader className="flex flex-row items-center gap-3 space-y-0 p-4 pb-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <CardTitle className="truncate text-sm">{info.title}</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex min-h-9 items-center justify-between gap-2 p-4 pt-0">
                 {isLoading ? (
                   <span className="text-sm text-muted-foreground">Carregando...</span>
                 ) : (
@@ -75,7 +78,7 @@ export function DashboardPage() {
                   </Badge>
                 )}
                 {info.link && (
-                  <Link to={info.link} className="mt-2 block text-xs text-primary underline">
+                  <Link to={info.link} className="-my-2 py-2 text-right text-sm text-muted-foreground hover:text-foreground hover:underline">
                     {info.linkLabel}
                   </Link>
                 )}

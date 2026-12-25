@@ -62,17 +62,18 @@ export function DnsRecordsCard({ records, localTlds, mutations }: DnsRecordsCard
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between gap-4">
-          <div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 space-y-1">
             <CardTitle>Zonas DNS locais ({records.length})</CardTitle>
             <CardDescription>
-              Cada zona cobre o próprio domínio e todos os seus subdomínios. Ex.: <span className="font-mono">empresa.local.</span>
+              Cada zona cobre o próprio domínio e todos os seus subdomínios. Ex.: <span className="font-mono">empresa.local.</span>{" "}
               resolve <span className="font-mono">app.empresa.local.</span> no mesmo IPv4. O ponto final é aceito e normalizado. Sem IP, o split-horizon reserva um loopback para a view do host.
             </CardDescription>
           </div>
           <Button
             variant="outline"
             size="sm"
+            className="shrink-0 self-start"
             disabled={records.length === 0}
             onClick={() => setConfirmClearOpen(true)}
           >
@@ -82,7 +83,7 @@ export function DnsRecordsCard({ records, localTlds, mutations }: DnsRecordsCard
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-2 sm:grid-cols-[1fr_12rem_auto]">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_16rem_auto]">
           <Input
             placeholder="Zona, ex.: empresa.local."
             value={newHostname}
@@ -114,7 +115,7 @@ export function DnsRecordsCard({ records, localTlds, mutations }: DnsRecordsCard
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute right-0 top-0 h-9 w-9"
+              className="absolute right-0 top-0"
               aria-label="Limpar pesquisa"
               onClick={() => setSearch("")}
             >
@@ -127,9 +128,9 @@ export function DnsRecordsCard({ records, localTlds, mutations }: DnsRecordsCard
           <TableHeader>
             <TableRow>
               <TableHead>Zona</TableHead>
-              <TableHead>Endereço</TableHead>
+              <TableHead className="hidden sm:table-cell">Endereço</TableHead>
               <TableHead className="hidden md:table-cell">Tipo</TableHead>
-              <TableHead className="hidden sm:table-cell">Criado em</TableHead>
+              <TableHead className="hidden lg:table-cell">Criado em</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
@@ -137,27 +138,31 @@ export function DnsRecordsCard({ records, localTlds, mutations }: DnsRecordsCard
             {recordGroups.map((group) => (
               <Fragment key={group.label}>
                 <TableRow className="bg-muted/30 hover:bg-muted/30">
-                  <TableCell colSpan={5} className="py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    {group.label} <span className="normal-case">({group.records.length})</span>
+                  <TableCell colSpan={5} className="py-2 text-xs font-medium text-muted-foreground">
+                    {group.label} <span>({group.records.length})</span>
                   </TableCell>
                 </TableRow>
                 {group.records.map((record) => (
                   <TableRow key={record.hostname}>
-                    <TableCell className="font-mono text-xs">{record.hostname}</TableCell>
-                    <TableCell className="font-mono text-xs">{record.address}</TableCell>
+                    <TableCell className="font-mono text-xs [overflow-wrap:anywhere]">
+                      {record.hostname}
+                      <span className="block text-muted-foreground sm:hidden">{record.address}</span>
+                    </TableCell>
+                    <TableCell className="hidden font-mono text-xs sm:table-cell">{record.address}</TableCell>
                     <TableCell className="hidden md:table-cell">{record.source === "manual" ? "Definido manualmente" : `Dinâmico${tldForRecord(record, localTlds) ? ` · .${tldForRecord(record, localTlds)}` : ""}`}</TableCell>
-                    <TableCell className="hidden sm:table-cell">{new Date(record.createdAt).toLocaleString()}</TableCell>
+                    <TableCell className="hidden whitespace-nowrap lg:table-cell">{new Date(record.createdAt).toLocaleString()}</TableCell>
                     <TableCell>
                       <div className="flex justify-end">
                         <Button
-                          variant="secondary"
+                          variant="ghost"
                           size="sm"
+                          title="Remover"
                           aria-label="Remover"
                           disabled={removeRecord.isPending && removeRecord.variables === record.hostname}
                           onClick={() => removeRecord.mutate(record.hostname)}
                         >
                           <Trash2 className="h-4 w-4" />
-                          <span className="hidden sm:inline">Remover</span>
+                          <span className="sr-only">Remover</span>
                         </Button>
                       </div>
                     </TableCell>
@@ -167,14 +172,14 @@ export function DnsRecordsCard({ records, localTlds, mutations }: DnsRecordsCard
             ))}
             {records.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
                   Nenhuma zona configurada ainda.
                 </TableCell>
               </TableRow>
             )}
             {records.length > 0 && visibleRecords.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
                   Nenhuma zona corresponde a “{search}”.
                 </TableCell>
               </TableRow>

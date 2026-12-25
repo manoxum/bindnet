@@ -23,7 +23,10 @@ export function VpnHotspotCard({ overview }: { overview?: VpnOverview }) {
     "Configuração guardada. Aplica-se em até 15 s.",
     [VPN_KEYS.settings, VPN_KEYS.devices],
   );
-  if (!form) return null;
+  if (!form) {
+    if (settings.isError) return <p role="alert" className="text-sm text-destructive">Não foi possível carregar esta configuração.</p>;
+    return <div className="h-64 animate-pulse rounded-lg border bg-muted/30" />;
+  }
 
   return (
     <Card>
@@ -39,15 +42,15 @@ export function VpnHotspotCard({ overview }: { overview?: VpnOverview }) {
           <Switch checked={form.enabled} aria-label="Ligar a VPN no hotspot" onCheckedChange={(enabled) => setForm({ ...form, enabled })} />
           VPN ligada
         </label>
-        <div className="space-y-1">
+        <div className="space-y-1.5 sm:max-w-2xl">
           <Label>Política padrão (dispositivos sem política própria)</Label>
           <PolicyFields value={form.defaultPolicy} overview={overview} onChange={(defaultPolicy) => setForm({ ...form, defaultPolicy })} />
         </div>
-        <div className="space-y-1 sm:max-w-xs">
+        <div className="space-y-1.5 sm:max-w-xs">
           <Label htmlFor="vpn-dns">DNS usado dentro do túnel</Label>
           <Input id="vpn-dns" inputMode="decimal" value={form.dns} onChange={(e) => setForm({ ...form, dns: e.target.value })} />
         </div>
-        <p className="flex gap-2 text-xs text-muted-foreground">
+        <p className="flex max-w-4xl gap-2 text-xs leading-relaxed text-muted-foreground">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           Os dispositivos com VPN resolvem nomes por este DNS público, pelo túnel: perdem os domínios locais, o
           split-horizon e os filtros de conteúdo do Bindnet. Limites de velocidade e contagem de dados do hotspot não
@@ -55,7 +58,7 @@ export function VpnHotspotCard({ overview }: { overview?: VpnOverview }) {
           pode sair direto até 15 s, até ao primeiro ciclo.
         </p>
       </CardContent>
-      <CardFooter className="justify-end border-t pt-4">
+      <CardFooter className="justify-end border-t py-4">
         <Button disabled={save.isPending} onClick={() => save.mutate(form)}>Guardar</Button>
       </CardFooter>
     </Card>

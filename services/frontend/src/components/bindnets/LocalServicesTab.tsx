@@ -35,10 +35,10 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-medium">Exposição automática na malha</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-1 max-w-3xl break-words text-xs leading-relaxed text-muted-foreground">
             {zones.length > 0
               ? `Cada serviço sob um TLD local fica acessível como <subdomínio>.${zones[0]} (ex.: admin.drcae.${zones[0]}). Painel, gestão do nginx e MinIO ficam de fora; desligue para remover as automáticas.`
               : "Defina a zona da malha (DOMAINS) em DNS para expor serviços."}
@@ -52,7 +52,7 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
         />
       </div>
 
-      <div className="relative">
+      <div className="relative sm:max-w-md">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
@@ -68,23 +68,23 @@ export function LocalServicesTab({ services }: { services: DiscoveredServer[] })
       ) : visible.length === 0 ? (
         <EmptyState label={`Nenhum serviço corresponde a "${query.trim()}".`} />
       ) : (
-        <div className="divide-y rounded-md border">
+        <div className="divide-y rounded-lg border bg-card">
           {visible.map((service) => {
             const exposed = exposuresByService.get(service.name) ?? [];
             return (
-              <div key={service.name} className="grid gap-3 p-3 sm:grid-cols-[1fr_auto] sm:items-center">
-                <div className="min-w-0 space-y-1">
+              <div key={service.name} className="flex items-center gap-3 p-3">
+                <div className="min-w-0 flex-1 space-y-1">
                   <p className="truncate font-medium">{service.name}</p>
                   <p className="truncate text-xs text-muted-foreground">nginx · {service.kind}</p>
                   {exposed.map((item) => (
-                    <div key={item.fqdn} className="flex min-w-0 items-center gap-2 text-xs">
+                    <div key={item.fqdn} className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs">
                       <Badge variant="success">malha{item.source === "auto" ? " · auto" : ""}</Badge>
-                      <span className="truncate font-mono">{item.wildcard ? `${item.fqdn} · *.${item.fqdn}` : item.fqdn}</span>
+                      <span className="min-w-0 break-all font-mono">{item.wildcard ? `${item.fqdn} · *.${item.fqdn}` : item.fqdn}</span>
                       {item.source === "manual" && (
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
+                          className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
                           onClick={() => setRemoving(item)}
                           aria-label={`Remover ${item.fqdn}`}
                         >

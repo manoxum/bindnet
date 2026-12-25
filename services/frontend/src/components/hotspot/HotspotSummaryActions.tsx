@@ -28,7 +28,7 @@ export function HotspotSummaryActions({
   onEdit,
 }: HotspotSummaryActionsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 xl:shrink-0 xl:flex-nowrap">
       <Button size="sm" onClick={onStart} disabled={running || startPending || recoverPending}>
         <Play className="h-4 w-4" />
         Iniciar

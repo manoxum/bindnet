@@ -55,16 +55,16 @@ export function ApplicationsTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-xl border p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">Aplicações</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold">Aplicações</h2>
+          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
             Aplicações compatíveis com o Bindnet. As que já têm deploy na rede wnet podem ser integradas com um clique:
             domínio local, certificado, site no nginx e token de acesso.
           </p>
         </div>
-        <Button variant="outline" onClick={refresh} disabled={apps.isFetching}>
-          <RefreshCw className="mr-2 h-4 w-4" /> Procurar
+        <Button size="sm" variant="outline" className="shrink-0 self-start" onClick={refresh} disabled={apps.isFetching}>
+          <RefreshCw className="h-4 w-4" /> Procurar
         </Button>
       </div>
       {apps.isError && (
@@ -74,13 +74,12 @@ export function ApplicationsTab() {
       )}
       {apps.isLoading && <p className="text-sm text-muted-foreground">A procurar aplicações...</p>}
       {(apps.data ?? []).map((app) => (
-        <div key={app.id} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-start">
-          <AppWindow className="mt-1 shrink-0 text-muted-foreground" size={18} />
+        <div key={app.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 lg:flex-row lg:items-start">
+          <AppWindow className="mt-0.5 hidden h-4 w-4 shrink-0 text-muted-foreground lg:block" />
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="font-semibold">
+            <p className="flex flex-wrap items-center gap-2 font-medium">
               {app.name}
               <Badge
-                className="ml-2"
                 variant={app.status === "integrated" ? "success" : app.status === "pair_failed" ? "destructive" : "secondary"}
               >
                 {appStatusLabel[app.status]}
@@ -88,14 +87,14 @@ export function ApplicationsTab() {
             </p>
             <p className="text-sm text-muted-foreground">{app.description}</p>
             {app.container && (
-              <p className="font-mono text-xs text-muted-foreground">
+              <p className="break-all font-mono text-xs text-muted-foreground">
                 {app.container}
                 {app.running ? "" : " (parado)"}
               </p>
             )}
             {app.url && (
-              <a href={app.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm underline">
-                {app.url} <ExternalLink className="h-3 w-3" />
+              <a href={app.url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 break-all py-0.5 text-sm text-muted-foreground hover:text-foreground hover:underline">
+                {app.url} <ExternalLink className="h-3 w-3 shrink-0" />
               </a>
             )}
             {!!app.replacedSites?.length && (
@@ -103,16 +102,17 @@ export function ApplicationsTab() {
                 Substituiu o site manual {app.replacedSites.join(", ")} (desativado; volta ao remover a integração).
               </p>
             )}
-            {app.lastError && <p className="text-xs text-destructive">{app.lastError}</p>}
+            {app.lastError && <p className="text-xs text-destructive [overflow-wrap:anywhere]">{app.lastError}</p>}
             {app.status === "not_installed" && (
               <p className="text-xs text-muted-foreground">
                 Faça o deploy de {app.repository} ligado à rede wnet para a poder integrar.
               </p>
             )}
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2">
             {app.status !== "not_installed" && (
               <Button
+                size="sm"
                 onClick={() => integrate.mutate({ app })}
                 disabled={integrate.isPending || !app.running}
                 variant={app.status === "integrated" ? "outline" : "default"}
@@ -125,7 +125,7 @@ export function ApplicationsTab() {
               </Button>
             )}
             {(app.status === "integrated" || app.status === "pair_failed") && (
-              <Button variant="ghost" onClick={() => setRemoving(app)}>
+              <Button size="sm" variant="ghost" onClick={() => setRemoving(app)}>
                 Remover
               </Button>
             )}

@@ -20,7 +20,7 @@ export function DnsTestResolutionCard({ mutations }: DnsTestResolutionCardProps)
         <CardDescription>Confirme se um hostname resolve como esperado.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex gap-2">
+        <div className="flex max-w-xl gap-2">
           <Label htmlFor="testHostname" className="sr-only">
             Hostname
           </Label>
@@ -35,7 +35,7 @@ export function DnsTestResolutionCard({ mutations }: DnsTestResolutionCardProps)
           </Button>
         </div>
         {test.data && (
-          <p className="text-sm">
+          <p className="text-sm [overflow-wrap:anywhere]">
             {test.data.error ? `Erro: ${test.data.error}` : `Resolvido para: ${test.data.addresses?.join(", ")}`}
           </p>
         )}

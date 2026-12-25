@@ -79,12 +79,12 @@ export function InstallCaCard({ caUrl, installLocal: install, caName }: InstallC
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col items-start gap-3 rounded-lg border p-4">
           <div className="flex gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-background">
-              <ShieldCheck className="h-5 w-5 text-primary" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
+              <ShieldCheck className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <p className="text-sm font-medium">Instalação local via worker</p>
               <p className="text-sm text-muted-foreground">
                 Grava a CA no armazém de confiança Linux deste host, executa update-ca-certificates e importa a CA
@@ -98,16 +98,16 @@ export function InstallCaCard({ caUrl, installLocal: install, caName }: InstallC
           </Button>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Sistema">
           {(Object.keys(osLabels) as Os[]).map((key) => (
-            <Button key={key} size="sm" variant={os === key ? "default" : "outline"} onClick={() => setOs(key)}>
+            <Button key={key} size="sm" variant={os === key ? "secondary" : "ghost"} aria-pressed={os === key} onClick={() => setOs(key)}>
               {osLabels[key]}
             </Button>
           ))}
         </div>
 
         {os === "windows" && (
-          <div className="space-y-6">
+          <div className="space-y-6 border-t pt-5">
             <InstallCaManualPanel steps={manualInstallSteps.windows} downloadUrl={downloadUrl} />
             <InstallCaQuickCommandPanel
               command={windowsQuickCommand(url)}
@@ -117,14 +117,14 @@ export function InstallCaCard({ caUrl, installLocal: install, caName }: InstallC
         )}
 
         {os === "macos" && (
-          <div className="space-y-6">
+          <div className="space-y-6 border-t pt-5">
             <InstallCaManualPanel steps={manualInstallSteps.macos} downloadUrl={downloadUrl} />
             <InstallCaQuickCommandPanel command={macosQuickCommand(url)} note="Cole no Terminal." />
           </div>
         )}
 
         {os === "linux" && (
-          <div className="space-y-6">
+          <div className="space-y-6 border-t pt-5">
             <InstallCaManualPanel steps={manualInstallSteps.linux} downloadUrl={downloadUrl} />
             <InstallCaQuickCommandPanel command={linuxQuickCommand(url)} note="Cole no terminal." />
           </div>

@@ -30,16 +30,16 @@ export function PortalPage() {
       <div aria-hidden="true" className="float-slower absolute -right-36 bottom-0 h-96 w-96 rounded-full bg-[#b8f24a]/10 blur-3xl" />
 
       <main className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
-        <header className="portal-reveal flex items-center justify-between border-b border-white/10 pb-5">
+        <header className="portal-reveal flex flex-wrap gap-3 items-center justify-between border-b border-white/10 pb-5">
           <div className="flex items-center gap-3">
-            <BrandMark className="h-11 w-11 shadow-[0_0_28px_rgba(168,238,99,0.14)]" />
+            <BrandMark className="h-10 w-10" />
             <div>
               <p className="text-xl font-semibold tracking-tight">bindnet</p>
               <p className="text-xs font-medium text-[#8eaaa0]">Portal da rede</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-[#75dfb8]/20 bg-[#75dfb8]/[0.07] px-3.5 py-1.5 text-sm font-medium text-[#a6e9d0]">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-[#a8ee63] shadow-[0_0_10px_#a8ee63]" />
+          <div className="flex items-center gap-2 rounded-full border border-[#75dfb8]/20 bg-[#75dfb8]/[0.07] px-3 py-1 text-xs sm:text-sm font-medium text-[#a6e9d0]">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#a8ee63] " />
             bindnet.local.com
           </div>
         </header>
@@ -48,7 +48,7 @@ export function PortalPage() {
           <PortalMessages />
         </div>
 
-        <section className="my-auto grid gap-4 py-5 sm:py-8 lg:grid-cols-[1.4fr_0.9fr] lg:gap-6">
+        <section className="my-auto grid grid-cols-1 gap-4 py-5 sm:py-8 lg:grid-cols-[1.4fr_0.9fr] lg:gap-6">
           <PortalStatusCard me={me} />
 
           <aside className="grid content-start gap-4">
@@ -63,7 +63,7 @@ export function PortalPage() {
 
             <Link
               to="/ca"
-              className="portal-reveal group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 text-[#ecfff7] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8beac7]/30 hover:bg-white/[0.075]"
+              className="portal-reveal group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 text-[#ecfff7] transition-all duration-200 hover:border-[#8beac7]/30 hover:bg-white/[0.075]"
               style={{ animationDelay: "250ms" }}
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#8beac7]/20 bg-[#8beac7]/10 text-[#9cf0cf]">

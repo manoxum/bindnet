@@ -29,14 +29,15 @@ export function SetupDnsStep({ initialTlds, onNext, onSkip, onBack }: SetupDnsSt
           Defina os TLDs locais (ex.: .local). A configuração só é salva e aplicada ao final do assistente.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      {/* o cartão dos TLDs passa a secção deste, sem moldura dupla */}
+      <CardContent className="p-0 [&>div]:rounded-none [&>div]:border-x-0 [&>div]:border-b-0">
         <DnsLocalTldsCard config={effectiveConfig} mutations={mutations} showActions={false} onChange={setTlds} />
       </CardContent>
-      <CardFooter className="justify-between gap-2 border-t pt-4">
+      <CardFooter className="flex-wrap justify-between gap-2 border-t py-4">
         <Button variant="outline" onClick={onBack}>
           Voltar
         </Button>
-        <div className="flex gap-2">
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onSkip}>
             Pular por agora
           </Button>

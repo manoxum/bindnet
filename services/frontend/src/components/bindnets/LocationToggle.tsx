@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Radar } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { api, ApiError } from "@/lib/api";
@@ -29,17 +28,14 @@ export function LocationToggle() {
   });
 
   return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border bg-card p-4">
-      <div className="flex items-start gap-3">
-        <Radar className="mt-0.5 h-4 w-4 text-muted-foreground" />
-        <div className="space-y-1">
-          <Label htmlFor="location-toggle">Permitir que outros Bindnets me localizem</Label>
-          <p className="text-xs text-muted-foreground">
-            {visible
-              ? "Aparece na busca dos outros Bindnets e anuncia os seus endereços no emparelhamento."
-              : "Não aparece na busca nem anuncia endereços: o emparelhamento só funciona se o outro Bindnet usar o teu endereço à mão."}
-          </p>
-        </div>
+    <div className="flex items-start justify-between gap-4 p-5">
+      <div className="space-y-1">
+        <Label htmlFor="location-toggle">Visível na rede</Label>
+        <p className="text-sm text-muted-foreground">
+          {visible
+            ? "Os outros Bindnets encontram este servidor na busca e recebem os seus endereços."
+            : "Não aparece na busca nem anuncia endereços: só emparelha quem escrever o endereço à mão."}
+        </p>
       </div>
       <Switch
         id="location-toggle"

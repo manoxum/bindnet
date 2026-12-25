@@ -65,19 +65,19 @@ const PLATFORMS: Platform[] = [
 // certificado, e nessa altura ainda não tem conta nenhuma.
 export function PortalCaInstructions() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {PLATFORMS.map((platform) => {
         const Icon = platform.icon;
         return (
           <details
             key={platform.id}
-            className="rounded-2xl border border-[#bfd7c8] bg-white p-4 shadow-sm transition-colors open:border-[#4d8b67] open:bg-[#f4fbf6]"
+            className="rounded-lg border border-white/10 bg-[#061713]/60 px-4 transition-colors open:border-[#8beac7]/30"
           >
-            <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold marker:text-[#326b4a]">
-              <Icon className="h-4 w-4 text-[#326b4a]" />
-              <span className="text-[#14251d]">{platform.label}</span>
+            <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-sm font-medium">
+              <Icon className="h-4 w-4 shrink-0 text-[#9cf0cf]" />
+              <span className="text-[#e8fff4]">{platform.label}</span>
             </summary>
-            <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm leading-6 text-[#284338] marker:font-semibold marker:text-[#326b4a]">
+            <ol className="list-decimal space-y-2 pb-4 pl-5 text-sm leading-6 text-[#c5d9d1] marker:font-medium marker:text-[#9cf0cf]">
               {platform.steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}

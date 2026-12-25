@@ -32,7 +32,7 @@ export function TunnelSiteCard({ site }: { site: TunnelSite }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
+        <CardTitle className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-2">
             <Cable className="h-4 w-4 shrink-0" />
             <span className="break-all">{site.name}</span>
@@ -64,7 +64,7 @@ export function TunnelSiteCard({ site }: { site: TunnelSite }) {
                 disabled={busy || status.isLoading || status.data?.running}
                 onClick={() => action.mutate("start")}
               >
-                <Play className="mr-2 h-4 w-4" />
+                <Play className="h-4 w-4" />
                 {action.isPending ? "Aguarde…" : "Iniciar conector"}
               </Button>
               <Button
@@ -79,13 +79,14 @@ export function TunnelSiteCard({ site }: { site: TunnelSite }) {
                   })
                 }
               >
-                <Square className="mr-2 h-4 w-4" />
+                <Square className="h-4 w-4" />
                 Parar
               </Button>
               <Button
                 size="sm"
                 variant="outline"
                 disabled={busy}
+                title="Remover site"
                 aria-label={`Remover site ${site.name}`}
                 onClick={() =>
                   setConfirmation({

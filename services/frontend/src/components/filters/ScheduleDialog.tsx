@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectNative } from "@/components/ui/select-native";
 import { useContentPlans } from "@/components/hotspot/useHotspotContent";
 import { ScheduleDaysPicker } from "@/components/filters/ScheduleDaysPicker";
 import { ScheduleTargetFields } from "@/components/filters/ScheduleTargetFields";
@@ -65,9 +66,8 @@ export function ScheduleDialog({ open, schedule, pending, onOpenChange, onSave }
           />
           <div className="space-y-2">
             <Label htmlFor="schedule-plan">Durante a janela</Label>
-            <select
+            <SelectNative
               id="schedule-plan"
-              className="h-10 w-full rounded-md border bg-background px-2 text-sm"
               value={form.noInternet ? NO_INTERNET : form.planId}
               onChange={(e) =>
                 e.target.value === NO_INTERNET
@@ -81,7 +81,7 @@ export function ScheduleDialog({ open, schedule, pending, onOpenChange, onSave }
                   Plano: {plan.name}
                 </option>
               ))}
-            </select>
+            </SelectNative>
           </div>
           <ScheduleDaysPicker value={form.days} onChange={(days) => set({ days })} />
           <div className="grid gap-4 sm:grid-cols-2">

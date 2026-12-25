@@ -37,11 +37,11 @@ export function FolderPickerDialog({ open, onOpenChange, onChoose, onDrafts }: P
             onOpenChange(false);
           }}
           className={cn(
-            "flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-all",
+            "flex flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-8 text-center transition-colors",
             over ? "border-primary bg-primary/10" : "border-border bg-muted/30",
           )}
         >
-          <FolderUp className="h-8 w-8 text-primary" />
+          <FolderUp className="h-6 w-6 text-muted-foreground" />
           <p className="text-sm font-medium">Largue a pasta aqui</p>
           <p className="text-xs text-muted-foreground">Sem pedido de permissão do browser.</p>
         </div>

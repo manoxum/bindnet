@@ -1,3 +1,4 @@
+import { SelectNative } from "@/components/ui/select-native";
 import { useMemo } from "react";
 import { timezoneOptions } from "@/lib/timezones";
 
@@ -14,9 +15,9 @@ export function TimezoneSelect({ id, value, onChange, disabled }: TimezoneSelect
     return value && !zones.includes(value) ? [value, ...zones] : zones;
   }, [value]);
   return (
-    <select
+    <SelectNative
       id={id}
-      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+      className="sm:max-w-sm"
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
@@ -26,6 +27,6 @@ export function TimezoneSelect({ id, value, onChange, disabled }: TimezoneSelect
           {zone}
         </option>
       ))}
-    </select>
+    </SelectNative>
   );
 }

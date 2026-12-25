@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,22 +36,22 @@ export function NotificationsCard() {
     onError: failed,
   });
   const test = useMutation({ mutationFn: () => api.post("/notify/test"), onSuccess: () => toast.success("Teste enviado."), onError: failed });
-  if (!form) return null;
+  if (!form) {
+    if (config.isError) return <p role="alert" className="text-sm text-destructive">Não foi possível carregar esta configuração.</p>;
+    return <div className="h-64 animate-pulse rounded-lg border bg-muted/30" />;
+  }
   const set = (patch: Partial<NotifyConfig>) => setForm({ ...form, ...patch });
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <BellRing className="h-5 w-5 text-primary" />
-          Notificações
-        </CardTitle>
+        <CardTitle>Notificações</CardTitle>
         <CardDescription>
           Para onde vão os avisos do monitor, de dispositivos novos e de consumo alto. ntfy funciona com a app ntfy no
           telemóvel; Telegram precisa de um bot (token do @BotFather) e do chat ID.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 [&>*]:max-w-3xl">
         <div className="space-y-2">
           <Label htmlFor="notify-ntfy">Tópico ntfy (URL)</Label>
           <Input id="notify-ntfy" value={form.ntfyUrl} onChange={(e) => set({ ntfyUrl: e.target.value })} placeholder="https://ntfy.sh/bindnet-xxxx" />
@@ -76,7 +75,7 @@ export function NotificationsCard() {
           <Input id="notify-usage" type="number" min={0} className="sm:w-40" value={form.alertDailyUsageMb} onChange={(e) => set({ alertDailyUsageMb: Math.max(0, Number(e.target.value) || 0) })} />
         </div>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2 border-t pt-4 sm:flex-row sm:justify-end">
+      <CardFooter className="flex flex-col items-stretch gap-2 border-t py-4 sm:flex-row sm:justify-end">
         {form.telegramConfigured && (
           <Button variant="ghost" onClick={() => save.mutate({ ...form, clearTelegram: true })}>
             Remover Telegram

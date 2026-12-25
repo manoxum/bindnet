@@ -90,7 +90,7 @@ export function NginxSiteEditor({ name, onClose, onSaved }: NginxSiteEditorProps
             </pre>
           )}
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>

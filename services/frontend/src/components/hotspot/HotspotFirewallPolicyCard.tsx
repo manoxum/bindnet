@@ -20,7 +20,7 @@ export function HotspotFirewallPolicyCard() {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="flex items-start gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5 text-sm">
+      <label className="flex items-start gap-3 rounded-lg border px-3 py-2.5 text-sm">
         <Globe className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="flex-1">
           <span className="block font-medium">Para a internet (WAN)</span>
@@ -36,7 +36,7 @@ export function HotspotFirewallPolicyCard() {
           </SelectNative>
         </span>
       </label>
-      <label className="flex items-start gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5 text-sm">
+      <label className="flex items-start gap-3 rounded-lg border px-3 py-2.5 text-sm">
         <ServerCog className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
         <span className="flex-1">
           <span className="block font-medium">Para o painel/gateway (LOCAL)</span>

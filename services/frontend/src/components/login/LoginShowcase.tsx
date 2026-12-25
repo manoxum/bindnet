@@ -31,7 +31,7 @@ export function LoginShowcase() {
         </p>
         <ul className="stagger mt-10 grid gap-3">
           {highlights.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur">
+            <li key={title} className="flex items-center gap-4 rounded-lg border border-white/10 bg-white/[0.04] p-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-300/10 text-emerald-300">
                 <Icon className="h-5 w-5" />
               </span>

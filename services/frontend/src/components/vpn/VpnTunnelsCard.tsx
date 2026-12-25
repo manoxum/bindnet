@@ -44,7 +44,7 @@ export function VpnTunnelsCard({ overview }: { overview?: VpnOverview }) {
           <TableBody>
             {workers.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-sm text-muted-foreground">
+                <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
                   Nenhum túnel ativo. Eles abrem quando um dispositivo ou a política padrão os pede.
                 </TableCell>
               </TableRow>
@@ -76,7 +76,7 @@ export function VpnTunnelsCard({ overview }: { overview?: VpnOverview }) {
                       onClick={() => manage.mutate({ worker, action: "rotate" })}
                     >
                       <RefreshCw className="h-4 w-4" />
-                      <span className="hidden sm:inline">Trocar</span>
+                      <span className="hidden lg:inline">Trocar</span>
                     </Button>
                     <Button
                       size="sm"
@@ -86,7 +86,7 @@ export function VpnTunnelsCard({ overview }: { overview?: VpnOverview }) {
                       onClick={() => manage.mutate({ worker, action: "stop" })}
                     >
                       <Square className="h-4 w-4" />
-                      <span className="hidden sm:inline">Parar</span>
+                      <span className="hidden lg:inline">Parar</span>
                     </Button>
                   </div>
                 </TableCell>

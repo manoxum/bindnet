@@ -21,11 +21,11 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
   const { candidates, loading, scanning, onClose, onRescan, onSelect } = props;
   const sameName = duplicatedNames(candidates.map((candidate) => candidate.peer));
   return (
-    <div className="fixed inset-0 z-40 flex items-end bg-background/70 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
-      <div className="max-h-[90vh] w-full overflow-y-auto rounded-lg border bg-card p-5 shadow-xl sm:max-w-xl">
+    <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
+      <div className="max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-xl border bg-background p-5 shadow-elevated sm:max-w-xl">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-semibold">Bindnets encontrados</h2>
+            <h2 className="break-words text-lg font-semibold leading-snug">Bindnets encontrados</h2>
             <p className="mt-1 text-sm text-muted-foreground">Selecione um servidor para configurar. Só aparecem Bindnets de versão compatível com a deste.</p>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">
@@ -51,7 +51,7 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                       {peer.nodeName || peer.address}
                       {peer.version && <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{peer.version}</span>}
                       {pairing && (
-                        <span className="ml-2 text-xs font-normal text-sky-600 dark:text-sky-400">{pairingStatusLabel(pairing)}</span>
+                        <span className="ml-2 text-xs font-normal text-primary">{pairingStatusLabel(pairing)}</span>
                       )}
                     </p>
                     {peer.domains && peer.domains.length > 0 && (
@@ -64,7 +64,7 @@ export function DiscoveredPeersDialog(props: DiscoveredPeersDialogProps) {
                       <p className="truncate text-xs text-muted-foreground">fingerprint: {peer.fingerprint}</p>
                     )}
                     {sameName.has(peer.nodeName) && (
-                      <p className="text-xs text-amber-600 dark:text-amber-400">
+                      <p className="text-xs text-warning">
                         Outro servidor usa o mesmo nome, com fingerprint diferente.
                       </p>
                     )}

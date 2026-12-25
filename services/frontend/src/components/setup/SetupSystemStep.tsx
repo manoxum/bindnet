@@ -73,7 +73,7 @@ export function SetupSystemStep({ initialData, onNext, onBack }: SetupSystemStep
           Sem zonas, este Bindnet funciona sozinho (sem discover mode). Pode ativar depois em DNS → Malha de descoberta.
         </p>
       </CardContent>
-      <CardFooter className="justify-between gap-2 border-t pt-4">
+      <CardFooter className="justify-between gap-2 border-t py-4">
         <Button variant="outline" onClick={onBack}>
           Voltar
         </Button>

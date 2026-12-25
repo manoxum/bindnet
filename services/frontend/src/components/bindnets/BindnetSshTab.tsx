@@ -99,26 +99,28 @@ export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
   return (
     <div className="space-y-4">
       {pending.map((item) => (
-        <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <ShieldAlert className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div key={item.id} className="flex flex-col gap-3 rounded-lg border border-warning/40 bg-warning/5 p-4 sm:flex-row sm:items-center">
+          <ShieldAlert className="h-5 w-5 shrink-0 text-warning" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">{item.peerName} quer abrir uma sessão SSH neste computador</p>
+            <p className="break-words text-sm font-medium">{item.peerName} quer abrir uma sessão SSH neste computador</p>
             <p className="text-xs text-muted-foreground">Entra como {peer?.hostUser || "o utilizador mapeado"}. Sem resposta em 60 s, o pedido é negado.</p>
           </div>
-          <Button size="sm" onClick={() => decide.mutate({ id: item.id, approve: true })} disabled={decide.isPending}>
-            <Check className="h-4 w-4" />
-            Aprovar
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => decide.mutate({ id: item.id, approve: false })} disabled={decide.isPending}>
-            <X className="h-4 w-4" />
-            Negar
-          </Button>
+          <div className="flex shrink-0 gap-2 [&>button]:flex-1">
+            <Button size="sm" variant="outline" onClick={() => decide.mutate({ id: item.id, approve: false })} disabled={decide.isPending}>
+              <X className="h-4 w-4" />
+              Negar
+            </Button>
+            <Button size="sm" onClick={() => decide.mutate({ id: item.id, approve: true })} disabled={decide.isPending}>
+              <Check className="h-4 w-4" />
+              Aprovar
+            </Button>
+          </div>
         </div>
       ))}
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex min-w-0 gap-2 break-words [&>svg]:mt-0.5 [&>svg]:shrink-0">
             <ShieldCheck className="h-4 w-4" />
             Oferecer o SSH deste computador a {pairing.peerName}
           </CardTitle>
@@ -170,7 +172,7 @@ export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
                 </div>
               </div>
               <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-                <div>
+                <div className="min-w-0">
                   <Label htmlFor="ssh-trusted">Nó de confiança</Label>
                   <p className="text-xs text-muted-foreground">Sem isto, cada ligação pede a sua aprovação aqui (60 s). Com isto, passa direto, só com utilizador e senha.</p>
                 </div>
@@ -193,8 +195,8 @@ export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
             <div className="space-y-2 rounded-lg border border-primary/40 bg-primary/5 p-3">
               <p className="text-sm font-medium">Senha de {form.username || peer?.username} — mostrada só agora</p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 break-all rounded bg-muted px-2 py-1.5 text-sm">{password}</code>
-                <Button size="sm" variant="outline" onClick={() => void copy(password, "Senha")}>
+                <code className="min-w-0 flex-1 break-all rounded bg-muted px-2 py-1.5 text-sm">{password}</code>
+                <Button size="sm" variant="outline" aria-label="Copiar senha" onClick={() => void copy(password, "Senha")}>
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
@@ -204,12 +206,12 @@ export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
           {form.offer && overview.data?.gatewayKey && (
             <details className="rounded-lg border p-3 text-sm">
               <summary className="cursor-pointer font-medium">Autorizar o gateway no utilizador do host (uma vez)</summary>
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground [&_code]:break-all">
                 Acrescente esta linha a <code>~{form.hostUser || "utilizador"}/.ssh/authorized_keys</code>. Pode restringi-la com <code>from="10.91.0.0/16"</code> à frente.
               </p>
               <div className="mt-2 flex items-start gap-2">
-                <code className="flex-1 break-all rounded bg-muted px-2 py-1.5 text-xs">{overview.data.gatewayKey}</code>
-                <Button size="sm" variant="outline" onClick={() => void copy(overview.data!.gatewayKey, "Chave")}>
+                <code className="min-w-0 flex-1 break-all rounded bg-muted px-2 py-1.5 text-xs">{overview.data.gatewayKey}</code>
+                <Button size="sm" variant="outline" aria-label="Copiar chave" onClick={() => void copy(overview.data!.gatewayKey, "Chave")}>
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
@@ -220,7 +222,7 @@ export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex min-w-0 gap-2 break-words [&>svg]:mt-0.5 [&>svg]:shrink-0">
             <Terminal className="h-4 w-4" />
             Aceder ao SSH de {pairing.peerName}
           </CardTitle>
@@ -244,8 +246,8 @@ export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
           </div>
           {peer?.listening && (
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded bg-muted px-2 py-1.5 text-sm">ssh -p {peer.forwardPort} {connectUser}@127.0.0.1</code>
-              <Button size="sm" variant="outline" onClick={() => void copy(`ssh -p ${peer.forwardPort} ${connectUser}@127.0.0.1`, "Comando")}>
+              <code className="min-w-0 flex-1 break-all rounded bg-muted px-2 py-1.5 text-sm">ssh -p {peer.forwardPort} {connectUser}@127.0.0.1</code>
+              <Button size="sm" variant="outline" aria-label="Copiar comando" onClick={() => void copy(`ssh -p ${peer.forwardPort} ${connectUser}@127.0.0.1`, "Comando")}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -256,11 +258,11 @@ export function BindnetSshTab({ pairing }: { pairing: Pairing }) {
       {requests.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Pedidos recentes</CardTitle>
+            <CardTitle>Pedidos recentes</CardTitle>
           </CardHeader>
           <CardContent className="divide-y">
             {requests.slice(0, 8).map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm">
                 <span className="text-muted-foreground">{new Date(item.createdAt).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}</span>
                 <span className="flex items-center gap-2">
                   {item.decidedBy === "trusted" && <Badge variant="outline">nó de confiança</Badge>}

@@ -32,7 +32,7 @@ export function PortalStatusCard({ me }: { me: Me }) {
       : "Conectado à rede";
 
   return (
-    <div className="portal-reveal relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b211b]/80 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.32)] backdrop-blur-xl sm:p-9" style={{ animationDelay: "120ms" }}>
+    <div className="portal-reveal relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b211b]/90 p-5 sm:p-8" style={{ animationDelay: "120ms" }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-sm font-medium text-[#8eb2a5]">
           <Signal className="h-4 w-4 text-[#a8ee63]" />
@@ -77,8 +77,8 @@ export function PortalStatusCard({ me }: { me: Me }) {
       {me.data && (
         <>
           <div className="mt-9">
-            <p className="text-base text-[#91aaa1]">{me.data.alias || me.data.mac}</p>
-            <h1 className="portal-display mt-2 text-5xl font-semibold leading-[1.05] sm:text-7xl">
+            <p className="break-words text-base text-[#91aaa1]">{me.data.alias || me.data.mac}</p>
+            <h1 className="portal-display mt-2 text-4xl font-semibold leading-[1.05] sm:text-6xl">
               {me.data.limitType === "credit" ? (
                 <>
                   {bytesToGB(me.data.balanceBytes).toFixed(2)}

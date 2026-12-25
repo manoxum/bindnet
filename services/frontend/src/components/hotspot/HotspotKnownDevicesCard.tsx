@@ -53,44 +53,50 @@ export function HotspotKnownDevicesCard({
           <TableHeader>
             <TableRow>
               <TableHead>Dispositivo</TableHead>
-              <TableHead className="hidden md:table-cell">MAC</TableHead>
-              <TableHead className="hidden md:table-cell">Primeira vez</TableHead>
+              <TableHead className="hidden xl:table-cell">MAC</TableHead>
+              <TableHead className="hidden 2xl:table-cell">Primeira vez</TableHead>
               <TableHead className="hidden sm:table-cell">Última vez</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead className="hidden sm:table-cell">Status</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {devices.map((device) => {
               const blocked = blockedMacs.has(device.mac);
+              const status = (
+                <Badge variant={blocked ? "destructive" : device.connected ? "success" : "outline"}>
+                  {blocked ? "bloqueado" : device.connected ? "conectado agora" : "desconectado"}
+                </Badge>
+              );
               return (
                 <TableRow
                   key={device.mac}
                   className="cursor-pointer"
                   onClick={() => navigate(`/hotspot/devices/${encodeURIComponent(device.mac)}`)}
                 >
-                  <TableCell>{deviceLabel(device)}</TableCell>
-                  <TableCell className="hidden font-mono text-xs md:table-cell">{device.mac}</TableCell>
-                  <TableCell className="hidden md:table-cell">
+                  <TableCell className="max-w-[12rem] sm:max-w-[18rem]">
+                    <p className="truncate font-medium">{deviceLabel(device)}</p>
+                    <p className="font-mono text-xs text-muted-foreground xl:hidden">{device.mac}</p>
+                    <div className="mt-1 sm:hidden">{status}</div>
+                  </TableCell>
+                  <TableCell className="hidden whitespace-nowrap font-mono text-xs xl:table-cell">{device.mac}</TableCell>
+                  <TableCell className="hidden 2xl:table-cell">
                     {device.firstSeenAt ? new Date(device.firstSeenAt).toLocaleString() : "—"}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     {device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : "—"}
                   </TableCell>
-                  <TableCell>
-                    <Badge variant={blocked ? "destructive" : device.connected ? "success" : "outline"}>
-                      {blocked ? "bloqueado" : device.connected ? "conectado agora" : "desconectado"}
-                    </Badge>
-                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">{status}</TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
-                    <div className="flex flex-wrap justify-end gap-2">
+                    <div className="flex justify-end gap-1.5">
                       {device.connected && (
-                        <Button variant="outline" size="sm" aria-label="Identificar" onClick={() => setIdentifyMac(device.mac)}>
+                        <Button variant="outline" size="sm" aria-label="Identificar" title="Identificar" onClick={() => setIdentifyMac(device.mac)}>
                           <ScanSearch className="h-4 w-4" />
-                          <span className="hidden sm:inline">Identificar</span>
+                          <span className="sr-only">Identificar</span>
                         </Button>
                       )}
                       <HotspotDeviceBlockActions
+                        compact
                         mac={device.mac}
                         blocked={blocked}
                         blockPendingMac={blockPendingMac}
@@ -105,7 +111,7 @@ export function HotspotKnownDevicesCard({
             })}
             {devices.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground">
+                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
                   Nenhum dispositivo visto ainda.
                 </TableCell>
               </TableRow>

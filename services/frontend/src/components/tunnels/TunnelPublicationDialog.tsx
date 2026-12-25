@@ -18,7 +18,7 @@ export function TunnelPublicationDialog({
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <Plus className="mr-2 h-4 w-4" />
+        <Plus className="h-4 w-4" />
         {createSite ? "Novo site" : "Novo recurso"}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>

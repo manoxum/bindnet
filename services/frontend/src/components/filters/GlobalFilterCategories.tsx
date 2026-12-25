@@ -27,8 +27,8 @@ export function GlobalFilterCategories({ categories, selected, onChange }: Globa
               aria-pressed={active}
               onClick={() => toggle(category.slug)}
               className={cn(
-                "flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors hover:bg-accent",
-                active && "border-primary bg-primary/5",
+                "flex items-center gap-2 min-h-11 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:bg-muted/50",
+                active && "border-primary/50 bg-primary/5",
               )}
             >
               <span

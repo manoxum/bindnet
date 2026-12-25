@@ -14,7 +14,7 @@ export function InstallCaManualPanel({ steps, downloadUrl = "/api/certificates/c
     <div className="space-y-3 text-sm">
       <p className="font-medium">Opção 1 · Baixar certificado e instalar manualmente</p>
       <a href={downloadUrl} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-        <Download className="mr-2 h-4 w-4" />
+        <Download className="h-4 w-4" />
         Baixar certificado da CA
       </a>
       <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">

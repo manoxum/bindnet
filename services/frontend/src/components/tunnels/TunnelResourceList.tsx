@@ -35,16 +35,16 @@ export function TunnelResourceList({ resources }: { resources: TunnelResource[] 
       </CardHeader>
       <CardContent className="space-y-3">
         {resources.length === 0 && (
-          <p className="py-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
             Nenhum serviço publicado nesta organização.
           </p>
         )}
         {resources.map((resource) => (
           <div
             key={resource.resourceId}
-            className="flex flex-col gap-4 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-4 rounded-lg border p-4"
           >
-            <div className="min-w-0 space-y-2">
+            <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="break-all font-medium">{resource.name}</span>
                 <Badge variant={resource.enabled ? "secondary" : "outline"}>
@@ -55,7 +55,7 @@ export function TunnelResourceList({ resources }: { resources: TunnelResource[] 
               </div>
               {resource.fullDomain && /^[a-z0-9.-]+$/i.test(resource.fullDomain) ? (
                 <a
-                  className="inline-flex max-w-full items-center gap-1 text-sm text-primary underline underline-offset-4"
+                  className="inline-flex max-w-full items-center gap-1 py-0.5 text-sm text-primary hover:underline"
                   href={`https://${resource.fullDomain}`}
                   target="_blank"
                   rel="noreferrer"
@@ -89,14 +89,14 @@ export function TunnelResourceList({ resources }: { resources: TunnelResource[] 
               </p>
             </div>
             {resource.managed && (
-              <div className="flex shrink-0 flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 border-t pt-3">
                 <Button
                   size="sm"
                   variant="outline"
                   aria-label={`Configurar ${resource.name}`}
                   onClick={() => setConfiguring(resource)}
                 >
-                  <Settings2 className="h-4 w-4 sm:mr-2" />
+                  <Settings2 className="h-4 w-4" />
                   <span className="hidden sm:inline">Configurações</span>
                 </Button>
                 <Button
@@ -106,7 +106,7 @@ export function TunnelResourceList({ resources }: { resources: TunnelResource[] 
                   aria-label={`Editar destino de ${resource.name}`}
                   onClick={() => setEditing(resource)}
                 >
-                  <Pencil className="h-4 w-4 sm:mr-2" />
+                  <Pencil className="h-4 w-4" />
                   <span className="hidden sm:inline">Destino</span>
                 </Button>
                 <Button
@@ -126,7 +126,7 @@ export function TunnelResourceList({ resources }: { resources: TunnelResource[] 
                     })
                   }
                 >
-                  <Power className="h-4 w-4 sm:mr-2" />
+                  <Power className="h-4 w-4" />
                   <span className="hidden sm:inline">{resource.enabled ? "Desativar" : "Ativar"}</span>
                 </Button>
                 <ResourcePreviewExpiry resource={resource} disabled={busy} />

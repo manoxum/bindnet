@@ -13,12 +13,12 @@ interface ViewToggleProps {
 // Alternador genérico cards/lista, reutilizável em qualquer listagem de dados.
 export function ViewToggle({ value, onChange, className }: ViewToggleProps) {
   return (
-    <div className={cn("inline-flex items-center gap-0.5 rounded-md border p-0.5", className)}>
+    <div className={cn("inline-flex items-center gap-0.5 rounded-lg border bg-background p-0.5", className)}>
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        className={cn("h-7 w-7", value === "grid" && "bg-accent text-accent-foreground")}
+        className={cn("h-9 w-9 rounded-md sm:h-8 sm:w-8", value === "grid" && "bg-muted text-foreground")}
         aria-pressed={value === "grid"}
         aria-label="Ver em cards"
         onClick={() => onChange("grid")}
@@ -29,7 +29,7 @@ export function ViewToggle({ value, onChange, className }: ViewToggleProps) {
         type="button"
         variant="ghost"
         size="icon"
-        className={cn("h-7 w-7", value === "list" && "bg-accent text-accent-foreground")}
+        className={cn("h-9 w-9 rounded-md sm:h-8 sm:w-8", value === "list" && "bg-muted text-foreground")}
         aria-pressed={value === "list"}
         aria-label="Ver em lista"
         onClick={() => onChange("list")}

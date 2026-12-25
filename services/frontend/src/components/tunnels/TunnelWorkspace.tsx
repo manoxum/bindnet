@@ -19,9 +19,9 @@ export function TunnelWorkspace() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 rounded-lg border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+          <p className="text-sm font-medium">
             Pangolin → Bindnet → nginx → aplicação
           </p>
           <p className="text-sm text-muted-foreground">
@@ -30,12 +30,13 @@ export function TunnelWorkspace() {
           </p>
         </div>
         <Button
+          size="sm"
           variant="outline"
-          className="shrink-0"
+          className="shrink-0 self-start"
           disabled={sites.isFetching || resources.isFetching}
           onClick={() => client.invalidateQueries({ queryKey: ["tunnels"] })}
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${sites.isFetching ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-4 w-4 ${sites.isFetching ? "animate-spin" : ""}`} />
           Atualizar
         </Button>
       </div>
@@ -43,7 +44,7 @@ export function TunnelWorkspace() {
         <p
           key={index}
           role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+          className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive [overflow-wrap:anywhere]"
         >
           {error?.message}
         </p>
@@ -54,16 +55,16 @@ export function TunnelWorkspace() {
         <TunnelConfigCard config={config.data} />
       ) : (
         <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-          <TabsList className="grid h-auto w-full grid-cols-3 sm:inline-grid sm:w-auto">
-            <TabsTrigger value="services" className="gap-2">
+          <TabsList>
+            <TabsTrigger value="services">
               <Globe className="h-4 w-4" />
               Serviços
             </TabsTrigger>
-            <TabsTrigger value="sites" className="gap-2">
+            <TabsTrigger value="sites">
               <Cable className="h-4 w-4" />
               Sites
             </TabsTrigger>
-            <TabsTrigger value="config" className="gap-2">
+            <TabsTrigger value="config">
               <Settings className="h-4 w-4" />
               Integração
             </TabsTrigger>
@@ -75,7 +76,7 @@ export function TunnelWorkspace() {
               !sites.isError &&
               !domains.isError && (
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <h2 className="text-lg font-semibold">Recursos publicados</h2>
+                  <h2 className="text-base font-semibold">Recursos publicados</h2>
                   <TunnelPublicationDialog sites={sites.data ?? []} domains={domains.data ?? []} />
                 </div>
               )

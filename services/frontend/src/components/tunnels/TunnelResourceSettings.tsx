@@ -55,7 +55,7 @@ export default function TunnelResourceSettings({
         ) : (
           settings.data && (
             <Tabs defaultValue="general" className="space-y-5">
-              <TabsList className="grid h-auto w-full grid-cols-2 sm:inline-grid sm:w-auto sm:grid-cols-5">
+              <TabsList className="grid grid-cols-2 sm:flex">
                 <TabsTrigger value="general">Gerais</TabsTrigger>
                 <TabsTrigger value="http">HTTP(S)</TabsTrigger>
                 <TabsTrigger value="auth">Autenticação</TabsTrigger>

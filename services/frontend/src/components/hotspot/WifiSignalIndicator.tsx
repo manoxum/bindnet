@@ -39,8 +39,8 @@ export function WifiSignalIndicator({ dbm, size = "sm", className }: WifiSignalI
 
   if (size === "lg") {
     return (
-      <div className={cn("flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5", className)}>
-        <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10", colorClass)}>
+      <div className={cn("flex items-center gap-3 min-w-0 rounded-lg border bg-card px-3 py-2.5", className)}>
+        <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted", colorClass)}>
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0">
@@ -55,7 +55,7 @@ export function WifiSignalIndicator({ dbm, size = "sm", className }: WifiSignalI
   }
 
   return (
-    <div className={cn("flex items-center gap-1.5", className)} title={tier ? `${tier.label} (${dbm} dBm)` : "sinal desconhecido"}>
+    <div className={cn("flex items-center gap-1.5 whitespace-nowrap", className)} title={tier ? `${tier.label} (${dbm} dBm)` : "sinal desconhecido"}>
       <Icon className={cn("h-4 w-4 shrink-0", colorClass)} />
       <span className="text-xs text-muted-foreground">{dbm != null ? `${dbm} dBm` : "—"}</span>
     </div>

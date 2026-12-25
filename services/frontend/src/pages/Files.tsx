@@ -1,27 +1,35 @@
-import { useEffect, useState } from "react";
-import { Inbox, Network, Send, UploadCloud } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Inbox, Send, UploadCloud } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PeerFilesCard } from "@/components/files/PeerFilesCard";
 import { ReceivePanel } from "@/components/files/ReceivePanel";
 import { SendPanel } from "@/components/files/SendPanel";
+import { useDirectSend } from "@/components/files/useDirectSend";
+import { usePeerFiles } from "@/components/files/usePeerFiles";
 import { useRelayShares, useShareStarter } from "@/components/files/useRelayShares";
 import { useSharedFiles } from "@/components/files/useSharedFiles";
 import { usePageHeader } from "@/hooks/usePageHeader";
-import { draftsFromClipboard, draftsFromDataTransfer } from "@/lib/pick-files";
+import { draftsFromClipboard, draftsFromDataTransfer, type ShareDraft } from "@/lib/pick-files";
 
-const TABS = ["send", "receive", "mesh"] as const;
+const TABS = ["send", "receive"] as const;
 type Tab = (typeof TABS)[number];
-const initialTab = (): Tab => (TABS.find((tab) => tab === window.location.hash.slice(1)) ?? "send");
+// #mesh: avisos antigos apontavam para o separador da malha, agora em Receber.
+const initialTab = (): Tab => (window.location.hash === "#mesh" ? "receive" : (TABS.find((tab) => tab === window.location.hash.slice(1)) ?? "send"));
 
 export function FilesPage() {
   usePageHeader({
     title: "Ficheiros",
-    description: "Envie e receba ficheiros e pastas na rede local por link ou QR, sem instalar nada nos outros dispositivos.",
+    description: "Envie e receba ficheiros e pastas por link ou QR, ou diretamente com os computadores e celulares da malha.",
   });
   const [tab, setTab] = useState<Tab>(initialTab);
   const [dragging, setDragging] = useState(false);
-  const { start } = useShareStarter();
+  const { start, pending: preparing } = useShareStarter();
+  const direct = useDirectSend();
+  const { peers, inbox } = usePeerFiles("");
+  const devices = peers.data ?? [];
+  const [targetId, setTargetId] = useState<string | null>(null);
+  const target = devices.find((peer) => peer.id === targetId) ?? null;
+  const pending = (inbox.data ?? []).filter((file) => file.state === "pending");
   const { shares } = useRelayShares();
   const { boxes } = useSharedFiles();
 
@@ -29,6 +37,10 @@ export function FilesPage() {
     setTab(next as Tab);
     window.history.replaceState(null, "", `#${next}`);
   };
+
+  // Sem destino escolhido cria um link; com destino envia já para lá.
+  const { send } = direct;
+  const deliver = useCallback((drafts: ShareDraft[]) => (target ? send(target, drafts) : start(drafts)), [target, send, start]);
 
   // Colar (Ctrl+V) e largar em qualquer ponto da página partilham o que vier.
   useEffect(() => {
@@ -50,7 +62,7 @@ export function FilesPage() {
       depth = 0;
       setDragging(false);
       changeTab("send");
-      start(await draftsFromDataTransfer(event.dataTransfer));
+      deliver(await draftsFromDataTransfer(event.dataTransfer));
     };
     const onPaste = (event: ClipboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -59,7 +71,7 @@ export function FilesPage() {
       if (drafts.length > 0) {
         event.preventDefault();
         changeTab("send");
-        start(drafts);
+        deliver(drafts);
       }
     };
     window.addEventListener("dragenter", onEnter);
@@ -74,43 +86,36 @@ export function FilesPage() {
       window.removeEventListener("drop", onDrop);
       document.removeEventListener("paste", onPaste);
     };
-  }, [start]);
+  }, [deliver]);
 
   return (
     <div className="w-full space-y-6">
-      <Tabs value={tab} onValueChange={changeTab} className="space-y-6">
-        <TabsList className="grid h-auto w-full grid-cols-3 gap-1 p-1.5 sm:w-fit sm:min-w-[26rem]">
-          <TabsTrigger value="send" className="gap-2 py-2.5">
+      <Tabs value={tab} onValueChange={changeTab} className="space-y-5">
+        <TabsList className="[&_svg]:hidden sm:[&_svg]:block">
+          <TabsTrigger value="send">
             <Send className="h-4 w-4" />
             Enviar
             {(shares.data?.length ?? 0) > 0 && <Badge variant="secondary">{shares.data?.length}</Badge>}
           </TabsTrigger>
-          <TabsTrigger value="receive" className="gap-2 py-2.5">
+          <TabsTrigger value="receive">
             <Inbox className="h-4 w-4" />
             Receber
-            {(boxes.data?.length ?? 0) > 0 && <Badge variant="secondary">{boxes.data?.length}</Badge>}
-          </TabsTrigger>
-          <TabsTrigger value="mesh" className="gap-2 py-2.5">
-            <Network className="h-4 w-4" />
-            Malha
+            {pending.length > 0 ? <Badge>{pending.length}</Badge> : (boxes.data?.length ?? 0) > 0 && <Badge variant="secondary">{boxes.data?.length}</Badge>}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="send">
-          <SendPanel />
+          <SendPanel peers={devices} target={target} onTarget={(peer) => setTargetId(peer?.id ?? null)} onDrafts={deliver} pending={preparing} direct={direct} />
         </TabsContent>
         <TabsContent value="receive">
-          <ReceivePanel />
-        </TabsContent>
-        <TabsContent value="mesh">
-          <PeerFilesCard />
+          <ReceivePanel peers={devices} pending={pending} />
         </TabsContent>
       </Tabs>
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-background/80 backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-primary bg-card/90 px-16 py-14 shadow-2xl">
-            <UploadCloud className="h-12 w-12 animate-bounce text-primary" />
-            <p className="text-lg font-semibold">Largue para partilhar</p>
-            <p className="text-sm text-muted-foreground">Ficheiros e pastas, sem carregar nada para o servidor.</p>
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-primary bg-card px-8 py-10 text-center shadow-elevated sm:px-16">
+            <UploadCloud className="h-8 w-8 text-primary" />
+            <p className="text-lg font-semibold">{target ? `Largue para enviar a ${target.name}` : "Largue para partilhar"}</p>
+            <p className="text-sm text-muted-foreground">{target ? "Vai diretamente para esse dispositivo." : "Ficheiros e pastas, sem carregar nada para o servidor."}</p>
           </div>
         </div>
       )}

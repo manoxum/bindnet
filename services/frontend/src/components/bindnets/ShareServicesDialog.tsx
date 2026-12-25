@@ -26,11 +26,11 @@ export function ShareServicesDialog({ pairing, onClose }: { pairing: Pairing; on
     setReshare((current) => (current.includes(fqdn) ? current.filter((item) => item !== fqdn) : [...current, fqdn]));
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end bg-background/70 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
-      <div className="max-h-[90vh] w-full overflow-y-auto rounded-lg border bg-card p-5 shadow-xl sm:max-w-lg">
+    <div className="fixed inset-0 z-40 flex items-end bg-black/60 p-4 backdrop-blur-sm sm:items-center sm:justify-center">
+      <div className="max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-xl border bg-background p-5 shadow-elevated sm:max-w-lg">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-semibold">Serviços partilhados com {name}</h2>
+            <h2 className="break-words text-lg font-semibold leading-snug">Serviços partilhados com {name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">Marque os serviços seus que {name} pode usar. Com «repartilhar», {name} também os pode oferecer a outros Bindnets (saltos); sem isso, quem estiver mais longe precisa do seu próprio emparelhamento consigo.</p>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">

@@ -14,7 +14,7 @@ export function PairingInbox() {
   if (pending.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4">
+    <div className="rounded-lg border border-warning/40 bg-warning/5 p-4">
       <div className="mb-3 flex items-center gap-2 font-medium">
         <Inbox className="h-4 w-4" />
         Pedidos de emparelhamento ({pending.length})

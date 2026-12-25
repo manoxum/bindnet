@@ -29,7 +29,7 @@ export function TunnelAccounts({
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex-1 space-y-2">
+        <div className="min-w-0 flex-1 space-y-2 sm:max-w-md">
           <Label htmlFor="tunnel-account">Conta Pangolin Cloud</Label>
           <SelectNative id="tunnel-account" value={selected} onChange={(event) => select(event.target.value)}>
             {accounts.map((item) => (
@@ -39,8 +39,9 @@ export function TunnelAccounts({
             ))}
           </SelectNative>
         </div>
-        <Button variant="outline" onClick={() => setAdding(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+        <div className="flex gap-2">
+        <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => setAdding(true)}>
+          <Plus className="h-4 w-4" />
           Adicionar conta
         </Button>
         <Button
@@ -51,23 +52,27 @@ export function TunnelAccounts({
         >
           <Trash2 className="h-4 w-4" />
         </Button>
+        </div>
       </div>
       <p className="text-xs text-muted-foreground">
         Sites, recursos, domínios e conectores pertencem à conta selecionada. Os limites de cada plano são
         validados pelo Pangolin.
       </p>
       <Dialog open={adding} onOpenChange={setAdding}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Nova conta Pangolin Cloud</DialogTitle>
             <DialogDescription>Use a chave da organização que pretende gerir nesta conta.</DialogDescription>
           </DialogHeader>
-          <TunnelConfigCard
-            onCreated={(value) => {
-              select(value.id);
-              setAdding(false);
-            }}
-          />
+          {/* o cartão entra sem moldura: o diálogo já é a dele */}
+          <div className="[&>div>div]:p-0 [&>div>div]:pt-4 [&>div]:border-0 [&>div]:bg-transparent">
+            <TunnelConfigCard
+              onCreated={(value) => {
+                select(value.id);
+                setAdding(false);
+              }}
+            />
+          </div>
         </DialogContent>
       </Dialog>
       <ConfirmTunnelAction

@@ -19,15 +19,15 @@ export function PortalDropBoxPage() {
   const info = useQuery<BoxInfo>({ queryKey: ["dropbox", box], queryFn: () => api.get(`/files/box/${box}`), retry: false });
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#071613] p-6 text-[#dff8ee]">
-      <div className="w-full max-w-md space-y-5 rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center shadow-2xl">
+    <main className="portal-surface flex min-h-screen items-center justify-center bg-[#071613] p-4 text-[#dff8ee] sm:p-6">
+      <div className="w-full max-w-md space-y-5 rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center sm:p-8">
         <Inbox className="mx-auto h-10 w-10 text-[#a8ee63]" />
         {info.isError ? (
           <p className="text-sm">Esta caixa de receção não existe ou já expirou.</p>
         ) : (
           <>
             <div>
-              <h1 className="text-xl font-semibold">{info.data?.name ?? "Caixa de receção"}</h1>
+              <h1 className="text-xl font-semibold [overflow-wrap:anywhere]">{info.data?.name ?? "Caixa de receção"}</h1>
               {info.data && (
                 <p className="mt-1 text-sm text-[#dff8ee]/70">
                   Aberta até {new Date(info.data.expiresAt).toLocaleString("pt-PT")}. Até 128 MB por ficheiro.

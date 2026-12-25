@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,17 +29,14 @@ export function BackupExportCard({ passphraseSet }: { passphraseSet: boolean }) 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Download className="h-5 w-5 text-primary" />
-          Exportar agora
-        </CardTitle>
+        <CardTitle>Exportar agora</CardTitle>
         <CardDescription>
           Descarrega toda a configuração (incluindo a chave privada da CA, tokens e vouchers) num ficheiro cifrado. Sem a
           frase-passe o ficheiro não pode ser lido nem restaurado: guarde-a fora deste servidor.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 space-y-2 sm:max-w-md">
           <Label htmlFor="export-passphrase">Frase-passe (mín. 12 caracteres)</Label>
           <Input
             id="export-passphrase"

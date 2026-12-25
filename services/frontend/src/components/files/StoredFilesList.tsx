@@ -15,14 +15,14 @@ export function StoredFilesList() {
   const [qrFile, setQrFile] = useState<SharedFile | null>(null);
   const [publicQr, setPublicQr] = useState<{ name: string; url: string } | null>(null);
   const list = files.data ?? [];
-  if (list.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">Nenhum ficheiro guardado no servidor.</p>;
+  if (list.length === 0) return <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">Nenhum ficheiro guardado no servidor.</p>;
   return (
     <div className="space-y-2">
       {list.map((file) => (
-        <div key={file.id} className="rounded-lg border p-3 transition-colors hover:bg-muted/30">
-          <div className="flex items-start justify-between gap-2">
+        <div key={file.id} className="rounded-lg border bg-card p-3">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-2 break-all text-sm font-medium">
+              <p className="flex flex-wrap items-center gap-2 text-sm [overflow-wrap:anywhere] font-medium">
                 {file.name}
                 <Badge variant="outline">{file.boxId ? "Caixa" : "Servidor"}</Badge>
               </p>
@@ -30,8 +30,8 @@ export function StoredFilesList() {
                 {formatBytes(file.sizeBytes)} · {new Date(file.createdAt).toLocaleString("pt-PT")} · {file.downloads} download(s)
               </p>
             </div>
-            <div className="flex shrink-0 gap-1">
-              <a href={`/api/files/item/${file.id}/download`} aria-label="Descarregar" className="inline-flex h-9 items-center justify-center rounded-md px-3 hover:bg-accent">
+            <div className="flex shrink-0 justify-end gap-1">
+              <a href={`/api/files/item/${file.id}/download`} aria-label="Descarregar" className="inline-flex h-9 items-center justify-center rounded-md px-3 hover:bg-muted">
                 <Download className="h-4 w-4" />
               </a>
               <Button size="sm" variant="ghost" aria-label="Link e QR" onClick={() => setQrFile(file)}>

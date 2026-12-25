@@ -25,17 +25,17 @@ function CertificateCard({
 }: CertificateCardProps) {
   const domains = allCertificateDomains(certificate);
   return (
-    <div className="rounded-lg border bg-card p-4 text-card-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md">
+    <div className="flex min-w-0 flex-col rounded-lg border bg-card p-4 text-card-foreground">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border bg-muted/30">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
             {revoked ? (
               <ShieldX className="h-4 w-4 text-muted-foreground" />
             ) : (
               <ShieldCheck className="h-4 w-4 text-primary" />
             )}
           </div>
-          <p className="truncate font-medium">{certificate.name}</p>
+          <p className="truncate font-medium" title={certificate.name}>{certificate.name}</p>
         </div>
         <Badge variant={revoked ? "secondary" : "success"}>{revoked ? "revogado" : "válido"}</Badge>
       </div>
@@ -48,18 +48,21 @@ function CertificateCard({
         {revoked ? "Revogado em" : "Expira em"}{" "}
         {new Date(revoked ? certificate.revokedAt! : certificate.expiresAt).toLocaleDateString()}
       </p>
-      <div className="mt-4 flex justify-end gap-2">
+      <div className="mt-auto flex items-center justify-end gap-1.5 pt-4">
         <a
           href={`/api/certificates/${certificate.id}/download`}
           download
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          aria-label={`Descarregar ${certificate.name}`}
+          title="Descarregar"
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
           <Download className="h-4 w-4" />
         </a>
         {revoked ? (
           <Button
-            variant="destructive"
+            variant="outline"
             size="sm"
+            className="text-destructive hover:text-destructive"
             disabled={permanentDeletePending}
             onClick={() => onPermanentDelete?.(certificate.id)}
           >
@@ -73,8 +76,10 @@ function CertificateCard({
               Editar
             </Button>
             <Button
-              variant="destructive"
+              variant="ghost"
               size="sm"
+              title="Revogar"
+              className="text-destructive hover:text-destructive"
               aria-label={`Revogar ${certificate.name}`}
               disabled={revokePending}
               onClick={() => onRevoke?.(certificate.id)}
@@ -91,14 +96,14 @@ function CertificateCard({
 export function CertificateGrid({ certificates, emptyMessage, ...rest }: CertificateListProps) {
   if (certificates.length === 0) {
     return (
-      <div className="rounded-md border border-dashed bg-muted/20 px-4 py-8 text-center text-sm text-muted-foreground">
+      <div className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
         {emptyMessage}
       </div>
     );
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
       {certificates.map((certificate) => (
         <CertificateCard key={certificate.id} certificate={certificate} {...rest} />
       ))}

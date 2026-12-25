@@ -7,7 +7,7 @@ interface SetupStepperProps {
 
 export function SetupStepper({ steps, currentStep }: SetupStepperProps) {
   return (
-    <ol className="flex flex-wrap items-center gap-2 text-sm">
+    <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">
       {steps.map((label, index) => (
         <li key={label} className="flex items-center gap-2">
           <span
@@ -20,8 +20,8 @@ export function SetupStepper({ steps, currentStep }: SetupStepperProps) {
           >
             {index + 1}
           </span>
-          <span className={cn(index === currentStep ? "font-medium" : "text-muted-foreground")}>{label}</span>
-          {index < steps.length - 1 && <span className="mx-1 h-px w-6 bg-border" />}
+          <span className={cn(index === currentStep ? "font-medium" : "hidden text-muted-foreground sm:inline")}>{label}</span>
+          {index < steps.length - 1 && <span className="hidden h-px w-3 min-[360px]:block sm:mx-1 sm:w-6 bg-border" />}
         </li>
       ))}
     </ol>

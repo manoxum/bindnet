@@ -1,4 +1,5 @@
 import { Label } from "@/components/ui/label";
+import { SelectNative } from "@/components/ui/select-native";
 import { useHotspotProfiles } from "@/components/hotspot/useHotspotProfileQueries";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -10,7 +11,6 @@ interface ScheduleTargetFieldsProps {
   onChange: (targetType: "profile" | "device", targetId: string) => void;
 }
 
-const selectClass = "h-10 w-full rounded-md border bg-background px-2 text-sm";
 
 // Alvo do horário: um perfil inteiro (ex.: "Crianças") ou um dispositivo.
 export function ScheduleTargetFields({ targetType, targetId, onChange }: ScheduleTargetFieldsProps) {
@@ -24,21 +24,19 @@ export function ScheduleTargetFields({ targetType, targetId, onChange }: Schedul
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-2">
         <Label htmlFor="schedule-target-type">Aplicar a</Label>
-        <select
+        <SelectNative
           id="schedule-target-type"
-          className={selectClass}
           value={targetType}
           onChange={(e) => onChange(e.target.value as "profile" | "device", "")}
         >
           <option value="profile">Perfil de dispositivos</option>
           <option value="device">Um dispositivo</option>
-        </select>
+        </SelectNative>
       </div>
       <div className="space-y-2">
         <Label htmlFor="schedule-target">{targetType === "profile" ? "Perfil" : "Dispositivo"}</Label>
-        <select
+        <SelectNative
           id="schedule-target"
-          className={selectClass}
           value={targetId}
           onChange={(e) => onChange(targetType, e.target.value)}
         >
@@ -54,7 +52,7 @@ export function ScheduleTargetFields({ targetType, targetId, onChange }: Schedul
                   {d.alias || d.deviceName || d.vendor || d.mac} ({d.mac})
                 </option>
               ))}
-        </select>
+        </SelectNative>
       </div>
     </div>
   );

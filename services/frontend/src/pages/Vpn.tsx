@@ -19,7 +19,7 @@ export function VpnPage() {
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="space-y-6">
-      <TabsList className="grid h-auto w-full grid-cols-4 sm:inline-grid sm:w-auto">
+      <TabsList>
         <TabsTrigger value="hotspot">Hotspot</TabsTrigger>
         <TabsTrigger value="tunnels">Túneis</TabsTrigger>
         <TabsTrigger value="profiles">Perfis</TabsTrigger>

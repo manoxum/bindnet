@@ -11,8 +11,8 @@ import { WifiSignalIndicator } from "@/components/hotspot/WifiSignalIndicator";
 
 function OverviewItem({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+    <div className="flex items-center gap-3 min-w-0 rounded-lg border bg-card px-3 py-2.5">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0">
@@ -34,8 +34,8 @@ function AliasItem({ mac, alias }: { mac: string; alias?: string }) {
 
   if (!editing) {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+      <div className="flex items-center gap-3 min-w-0 rounded-lg border bg-card px-3 py-2.5">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
           <Tag className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
@@ -57,7 +57,7 @@ function AliasItem({ mac, alias }: { mac: string; alias?: string }) {
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5">
+    <div className="flex items-center gap-2 min-w-0 rounded-lg border bg-card px-3 py-2.5">
       <Input
         autoFocus
         value={value}
@@ -75,7 +75,7 @@ function AliasItem({ mac, alias }: { mac: string; alias?: string }) {
           )
         }
       >
-        <Check className="h-4 w-4" />
+        <Check className="h-4 w-4" aria-label="Guardar" />
       </Button>
     </div>
   );
@@ -83,7 +83,7 @@ function AliasItem({ mac, alias }: { mac: string; alias?: string }) {
 
 export function DeviceOverviewTab({ client, online }: { client: HotspotClient; online: boolean }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <OverviewItem icon={Wifi} label="Endereço IP" value={client.ip || "desconhecido"} />
       <OverviewItem icon={Fingerprint} label="MAC" value={client.mac} />
       <OverviewItem

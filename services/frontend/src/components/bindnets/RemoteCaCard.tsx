@@ -41,26 +41,26 @@ export function RemoteCaCard({ node }: { node: BindnetNode }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Autoridade certificadora de {node.name}</CardTitle>
+          <CardTitle><span className="break-words">Autoridade certificadora de {node.name}</span></CardTitle>
           <CardDescription>
             Certificado raiz usado para assinar os certificados deste servidor remoto. É obtido por este painel a
             partir de um dos canais do servidor.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-start gap-3">
             <span className="text-sm text-muted-foreground">
               Importe este certificado nos dispositivos que devem confiar nos certificados emitidos por {node.name}.
             </span>
             <a href={caUrl} download className={buttonVariants({ variant: "outline" })}>
-              <Download className="mr-2 h-4 w-4" />
+              <Download className="h-4 w-4" />
               Baixar CA
             </a>
           </div>
           <div className="space-y-2">
             <Label htmlFor="remote-ca-port">Porta do painel remoto</Label>
             <Input id="remote-ca-port" value={port} onChange={(event) => setPort(event.target.value)} />
-            <p className="text-xs text-muted-foreground">
+            <p className="break-words text-xs text-muted-foreground">
               Canais: {allAddresses(node).map(peerHost).join(", ")}. Mude a porta só se o painel remoto não usar a 8090.
             </p>
           </div>

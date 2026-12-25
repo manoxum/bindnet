@@ -14,26 +14,27 @@ interface HotspotTabsListProps {
 // de componente.
 export function HotspotTabsList({ connectedCount, blockedCount }: HotspotTabsListProps) {
   return (
-    // As abas nao cabem numa linha no celular - 3 colunas x 3 linhas
-    // abaixo de sm, linha unica automatica no desktop.
-    <TabsList className="grid h-auto w-full grid-cols-3 sm:inline-grid sm:w-auto sm:grid-cols-9">
-      <TabsTrigger value="connected" className="gap-2">
-        <Wifi className="h-4 w-4" />
+    // Nove abas: em grelha de 2/3 colunas no celular, e em linhas que
+    // quebram conforme a largura a partir de sm.
+    <TabsList className="grid grid-cols-2 min-[360px]:grid-cols-3 sm:flex [&>button]:gap-1 [&>button]:px-1 sm:[&>button]:gap-2 sm:[&>button]:px-3">
+      <TabsTrigger value="connected">
+        <Wifi className="hidden h-4 w-4 sm:block" />
         Conectados
-        <span className="rounded bg-muted px-1.5 py-0.5 text-xs leading-none text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted-foreground">
           {connectedCount}
         </span>
       </TabsTrigger>
-      <TabsTrigger value="blocked" className="gap-2">
-        <Ban className="h-4 w-4" />
+      <TabsTrigger value="blocked">
+        <Ban className="hidden h-4 w-4 sm:block" />
         Bloqueados
-        <span className="rounded bg-muted px-1.5 py-0.5 text-xs leading-none text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted-foreground">
           {blockedCount}
         </span>
       </TabsTrigger>
-      <TabsTrigger value="known" className="gap-2">
+      <TabsTrigger value="known">
         <History className="h-4 w-4" />
-        Todos os dispositivos
+        <span className="sm:hidden">Todos</span>
+        <span className="hidden sm:inline">Todos os dispositivos</span>
       </TabsTrigger>
       <TabsTrigger value="profiles">
         <UserCog className="h-4 w-4" />

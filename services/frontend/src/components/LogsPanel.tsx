@@ -73,20 +73,20 @@ export function LogsPanel({ title, path, onClear }: LogsPanelProps) {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <CardTitle className="text-base">{title}</CardTitle>
-        <div className="flex items-center gap-2">
+        <CardTitle>{title}</CardTitle>
+        <div className="flex flex-wrap items-center gap-2">
           {onClear && (
             <Button size="sm" variant="outline" onClick={handleClear} disabled={clearing}>
               Limpar logs
             </Button>
           )}
-          <Button size="sm" variant={following ? "destructive" : "outline"} onClick={() => setFollowing((v) => !v)}>
+          <Button size="sm" variant={following ? "secondary" : "outline"} onClick={() => setFollowing((v) => !v)}>
             {following ? "Parar" : "Acompanhar logs"}
           </Button>
         </div>
       </CardHeader>
       <CardContent>
-        <pre ref={preRef} className="h-64 overflow-auto rounded-md bg-black p-3 text-xs text-green-400">
+        <pre ref={preRef} className="h-[clamp(16rem,55dvh,40rem)] overflow-auto rounded-md border bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-200">
           {lines || "Clique em 'Acompanhar logs' para ver a saída em tempo real."}
         </pre>
       </CardContent>

@@ -1,12 +1,15 @@
 import { Label } from "@/components/ui/label";
 import { SelectNative } from "@/components/ui/select-native";
 import { Switch } from "@/components/ui/switch";
+import { MobileServicesFields } from "@/components/bindnets/MobileServicesFields";
 import { useMeshExposures } from "@/lib/exposures";
 import { validityOptions } from "@/lib/pairing";
 
 export interface TermsState {
   offerEnabled: boolean;
   offerServices: string[];
+  /** Celular: libertar tudo o que este computador resolve. */
+  offerAll?: boolean;
   consume: boolean;
   validityHours: number;
 }
@@ -19,12 +22,14 @@ interface PairingTermsFieldsProps {
   offerLocked?: boolean;
   /** Ao aceitar: o outro não oferece serviços. */
   consumeLocked?: boolean;
+  /** O outro lado é um celular: só usa serviços, e pode receber todos. */
+  mobile?: boolean;
 }
 
 // Termos que cada lado decide, ao emitir e ao aceitar: o que oferece (e que
 // serviços expostos), se usa os serviços do outro e por quanto tempo.
 // A direção resulta das duas escolhas (só entrada, só saída, bidirecional).
-export function PairingTermsFields({ value, onChange, peerName, offerLocked, consumeLocked }: PairingTermsFieldsProps) {
+export function PairingTermsFields({ value, onChange, peerName, offerLocked, consumeLocked, mobile }: PairingTermsFieldsProps) {
   const exposures = useMeshExposures();
   const services = exposures.data?.exposures ?? [];
   const set = (patch: Partial<TermsState>) => onChange({ ...value, ...patch });
@@ -42,7 +47,7 @@ export function PairingTermsFields({ value, onChange, peerName, offerLocked, con
     <div className="space-y-4">
       <div className="space-y-2 rounded-md border p-3">
         <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="pairing-offer">{peerName} pode usar os meus serviços</Label>
+          <Label htmlFor="pairing-offer" className="leading-snug">{peerName} pode usar os meus serviços</Label>
           <Switch
             id="pairing-offer"
             checked={value.offerEnabled}
@@ -51,7 +56,14 @@ export function PairingTermsFields({ value, onChange, peerName, offerLocked, con
           />
         </div>
         {offerLocked && <p className="text-xs text-muted-foreground">{peerName} não pediu para usar os seus serviços.</p>}
-        {value.offerEnabled && (
+        {value.offerEnabled && mobile && (
+          <MobileServicesFields
+            all={value.offerAll ?? false}
+            services={value.offerServices}
+            onChange={(offerAll, offerServices) => set({ offerAll, offerServices })}
+          />
+        )}
+        {value.offerEnabled && !mobile && (
           <div className="max-h-40 space-y-1 overflow-y-auto pt-1">
             {services.length > 0 && (
               <label className="flex items-center gap-2 border-b pb-1 text-sm font-medium">
@@ -72,9 +84,9 @@ export function PairingTermsFields({ value, onChange, peerName, offerLocked, con
           </div>
         )}
       </div>
-      <div className="space-y-2 rounded-md border p-3">
+      {!mobile && <div className="space-y-2 rounded-md border p-3">
         <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="pairing-consume">Quero usar os serviços de {peerName}</Label>
+          <Label htmlFor="pairing-consume" className="leading-snug">Quero usar os serviços de {peerName}</Label>
           <Switch
             id="pairing-consume"
             checked={value.consume}
@@ -83,7 +95,7 @@ export function PairingTermsFields({ value, onChange, peerName, offerLocked, con
           />
         </div>
         {consumeLocked && <p className="text-xs text-muted-foreground">{peerName} não oferece serviços neste pedido.</p>}
-      </div>
+      </div>}
       <div className="space-y-2">
         <Label htmlFor="pairing-validity">Válido por</Label>
         <SelectNative

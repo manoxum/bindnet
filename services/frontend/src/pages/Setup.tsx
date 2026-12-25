@@ -40,13 +40,13 @@ export function SetupPage() {
   const back = () => setIndex((current) => Math.max(0, current - 1));
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+    <div className="flex min-h-screen items-start justify-center bg-shell p-4 py-8 sm:items-center">
       <div className="w-full max-w-2xl space-y-6">
         <div className="space-y-1 text-center">
-          <BrandMark className="mx-auto mb-3 h-12 w-12 shadow-sm" />
-          <h1 className="text-2xl font-semibold">Configuração inicial do bindnet</h1>
+          <BrandMark className="mx-auto mb-3 h-11 w-11" />
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Configuração inicial do bindnet</h1>
           <p className="text-sm text-muted-foreground">
-            Escolha as áreas que vai usar e configure o essencial - tudo é salvo e aplicado só no último passo.
+            Escolha as áreas que vai usar e configure o essencial — tudo é salvo e aplicado só no último passo.
           </p>
         </div>
         <SetupStepper steps={steps.map((id) => stepLabels[id])} currentStep={index} />

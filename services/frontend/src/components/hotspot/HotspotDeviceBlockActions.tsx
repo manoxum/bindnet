@@ -6,6 +6,8 @@ interface HotspotDeviceBlockActionsProps {
   mac: string;
   blocked: boolean;
   disabled?: boolean;
+  /** Só ícones, para as linhas das tabelas. */
+  compact?: boolean;
   blockPendingMac?: string;
   unblockPendingMac?: string;
   onBlock: (mac: string, mode: HotspotBlockMode) => void;
@@ -16,12 +18,15 @@ export function HotspotDeviceBlockActions({
   mac,
   blocked,
   disabled,
+  compact = false,
   blockPendingMac,
   unblockPendingMac,
   onBlock,
   onUnblock,
 }: HotspotDeviceBlockActionsProps) {
   const pending = disabled || blockPendingMac === mac || unblockPendingMac === mac;
+
+  const labelClass = compact ? "sr-only" : "hidden sm:inline";
 
   if (blocked) {
     return (
@@ -34,7 +39,7 @@ export function HotspotDeviceBlockActions({
         onClick={() => onUnblock(mac)}
       >
         <Undo2 className="h-4 w-4" />
-        <span className="hidden sm:inline">Desbloquear</span>
+        <span className={labelClass}>Desbloquear</span>
       </Button>
     );
   }
@@ -50,18 +55,19 @@ export function HotspotDeviceBlockActions({
         onClick={() => onBlock(mac, "traffic")}
       >
         <WifiOff className="h-4 w-4" />
-        <span className="hidden sm:inline">Cortar tráfego</span>
+        <span className={labelClass}>Cortar tráfego</span>
       </Button>
       <Button
-        variant="destructive"
+        variant="outline"
         size="sm"
+        className="text-destructive hover:text-destructive"
         aria-label="Bloquear"
         title="Bloquear e desconectar do Wi-Fi"
         disabled={pending}
         onClick={() => onBlock(mac, "deauth")}
       >
         <Ban className="h-4 w-4" />
-        <span className="hidden sm:inline">Bloquear</span>
+        <span className={labelClass}>Bloquear</span>
       </Button>
     </>
   );

@@ -20,11 +20,11 @@ export function HttpLogTable({ rows }: { rows: HttpRequest[] }) {
     return <p className="py-10 text-center text-sm text-muted-foreground">À espera de pedidos…</p>;
   }
   return (
-    <div className="overflow-x-auto">
+    <div className="-mx-3 overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="text-xs text-muted-foreground">
+        <thead className="border-b text-xs text-muted-foreground">
           <tr>
-            <th className="px-3 py-2 font-medium">Hora</th>
+            <th className="hidden px-3 py-2 font-medium sm:table-cell">Hora</th>
             <th className="px-3 py-2 font-medium">Estado</th>
             <th className="px-3 py-2 font-medium">Pedido</th>
             <th className="hidden px-3 py-2 text-right font-medium sm:table-cell">Tempo</th>
@@ -35,19 +35,20 @@ export function HttpLogTable({ rows }: { rows: HttpRequest[] }) {
           {rows.map((row, index) => (
             <Fragment key={`${row.time}-${index}`}>
               <tr className="cursor-pointer border-t hover:bg-muted/50" onClick={() => setOpen(open === index ? null : index)}>
-                <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{time(row.time)}</td>
-                <td className="px-3 py-2">
+                <td className="hidden whitespace-nowrap px-3 py-2.5 align-top font-mono text-xs sm:table-cell">{time(row.time)}</td>
+                <td className="px-3 py-2 align-top">
                   <Badge variant={statusVariant(row.status)}>{row.status}</Badge>
                 </td>
-                <td className="max-w-[28rem] px-3 py-2">
+                <td className="w-full px-3 py-2.5">
+                  <span className="mr-2 font-mono text-xs text-muted-foreground sm:hidden">{time(row.time)}</span>
                   <span className="mr-2 font-mono text-xs font-semibold">{row.method}</span>
                   <span className="break-all font-mono text-xs">
                     <span className="text-muted-foreground">{row.host}</span>
                     {row.uri}
                   </span>
                 </td>
-                <td className="hidden whitespace-nowrap px-3 py-2 text-right sm:table-cell">{row.durationMs.toFixed(0)} ms</td>
-                <td className="hidden whitespace-nowrap px-3 py-2 text-right md:table-cell">{formatBytes(row.bytes)}</td>
+                <td className="hidden whitespace-nowrap px-3 py-2.5 text-right align-top tabular-nums sm:table-cell">{row.durationMs.toFixed(0)} ms</td>
+                <td className="hidden whitespace-nowrap px-3 py-2.5 text-right align-top tabular-nums md:table-cell">{formatBytes(row.bytes)}</td>
               </tr>
               {open === index && (
                 <tr className="bg-muted/30">

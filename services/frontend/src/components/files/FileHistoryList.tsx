@@ -21,10 +21,10 @@ function describe(row: HistoryRow) {
 export function FileHistoryList({ direction }: { direction: "sent" | "received" }) {
   const { history, clear } = useFileHistory(direction);
   const rows = history.data ?? [];
-  if (rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">Ainda não há histórico.</p>;
+  if (rows.length === 0) return <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">Ainda não há histórico.</p>;
   return (
     <div className="space-y-2">
-      <ul className="divide-y rounded-lg border">
+      <ul className="divide-y rounded-lg border bg-card">
         {rows.map((row) => {
           const status = STATUS[row.status];
           const Icon = row.direction === "received" ? ArrowDownToLine : row.kind === "folder" ? Folder : FileIcon;
@@ -40,7 +40,7 @@ export function FileHistoryList({ direction }: { direction: "sent" | "received" 
                   <status.icon className="h-3.5 w-3.5" />
                   {status.label}
                 </p>
-                <p className="text-[11px] text-muted-foreground">{new Date(row.createdAt).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}</p>
+                <p className="text-xs text-muted-foreground">{new Date(row.createdAt).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}</p>
               </div>
             </li>
           );

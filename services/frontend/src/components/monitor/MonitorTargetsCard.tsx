@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,17 +24,14 @@ export function MonitorTargetsCard() {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1.5">
-          <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-primary" />
-            Disponibilidade
-          </CardTitle>
+        <div className="min-w-0 space-y-1">
+          <CardTitle>Disponibilidade</CardTitle>
           <CardDescription>
             Sites e portas verificados periodicamente. Um alvo passa a «em baixo» depois de duas falhas seguidas, e cada
             mudança é notificada.
           </CardDescription>
         </div>
-        <Button size="sm" onClick={() => openDialog()}>
+        <Button size="sm" className="shrink-0" onClick={() => openDialog()}>
           <Plus className="h-4 w-4" />
           Novo alvo
         </Button>
@@ -43,22 +40,22 @@ export function MonitorTargetsCard() {
         {(targets.data ?? []).map((target) => {
           const status = STATUS[target.status] ?? STATUS.unknown;
           return (
-            <div key={target.id} className="flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div key={target.id} className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2 font-medium">
                   {target.name}
                   <Badge variant={status.variant}>{status.label}</Badge>
                   {!target.enabled && <Badge variant="outline">Pausado</Badge>}
                 </p>
-                <p className="truncate font-mono text-xs text-muted-foreground">{target.target}</p>
+                <p className="break-all font-mono text-xs text-muted-foreground">{target.target}</p>
                 <p className="text-xs text-muted-foreground">
                   {target.status === "up" && `${target.latencyMs} ms · `}
                   {target.lastError && `${target.lastError} · `}
                   a cada {target.intervalSeconds} s
                 </p>
               </div>
-              <div className="flex gap-1">
-                <Button size="sm" variant="outline" aria-label="Editar alvo" onClick={() => openDialog(target)}>
+              <div className="flex shrink-0 justify-end gap-1">
+                <Button size="sm" variant="ghost" aria-label="Editar alvo" onClick={() => openDialog(target)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
                 <Button size="sm" variant="ghost" aria-label="Remover alvo" onClick={() => remove.mutate(target.id)}>
@@ -68,7 +65,7 @@ export function MonitorTargetsCard() {
             </div>
           );
         })}
-        {targets.data?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum alvo configurado.</p>}
+        {targets.data?.length === 0 && <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">Nenhum alvo configurado.</p>}
       </CardContent>
       <MonitorTargetDialog
         open={open}

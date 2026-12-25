@@ -20,10 +20,10 @@ export function BindnetNeighborsTab({ neighbors }: BindnetNeighborsTabProps) {
         <Link
           key={neighbor.id}
           to={nodePath(neighbor.id)}
-          className="flex items-center justify-between rounded-md border px-3 py-2 transition hover:bg-accent"
+          className="flex items-center min-h-11 justify-between gap-3 rounded-lg border bg-card px-3 py-2 transition-colors hover:bg-muted/50"
         >
           <div className="flex min-w-0 items-center gap-2">
-            <CircleDot className={cn("h-3.5 w-3.5", neighbor.kind === "direct" ? "text-sky-500" : "text-amber-500")} />
+            <CircleDot className={cn("h-3.5 w-3.5 shrink-0", neighbor.kind === "direct" ? "text-primary" : "text-warning")} />
             <span className="truncate text-sm font-medium">{neighbor.name}</span>
           </div>
           <Badge variant="outline">{nodeLabel(neighbor.kind)}</Badge>

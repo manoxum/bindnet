@@ -63,7 +63,7 @@ export function TokenIssueDialog({
         </DialogHeader>
         {token ? (
           <div className="space-y-3">
-            <code className="block break-all rounded-xl border bg-muted p-4 text-xs">
+            <code className="block break-all rounded-lg border bg-muted p-4 text-xs">
               {token}
             </code>
             <Button
@@ -77,7 +77,7 @@ export function TokenIssueDialog({
                   )
               }
             >
-              <Copy size={15} className="mr-2" />
+              <Copy className="h-4 w-4" />
               {copied ? "Copiado" : "Copiar token"}
             </Button>
           </div>

@@ -13,11 +13,12 @@ export function CertificateList({ isLoading, ...data }: CertificateListProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-end">
+      {/* no ecrã largo o alternador sobe para a linha das abas */}
+      <div className="flex justify-end sm:-mt-[3.9rem] sm:mb-5">
         <ViewToggle value={view} onChange={setView} />
       </div>
       {isLoading ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, index) => (
             <div key={index} className="h-32 animate-pulse rounded-lg border bg-muted/30" />
           ))}

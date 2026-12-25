@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, MoreVertical, type LucideIcon } from "lucide-react";
+import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface InterfaceQuickSwitchOption {
@@ -53,25 +53,25 @@ export function HotspotInterfaceQuickSwitch({
   const selectedLabel = displayValue ?? options.find((option) => option.value === value)?.label ?? value;
 
   return (
-    <div ref={containerRef} className="relative flex">
+    <div ref={containerRef} className="relative flex min-w-0">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         disabled={disabled}
-        className="flex h-full w-full appearance-none items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-2 py-1.5 text-left font-sans text-foreground transition-colors hover:bg-muted/60 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-full w-full appearance-none items-center min-w-0 gap-2 rounded-lg border bg-transparent px-2.5 py-2 text-left font-sans text-foreground transition-colors hover:border-foreground/25 hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
           <Icon className="h-3.5 w-3.5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[0.6875rem] leading-tight text-muted-foreground">{label}</p>
-          <p className="truncate text-xs font-semibold leading-tight">{selectedLabel || "—"}</p>
+          <p className="truncate text-xs leading-tight text-muted-foreground">{label}</p>
+          <p className="mt-0.5 line-clamp-2 break-words text-sm font-medium leading-tight" title={selectedLabel}>{selectedLabel || "—"}</p>
         </div>
-        <MoreVertical className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-10 mt-1.5 w-60 origin-top-left overflow-hidden rounded-lg border border-border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95 duration-100">
-          <p className="border-b border-border/60 px-2.5 py-1.5 text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="absolute left-0 top-full z-10 mt-1.5 w-60 max-w-[calc(100vw-3rem)] origin-top-left overflow-hidden rounded-lg border bg-popover shadow-elevated animate-in fade-in-0 zoom-in-95 duration-100">
+          <p className="border-b border-border/60 px-2.5 py-1.5 text-[0.6875rem] font-medium text-muted-foreground">
             {label}
           </p>
           <div className="max-h-64 overflow-auto p-1">
@@ -84,8 +84,8 @@ export function HotspotInterfaceQuickSwitch({
                   if (option.value !== value) onChange(option.value);
                 }}
                 className={cn(
-                  "flex w-full appearance-none items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-                  option.value === value && "bg-accent/60 font-medium",
+                  "flex w-full appearance-none items-center gap-2 rounded-md min-h-10 px-2 py-1.5 text-left text-sm text-foreground transition-colors hover:bg-muted",
+                  option.value === value && "bg-muted font-medium",
                 )}
               >
                 <Check

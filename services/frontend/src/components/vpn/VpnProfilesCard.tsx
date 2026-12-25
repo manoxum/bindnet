@@ -38,24 +38,35 @@ export function VpnProfilesCard({ overview }: { overview?: VpnOverview }) {
     setForm((current) => ({ ...current, profile: text, name: current.name || file.name.replace(/\.ovpn$/i, "") }));
   };
 
+  const profileState = (profile: VpnOverview["profiles"][number]) => (
+    <>
+          {profile.testing ? <Badge variant="secondary">A testar…</Badge>
+            : profile.queued ? <Badge variant="secondary">Na fila</Badge>
+            : profile.test?.healthy ? <Badge variant="success">Funciona</Badge>
+            : profile.test ? <span title={profile.test.error}><Badge variant="warning">Falhou</Badge></span>
+            : <Badge variant="secondary">Por testar</Badge>}
+          {profile.expiresAt && <div className="mt-1 text-xs text-muted-foreground">Expira a {new Date(profile.expiresAt).toLocaleString("pt-PT")}</div>}
+    </>
+  );
+
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-        <div className="space-y-1.5">
+      <CardHeader className="flex flex-col gap-4 space-y-0 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-1">
           <CardTitle>Perfis OpenVPN</CardTitle>
           <CardDescription>
             Carregue um ficheiro .ovpn privado (até 128 KiB). Scripts, plugins e servidores em rede privada são recusados.
             Os perfis ficam no volume do vpn-egress, fora das cópias de segurança.
           </CardDescription>
         </div>
-        <Button className="shrink-0" onClick={() => setImporting(true)}><Upload className="h-4 w-4" /> Importar perfil</Button>
+        <Button size="sm" className="shrink-0 self-start" onClick={() => setImporting(true)}><Upload className="h-4 w-4" /> Importar perfil</Button>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Nome</TableHead>
-              <TableHead>Estado</TableHead>
+              <TableHead className="hidden sm:table-cell">Estado</TableHead>
               <TableHead className="hidden sm:table-cell">País</TableHead>
               <TableHead className="hidden sm:table-cell">Credenciais</TableHead>
               <TableHead className="text-right">Ações</TableHead>
@@ -64,35 +75,31 @@ export function VpnProfilesCard({ overview }: { overview?: VpnOverview }) {
           <TableBody>
             {(overview?.profiles ?? []).length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-sm text-muted-foreground">Nenhum perfil importado.</TableCell>
+                <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">Nenhum perfil importado.</TableCell>
               </TableRow>
             )}
             {(overview?.profiles ?? []).map((profile) => (
               <TableRow key={profile.id}>
                 <TableCell>
-                  <div className="font-medium">{profile.name}</div>
-                  <div className="font-mono text-xs text-muted-foreground">{profile.id}</div>
+                  <div className="break-words font-medium [overflow-wrap:anywhere]">{profile.name}</div>
+                  <div className="max-w-[9rem] truncate font-mono text-xs text-muted-foreground sm:max-w-[16rem]" title={profile.id}>{profile.id}</div>
+                  <div className="mt-1 sm:hidden">{profileState(profile)}</div>
                 </TableCell>
-                <TableCell>
-                  {profile.testing ? <Badge variant="secondary">A testar…</Badge>
-                    : profile.queued ? <Badge variant="secondary">Na fila</Badge>
-                    : profile.test?.healthy ? <Badge variant="success">Funciona</Badge>
-                    : profile.test ? <span title={profile.test.error}><Badge variant="warning">Falhou</Badge></span>
-                    : <Badge variant="secondary">Por testar</Badge>}
-                  {profile.expiresAt && <div className="mt-1 text-xs text-muted-foreground">Expira a {new Date(profile.expiresAt).toLocaleString("pt-PT")}</div>}
-                </TableCell>
+                <TableCell className="hidden sm:table-cell">{profileState(profile)}</TableCell>
                 <TableCell className="hidden sm:table-cell">{profile.country ? `${countryFlag(profile.country)} ${profile.country}` : "—"}</TableCell>
                 <TableCell className="hidden sm:table-cell">{profile.hasCredentials ? "Sim" : "Não"}</TableCell>
-                <TableCell className="text-right">
-                  <Button size="sm" className="mr-1" aria-label={`Usar ${profile.name}`} onClick={() => setUsing(profile)}>Usar</Button>
-                  <Button size="sm" variant="outline" className="mr-1" aria-label={`Testar ${profile.name}`} disabled={test.isPending || profile.testing || profile.queued} onClick={() => test.mutate(profile)}>
+                <TableCell>
+                  <div className="flex justify-end gap-1.5">
+                  <Button size="sm" aria-label={`Usar ${profile.name}`} onClick={() => setUsing(profile)}>Usar</Button>
+                  <Button size="sm" variant="outline" title="Testar" aria-label={`Testar ${profile.name}`} disabled={test.isPending || profile.testing || profile.queued} onClick={() => test.mutate(profile)}>
                     <FlaskConical className="h-4 w-4" />
-                    <span className="hidden sm:inline">Testar</span>
+                    <span className="hidden lg:inline">Testar</span>
                   </Button>
-                  <Button size="sm" variant="outline" aria-label={`Remover ${profile.name}`} onClick={() => setRemoving(profile)}>
+                  <Button size="sm" variant="ghost" title="Remover" aria-label={`Remover ${profile.name}`} onClick={() => setRemoving(profile)}>
                     <Trash2 className="h-4 w-4" />
-                    <span className="hidden sm:inline">Remover</span>
+                    <span className="sr-only">Remover</span>
                   </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

@@ -15,11 +15,11 @@ interface PortalRedeemCardProps {
 // Cartão de resgate de voucher: código digitado ou lido por QR.
 export function PortalRedeemCard({ code, onCodeChange, deviceReady, pending, onRedeem, onScan }: PortalRedeemCardProps) {
   return (
-    <div className="portal-reveal rounded-3xl bg-gradient-to-br from-[#c4f75c] to-[#9be34a] p-6 text-[#102017] shadow-[0_20px_60px_rgba(111,164,42,0.22)] sm:p-8" style={{ animationDelay: "190ms" }}>
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#102017] text-[#c9ff78]">
+    <div className="portal-reveal rounded-2xl bg-[#b8f24a] p-5 text-[#102017] sm:p-7" style={{ animationDelay: "190ms" }}>
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#102017] text-[#c9ff78]">
         <Ticket className="h-6 w-6" />
       </div>
-      <h2 className="portal-display mt-6 text-3xl font-semibold leading-tight">Adicionar crédito</h2>
+      <h2 className="portal-display mt-5 text-2xl font-semibold leading-tight">Adicionar crédito</h2>
       <p className="mt-2 text-base leading-relaxed text-[#2f4a37]">Digite o código do cartão ou use a câmera para ler o QR code.</p>
 
       <div className="mt-6 space-y-2">
@@ -33,7 +33,7 @@ export function PortalRedeemCard({ code, onCodeChange, deviceReady, pending, onR
             value={code}
             disabled={!deviceReady}
             onChange={(event) => onCodeChange(event.target.value)}
-            className="h-12 border-[#1c3526]/20 bg-white/60 px-4 font-mono text-lg font-semibold tracking-wider text-[#102017] placeholder:text-[#607363] focus-visible:border-[#102017] focus-visible:ring-[#102017]/30"
+            className="h-12 border-[#1c3526]/20 bg-white/60 px-4 font-mono text-base font-semibold tracking-wide sm:text-lg text-[#102017] placeholder:text-[#607363] focus-visible:border-[#102017] focus-visible:ring-[#102017]/30"
           />
           <Button
             variant="outline"

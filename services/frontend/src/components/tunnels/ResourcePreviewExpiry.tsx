@@ -17,7 +17,7 @@ const OPTIONS = [
 export function PreviewExpiryBadge({ resource }: { resource: TunnelResource }) {
   if (!resource.expiresAt) return null;
   return (
-    <Badge variant="outline" className="gap-1 border-amber-500/50 text-amber-600 dark:text-amber-400">
+    <Badge variant="outline" className="shrink gap-1 whitespace-normal border-warning/50 text-warning">
       <Timer className="h-3 w-3" />
       Pré-visualização até {new Date(resource.expiresAt).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}
     </Badge>
@@ -38,7 +38,7 @@ export function ResourcePreviewExpiry({ resource, disabled }: { resource: Tunnel
   return (
     <>
       <Button size="sm" variant="outline" disabled={disabled} aria-label={`Validade de ${resource.name}`} onClick={() => setOpen(true)}>
-        <Timer className="h-4 w-4 sm:mr-2" />
+        <Timer className="h-4 w-4" />
         <span className="hidden sm:inline">Validade</span>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>

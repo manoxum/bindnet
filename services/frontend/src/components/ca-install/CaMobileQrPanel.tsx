@@ -58,7 +58,7 @@ export function CaMobileQrPanel({ caUrl, downloadUrl }: CaMobileQrPanelProps) {
           Acerca &gt; Definições de confiança em certificados.
         </p>
         <a href={downloadUrl} download className={buttonVariants({ variant: "outline" })}>
-          <Download className="mr-2 h-4 w-4" />
+          <Download className="h-4 w-4" />
           Baixar CA
         </a>
       </div>

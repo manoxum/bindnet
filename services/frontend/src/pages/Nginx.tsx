@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, RefreshCw, ShieldCheck, ExternalLink } from "lucide-react";
+import { Plus, RefreshCw, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -59,26 +59,24 @@ export function NginxPage() {
   return (
     <div className="space-y-5">
       <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldCheck className="h-4 w-4" /> Estado do nginx
-            </CardTitle>
+        <CardHeader className="flex flex-col gap-4 space-y-0 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 space-y-1">
+            <CardTitle>Estado do nginx</CardTitle>
             <CardDescription>Resultado de nginx -t no container de borda.</CardDescription>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => reload.mutate()} disabled={reload.isPending}>
-              <RefreshCw className="mr-2 h-4 w-4" /> Validar e recarregar
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => reload.mutate()} disabled={reload.isPending}>
+              <RefreshCw className="h-4 w-4" /> Validar e recarregar
             </Button>
-            <Button onClick={() => setEditing(null)}>
-              <Plus className="mr-2 h-4 w-4" /> Novo site
+            <Button size="sm" onClick={() => setEditing(null)}>
+              <Plus className="h-4 w-4" /> Novo site
             </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-2">
           {check.data ? (
             <>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Badge variant={check.data.running ? "success" : "destructive"}>
                   {check.data.running ? "em execução" : "parado"}
                 </Badge>
@@ -87,7 +85,7 @@ export function NginxPage() {
                 </Badge>
               </div>
               {check.data.output && (
-                <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded bg-muted p-2 text-xs">{check.data.output}</pre>
+                <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/50 p-3 text-xs [overflow-wrap:anywhere]">{check.data.output}</pre>
               )}
             </>
           ) : (
@@ -99,9 +97,9 @@ export function NginxPage() {
       {sites.isError && <p className="text-sm text-destructive">Não foi possível listar os sites.</p>}
       <div className="space-y-3">
         {(sites.data ?? []).map((site) => (
-          <div key={site.name} className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center">
+          <div key={site.name} className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">
+              <p className="font-medium [overflow-wrap:anywhere]">
                 {site.name}
                 <span className="ml-2 text-xs font-normal text-muted-foreground">{managedLabel(site.managedBy)}</span>
               </p>
@@ -109,21 +107,22 @@ export function NginxPage() {
                 {site.serverNames.length === 0 && <span>sem server_name</span>}
                 {site.serverNames.map((host) =>
                   host.includes("*") || host.startsWith("~") || host === "_" ? (
-                    <span key={host} className="font-mono">{host}</span>
+                    <span key={host} className="break-all font-mono">{host}</span>
                   ) : (
-                    <a key={host} href={`https://${host}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono underline">
-                      {host} <ExternalLink className="h-3 w-3" />
+                    <a key={host} href={`https://${host}`} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1 break-all py-0.5 font-mono hover:text-foreground hover:underline">
+                      {host} <ExternalLink className="h-3 w-3 shrink-0" />
                     </a>
                   ),
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2">
               <Switch
                 id={`site-${site.name}`}
                 checked={site.enabled}
                 disabled={toggle.isPending}
                 onCheckedChange={() => toggle.mutate(site)}
+                className="mr-auto sm:mr-2"
                 aria-label={site.enabled ? "Desativar site" : "Ativar site"}
               />
               <Button variant="outline" size="sm" onClick={() => setEditing(site.name)}>
@@ -136,7 +135,7 @@ export function NginxPage() {
           </div>
         ))}
         {sites.data?.length === 0 && (
-          <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum site.</p>
+          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum site.</p>
         )}
       </div>
 

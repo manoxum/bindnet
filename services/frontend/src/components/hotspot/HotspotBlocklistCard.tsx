@@ -54,7 +54,7 @@ export function HotspotBlocklistCard({ devices, unblockPendingMac, onUnblock }: 
                 <TableCell>
                   <div className="flex justify-end">
                     <Button
-                      variant="secondary"
+                      variant="outline"
                       size="sm"
                       aria-label="Desbloquear"
                       disabled={unblockPendingMac === device.macAddress}
@@ -69,7 +69,7 @@ export function HotspotBlocklistCard({ devices, unblockPendingMac, onUnblock }: 
             ))}
             {devices.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
                   Nenhum MAC bloqueado.
                 </TableCell>
               </TableRow>

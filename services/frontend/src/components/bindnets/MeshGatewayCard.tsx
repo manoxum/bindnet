@@ -77,7 +77,7 @@ export function MeshGatewayCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
+        <CardTitle className="flex items-center gap-2">
           <DoorOpen className="h-4 w-4" />
           Entrada pela internet (Pangolin)
         </CardTitle>
@@ -88,9 +88,9 @@ export function MeshGatewayCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         {current?.publicUrl ? (
-          <div className="flex flex-col gap-3 rounded-md border px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-lg border px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <a href={current.publicUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 truncate font-mono text-sm hover:underline">
+              <a href={current.publicUrl} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-1 break-all font-mono text-sm hover:underline">
                 {current.publicUrl}
                 <ExternalLink className="h-3 w-3 shrink-0" />
               </a>
@@ -103,7 +103,7 @@ export function MeshGatewayCard() {
               <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
                 Trocar
               </Button>
-              <Button size="sm" variant="destructive" onClick={() => setConfirm("clear")}>
+              <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => setConfirm("clear")}>
                 Remover
               </Button>
             </div>
@@ -156,7 +156,7 @@ export function MeshGatewayCard() {
               </SelectNative>
             </div>
             {resource?.sso && (
-              <p className="text-xs text-amber-600 sm:col-span-2 dark:text-amber-400">
+              <p className="text-xs text-warning sm:col-span-2">
                 Este recurso pede login (SSO). Desative a autenticação dele no Pangolin: os Bindnets vizinhos acedem sem
                 login.
               </p>

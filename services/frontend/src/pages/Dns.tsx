@@ -19,19 +19,19 @@ export function DnsPage() {
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-      <TabsList className="grid h-auto w-full grid-cols-3 sm:inline-grid sm:w-auto">
-        <TabsTrigger value="records" className="gap-2">
+      <TabsList className="[&_svg]:hidden sm:[&_svg]:block">
+        <TabsTrigger value="records">
           <Globe className="h-4 w-4" />
           Resolvidos
           <span className="rounded bg-muted px-1.5 py-0.5 text-xs leading-none text-muted-foreground">
             {records.data?.length ?? 0}
           </span>
         </TabsTrigger>
-        <TabsTrigger value="config" className="gap-2">
+        <TabsTrigger value="config">
           <Settings className="h-4 w-4" />
           Configuração
         </TabsTrigger>
-        <TabsTrigger value="logs" className="gap-2">
+        <TabsTrigger value="logs">
           <ScrollText className="h-4 w-4" />
           Logs
         </TabsTrigger>

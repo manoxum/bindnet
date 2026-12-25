@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { SelectNative } from "@/components/ui/select-native";
 import { HttpLogTable } from "@/components/httplog/HttpLogTable";
 import { useHttpLog } from "@/components/httplog/useHttpLog";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -44,14 +45,14 @@ export function HttpRequestsPage() {
     <div className="space-y-6">
       <Card>
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1">
             <CardTitle>Registo de pedidos</CardTitle>
             <CardDescription>
               Guarda método, endereço, estado, tempos e upstream de cada pedido (sem cabeçalhos nem corpos). Os URLs
               podem conter tokens: desligue quando não estiver a depurar. Limite de 50 MB, depois recomeça.
             </CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Switch id="httplog-enabled" checked={enabled === true} disabled={toggling || enabled === null} onCheckedChange={toggle} />
             <label htmlFor="httplog-enabled" className="text-sm">
               {enabled ? "Ligado" : "Desligado"}
@@ -60,23 +61,23 @@ export function HttpRequestsPage() {
         </CardHeader>
       </Card>
       <Card>
-        <CardContent className="space-y-4 p-4">
+        <CardContent className="space-y-4 pt-5">
           <div className="flex flex-col gap-2 md:flex-row">
             <Input placeholder="Host (ex.: app.costa.bnet)" value={host} onChange={(e) => setHost(e.target.value)} />
             <Input placeholder="Caminho contém…" value={q} onChange={(e) => setQ(e.target.value)} />
-            <select aria-label="Estado" className="h-10 rounded-md border bg-background px-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <SelectNative aria-label="Estado" className="md:w-52 md:shrink-0" value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">Todos os estados</option>
               <option value="2xx">2xx</option>
               <option value="3xx">3xx</option>
               <option value="4xx">4xx</option>
               <option value="5xx">5xx</option>
               <option value="err">Só erros (≥ 400)</option>
-            </select>
+            </SelectNative>
             <div className="flex gap-2">
-              <Button variant="outline" aria-label={paused ? "Retomar" : "Pausar"} onClick={() => setPaused(!paused)}>
+              <Button variant="outline" className="flex-1 md:flex-none" aria-label={paused ? "Retomar" : "Pausar"} onClick={() => setPaused(!paused)}>
                 {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
               </Button>
-              <Button variant="outline" aria-label="Limpar registo" onClick={clear}>
+              <Button variant="outline" className="flex-1 md:flex-none" aria-label="Limpar registo" onClick={clear}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>

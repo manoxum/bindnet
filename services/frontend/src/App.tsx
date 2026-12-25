@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Network, ShieldAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { appSurfaceForHostname, effectiveHostname } from "@/lib/app-hostname";
 
 // Cada domínio carrega apenas a sua superfície. Além de impedir que o
@@ -8,11 +9,12 @@ import { appSurfaceForHostname, effectiveHostname } from "@/lib/app-hostname";
 const AdminApp = lazy(() => import("@/apps/AdminApp"));
 const PortalApp = lazy(() => import("@/apps/PortalApp"));
 
-function AppLoading() {
+// O portal é sempre escuro; o painel segue o tema escolhido.
+function AppLoading({ portal }: { portal: boolean }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#071613] text-[#dff8ee]">
+    <div className={cn("flex min-h-dvh items-center justify-center", portal ? "bg-[#06120f] text-[#e9fff6]" : "bg-shell text-muted-foreground")}>
       <div className="flex items-center gap-3 text-sm font-medium">
-        <Network className="h-5 w-5 animate-pulse text-[#a8ee63]" />
+        <Network className="h-5 w-5 animate-pulse text-primary" />
         Carregando Bindnet…
       </div>
     </div>
@@ -21,8 +23,8 @@ function AppLoading() {
 
 function UnsupportedHost() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0a1220] p-6 text-[#e8eef8]">
-      <div className="max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center shadow-2xl">
+    <main className="flex min-h-dvh items-center justify-center bg-[#0a1220] p-4 text-[#e8eef8]">
+      <div className="max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center sm:p-8">
         <ShieldAlert className="mx-auto h-9 w-9 text-amber-300" />
         <h1 className="mt-4 text-xl font-semibold">Endereço Bindnet não reconhecido</h1>
         <p className="mt-2 text-sm leading-6 text-slate-400">
@@ -40,7 +42,7 @@ export default function App() {
 
   const SurfaceApp = surface === "portal" ? PortalApp : AdminApp;
   return (
-    <Suspense fallback={<AppLoading />}>
+    <Suspense fallback={<AppLoading portal={surface === "portal"} />}>
       <SurfaceApp />
     </Suspense>
   );

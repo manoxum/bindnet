@@ -17,12 +17,12 @@ export function BindnetCaSection({ node }: { node: BindnetNode }) {
           <CardTitle>Autoridade certificadora</CardTitle>
           <CardDescription>Certificado raiz usado para assinar os certificados deste servidor.</CardDescription>
         </CardHeader>
-        <CardContent className="flex items-center justify-between">
+        <CardContent className="flex flex-col items-start gap-4">
           <span className="text-sm text-muted-foreground">
             Importe este certificado nos dispositivos que devem confiar nos certificados emitidos por este servidor.
           </span>
           <a href="/api/certificates/ca" download className={buttonVariants({ variant: "outline" })}>
-            <Download className="mr-2 h-4 w-4" />
+            <Download className="h-4 w-4" />
             Baixar CA
           </a>
         </CardContent>

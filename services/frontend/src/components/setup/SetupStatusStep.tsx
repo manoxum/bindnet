@@ -45,7 +45,7 @@ export function SetupStatusStep({ hotspotData, areas, dnsTlds, system, onDone, o
         {isLoading && <p className="text-sm text-muted-foreground">Verificando...</p>}
         {data &&
           Object.entries(data.services).map(([key, status]) => (
-            <div key={key} className="flex items-center justify-between rounded border p-3">
+            <div key={key} className="flex items-center justify-between gap-3 rounded-lg border p-3">
               <span className="text-sm font-medium">{serviceLabels[key] ?? key}</span>
               <Badge variant={status.reachable ? "success" : "destructive"}>
                 {status.reachable ? "conectado" : "indisponível"}
@@ -53,7 +53,7 @@ export function SetupStatusStep({ hotspotData, areas, dnsTlds, system, onDone, o
             </div>
           ))}
       </CardContent>
-      <CardFooter className="justify-between border-t pt-4">
+      <CardFooter className="flex-wrap justify-between gap-2 border-t py-4">
         <Button variant="outline" onClick={onBack} disabled={finishSetup.isPending}>
           Voltar
         </Button>

@@ -17,6 +17,7 @@ import {
 import { EmptyState } from "@/components/bindnets/EmptyState";
 import { BindnetCaSection } from "@/components/bindnets/BindnetCaSection";
 import { BindnetOverviewTab } from "@/components/bindnets/BindnetOverviewTab";
+import { MobileVpnCard } from "@/components/bindnets/MobileVpnCard";
 import { PairingDetailsCard } from "@/components/bindnets/PairingDetailsCard";
 import { PairingServicesPanel } from "@/components/bindnets/PairingServicesPanel";
 import { BindnetServicesTab } from "@/components/bindnets/BindnetServicesTab";
@@ -72,15 +73,8 @@ export function BindnetDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
-        <Button variant="ghost" className="px-0" onClick={() => navigate("/bindnets")}>
-          <ArrowLeft className="h-4 w-4" />
-          Bindnets
-        </Button>
-      </div>
-
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="flex h-auto w-full flex-wrap sm:inline-flex sm:w-auto">
+        <TabsList>
           <TabsTrigger value="overview">
             <LayoutGrid className="h-4 w-4" />
             Overview
@@ -101,14 +95,14 @@ export function BindnetDetailPage() {
             <ShieldCheck className="h-4 w-4" />
             Certificado
           </TabsTrigger>
-          {node.pairing?.status === "active" && (
+          {node.pairing?.status === "active" && !node.pairing.mobile && (
             <TabsTrigger value="ssh">
               <Terminal className="h-4 w-4" />
               SSH
             </TabsTrigger>
           )}
         </TabsList>
-        {node.pairing?.status === "active" && (
+        {node.pairing?.status === "active" && !node.pairing.mobile && (
           <TabsContent value="ssh">
             <BindnetSshTab pairing={node.pairing} />
           </TabsContent>
@@ -116,6 +110,7 @@ export function BindnetDetailPage() {
         <TabsContent value="overview">
           <div className="space-y-4">
             {node.pairing && <PairingDetailsCard pairing={node.pairing} />}
+            {node.pairing?.mobile && node.pairing.status === "active" && <MobileVpnCard pairing={node.pairing} />}
             <BindnetOverviewTab node={node} metrics={metrics} routes={data?.routes} />
           </div>
         </TabsContent>

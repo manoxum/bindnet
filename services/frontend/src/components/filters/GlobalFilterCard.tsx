@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { ShieldBan } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -28,18 +27,15 @@ export function GlobalFilterCard() {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1.5">
-          <CardTitle className="flex items-center gap-2">
-            <ShieldBan className="h-5 w-5 text-primary" />
-            Bloqueio de anúncios e rastreadores
-          </CardTitle>
+        <div className="min-w-0 space-y-1">
+          <CardTitle>Bloqueio de anúncios e rastreadores</CardTitle>
           <CardDescription>
             Vale para todos os clientes que usam o DNS do Bindnet: dispositivos do hotspot e aparelhos da LAN que
             tenham o IP deste servidor como DNS. Domínios bloqueados recebem NXDOMAIN; o «permitir» de um plano de
             conteúdo de um dispositivo vence este filtro.
           </CardDescription>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Switch id="global-filter-enabled" checked={enabled} onCheckedChange={setEnabled} />
           <Label htmlFor="global-filter-enabled">{enabled ? "Ativo" : "Desligado"}</Label>
         </div>
@@ -58,7 +54,7 @@ export function GlobalFilterCard() {
         </div>
         <p className="text-xs text-muted-foreground">Cada domínio cobre também os seus subdomínios.</p>
       </CardContent>
-      <CardFooter className="justify-end border-t pt-4">
+      <CardFooter className="justify-end border-t py-4">
         <Button
           disabled={save.isPending || !filter.data}
           onClick={() =>

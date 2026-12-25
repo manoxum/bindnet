@@ -76,12 +76,12 @@ export function SpeedGauge({ valueBps, maxBps, label, size = "lg", className, un
   const subArcs = value > 0 ? [{ limit: value, color: arcColor }, { color: "hsl(var(--muted-foreground) / 0.15)" }] : [{ color: "hsl(var(--muted-foreground) / 0.15)" }];
 
   return (
-    <div className={cn("flex flex-col items-center", className)}>
-      <div style={{ width: dims.width, height: dims.height }}>
+    <div className={cn("flex w-full min-w-0 flex-1 flex-col items-center", className)}>
+      <div className="w-full" style={{ maxWidth: dims.width, aspectRatio: `${dims.width} / ${dims.height}` }}>
         {/* react-gauge-component reagenda redesenho via ResizeObserver
             apos o unmount (ref interno nunca e zerado) - isola o crash
             aqui em vez de derrubar a tela inteira quando isso acontece. */}
-        <ErrorBoundary fallback={<div style={{ width: dims.width, height: dims.height }} />}>
+        <ErrorBoundary fallback={<div className="h-full" />}>
           <GaugeComponent
             type="semicircle"
             value={value}
@@ -102,7 +102,7 @@ export function SpeedGauge({ valueBps, maxBps, label, size = "lg", className, un
         </ErrorBoundary>
       </div>
       <div className="-mt-3 flex items-baseline gap-1">
-        <span className="font-bold text-foreground" style={{ fontSize: dims.valueFont, fontVariantNumeric: "tabular-nums" }}>
+        <span className="font-semibold text-foreground" style={{ fontSize: dims.valueFont, fontVariantNumeric: "tabular-nums" }}>
           {formatValue(displayValue)}
         </span>
         <span className="font-semibold text-muted-foreground" style={{ fontSize: dims.unitFont }}>

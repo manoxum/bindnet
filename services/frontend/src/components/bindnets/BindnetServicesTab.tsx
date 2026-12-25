@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/bindnets/EmptyState";
 import type { serviceRowsForNode } from "@/lib/mesh";
 
@@ -22,15 +23,15 @@ export function BindnetServicesTab({ services }: BindnetServicesTabProps) {
   }
 
   return (
-    <div className="divide-y rounded-md border">
+    <div className="divide-y rounded-lg border bg-card">
       {services.map((service) => {
         const url = serviceUrl(service.name);
         return (
           <div
             key={`${service.name}:${service.via}`}
-            className="grid gap-3 p-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-center"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3"
           >
-            <div className="min-w-0">
+            <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
               {url ? (
                 <a
                   href={url}
@@ -46,7 +47,7 @@ export function BindnetServicesTab({ services }: BindnetServicesTabProps) {
               )}
               <p className="truncate text-xs text-muted-foreground">{service.via}</p>
             </div>
-            <span className="text-sm text-muted-foreground">{service.detail}</span>
+            <span className="min-w-0 truncate text-sm text-muted-foreground">{service.detail}</span>
             <Badge variant={service.state === "ok" || service.state === "local" ? "success" : "secondary"}>
               {service.state}
             </Badge>
@@ -55,14 +56,12 @@ export function BindnetServicesTab({ services }: BindnetServicesTabProps) {
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "ml-auto sm:ml-0")}
               >
                 <ExternalLink className="h-4 w-4" />
                 Abrir
               </a>
-            ) : (
-              <span />
-            )}
+            ) : null}
           </div>
         );
       })}

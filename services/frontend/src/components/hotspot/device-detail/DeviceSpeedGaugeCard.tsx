@@ -65,8 +65,8 @@ export function DeviceSpeedGaugeCard({ mac, unitNature }: { mac: string; unitNat
       : undefined;
 
   return (
-    <Card className="flex h-full flex-col lg:w-auto lg:shrink-0">
-      <CardContent className="flex flex-1 flex-col justify-center gap-4 pt-6">
+    <Card className="flex h-full flex-col xl:w-[26rem] xl:shrink-0">
+      <CardContent className="flex flex-1 flex-col justify-center gap-4 pt-5">
         <div className="flex items-center justify-center gap-4">
           <SpeedGauge
             valueBps={toBitsPerSecond(stats.data?.downloadBps ?? 0)}

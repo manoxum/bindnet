@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useEffect } from "react";
-import { KeyRound, PlugZap } from "lucide-react";
+import { PlugZap } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,10 +61,7 @@ export function TunnelConfigCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-primary" />{" "}
-          {config ? "Configuração da conta" : "Adicionar conta Pangolin"}
-        </CardTitle>
+        <CardTitle>{config ? "Configuração da conta" : "Adicionar conta Pangolin"}</CardTitle>
         <CardDescription>
           Conecte um servidor existente ou o Pangolin Cloud usando uma chave da Integration API.
         </CardDescription>
@@ -124,12 +121,12 @@ export function TunnelConfigCard({
               disabled={!config?.configured || test.isPending || save.isPending}
               onClick={() => test.mutate()}
             >
-              <PlugZap className="mr-2 h-4 w-4" />
+              <PlugZap className="h-4 w-4" />
               {test.isPending ? "Testando…" : "Testar configuração salva"}
             </Button>
           </div>
         </form>
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
           No Pangolin Cloud, crie uma chave de organização em API Keys. A chave precisa de permissões de
           sites, recursos, destinos e listagem de domínios. Credenciais ficam no PostgreSQL.{" "}
           <a

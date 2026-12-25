@@ -17,7 +17,7 @@ export function PortalMessages() {
         <div
           key={message.id}
           className={`rounded-lg border p-3 ${
-            message.urgent ? "border-destructive/40 bg-destructive/10" : "bg-muted/30"
+            message.urgent ? "border-destructive/40 bg-destructive/10" : "border-white/10 bg-white/[0.04]"
           }`}
         >
           <div className="flex items-start gap-2">
@@ -28,7 +28,7 @@ export function PortalMessages() {
             )}
             <div className="min-w-0 flex-1">
               {message.title && <p className="text-sm font-semibold">{message.title}</p>}
-              <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{message.body}</p>
+              <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere] text-muted-foreground">{message.body}</p>
             </div>
           </div>
           <div className="mt-2 flex justify-end">

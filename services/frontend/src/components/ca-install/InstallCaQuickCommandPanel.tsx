@@ -22,8 +22,8 @@ export function InstallCaQuickCommandPanel({ command, note }: InstallCaQuickComm
     <div className="space-y-3 text-sm">
       <p className="font-medium">Opção 2 · Comando de instalação rápida</p>
       <p className="text-muted-foreground">{note}</p>
-      <div className="flex items-start gap-2">
-        <pre className="flex-1 overflow-x-auto rounded-md bg-muted p-3 text-xs">{command}</pre>
+      <div className="flex flex-col items-start gap-2">
+        <pre className="max-h-48 w-full overflow-auto rounded-md border bg-muted/50 p-3 text-xs">{command}</pre>
         <Button type="button" variant="outline" size="sm" onClick={copy}>
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? "Copiado" : "Copiar"}

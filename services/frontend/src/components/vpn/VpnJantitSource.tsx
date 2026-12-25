@@ -6,6 +6,7 @@ import { countryCodeByName, countryFlag } from "@/lib/countries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { SelectNative } from "@/components/ui/select-native";
 import { JantitAccount } from "@/components/vpn/JantitAccount";
 import type { JantitOption, JantitSession } from "@/components/vpn/jantit-types";
 
@@ -36,17 +37,17 @@ export function VpnJantitSource() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="jantit-location">Localização</Label>
-              <select id="jantit-location" required className="flex h-10 w-full rounded-md border border-input bg-background px-3" value={location} onChange={(e) => { setLocation(e.target.value); setServer(""); }}>
+              <SelectNative id="jantit-location" required value={location} onChange={(e) => { setLocation(e.target.value); setServer(""); }}>
                 <option value="">{locations.isFetching ? "A procurar localizações…" : "Escolha a localização"}</option>
                 {locations.data?.map((item) => <option key={item.id} value={item.id}>{countryFlag(countryCodeByName(item.name))} {item.name}</option>)}
-              </select>
+              </SelectNative>
             </div>
             <div className="space-y-1">
               <Label htmlFor="jantit-server">Servidor</Label>
-              <select id="jantit-server" required disabled={!location} className="flex h-10 w-full rounded-md border border-input bg-background px-3 disabled:opacity-50" value={server} onChange={(e) => setServer(e.target.value)}>
+              <SelectNative id="jantit-server" required disabled={!location} value={server} onChange={(e) => setServer(e.target.value)}>
                 <option value="">{servers.isFetching ? "A procurar servidores…" : "Escolha o servidor"}</option>
                 {servers.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
+              </SelectNative>
               {location && servers.data?.length === 0 && <p className="text-muted-foreground">Sem servidores gratuitos disponíveis nesta localização.</p>}
             </div>
           </div>

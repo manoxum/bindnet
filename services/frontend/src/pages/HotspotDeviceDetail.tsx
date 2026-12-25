@@ -91,16 +91,9 @@ export function HotspotDeviceDetailPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <Button variant="ghost" className="px-0" onClick={() => navigate("/hotspot")}>
-          <ArrowLeft className="h-4 w-4" />
-          Hotspot
-        </Button>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <div className="min-w-0">
-              <h1 className="break-words text-2xl font-semibold">{client.alias || client.deviceName || client.vendor || "Dispositivo"}</h1>
-              <p className="font-mono text-sm text-muted-foreground">{client.mac}</p>
-            </div>
+            <p className="font-mono text-sm text-muted-foreground">{client.mac}</p>
             {(() => {
               const status = blockStatusLabel(client, online);
               return <Badge variant={status.variant}>{status.label}</Badge>;
@@ -132,7 +125,7 @@ export function HotspotDeviceDetailPage() {
       <HotspotMessageDialog open={messageOpen} onOpenChange={setMessageOpen} lockedMac={client.mac} />
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid h-auto w-full grid-cols-3 sm:inline-grid sm:w-auto">
+        <TabsList className="[&_svg]:hidden sm:[&_svg]:block">
           <TabsTrigger value="overview">
             <LayoutGrid className="h-4 w-4" />
             Visão geral
@@ -147,8 +140,8 @@ export function HotspotDeviceDetailPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-4">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
-            <div className="lg:flex-1">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-stretch">
+            <div className="min-w-0 xl:flex-1">
               <Suspense fallback={<div className="h-64 animate-pulse rounded-lg border bg-muted/30" />}>
                 <DeviceSpeedChart
                   mac={client.mac}

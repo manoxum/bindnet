@@ -12,30 +12,30 @@ const DRAG_THRESHOLD = 4;
 
 const STATUS_STYLES = {
   running: {
-    icon: <LoaderCircle size={15} className="animate-spin text-slate-600 dark:text-zinc-300" />,
+    icon: <LoaderCircle size={15} className="animate-spin text-muted-foreground" />,
     label: 'A processar',
-    text: 'text-slate-600 dark:text-zinc-300',
-    bar: 'bg-slate-900 dark:bg-zinc-100',
+    text: 'text-muted-foreground',
+    bar: 'bg-primary',
   },
   success: {
-    icon: <CheckCircle2 size={15} className="text-emerald-600" />,
+    icon: <CheckCircle2 size={15} className="text-success" />,
     label: 'Concluído',
-    text: 'text-emerald-700 dark:text-emerald-300',
-    bar: 'bg-emerald-600',
+    text: 'text-success',
+    bar: 'bg-success',
   },
   error: {
-    icon: <AlertCircle size={15} className="text-rose-600" />,
+    icon: <AlertCircle size={15} className="text-destructive" />,
     label: 'Falhou',
-    text: 'text-rose-700 dark:text-rose-300',
-    bar: 'bg-rose-600',
+    text: 'text-destructive',
+    bar: 'bg-destructive',
   },
 } as const;
 
 const PHASE_STYLES = {
-  preparing: { label: 'Preparando', className: 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400' },
-  transferring: { label: 'Transferindo', className: 'bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-300' },
-  finalizing: { label: 'Finalizando', className: 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300' },
-  done: { label: 'Concluído', className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300' },
+  preparing: { label: 'Preparando', className: 'bg-muted text-muted-foreground' },
+  transferring: { label: 'Transferindo', className: 'bg-primary/10 text-primary' },
+  finalizing: { label: 'Finalizando', className: 'bg-warning/10 text-warning' },
+  done: { label: 'Concluído', className: 'bg-success/10 text-success' },
 } as const;
 
 function formatElapsed(startedAt: number, finishedAt?: number) {
@@ -186,10 +186,10 @@ export function OperationsFeedback() {
       style={shellStyle}
     >
       <div className={cn(
-        'pointer-events-auto w-full overflow-hidden border border-slate-200 bg-white shadow-lg shadow-slate-950/10 dark:border-zinc-800 dark:bg-zinc-950',
-        collapsed ? 'rounded-full' : 'rounded-lg',
+        'pointer-events-auto w-full overflow-hidden border bg-popover text-popover-foreground shadow-elevated',
+        collapsed ? 'rounded-full' : 'rounded-xl',
       )}>
-        <div className={cn('flex w-full items-center justify-between gap-4', collapsed ? 'px-3 py-2' : 'border-b border-slate-200 px-4 py-3 dark:border-zinc-800')}>
+        <div className={cn('flex w-full items-center justify-between gap-2', collapsed ? 'px-3 py-0.5' : 'border-b px-4 py-2')}>
           <button type="button"
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
@@ -207,18 +207,18 @@ export function OperationsFeedback() {
             className="flex min-w-0 flex-1 cursor-grab select-none items-center rounded-md text-left active:cursor-grabbing"
           >
           <div className="flex min-w-0 items-center gap-2">
-            <GripHorizontal size={collapsed ? 12 : 14} className="shrink-0 text-slate-300 dark:text-zinc-600" />
+            <GripHorizontal size={collapsed ? 12 : 14} className="shrink-0 text-muted-foreground/50" />
             {runningCount > 0 ? (
-              <LoaderCircle size={collapsed ? 13 : 14} className="shrink-0 animate-spin text-slate-600 dark:text-zinc-300" />
+              <LoaderCircle size={collapsed ? 13 : 14} className="shrink-0 animate-spin text-muted-foreground" />
             ) : errorCount > 0 ? (
-              <AlertCircle size={collapsed ? 13 : 14} className="shrink-0 text-rose-600" />
+              <AlertCircle size={collapsed ? 13 : 14} className="shrink-0 text-destructive" />
             ) : (
-              <CheckCircle2 size={collapsed ? 13 : 14} className="shrink-0 text-emerald-600" />
+              <CheckCircle2 size={collapsed ? 13 : 14} className="shrink-0 text-success" />
             )}
-            <span className={cn('font-semibold text-slate-900 dark:text-zinc-100', collapsed ? 'text-xs' : 'text-sm')}>
+            <span className={cn('font-semibold text-foreground', collapsed ? 'text-xs' : 'text-sm')}>
               {'Operações'}
             </span>
-            <span className={cn('min-w-0 truncate text-slate-500 dark:text-zinc-400', collapsed ? 'text-[10px]' : 'text-[11px]')}>
+            <span className={cn('min-w-0 truncate text-muted-foreground', collapsed ? 'text-xs' : 'text-xs')}>
               {summaryLabel}
             </span>
           </div>
@@ -228,7 +228,7 @@ export function OperationsFeedback() {
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); clearFinished(); }}
-                className="rounded-md px-2 py-1 text-[10px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className="min-h-9 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 {'Limpar'}
               </button>
@@ -237,20 +237,20 @@ export function OperationsFeedback() {
               <button
                 type="button"
                 onClick={resetPosition}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 title={'Repor posição'}
                 aria-label={'Repor posição'}
               >
                 <LocateFixed size={14} />
               </button>
             ) : null}
-            <button type="button" onClick={() => setCollapsed((value) => !value)} aria-expanded={!collapsed} aria-label={collapsed ? 'Expandir operações' : 'Recolher operações'} className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800">
+            <button type="button" onClick={() => setCollapsed((value) => !value)} aria-expanded={!collapsed} aria-label={collapsed ? 'Expandir operações' : 'Recolher operações'} className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent">
               {collapsed ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
             </button>
           </div>
         </div>
         {!collapsed && (
-          <div className="max-h-[70vh] overflow-y-auto">
+          <div className="max-h-[70dvh] overflow-y-auto">
             {operations.map((op) => {
               const style = STATUS_STYLES[op.status];
               const isError = op.status === 'error';
@@ -258,31 +258,31 @@ export function OperationsFeedback() {
               const itemLabel = op.status === 'running' ? (op.itemLabel || (op.volumeIndex && op.volumeTotal ? `${op.phase === 'preparing' ? 'Preparação do volume' : 'Volume'} ${op.volumeIndex}/${op.volumeTotal}` : op.detail ? 'Etapa atual' : undefined)) : undefined;
               const itemProgress = typeof op.itemProgress === 'number' && Number.isFinite(op.itemProgress) ? Math.max(0, Math.min(100, op.itemProgress)) : undefined;
               return (
-                <div key={op.id} className="border-b border-slate-100 px-4 py-3 last:border-0 dark:border-zinc-900">
+                <div key={op.id} className="border-b px-4 py-3 last:border-0">
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="mt-0.5 hidden h-8 w-8 shrink-0 sm:flex items-center justify-center rounded-md bg-muted">
                       {style.icon}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="min-w-0 truncate text-sm font-semibold text-slate-900 dark:text-zinc-100">{op.label}</div>
+                          <div className="line-clamp-2 min-w-0 break-words text-sm font-semibold text-foreground">{op.label}</div>
                           {op.detail && (
-                            <div className="mt-1 [overflow-wrap:anywhere] text-xs font-medium leading-5 text-slate-600 dark:text-zinc-400" title={op.detail}>{op.detail}</div>
+                            <div className="mt-1 [overflow-wrap:anywhere] text-xs font-medium leading-5 text-muted-foreground" title={op.detail}>{op.detail}</div>
                           )}
                           {op.phase && (
                             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                              <span className={cn('inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide', PHASE_STYLES[op.phase].className)}>
+                              <span className={cn('inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold', PHASE_STYLES[op.phase].className)}>
                                 {PHASE_STYLES[op.phase].label}
                               </span>
                               {op.volumeSize && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-zinc-400">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
                                   <HardDrive size={10} />
                                   {op.volumeSize}
                                 </span>
                               )}
                               {op.speed && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-zinc-400">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
                                   <Gauge size={10} />
                                   {op.speed}
                                 </span>
@@ -291,17 +291,17 @@ export function OperationsFeedback() {
                           )}
                           {(op.eta || op.totalEta) && (
                             <div className="mt-1 flex flex-wrap items-center gap-2">
-                              <Clock size={10} className="shrink-0 text-slate-400 dark:text-zinc-500" />
+                              <Clock size={10} className="shrink-0 text-muted-foreground" />
                               {op.eta && (
-                                <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400">
+                                <span className="text-xs font-medium text-muted-foreground">
                                   {'Volume:'} ~{op.eta}
                                 </span>
                               )}
                               {op.eta && op.totalEta && (
-                                <span className="text-[10px] text-slate-300 dark:text-zinc-600">·</span>
+                                <span className="text-xs text-muted-foreground/50">·</span>
                               )}
                               {op.totalEta && (
-                                <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400">
+                                <span className="text-xs font-medium text-muted-foreground">
                                   {'Total:'} ~{op.totalEta}
                                 </span>
                               )}
@@ -309,8 +309,8 @@ export function OperationsFeedback() {
                           )}
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
-                          <span className={cn('text-[10px] font-semibold uppercase', style.text)}>{style.label}</span>
-                          <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-500">{formatElapsed(op.startedAt, op.finishedAt)}</span>
+                          <span className={cn('text-xs font-medium', style.text)}>{style.label}</span>
+                          <span className="text-xs font-medium text-muted-foreground">{formatElapsed(op.startedAt, op.finishedAt)}</span>
                         </div>
                       </div>
                     </div>
@@ -319,7 +319,7 @@ export function OperationsFeedback() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 shrink-0 rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                          className="h-9 w-9 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
                           title={'Copiar detalhes'}
                           onClick={() => void navigator.clipboard?.writeText(buildCopyText(op))}
                         >
@@ -329,7 +329,7 @@ export function OperationsFeedback() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 shrink-0 rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                        className="h-9 w-9 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
                         onClick={() => dismissOperation(op.id)}
                         title={op.status === 'running' ? 'Ocultar operação' : 'Remover operação'}
                       >
@@ -337,28 +337,28 @@ export function OperationsFeedback() {
                       </Button>
                     </div>
                   </div>
-                  {(itemLabel || typeof op.progress === 'number') && <div className="mt-3 space-y-2 pl-11">
-                    {itemLabel && <div><div className="mb-1 flex justify-between gap-2 text-[10px] font-semibold text-slate-500 dark:text-zinc-400"><span>{itemLabel}</span><span>{itemProgress === undefined ? 'Em andamento' : `${Math.round(itemProgress)}%`}</span></div>{itemProgress === undefined ? <div role="progressbar" aria-label={itemLabel} className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800"><div className="h-full w-1/3 animate-pulse rounded-full bg-sky-500" /></div> : <Progress aria-label={itemLabel} value={itemProgress} indicatorClassName="bg-sky-500" className="h-1.5 bg-slate-200 dark:bg-zinc-800" />}</div>}
-                    {typeof op.progress === 'number' && <div><div className="mb-1 flex justify-between text-[10px] font-semibold text-slate-500 dark:text-zinc-400"><span>{'Progresso total'}</span><span>{Math.round(op.progress)}%</span></div><Progress aria-label={'Progresso total'} value={op.progress} indicatorClassName={style.bar} className="h-1.5 bg-slate-200 dark:bg-zinc-800" /></div>}
+                  {(itemLabel || typeof op.progress === 'number') && <div className="mt-3 space-y-2 sm:pl-11">
+                    {itemLabel && <div><div className="mb-1 flex justify-between gap-2 text-xs font-semibold text-muted-foreground"><span>{itemLabel}</span><span>{itemProgress === undefined ? 'Em andamento' : `${Math.round(itemProgress)}%`}</span></div>{itemProgress === undefined ? <div role="progressbar" aria-label={itemLabel} className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full w-1/3 animate-pulse rounded-full bg-primary/60" /></div> : <Progress aria-label={itemLabel} value={itemProgress} indicatorClassName="bg-primary/60" className="h-1.5 bg-muted" />}</div>}
+                    {typeof op.progress === 'number' && <div><div className="mb-1 flex justify-between text-xs font-semibold text-muted-foreground"><span>{'Progresso total'}</span><span>{Math.round(op.progress)}%</span></div><Progress aria-label={'Progresso total'} value={op.progress} indicatorClassName={style.bar} className="h-1.5 bg-muted" /></div>}
                   </div>}
                   {op.error && (
-                    <div className="ml-11 mt-3 [overflow-wrap:anywhere] rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium leading-relaxed text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-200">
+                    <div className="mt-3 sm:ml-11 [overflow-wrap:anywhere] rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-destructive">
                       {op.error}
                     </div>
                   )}
                   {visibleLogs.length ? (
                     <div className={cn(
-                      'ml-11 mt-3 max-h-32 overflow-auto rounded-md border px-3 py-2 font-mono',
+                      'mt-3 sm:ml-11 max-h-32 overflow-auto rounded-md border px-3 py-2 font-mono',
                       isError
-                        ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/20 dark:text-rose-200'
-                        : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300',
+                        ? 'border-destructive/30 bg-destructive/5 text-destructive'
+                        : 'bg-muted/50 text-muted-foreground',
                     )}>
                       {visibleLogs.map((log, index) => (
                         <div
                           key={`${op.id}-${index}-${log}`}
                           className={cn(
-                            'whitespace-pre-wrap break-words text-[11px] leading-5',
-                            isError ? 'text-rose-800 dark:text-rose-200' : 'text-slate-600 dark:text-zinc-300',
+                            'whitespace-pre-wrap break-words text-xs leading-5',
+                            isError ? 'text-destructive' : 'text-muted-foreground',
                           )}
                           title={log}
                         >

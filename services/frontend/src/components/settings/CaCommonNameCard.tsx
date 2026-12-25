@@ -27,12 +27,12 @@ export function CaCommonNameCard({ settings, save }: CaCommonNameCardProps) {
           Nome comum (CN) que aparece como emissor nos certificados assinados pelo painel.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="max-w-3xl space-y-4">
         {generated && (
           <div className="space-y-2">
             <Label>CA atual (não muda)</Label>
             <Input value={settings.data?.caCurrentCommonName ?? ""} readOnly disabled />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Já existe uma CA gerada. Trocar o nome abaixo <strong>não</strong> renomeia nem reemite esta CA — os
               dispositivos que já confiam nela continuam funcionando. O novo nome só valeria para uma CA gerada do
               zero.
@@ -49,7 +49,7 @@ export function CaCommonNameCard({ settings, save }: CaCommonNameCardProps) {
             onChange={(e) => setCommonName(e.target.value)}
           />
           {!generated && (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Nenhuma CA foi gerada ainda — este é o nome que ela vai usar quando for criada.
             </p>
           )}

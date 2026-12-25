@@ -72,7 +72,7 @@ export function SetupHotspotStep({ initialData, onNext, onSkip }: SetupHotspotSt
           showServiceTab={false}
         />
       </CardContent>
-      <CardFooter className="justify-end gap-2 border-t pt-4">
+      <CardFooter className="flex-wrap justify-end gap-2 border-t py-4">
         <Button variant="ghost" onClick={onSkip}>
           Pular por agora
         </Button>

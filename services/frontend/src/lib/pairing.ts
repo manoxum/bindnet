@@ -43,12 +43,18 @@ export interface Pairing {
   lastContactAt?: string;
   lastError?: string;
   verificationCode?: string;
+  /** App Android: só usa os serviços deste Bindnet; não tem canais nem SSH. */
+  mobile?: boolean;
+  /** Celular com acesso a tudo o que este computador resolve (offerServices fica vazia). */
+  offerAll?: boolean;
   createdAt: string;
 }
 
 export interface PairingTerms {
   offerEnabled: boolean;
   offerServices: string[];
+  /** Só para celulares: tudo o que este computador resolve, agora e depois. */
+  offerAll?: boolean;
   consume: boolean;
   expiresAt?: string;
 }
@@ -179,8 +185,8 @@ export function usePairingMutations() {
     onError: (error) => toast.error(message(error, "Falha ao remover o registo")),
   });
   const updateOffer = useMutation({
-    mutationFn: ({ id, services, reshare }: { id: string; services: string[]; reshare: string[] }) =>
-      api.put<Pairing>(`/mesh/pairings/${id}/offer`, { services, reshare }),
+    mutationFn: ({ id, services, reshare, all }: { id: string; services: string[]; reshare: string[]; all?: boolean }) =>
+      api.put<Pairing>(`/mesh/pairings/${id}/offer`, { services, reshare, all }),
     onSuccess: () => {
       toast.success("Serviços partilhados atualizados. O outro Bindnet vê a mudança na próxima sincronização.");
       refresh();

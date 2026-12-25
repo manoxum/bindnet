@@ -54,12 +54,12 @@ export function GDriveConnect({ form, config, set }: GDriveConnectProps) {
   const credentialsSaved = config.gdriveClientId !== "" && config.gdriveClientSecretSet;
 
   return (
-    <div className="space-y-3 rounded-md border p-3">
+    <div className="space-y-3 rounded-lg border p-4">
       <p className="flex items-center gap-2 text-sm font-medium">
         Google Drive
         {config.gdriveConnected && <Badge variant="success">Ligado</Badge>}
       </p>
-      <p className="text-xs text-muted-foreground">
+      <p className="max-w-3xl text-xs text-muted-foreground">
         Crie, na Google Cloud Console, um cliente OAuth do tipo «TVs and Limited Input devices» com a API do Google Drive
         ativa, e cole aqui o client ID e o client secret. As cópias vão para a pasta «Bindnet» do seu Drive; o Bindnet só
         vê os ficheiros que ele próprio cria. Publique a app OAuth («In production»): em «Testing» o Google invalida
@@ -86,13 +86,13 @@ export function GDriveConnect({ form, config, set }: GDriveConnectProps) {
         <div className="space-y-2 rounded-md bg-muted p-3 text-sm">
           <p>
             Abra{" "}
-            <a className="inline-flex items-center gap-1 font-medium underline" href={device.verificationUrl} target="_blank" rel="noreferrer">
+            <a className="inline-flex items-center gap-1 break-all font-medium underline" href={device.verificationUrl} target="_blank" rel="noreferrer">
               {device.verificationUrl}
               <ExternalLink className="h-3 w-3" />
             </a>{" "}
             e introduza o código:
           </p>
-          <p className="font-mono text-2xl font-semibold tracking-widest">{device.userCode}</p>
+          <p className="font-mono text-2xl font-semibold tracking-wider">{device.userCode}</p>
           <p className="text-xs text-muted-foreground">A aguardar a autorização…</p>
         </div>
       ) : (

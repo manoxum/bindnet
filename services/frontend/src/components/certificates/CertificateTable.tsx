@@ -31,7 +31,7 @@ export function CertificateTable({
         <TableRow>
           <TableHead>Nome</TableHead>
           <TableHead>{revoked ? "Revogado em" : "Expira em"}</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead className="hidden sm:table-cell">Status</TableHead>
           <TableHead className="text-right">Ações</TableHead>
         </TableRow>
       </TableHeader>
@@ -40,30 +40,34 @@ export function CertificateTable({
           const domains = allCertificateDomains(cert);
           return (
             <TableRow key={cert.id}>
-              <TableCell>
-                <div className="font-medium">{cert.name}</div>
+              <TableCell className="max-w-[10rem] sm:max-w-[18rem] xl:max-w-md">
+                <div className="truncate font-medium" title={cert.name}>{cert.name}</div>
                 {domains.length > 0 && (
                   <div className="truncate text-xs text-muted-foreground" title={domains.join(", ")}>
                     {domains.join(", ")}
                   </div>
                 )}
               </TableCell>
-              <TableCell>{new Date(revoked ? cert.revokedAt! : cert.expiresAt).toLocaleDateString()}</TableCell>
-              <TableCell>
+              <TableCell className="whitespace-nowrap">{new Date(revoked ? cert.revokedAt! : cert.expiresAt).toLocaleDateString()}</TableCell>
+              <TableCell className="hidden sm:table-cell">
                 <Badge variant={revoked ? "secondary" : "success"}>{revoked ? "revogado" : "válido"}</Badge>
               </TableCell>
-              <TableCell className="flex justify-end gap-2">
+              <TableCell>
+                <div className="flex justify-end gap-1.5">
                 <a
                   href={`/api/certificates/${cert.id}/download`}
                   download
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                  aria-label={`Descarregar ${cert.name}`}
+                  title="Descarregar"
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
                 >
                   <Download className="h-4 w-4" />
                 </a>
                 {revoked ? (
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     size="sm"
+                    className="text-destructive hover:text-destructive"
                     disabled={permanentDeletePending}
                     onClick={() => onPermanentDelete?.(cert.id)}
                   >
@@ -77,8 +81,10 @@ export function CertificateTable({
                       <span className="hidden sm:inline">Editar</span>
                     </Button>
                     <Button
-                      variant="destructive"
+                      variant="ghost"
                       size="sm"
+                      title="Revogar"
+                      className="text-destructive hover:text-destructive"
                       aria-label={`Revogar ${cert.name}`}
                       disabled={revokePending}
                       onClick={() => onRevoke?.(cert.id)}
@@ -87,13 +93,14 @@ export function CertificateTable({
                     </Button>
                   </>
                 )}
+                </div>
               </TableCell>
             </TableRow>
           );
         })}
         {certificates.length === 0 && (
           <TableRow>
-            <TableCell colSpan={4} className="text-center text-muted-foreground">
+            <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
               {emptyMessage}
             </TableCell>
           </TableRow>

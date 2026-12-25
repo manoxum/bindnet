@@ -3,6 +3,7 @@ import { Pause, Play, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { SelectNative } from "@/components/ui/select-native";
 import { QueryLogConfigCard } from "@/components/dnslog/QueryLogConfigCard";
 import { QueryLogTable } from "@/components/dnslog/QueryLogTable";
 import { KIND_LABELS, type QueryKind } from "@/components/dnslog/dnslog-types";
@@ -23,11 +24,11 @@ export function DnsQueriesPage() {
   return (
     <div className="space-y-4">
       <QueryLogConfigCard />
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <Input placeholder="Filtrar domínio" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:w-64" />
-        <select
+        <SelectNative
           aria-label="Filtrar decisão"
-          className="h-10 rounded-md border bg-background px-2 text-sm"
+          className="sm:w-52"
           value={kind}
           onChange={(e) => setKind(e.target.value)}
         >
@@ -37,20 +38,20 @@ export function DnsQueriesPage() {
               {KIND_LABELS[key]}
             </option>
           ))}
-        </select>
+        </SelectNative>
         {client && (
-          <Button variant="outline" size="sm" onClick={() => setClient("")}>
+          <Button variant="outline" onClick={() => setClient("")}>
             Cliente {client}
             <X className="h-4 w-4" />
           </Button>
         )}
-        <Button variant="outline" size="sm" className="sm:ml-auto" onClick={() => setPaused((p) => !p)}>
+        <Button variant="outline" className="sm:ml-auto" onClick={() => setPaused((p) => !p)}>
           {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
           {paused ? "Retomar" : "Pausar"}
         </Button>
       </div>
       <Card>
-        <CardContent className="p-0">
+        <CardContent className="pb-2 pt-3">
           <QueryLogTable rows={rows} onClientClick={setClient} />
         </CardContent>
       </Card>
