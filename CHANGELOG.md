@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat 9f4afed8-9459-401c-9abf-37dfab147ffa (2026-12-25)
+
+_(reserved — no entries yet)_
+
+
 ### Chat 6037456e-bbdb-4853-a0de-f41423c85903 (2026-12-24)
 
 - **SSH da malha: «column "username" does not exist» ao guardar**: a migração `20261224000000_mesh_ssh` tinha sido aplicada sem as colunas da conta dedicada. Nova migração `20261224010000_mesh_ssh_account` (`ADD COLUMN IF NOT EXISTS` de `username`, `password_hash`, `host_user`, `start_dir`), segura em bases novas e antigas. `migration` tem de correr.
