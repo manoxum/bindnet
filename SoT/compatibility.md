@@ -104,6 +104,27 @@ alteração parece alheia à rede:
 - v1.0.1.0 (canal funcional): rota local do painel que usa o `status`
   assinado existente; sem impacto no protocolo. MIN_COMPATIBLE: mantido em
   v0.1.0.0.
+- v1.0.1.0 (celular Android): campo opcional `mobile` no pedido; rotas novas
+  `/accept`, `/certificate`, `/portal*` e `/vpn*` só para celulares, e a descarga do app em
+  `/_bindnet/app/`; o site direto passa a
+  responder também em 443 com `X-Bindnet-Host`. O pedido começado no
+  computador vai só ao app (porta 8532 do celular) e usa as mensagens de pedido e
+  aceitação que já existiam. `offerAll` é local: ao par
+  segue a lista de nomes já expandida. Um Bindnet antigo ignora o que não
+  conhece e continua a emparelhar; um celular precisa de um computador com esta
+  versão. Sem quebra entre computadores; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (ficheiros e QR do celular): os celulares usam as rotas `/files/*`
+  que já existiam entre pares; só para eles a lista traz `sent` e `fetched`. O
+  convite do QR (computador → app) ficou mais curto e o app lê os dois formatos.
+  O desenho do QR, a busca com várias voltas e o ecrã de ficheiros refeito não
+  mudam nenhuma mensagem.
+  Sem impacto entre computadores; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (ficheiros da malha com celulares): rotas novas `/files/nodes*`,
+  `/files/phones` e `/files/visibility`, e o parâmetro `to` em `PUT /files/inbox`,
+  que só entra na assinatura quando existe (sem ele, assina-se o mesmo de antes).
+  Um computador antigo responde 404 em `/files/phones`: não lhe aparecem celulares
+  e nunca recebe `to`. O resto entre computadores não muda, sem quebra;
+  MIN_COMPATIBLE: mantido em v0.1.0.0.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

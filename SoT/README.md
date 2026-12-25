@@ -20,6 +20,7 @@ correspondente na mesma alteração.
 | [content-and-isolation.md](content-and-isolation.md) | isolamento de clientes e políticas de conteúdo |
 | [dns.md](dns.md) | DNS split-horizon, TLDs locais e descoberta |
 | [pairing.md](pairing.md) | emparelhamento mútuo entre Bindnets, termos e revogação |
+| [mobile.md](mobile.md) | celular Android emparelhado: serviços, certificado e VPN do servidor |
 | [compatibility.md](compatibility.md) | compatibilidade entre versões de Bindnets: `MIN_COMPATIBLE`, regra da busca e histórico de quebras |
 | [pangolin.md](pangolin.md) | túneis Pangolin Cloud, API e conectores locais |
 | [certificates.md](certificates.md) | CA local e gestão de certificados |

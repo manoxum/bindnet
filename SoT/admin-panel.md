@@ -129,16 +129,18 @@ configuração de recursos em abas. O limite entre capacidades da API e do paine
 Pangolin, inclusive o fallback de namespaces após HTTP 404, está documentado
 em [pangolin.md](pangolin.md).
 
-## Navegação por cards (sem menu lateral)
+## Navegação: Início em cards e menu lateral
 
-- O painel deixou de ter menu lateral e menu móvel. A rota `/` é a
-  página **Início** (`pages/Home.tsx`): as funcionalidades das áreas
-  ativas aparecem em cards agrupados por área (`nav-items.ts`, onde cada
-  item tem `description`), com pesquisa sem acentos, «Acesso recente» (as
-  últimas 4 páginas, guardadas no `localStorage`) e um atalho para ativar
-  mais áreas nas Configurações.
+- A rota `/` é a página **Início** (`pages/Home.tsx`): um lançador com as
+  funcionalidades das áreas ativas e pesquisa sem acentos. Aqui não há menu
+  lateral.
+- Nas outras páginas há o menu lateral por grupos (`PageSidebar.tsx`), que se
+  encolhe para só ícones; a escolha fica no `localStorage` e, sem escolha
+  feita, começa encolhido abaixo de 1024 px. No celular é uma gaveta
+  (`PageNavDrawer.tsx`), aberta pelo botão do cabeçalho.
 - O Dashboard passou a **Visão geral**, em `/overview`.
-- O cabeçalho mostra a marca (volta ao Início), o botão «Início» e o
-  caminho «Grupo › Página» (`nav-match.ts`). A descrição da página fica
-  por cima do conteúdo.
+- O cabeçalho mostra a marca (volta ao Início) e o caminho «Grupo › Página»
+  (`nav-match.ts`). Numa página de detalhe (um dispositivo, um lote, um
+  Bindnet) o caminho inclui a ligação de volta à lista. A descrição da página
+  fica por cima do conteúdo.
 - `nginx.local.com` continua a abrir direto em `/nginx`.

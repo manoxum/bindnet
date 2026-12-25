@@ -240,6 +240,8 @@ protocolo entre nós e a regra da busca na rede: `SoT/compatibility.md`.
   projeto" acima).
 - Frontend: `cd services/frontend && npm run build` (roda `tsc -b` +
   `vite build`).
+- Android: `cd services/android && ./gradlew :core:test :app:lintDebug
+  :app:assembleDebug` (JDK 17, SDK em `ANDROID_HOME`; ver `SoT/mobile.md`).
 - Migration: `cd services/migration && npm install && npx prisma validate`
   valida `prisma/schema.prisma` sem precisar de um Postgres vivo.
 - Compose: `docker compose config` para validar sintaxe/interpolação de

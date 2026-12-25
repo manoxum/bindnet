@@ -1,0 +1,149 @@
+# Celular Android (`services/android`)
+
+App Android que usa os serviços e a VPN de **um único** computador Bindnet, em
+qualquer rede, sem estar no hotspot dele. É só cliente: não expõe serviços, não
+encaminha para terceiros e não entra na busca de servidores da malha. O emparelhamento segue
+[pairing.md](pairing.md); aqui fica o que é próprio do celular.
+
+## Obter o app
+
+- Painel → Bindnets → **Obter o app**: um QR por canal, com o APK que vem na
+  imagem do `backend` (`GET /api/mesh/mobile-app` lista-os): **Internet**
+  (gateway, `/_bindnet/app/bindnet.apk`), cada **IP** da rede local (o mesmo
+  caminho, em HTTP) e **Wi-Fi do Bindnet** (`bindnet.local.com`).
+- A descarga não pede sessão: o APK não tem segredos. Pelo IP o nginx só serve
+  este ficheiro; o resto responde 404.
+- `services/android/release.sh` gera o APK (R8) em `services/backend/mobileapp`,
+  que se versiona com o código para todos os Bindnets entregarem o mesmo.
+  **A chave de assinatura tem de ser sempre a mesma**: o Android recusa atualizar
+  um app assinado com outra. Sem `BINDNET_KEYSTORE`, usa-se a chave de
+  desenvolvimento da máquina.
+
+## Emparelhar
+
+- Três entradas no app: procura na rede local (começa sozinha ao abrir o ecrã),
+  **QR** do painel (Bindnets → Parear celular) e endereço escrito (IP ou gateway). O dono aceita sempre no
+  painel. O pedido leva `mobile: true`.
+- **Começado no computador** (Bindnets → Procurar celular): o app, enquanto está
+  aberto e sem computador, atende na porta **8532** da rede local só o nome e o
+  fingerprint (`GET /discover/info`, a busca do `worker` com essa porta) e um
+  pedido (`POST /_bindnet/pairing/inbox`). O dono escolhe os serviços ao pedir
+  (`POST /api/mesh/mobile-phones`), a pessoa aceita no celular e este responde
+  com `POST /{id}/accept` assinado, como entre dois Bindnets. Em segundo plano ou
+  já emparelhado, o app fecha a porta e não aparece. Com o Wi-Fi em poupança de
+  energia um celular demora segundos a responder e o `worker` dá 0,7 s a cada
+  endereço: o app mantém o Wi-Fi desperto enquanto a porta está aberta
+  (`AwakeWifi`) e `SearchPhones` insiste até cinco voltas.
+- Na aceitação o dono escolhe **tudo** (por defeito num celular) ou **só alguns
+  serviços**. «Tudo» (`mesh_pairings.offer_all`) acompanha sozinho o que o
+  computador passar a resolver; muda-se depois em Serviços do emparelhamento.
+- «Tudo» = os nomes com site no nginx deste computador (`local.com`, `bnet.com`
+  ou outros), expostos na malha ou não. Os nomes de outros Bindnets só entram
+  se o dono deles permitir repartilha. Não inclui portas sem site no nginx.
+
+## Como um nome chega ao computador
+
+1. O app abre uma VPN local (`VpnService`, rede `198.18.0.0/16`) que só leva o
+   DNS e os nomes do computador. Os outros nomes vão ao DNS da rede.
+2. O TLS da app ou do browser termina **no próprio celular**, com um
+   certificado do nome assinado pela CA do computador (ver abaixo).
+3. O pedido segue por outro TLS, verificado, pelo primeiro canal que responda:
+   - **direto** (IP do computador, 443): SNI e Host
+     `mesh-direct.bindnet.internal`, conferido com a CA do par;
+   - **gateway** (Pangolin): certificado público do gateway.
+4. Leva `X-Bindnet-Host: <nome>` e `X-Bindnet-Pairing: <token>`. O nginx pergunta
+   ao backend (`auth_request`) se o emparelhamento vale para o nome e entrega ao
+   site local (443, ou 80 se só tiver HTTP). Nome desconhecido: 421; sem
+   permissão: 403; HTTP em claro no canal direto: 404.
+
+## Certificado
+
+- O celular confia na **CA do computador**, a mesma que o hotspot distribui
+  ([certificates.md](certificates.md)): quem já a instalou não faz nada.
+- `POST /api/mesh/pairing/{id}/certificate` (assinado; `{name, publicKey}`)
+  devolve um certificado de servidor de 60 dias, só para nomes libertados. A
+  chave privada nunca sai do celular e nada é guardado no servidor.
+- **Limite do Android**: desde o Android 11 nenhuma app instala uma CA. O
+  `CertificateAssistant` (serviço de acessibilidade, que a pessoa autoriza) faz
+  os toques nas definições e escolhe o ficheiro (o seletor abre em «Recentes»,
+  que não o mostra: vai pelo menu lateral a «Transferências»). **Nunca** confirma o aviso nem
+  toca no ecrã do código, só trabalha a pedido do botão e desliga-se no fim.
+  «Fazer à mão» abre as definições na linha certa, sem essa autorização.
+- Browsers que ignoram as CAs do utilizador (Firefox, por defeito) e apps que
+  não confiam nelas continuam a recusar.
+
+## VPN do servidor
+
+- O celular **pede**, o dono permite no painel (`mesh_mobile_vpn`: `none`,
+  `requested`, `allowed`, `denied`) e escolhe a saída ou deixa o celular escolher
+  o país. Depois de uma recusa só há novo pedido ao fim de 10 min.
+- `GET /_bindnet/pairing/{id}/vpn` (assinado, `Upgrade: bindnet-vpn`) →
+  `backend` (`internal/mobilevpn`) → `GET /vpn/mobile` do `vpn-egress`. Molduras:
+  tamanho (2 bytes), tipo (1 byte: pacote, estado, ping) e conteúdo. O backend
+  revalida a permissão a cada 10 s e corta o canal.
+- No `vpn-egress`, `mob0` (MTU 1400, `10.98.0.0/24`) só encaminha para `tun*`, só
+  para destinos públicos, e nunca fala com o contentor nem com a rede do
+  computador. Cada celular fica preso à sua política como um dispositivo do
+  hotspot ([vpn.md](vpn.md)).
+- **Kill switch**: com a VPN ligada, sem canal ou sem túnel não há internet; o
+  IPv6 fica bloqueado e o DNS público também vai pelo túnel. A rede local do
+  celular continua acessível.
+
+## Portal do hotspot
+
+- O separador «Wi-Fi» do app faz o que faz o portal cativo
+  ([hotspot-clients.md](hotspot-clients.md)): saldo, cotas, movimentos, avisos e
+  vouchers. `GET /api/mesh/pairing/{id}/portal`, `POST …/portal/redeem` e
+  `POST …/portal/read`, assinados (`internal/mobileportal`).
+- O dispositivo é o cliente do hotspot com o **IP de origem visto pelo nginx**,
+  nunca um MAC ou IP enviado pelo app. Pelo gateway, ou fora do hotspot, a
+  resposta é `connected: false`.
+- Depois de emparelhado, o app fala com a rede local por TLS (443, CA do
+  computador): quem fica sem crédito tem a porta 80 desviada.
+
+## App
+
+- Kotlin e Compose: `core/` (protocolo, DNS, TCP, TLS; JVM pura, com testes) e
+  `app/` (Android). Só em retrato, normal ou invertido.
+- Liga sozinho depois da aceitação e ao abrir, até a pessoa desligar. «Abrir no
+  navegador» liga primeiro, se for preciso.
+- **Canais**: o app testa todos ao mesmo tempo (estado assinado pelo computador
+  e, na rede local, também o TLS dos serviços) e mostra quais funcionam, o
+  tempo de resposta, o motivo da falha e qual está em uso.
+- Compilar: `cd services/android && ./gradlew :core:test :app:lintDebug
+  :app:assembleDebug` (JDK 17 e Android SDK em `ANDROID_HOME`). Não faz parte do
+  Compose nem das imagens Docker.
+
+## Ficheiros, QR e visibilidade
+
+- **Ficheiros** (`files/`, `ui/File*.kt`, `core/Files.kt`): envia ficheiros, fotos e
+  vídeos, texto ou links (seguem como `.txt`), escolhidos no app ou por
+  «Partilhar» do Android; guarda em Transferências/Bindnet.
+  - `TransferQueue`: um envio de cada vez (limite do computador), e as descargas
+    numa fila própria. Mostra velocidade e tempo que falta, cancela e repete.
+    Continua com o app fora do ecrã enquanto o Android não o fechar.
+  - `TransferHistory`: as últimas 100 transferências e a preferência «Guardar
+    sozinho o que chegar» em `files.json`, na pasta privada do app. Esta só
+    abrange o que foi enviado a este celular, uma tentativa por ficheiro e sessão.
+  - Com a ligação ligada, pergunta de minuto a minuto e avisa do que chegou. O
+    lado do computador está em [lan-tools.md](lan-tools.md).
+  - **Outros nós da malha** (`NodePicker`): no topo escolhe-se com quem trocar, o
+    computador emparelhado ou outro nó a que ele chega (computadores, os outros
+    celulares dele e os celulares de outros nós). Passa tudo pelo computador, que
+    tem de ter libertado «Tudo» a este celular; sem isso, ou com um computador
+    antigo, a fila não aparece.
+  - «Receber da malha» (desligado por omissão) deixa os outros nós enviarem a este
+    celular. O que vem deles mostra o remetente e nunca é guardado sozinho.
+- **Serviços remotos**: em Serviços, os nomes que vêm de outros nós aparecem
+  agrupados pelo nó de origem. São os que o dono desse nó deixa repartilhar.
+- **QR do convite**: `bindnet://pair?f=<fingerprint>&n=<nome>&g=<gateway>&c=<canais>`,
+  sem `https://` nem a porta 8531. A forma antiga (`?d=<JSON em base64url>`)
+  continua a ser aceite; um app anterior a esta alteração não lê a nova.
+- **Leitura do QR** (`QrScannerActivity`, `QrDecoder`): o painel escuro fazia a
+  câmara queimar o QR, por isso mede-se a luz ao centro com -1 EV. Lê o
+  **zxing-cpp** (3.0.2, a última com o Kotlin 2.2 do projeto); o
+  zxing-embedded fica só com a câmara. No painel (`brandQr.ts`), correção M, verdes
+  escuros e margem de 4 módulos: não clarear as cores nem encolher o QR.
+- **Esconder da rede** (`NodeState.hidden`): fecha a porta 8532, e a escolha
+  sobrevive a desligar-se de um computador. Emparelhado, a porta está sempre
+  fechada.

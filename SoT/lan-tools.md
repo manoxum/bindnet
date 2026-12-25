@@ -100,8 +100,14 @@ dispositivos:
   por `?view=1` (tipo fixado pela extensão, texto sempre `text/plain`, CSP com
   `sandbox`; não entra no histórico nem conta como download). `?status=1` devolve
   `{found, online}`: a página mostra «offline» e retoma sozinha.
-- **Receber**: caixas de receção, ficheiros guardados no servidor (caixas, pares e
-  envios antigos) e histórico.
+- **Destino e origem** (`DevicePicker.tsx`): em Enviar e em Receber escolhe-se «Link ou
+  QR»/«Caixa com QR» ou um computador ou celular da malha; não há separador próprio
+  da malha (`#mesh`, de avisos antigos, abre Receber). Com um destino escolhido,
+  largar, colar ou escolher envia logo para lá (`useDirectSend.ts`), um ficheiro de
+  cada vez até 128 MB; uma pasta segue como os ficheiros que tem dentro.
+- **Receber**: no topo, o que espera aceitação; depois a origem (caixa de receção, ou
+  o que o computador escolhido partilha), os ficheiros guardados no servidor e o
+  histórico.
 - **Histórico** (`file_history`, migração `20261223220000_file_history`): `sent`
   regista a criação da partilha (`shared`) e cada descarga (`completed`/`failed`, IP,
   bytes; os pedidos com `Range` entram no histórico mas não contam como download);
@@ -134,4 +140,27 @@ dispositivos:
     pendentes, 1 GiB pendente, um envio de cada vez.
   - *visível para pares* (`shared_files.peer_visible`): os pares ativos
     listam-no e «Guardam aqui» (copiam-no, 128 MB).
+- **Celulares emparelhados** (`files/peer_phone.go`) usam as mesmas rotas. O que
+  enviam segue a regra dos pares (espera aceitação). No outro sentido o celular
+  não recebe ligações: Enviar, «Enviar ficheiro» no cartão do celular
+  (`POST /api/files/peers/{pid}/upload`) ou «Enviar a um par» deixam-no em
+  `phone_files_out`, e é ele que lista e descarrega em `.../files/shared`. Cada
+  celular só vê o que lhe foi enviado e o que é visível para pares.
+- **O computador como ponte da malha** (`files/mesh_*.go`): um celular troca
+  ficheiros com os outros nós através do seu computador, sem se emparelhar com eles.
+  - Só para celulares a quem o dono libertou **tudo** (`OfferAll`); os outros
+    recebem 403 e não veem os nós.
+  - Celular → computador: `GET .../files/nodes` (nós, serviços de cada um e
+    celulares a que se chega), `GET .../files/nodes/{nó}/shared[/{ficheiro}]` (em
+    fluxo, sem guardar), `POST .../files/visibility` e `PUT .../inbox?to=<nó>`.
+    O destino entra na assinatura.
+  - Entre computadores: `GET .../files/phones` lista os celulares que aceitam a
+    malha, e `PUT .../inbox?to=<celular>` entrega-lhes. Um computador nunca usa
+    outro para chegar a um terceiro.
+  - Um celular de outro nó tem o id `<emparelhamento>:<celular>`; a lista fica 30 s
+    em memória.
+  - Receber da malha é escolha do celular (`phone_mesh_visibility`, desligada por
+    omissão). O remetente fica em `phone_files_out.from_*`, com os mesmos limites
+    por remetente (20 ficheiros e 1 GiB por receber).
+  - Migração `20261225160000_phone_mesh_files`.
 - Não testado com dois Bindnets reais.

@@ -3,7 +3,28 @@
 ## Unreleased
 ### Chat 87c426f9-46a9-45ae-8c4c-e058f447ce2f (2026-12-25)
 
-_(reserved — no entries yet)_
+- **Celular Android emparelhado (`services/android`, [SoT/mobile.md](SoT/mobile.md))**: app que usa os serviços de um computador Bindnet em qualquer rede. Emparelha por QR, procura ou endereço; DNS e HTTPS por uma VPN local; canal direto ou gateway; ligação automática, favoritos, procura, tráfego, atalho nas definições rápidas e «Abrir no navegador» em cada serviço. Só em retrato, com o logótipo do Bindnet.
+- **Libertar tudo ou parte**: ao aceitar um celular escolhe-se «tudo o que este computador resolve» (inclui `local.com` e serviços não expostos, e acompanha os novos) ou uma lista. Muda-se depois no emparelhamento. Migração `20261225140000_mesh_pairing_offer_all`.
+- **Certificado do celular**: os serviços são mostrados com certificados assinados pela CA do computador, a mesma do hotspot, em vez de uma CA própria do celular que o browser não reconhecia. Um toque percorre as definições sozinho (serviço de acessibilidade, com autorização da pessoa) e só para na confirmação e no código do celular.
+- **Obter o app por QR**: no painel, Bindnets → Obter o app mostra um QR por canal (gateway, IPs da rede local, Wi-Fi do Bindnet). O APK segue na imagem do `backend` (`services/android/release.sh`).
+- **Procurar celular a partir do computador**: Bindnets → Procurar celular encontra na rede os celulares com o app aberto e sem computador, escolhe-se o que se liberta e o pedido é aceite no ecrã do celular. Sem rotas novas entre computadores; precisa do `backend`, do `frontend` e do app desta versão.
+- **Procurar celular falhava com o app aberto**: com o Wi-Fi em poupança de energia o celular demorava mais do que os 0,7 s dados a cada endereço. O app mantém o Wi-Fi desperto enquanto está visível e a busca insiste até cinco voltas (cerca de 15 s).
+- **Ficheiros entre o celular e o computador**: no app, «Ficheiros» (no Início) ou o «Partilhar» de qualquer aplicação enviam ao computador, onde se aceita; no painel, «Enviar ficheiro» no cartão do celular faz o contrário, com aviso no telefone. Até 128 MB por ficheiro, na rede local ou pelo gateway. Migração `20261225150000_phone_files`.
+- **QR do Bindnet**: desenho próprio nas cores da marca, com o símbolo ao centro. O convite passou de 288 para cerca de 106 caracteres e o leitor do app foca continuamente, por isso lê-se bem mais depressa. O app continua a ler os convites antigos.
+- **Ficheiros no celular, refeito**: enviar fotos, ficheiros, texto ou links; velocidade, tempo que falta, cancelar e tentar de novo; «Guardar os novos» de uma vez ou sozinho; miniaturas, procura, abrir, partilhar e histórico que fica guardado. Só muda o app.
+- **Ficheiros: malha dentro de Enviar e Receber**: o separador «Malha» saiu. Em Enviar escolhe-se o destino (link ou QR, um computador, um celular, ou um celular de outro nó) e o que se largar, colar ou escolher segue logo, com progresso e «Repetir». Em Receber, o que espera aceitação fica no topo e escolhe-se a origem.
+- **O celular na malha remota**: através do computador emparelhado, o app envia a outros computadores e celulares, traz o que eles partilham e, com «Receber da malha» ligado, recebe deles. Os serviços de outros nós aparecem agrupados por nó. Exige ter libertado «Tudo» ao celular. Migração `20261225160000_phone_mesh_files`.
+- **Leitura do QR em ecrãs escuros**: a câmara media a luz pelo painel escuro e queimava o QR. O app passa a medir ao centro, com menos exposição, e a ler com o zxing-cpp; o QR tem menos módulos (correção M), verdes mais escuros e margem de 4 módulos.
+- **Esconder o celular da rede**: interruptor no ecrã de emparelhar; escondido, nenhum computador o encontra.
+- **Cantos menos arredondados** em todo o app.
+- **Cópia de segurança**: inclui a permissão de VPN dos celulares (`mesh_mobile_vpn`), que impedia o restauro.
+- **Ecrã de emparelhar do app redesenhado**: um radar com o logótipo procura o computador sozinho, os encontrados aparecem prontos a tocar, o QR fica como ação principal e o endereço abre numa folha à parte. Cabe sem deslizar.
+- **Canais no app**: lista os canais até ao computador, quais funcionam, o tempo de resposta e o que está em uso.
+- **VPN do servidor no celular**: o celular pede, o dono permite no painel e o tráfego sai pelos túneis do `vpn-egress`, com kill switch. Migração `20261225130000_mesh_mobile_vpn`.
+- **Portal do hotspot no app**: separador «Wi-Fi» com saldo, cotas, movimentos, avisos e resgate de vouchers (código ou QR; um QR de caixa de receção abre no navegador). Pedidos assinados (`/api/mesh/pairing/{id}/portal*`), sempre por TLS, também com o celular bloqueado por falta de crédito.
+- **Página Servidores Bindnet reorganizada**: um cartão deste servidor com a partilha e a visibilidade, e secções próprias para servidores e celulares, cada uma com as suas ações; o botão flutuante que tapava os cartões saiu. Só `frontend`.
+- **Aspeto do painel revisto em todas as páginas**: cartões, tabelas, separadores, diálogos e botões com o mesmo desenho nos dois temas, e tudo a caber dos 320 px aos ecrãs largos (as tabelas dobram-se ou deslizam dentro da moldura). O menu lateral começa encolhido abaixo de 1024 px; as páginas de detalhe voltam à lista pelo cabeçalho; «Procurar celular» explica melhor o que fazer quando não encontra nada. Só `frontend`, sem impacto no protocolo entre nós.
+- Compatibilidade: campos e rotas novos são opcionais, sem quebra entre computadores; `MIN_COMPATIBLE` mantido em `v0.1.0.0`. `migration`, `backend`, `frontend` e `vpn-egress` têm de ser reconstruídos.
 
 
 ### Chat 9f4afed8-9459-401c-9abf-37dfab147ffa (2026-12-25)
