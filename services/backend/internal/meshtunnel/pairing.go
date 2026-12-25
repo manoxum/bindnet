@@ -11,7 +11,10 @@ import (
 
 // SetPairings liga os emparelhamentos: so ganham tunel os nomes que um
 // Bindnet emparelhado (ativo e dentro da validade) oferece a este no.
-func (s *Service) SetPairings(p *pairing.Service) { s.pairings = p }
+func (s *Service) SetPairings(p *pairing.Service) {
+	s.pairings = p
+	p.SetCatalog(s.Catalog)
+}
 
 // peerCAPath e o caminho (no nginx) da CA do outro no de um emparelhamento.
 func peerCAPath(id string) string {

@@ -52,6 +52,14 @@ type Pairing struct {
 	LastError        string     `json:"lastError,omitempty"`
 	CreatedAt        time.Time  `json:"createdAt"`
 	UpdatedAt        time.Time  `json:"updatedAt"`
+	// Mobile marca um no Android (app movel): so consome servicos, nao recebe
+	// ligacoes, por isso a aceitacao nao lhe e enviada - fica em MobileAccept
+	// (JSON da aceitacao) ate ele a ler em GET /{id}/accept.
+	Mobile bool `json:"mobile"`
+	// OfferAll (so celulares): o celular usa tudo o que este computador
+	// resolve, incluindo o que aparecer depois; OfferServices fica vazia.
+	OfferAll     bool   `json:"offerAll"`
+	MobileAccept string `json:"-"`
 }
 
 // EffectiveExpiry e a validade que vale: a menor das duas (nil = sem prazo).

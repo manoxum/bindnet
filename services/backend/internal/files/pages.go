@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"path/filepath"
 	"strings"
 )
 
@@ -52,7 +53,7 @@ func humanSize(n int64) string {
 
 // iconFor escolhe um simbolo e um rotulo pela extensao do ficheiro.
 func iconFor(name string) (string, string) {
-	ext := strings.ToLower(extOf(name))
+	ext := strings.ToLower(filepath.Ext(name))
 	groups := []struct {
 		icon, kind string
 		exts       string

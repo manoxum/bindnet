@@ -36,12 +36,18 @@ func prohibitRule(op, ip string) []string {
 }
 
 // Ruleset e a firewall do encaminhamento: politica drop no forward, so passa
-// eth*->tun* (e as respostas), e NAT so na saida pelo tunel.
+// eth*->tun* e mob*->tun* (celulares, ver pacote mobile), e as respostas, e NAT
+// so na saida pelo tunel. Um celular nunca fala com este contentor.
 const ruleset = `table inet bindnet_vpn_fwd {
  chain forward {
   type filter hook forward priority 0; policy drop;
   ct state established,related accept
   iifname "eth*" oifname "tun*" accept
+  iifname "mob*" oifname "tun*" accept
+ }
+ chain input {
+  type filter hook input priority 0; policy accept;
+  iifname "mob*" drop
  }
 }
 table ip bindnet_vpn_nat {

@@ -2,7 +2,10 @@ package pairing
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -44,3 +47,43 @@ func (s *Service) PeerBases(p Pairing) []string {
 func SignedAt(p Pairing, method, path, timestamp, signature string, body []byte, started time.Time) error {
 	return Verify(p.SharedKey, method, path, timestamp, signature, body, started)
 }
+
+// ErrMeshOff: o modo da malha deste no nao deixa os outros usarem nada dele.
+var ErrMeshOff = errors.New("este Bindnet não está a enviar serviços (modo da malha)")
+
+// SignedMobile confere um pedido assinado vindo de um celular emparelhado e
+// devolve o emparelhamento dele, vivo e com o envio da malha ligado.
+func (s *Service) SignedMobile(r *http.Request, id string, body []byte) (Pairing, error) {
+	p, err := s.LiveByID(r.Context(), id)
+	if err != nil || !p.Mobile || !verified(r, p, body) {
+		return Pairing{}, ErrNotLive
+	}
+	if !s.meshMode(r.Context()).CanSend() {
+		return Pairing{}, ErrMeshOff
+	}
+	return p, nil
+}
+
+// MobileLive diz se o celular continua emparelhado e servido por este no.
+func (s *Service) MobileLive(ctx context.Context, id string) (Pairing, bool) {
+	p, err := s.LiveByID(ctx, id)
+	return p, err == nil && p.Mobile && s.meshMode(ctx).CanSend()
+}
+
+// WriteSigned responde em JSON com a assinatura do emparelhamento, para o
+// celular so confiar em quem tem a chave (o canal direto e HTTP).
+func WriteSigned(w http.ResponseWriter, r *http.Request, p Pairing, value any) {
+	body, err := json.Marshal(value)
+	if err != nil {
+		http.Error(w, "erro interno", http.StatusInternalServerError)
+		return
+	}
+	timestamp := time.Now().Unix()
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set(HeaderTimestamp, strconv.FormatInt(timestamp, 10))
+	w.Header().Set(HeaderSignature, Sign(p.SharedKey, responseMethod, r.URL.Path, timestamp, body))
+	_, _ = w.Write(body)
+}
+
+// Notify avisa o dono no centro de notificacoes do painel.
+func (s *Service) Notify(title, message string, external bool) { s.emit(title, message, external) }

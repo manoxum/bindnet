@@ -18,6 +18,9 @@ import (
 	"bindnet/backend/internal/hotspot"
 	"bindnet/backend/internal/httplog"
 	"bindnet/backend/internal/integrationsites"
+	"bindnet/backend/internal/mobileapp"
+	"bindnet/backend/internal/mobileportal"
+	"bindnet/backend/internal/mobilevpn"
 	"bindnet/backend/internal/monitor"
 	"bindnet/backend/internal/nginxsites"
 	"bindnet/backend/internal/notify"
@@ -47,12 +50,15 @@ type featureDeps struct {
 
 func registerFeatures(deps featureDeps) {
 	ctx := context.Background()
+	deps.pairings.SetLeafSigner(deps.siteCerts.SignLeaf)
 	dnsfilter.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	dnslog.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	hotspot.RegisterHotspotContentScheduleRoutes(deps.mux, deps.admin, deps.db, deps.worker, deps.audit)
 	hotspot.RegisterHotspotDailyUsageRoutes(deps.mux, deps.admin, deps.db)
 	go hotspot.StartDailyUsageFlushLoop(ctx, deps.db, time.Minute)
 	registerVPN(deps)
+	mobileapp.RegisterRoutes(deps.mux, deps.admin, deps.pairings, "/usr/local/share/bindnet/mobileapp")
+	mobileportal.RegisterRoutes(deps.mux, deps.pairings, hotspot.NewPortal(deps.db, deps.worker, deps.audit))
 	notify.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	monitor.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
 	go monitor.NewLoop(deps.db, monitor.NewChecker(deps.caPEM)).Run(ctx, 15*time.Second)
@@ -92,6 +98,7 @@ func registerVPN(deps featureDeps) {
 	)
 	steerer := vpn.NewSteerer(deps.db, egress, deps.worker, config.Getenv("VPN_EGRESS_IP", "10.91.0.30"))
 	vpn.RegisterRoutes(deps.mux, deps.admin, deps.db, egress, steerer, deps.audit)
+	mobilevpn.RegisterRoutes(deps.mux, deps.admin, mobilevpn.NewService(deps.db, deps.pairings, egress), deps.audit)
 	hotspot.RegisterReconcileHook(func(ctx context.Context, iface string, clients []hotspot.LiveClient) {
 		live := make([]vpn.LiveClient, len(clients))
 		for i, c := range clients {

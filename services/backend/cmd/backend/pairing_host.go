@@ -23,9 +23,13 @@ func wirePairingHost(pairings *pairing.Service, worker *workerapi.Client) {
 		err := worker.Call(ctx, http.MethodGet, path, nil, &info)
 		return info, err
 	})
-	pairings.SetLocator(func(ctx context.Context) ([]pairing.Found, error) {
-		var found []pairing.Found
-		err := worker.Call(ctx, http.MethodPost, "/network/peer-scan", map[string]string{"port": config.Getenv("DISCOVER_PORT", "8531")}, &found)
-		return found, err
-	})
+	scan := func(port string) pairing.Locator {
+		return func(ctx context.Context) ([]pairing.Found, error) {
+			var found []pairing.Found
+			err := worker.Call(ctx, http.MethodPost, "/network/peer-scan", map[string]string{"port": port}, &found)
+			return found, err
+		}
+	}
+	pairings.SetLocator(scan(config.Getenv("DISCOVER_PORT", "8531")))
+	pairings.SetPhoneLocator(scan(pairing.PhonePort))
 }

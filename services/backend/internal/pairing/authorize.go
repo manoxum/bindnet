@@ -133,7 +133,7 @@ func (s *Service) authorize(ctx context.Context, r *http.Request) bool {
 	}
 	allowed := false
 	if p, err := getPairing(ctx, s.db, id); err == nil && p.Live(now) && p.SharedKey != "" {
-		allowed = subtle.ConstantTimeCompare([]byte(Token(p.ID, p.SharedKey)), []byte(token)) == 1 && p.Offers(host)
+		allowed = subtle.ConstantTimeCompare([]byte(Token(p.ID, p.SharedKey)), []byte(token)) == 1 && s.offers(ctx, p, host)
 	}
 	s.auth.put(key, allowed, now)
 	return allowed

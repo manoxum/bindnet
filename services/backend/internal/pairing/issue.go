@@ -22,6 +22,9 @@ func (s *Service) Issue(ctx context.Context, address string, extra []string, ter
 	if err := terms.validate(); err != nil {
 		return Pairing{}, err
 	}
+	if terms.OfferAll {
+		return Pairing{}, errOfferAll
+	}
 	if err := s.checkOwnServices(ctx, terms.OfferServices); err != nil {
 		return Pairing{}, err
 	}

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"time"
 )
@@ -61,3 +62,39 @@ func (e *Egress) Call(ctx context.Context, method, path string, in, out any) err
 	}
 	return nil
 }
+
+// DialMobile abre no vpn-egress o canal de pacotes de um celular, preso a uma
+// politica (ver services/vpn-egress/internal/mobile).
+func (e *Egress) DialMobile(ctx context.Context, policy Policy) (io.ReadWriteCloser, error) {
+	raw, err := json.Marshal(policy)
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, e.origin+"/vpn/mobile", nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+e.token)
+	req.Header.Set("Connection", "Upgrade")
+	req.Header.Set("Upgrade", MobileUpgrade)
+	req.Header.Set("X-Vpn-Policy", string(raw))
+	client := &http.Client{Transport: &http.Transport{
+		DisableKeepAlives:     true,
+		DialContext:           (&net.Dialer{Timeout: 5 * time.Second}).DialContext,
+		ResponseHeaderTimeout: 10 * time.Second,
+	}}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	stream, ok := res.Body.(io.ReadWriteCloser)
+	if res.StatusCode != http.StatusSwitchingProtocols || !ok {
+		defer res.Body.Close()
+		data, _ := io.ReadAll(io.LimitReader(res.Body, 2<<10))
+		return nil, fmt.Errorf("vpn-egress respondeu %d: %s", res.StatusCode, bytes.TrimSpace(data))
+	}
+	return stream, nil
+}
+
+// MobileUpgrade e o protocolo do canal de pacotes dos celulares.
+const MobileUpgrade = "bindnet-vpn"

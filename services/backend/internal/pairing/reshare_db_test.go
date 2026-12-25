@@ -12,7 +12,7 @@ func TestOwnerDecidesReshare(t *testing.T) {
 	a, b, id, _ := pairedNodes(t)
 	ctx := context.Background()
 
-	if _, err := a.UpdateOffer(ctx, id, []string{"flowcore.a.bnet.com"}, []string{"flowcore.a.bnet.com", "fora.da.oferta.com"}); err != nil {
+	if _, err := a.UpdateOffer(ctx, id, []string{"flowcore.a.bnet.com"}, []string{"flowcore.a.bnet.com", "fora.da.oferta.com"}, false); err != nil {
 		t.Fatal(err)
 	}
 	pa, _ := getPairing(ctx, a.db, id)
@@ -25,7 +25,7 @@ func TestOwnerDecidesReshare(t *testing.T) {
 		t.Fatalf("B le repartilha %v", pb.PeerOfferReshare)
 	}
 
-	if _, err := a.UpdateOffer(ctx, id, []string{"flowcore.a.bnet.com"}, nil); err != nil {
+	if _, err := a.UpdateOffer(ctx, id, []string{"flowcore.a.bnet.com"}, nil, false); err != nil {
 		t.Fatal(err)
 	}
 	b.syncOnce(ctx)

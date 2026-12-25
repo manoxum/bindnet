@@ -18,6 +18,7 @@ import (
 type Found struct {
 	Address     string `json:"address"`
 	Fingerprint string `json:"fingerprint"`
+	NodeName    string `json:"nodeName"`
 }
 
 // Locator procura Bindnets na rede (ver cmd/backend).

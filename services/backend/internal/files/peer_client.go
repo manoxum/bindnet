@@ -77,13 +77,24 @@ func refused(resp *http.Response) error {
 	return fmt.Errorf("o outro Bindnet recusou (%d): %s", resp.StatusCode, strings.TrimSpace(string(data)))
 }
 
-// Send envia um ficheiro local a um par. Passa duas vezes pelo ficheiro: a
-// primeira calcula o SHA-256 que a assinatura cobre, a segunda envia-o.
-func (p *Peers) Send(ctx context.Context, pairingID string, f File) error {
-	pr, err := p.pairing.LiveByID(ctx, pairingID)
+// Send envia um ficheiro da lista local a um destino de nodes(). Um celular
+// deste computador nao recebe ligacoes: fica na fila e vem ele busca-lo.
+func (p *Peers) Send(ctx context.Context, to string, f File) error {
+	id, phone, _ := strings.Cut(to, ":")
+	pr, err := p.pairing.LiveByID(ctx, id)
 	if err != nil {
 		return err
 	}
+	if pr.Mobile {
+		return queueForPhone(ctx, p.svc.db, pr.ID, f.ID, sender{})
+	}
+	return p.sendToComputer(ctx, pr, phone, f)
+}
+
+// sendToComputer passa duas vezes pelo ficheiro: a primeira calcula o SHA-256
+// que a assinatura cobre, a segunda envia-o. phone e um celular desse
+// computador; vazio para a caixa dele.
+func (p *Peers) sendToComputer(ctx context.Context, pr pairing.Pairing, phone string, f File) error {
 	src, err := p.svc.blobs.Open(bucket, f.objectKey)
 	if err != nil {
 		return err
@@ -102,7 +113,10 @@ func (p *Peers) Send(ctx context.Context, pairingID string, f File) error {
 		return file, f.SizeBytes, err
 	}
 	query := url.Values{"name": {f.Name}, "size": {strconv.FormatInt(f.SizeBytes, 10)}}
-	resp, err := p.peerRequest(ctx, pr, http.MethodPut, "/"+pr.ID+"/files/inbox", query, canonical(f.Name, f.SizeBytes, digest), open)
+	if phone != "" {
+		query.Set("to", phone)
+	}
+	resp, err := p.peerRequest(ctx, pr, http.MethodPut, "/"+pr.ID+"/files/inbox", query, canonical(f.Name, f.SizeBytes, digest, phone), open)
 	if err != nil {
 		return err
 	}
@@ -143,20 +157,30 @@ func (p *Peers) ListShared(ctx context.Context, pairingID string) ([]File, error
 
 // Fetch copia um ficheiro partilhado por um par para a lista local.
 func (p *Peers) Fetch(ctx context.Context, pairingID, fileID string) (File, error) {
-	pr, err := p.pairing.LiveByID(ctx, pairingID)
-	if err != nil {
-		return File{}, err
-	}
 	ctx, cancel := context.WithTimeout(ctx, peerTransferTimeout)
 	defer cancel()
-	resp, err := p.peerRequest(ctx, pr, http.MethodGet, "/"+pr.ID+"/files/shared/"+url.PathEscape(fileID), nil, nil, nil)
+	resp, err := p.openShared(ctx, pairingID, fileID)
 	if err != nil {
 		return File{}, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode >= 300 {
-		return File{}, refused(resp)
-	}
 	_, params, _ := mime.ParseMediaType(resp.Header.Get("Content-Disposition"))
 	return p.svc.Store(ctx, params["filename"], resp.ContentLength, resp.Body, "")
+}
+
+// openShared abre um ficheiro partilhado por um par; quem chama fecha o corpo.
+func (p *Peers) openShared(ctx context.Context, pairingID, fileID string) (*http.Response, error) {
+	pr, err := p.pairing.LiveByID(ctx, pairingID)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := p.peerRequest(ctx, pr, http.MethodGet, "/"+pr.ID+"/files/shared/"+url.PathEscape(fileID), nil, nil, nil)
+	if err == nil && resp.StatusCode >= 300 {
+		err = refused(resp)
+		resp.Body.Close()
+	}
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
 }

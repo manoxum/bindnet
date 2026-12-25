@@ -59,6 +59,8 @@ var tables = []table{
 	{name: "mesh_tunnels"},
 	{name: "mesh_gateway"},
 	{name: "mesh_pairings"},
+	{name: "mesh_mobile_vpn"}, // refere mesh_pairings: tem de ser limpa com ela
+	{name: "phone_mesh_visibility"},
 	{name: "app_integrations"},
 	{name: "vpn_settings"},
 	{name: "hotspot_device_vpn"},

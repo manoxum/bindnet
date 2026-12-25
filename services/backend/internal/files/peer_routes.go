@@ -21,16 +21,8 @@ func (p *Peers) RegisterPanelRoutes(mux *http.ServeMux, admin *auth.Administrato
 		aud.Record(r.Context(), action, username, data)
 	}
 	mux.HandleFunc("GET /api/files/peers", session(func(w http.ResponseWriter, r *http.Request) {
-		live, err := p.pairing.Live(r.Context())
-		type peer struct {
-			ID   string `json:"id"`
-			Name string `json:"name"`
-		}
-		out := []peer{}
-		for _, pr := range live {
-			out = append(out, peer{ID: pr.ID, Name: pr.PeerName})
-		}
-		respond(w, out, err)
+		nodes, err := p.nodes(r.Context(), "")
+		respond(w, nodes, err)
 	}))
 	mux.HandleFunc("POST /api/files/item/{id}/send/{pid}", session(func(w http.ResponseWriter, r *http.Request) {
 		file, err := fileByID(r.Context(), p.svc.db, r.PathValue("id"))
@@ -41,6 +33,13 @@ func (p *Peers) RegisterPanelRoutes(mux *http.ServeMux, admin *auth.Administrato
 			record(r, "file_sent_to_peer", map[string]any{"name": file.Name, "pairing": r.PathValue("pid")})
 		}
 		respondStatus(w, map[string]string{"id": r.PathValue("id")}, err, http.StatusBadGateway)
+	}))
+	mux.HandleFunc("POST /api/files/peers/{pid}/upload", session(func(w http.ResponseWriter, r *http.Request) {
+		file, err := p.upload(r)
+		if err == nil {
+			record(r, "file_sent_to_peer", map[string]any{"name": file.Name, "pairing": r.PathValue("pid")})
+		}
+		respondStatus(w, file, err, http.StatusBadRequest)
 	}))
 	mux.HandleFunc("POST /api/files/item/{id}/peer-visible", session(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {

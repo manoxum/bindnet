@@ -858,6 +858,9 @@ model MeshPairing {
   manualChannels    String[]  @default([]) @map("manual_channels")
   offerReshareServices     String[] @default([]) @map("offer_reshare_services")
   peerOfferReshareServices String[] @default([]) @map("peer_offer_reshare_services")
+  mobile                    Boolean   @default(false)
+  mobileAccept              String    @default("") @map("mobile_accept")
+  offerAll                  Boolean   @default(false) @map("offer_all")
   peerGateway       String    @default("") @map("peer_gateway")
   peerCa            String    @default("") @map("peer_ca")
   privateKey        String    @default("") @map("private_key")
@@ -877,6 +880,7 @@ model MeshPairing {
 
   sshPeer           MeshSshPeer?
   sshRequests       MeshSshRequest[]
+  mobileVpn         MeshMobileVpn?
 
   @@index([peerFingerprint])
   @@map("mesh_pairings")
@@ -918,6 +922,20 @@ model MeshSshRequest {
 
   @@index([createdAt])
   @@map("mesh_ssh_requests")
+}
+
+// VPN do servidor para um celular emparelhado: pedida por ele, decidida pelo dono.
+model MeshMobileVpn {
+  pairingId   String      @id @map("pairing_id") @db.Uuid
+  state       String
+  policy      String      @default("")
+  country     String      @default("")
+  requestedAt DateTime?   @map("requested_at") @db.Timestamptz
+  decidedAt   DateTime?   @map("decided_at") @db.Timestamptz
+  updatedAt   DateTime    @default(now()) @map("updated_at") @db.Timestamptz
+  pairing     MeshPairing @relation(fields: [pairingId], references: [id], onDelete: Cascade)
+
+  @@map("mesh_mobile_vpn")
 }
 
 // Aplicacoes compativeis integradas automaticamente (Integracoes ->
@@ -1179,6 +1197,25 @@ model VpnDynamicProfile {
  providers String @default("[]")
  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
  @@map("vpn_dynamic_profiles")
+}
+
+// Ficheiros a espera de um celular emparelhado (ver internal/files/peer_phone.go).
+model PhoneFileOut {
+ pairingId String @map("pairing_id")
+ fileId String @map("file_id") @db.Uuid
+ sentAt DateTime @default(now()) @map("sent_at") @db.Timestamptz
+ fetchedAt DateTime? @map("fetched_at") @db.Timestamptz
+ fromPairing String @default("") @map("from_pairing")
+ fromName String @default("") @map("from_name")
+ @@id([pairingId, fileId])
+ @@map("phone_files_out")
+}
+
+// Celulares que aceitam ficheiros dos outros nos da malha (escolha no app).
+model PhoneMeshVisibility {
+ pairingId String @id @map("pairing_id")
+ visible Boolean @default(false)
+ @@map("phone_mesh_visibility")
 }
 
 // Ficheiros recebidos de Bindnets emparelhados (ver internal/files/peer_*.go).

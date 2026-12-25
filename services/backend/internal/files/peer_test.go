@@ -27,23 +27,23 @@ func TestSendSignatureBindsNameSizeAndDigest(t *testing.T) {
 	path := "/api/mesh/pairing/id/files/inbox"
 	started := time.Now()
 	ts := started.Unix()
-	sig := pairing.Sign(key, "PUT", path, ts, canonical("a.txt", 10, "dead"))
+	sig := pairing.Sign(key, "PUT", path, ts, canonical("a.txt", 10, "dead", ""))
 	ok := func(body []byte, at time.Time) error {
 		return pairing.SignedAt(p, "PUT", path, strconv.FormatInt(ts, 10), sig, body, at)
 	}
-	if err := ok(canonical("a.txt", 10, "dead"), started); err != nil {
+	if err := ok(canonical("a.txt", 10, "dead", ""), started); err != nil {
 		t.Fatal(err)
 	}
-	for _, bad := range [][]byte{canonical("b.txt", 10, "dead"), canonical("a.txt", 11, "dead"), canonical("a.txt", 10, "beef")} {
+	for _, bad := range [][]byte{canonical("b.txt", 10, "dead", ""), canonical("a.txt", 11, "dead", ""), canonical("a.txt", 10, "beef", ""), canonical("a.txt", 10, "dead", "outro")} {
 		if ok(bad, started) == nil {
-			t.Fatal("a assinatura devia cobrir nome, tamanho e conteudo")
+			t.Fatal("a assinatura devia cobrir nome, tamanho, conteudo e destino")
 		}
 	}
 	// o relogio ao fim de um envio demorado nao conta: vale o instante do inicio.
-	if err := ok(canonical("a.txt", 10, "dead"), started.Add(time.Second)); err != nil {
+	if err := ok(canonical("a.txt", 10, "dead", ""), started.Add(time.Second)); err != nil {
 		t.Fatal(err)
 	}
-	if ok(canonical("a.txt", 10, "dead"), started.Add(10*time.Minute)) == nil {
+	if ok(canonical("a.txt", 10, "dead", ""), started.Add(10*time.Minute)) == nil {
 		t.Fatal("um pedido antigo devia ser recusado")
 	}
 }

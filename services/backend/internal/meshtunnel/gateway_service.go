@@ -33,7 +33,11 @@ func (s *Service) syncGateway(ctx context.Context, settings map[string]string) (
 	domains := strings.FieldsFunc(settings[dns.KeyDomains], func(r rune) bool { return r == ',' || r == ' ' || r == '\n' })
 	hosts, wildcards := dns.NginxNames(s.root)
 	names := gatewayNames(domains, exposed, hosts, wildcards, exposure.LocalTLDs(settings[dns.KeyLocalTLDs]))
-	site := renderGateway(publicURL, names, config.Getenv("DISCOVER_PORT", "8531"), config.Getenv("BACKEND_PORT", "8090"))
+	phone, plain, err := s.phoneNames(ctx)
+	if err != nil {
+		return false, false, err
+	}
+	site := renderGateway(publicURL, mergeNames(names, phone), plain, config.Getenv("DISCOVER_PORT", "8531"), config.Getenv("BACKEND_PORT", "8090"))
 	if current == site {
 		return false, false, nil
 	}

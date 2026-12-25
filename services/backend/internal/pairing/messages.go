@@ -26,6 +26,9 @@ type requestMessage struct {
 	OfferReshare  []string   `json:"offerReshare,omitempty"`
 	Consume       bool       `json:"consume"`
 	ExpiresAt     *time.Time `json:"expiresAt,omitempty"`
+	// Mobile: o emissor e o app Android, que nao recebe ligacoes; a aceitacao
+	// fica guardada aqui para ele a ler (GET /{id}/accept).
+	Mobile bool `json:"mobile,omitempty"`
 }
 
 // acceptMessage e a resposta do recetor que aceitou (assinada com a chave

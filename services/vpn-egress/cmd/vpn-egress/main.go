@@ -4,6 +4,7 @@ import (
 	"bindnet/vpn-egress/internal/broker"
 	"bindnet/vpn-egress/internal/forward"
 	"bindnet/vpn-egress/internal/gateway"
+	"bindnet/vpn-egress/internal/mobile"
 	"bindnet/vpn-egress/internal/selection"
 	"bindnet/vpn-egress/internal/tunnel"
 	"context"
@@ -60,16 +61,21 @@ func main() {
 		log.Fatal(err)
 	}
 	manager := gateway.New(ctx, root, maxWorkers)
-	clients := forward.New(forward.SourceFunc(func(c context.Context, policy selection.Policy) (forward.Lease, error) {
+	source := forward.SourceFunc(func(c context.Context, policy selection.Policy) (forward.Lease, error) {
 		hold, err := manager.Hold(c, policy)
 		if err != nil {
 			return nil, err
 		}
 		return hold, nil
-	}))
+	})
+	clients := forward.New(source)
 	clients.Reset(ctx)
+	// Estado separado do hotspot: cada chamador manda a sua lista completa.
+	phones := mobile.NewRouter(forward.New(source))
+	go phones.Run(ctx)
 	service := broker.New(manager, token)
 	service.Handle("/vpn/clients", forward.NewHandler(clients))
+	service.Handle("/vpn/mobile", phones.Handler())
 	server := &http.Server{Addr: os.Getenv("VPN_LISTEN_ADDR"), Handler: service,
 		ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 32 << 10}
 	if server.Addr == "" {

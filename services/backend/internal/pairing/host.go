@@ -58,6 +58,9 @@ func announcedChannels(ctx context.Context, me Identity) []string {
 // entrou o pedido de emparelhamento.
 const headerChannel = "X-Bindnet-Channel"
 
+// RequestSource e o IP de quem fez o pedido, visto pelo nginx; vazio pelo gateway.
+func RequestSource(r *http.Request) string { return requestSource(r) }
+
 // requestSource devolve o IP do outro no: pelo canal direto e o ultimo
 // X-Forwarded-For que o nginx acrescentou; pelo gateway nao ha IP util (e o
 // do proxy); sem nginx (testes) e o endereco da ligacao.

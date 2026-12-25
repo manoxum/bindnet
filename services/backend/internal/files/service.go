@@ -43,10 +43,7 @@ func (s *Service) Store(ctx context.Context, name string, size int64, body io.Re
 	if name == "" || size <= 0 || size > maxFileSize {
 		return File{}, fmt.Errorf("ficheiro invalido (nome obrigatorio, ate 128 MB, tamanho conhecido)")
 	}
-	contentType := mime.TypeByExtension(strings.ToLower(filepath.Ext(name)))
-	if contentType == "" {
-		contentType = "application/octet-stream"
-	}
+	contentType := contentTypeOf(name)
 	// So data + token na chave: o nome do utilizador fica no Postgres e no
 	// Content-Disposition, nunca no caminho em disco.
 	key := time.Now().UTC().Format("2006/01/02/") + newToken()

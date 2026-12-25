@@ -9,6 +9,7 @@ package hotspot
 import (
 	"bindnet/backend/internal/hotspot/store"
 	"bindnet/backend/internal/workerapi"
+	"context"
 	"database/sql"
 	"net/http"
 	"strings"
@@ -40,14 +41,21 @@ func registerHotspotPortalMessageRoutes(mux *http.ServeMux, db *sql.DB, worker *
 			http.Error(w, err.Error(), http.StatusConflict)
 			return
 		}
-		if err := store.MarkMessageRead(db, id, mac); err != nil {
+		if err := readPortalMessage(r.Context(), db, worker, id, mac); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		// Se esse era o ultimo aviso urgente pendente do dispositivo, o
-		// push do portal cativo pode ser desligado (respeitando bloqueio
-		// de credito/cota que ainda o queira ligado).
-		reconcileMessageCaptivePush(r.Context(), db, worker, mac)
 		w.WriteHeader(http.StatusNoContent)
 	})
+}
+
+func readPortalMessage(ctx context.Context, db *sql.DB, worker *workerapi.Client, id, mac string) error {
+	if err := store.MarkMessageRead(db, id, mac); err != nil {
+		return err
+	}
+	// Se esse era o ultimo aviso urgente pendente do dispositivo, o
+	// push do portal cativo pode ser desligado (respeitando bloqueio
+	// de credito/cota que ainda o queira ligado).
+	reconcileMessageCaptivePush(ctx, db, worker, mac)
+	return nil
 }

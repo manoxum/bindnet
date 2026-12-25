@@ -37,9 +37,13 @@ type Service struct {
 	auth      authCache
 	modes     modeCache
 	locate    Locator
-	reach     reachState
-	notifier  Notifier
-	ssh       sshRuntime
+	// locatePhones procura celulares a espera de emparelhar.
+	locatePhones Locator
+	reach        reachState
+	notifier     Notifier
+	ssh          sshRuntime
+	catalog      Catalog
+	signLeaf     LeafSigner
 }
 
 // NewService monta o servico; onChange e chamado quando um emparelhamento
@@ -75,6 +79,14 @@ func (s *Service) identity(ctx context.Context) (Identity, error) {
 	}
 	identity.Gateway = normalizeGateway(identity.Gateway)
 	return identity, nil
+}
+
+// identity responde so com o que ja e publico na descoberta (nome e
+// fingerprint): serve ao outro lado para confirmar quem esta num canal antes
+// de dar um emparelhamento por terminado.
+func (s *Service) publicIdentity(ctx context.Context) (identityMessage, bool) {
+	me, err := s.identity(ctx)
+	return identityMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName}, err == nil
 }
 
 // List devolve os emparelhamentos com o estado real.
@@ -119,6 +131,8 @@ func newID() string {
 type Terms struct {
 	OfferEnabled  bool     `json:"offerEnabled"`
 	OfferServices []string `json:"offerServices"`
+	// OfferAll (so celulares): tudo o que este computador resolve.
+	OfferAll bool `json:"offerAll"`
 	// OfferReshare: servicos da oferta que o outro pode repartilhar (saltos).
 	OfferReshare []string   `json:"offerReshare"`
 	Consume      bool       `json:"consume"`
@@ -131,13 +145,16 @@ func (t *Terms) validate() error {
 		return err
 	}
 	if !t.OfferEnabled {
+		t.OfferAll = false
+	}
+	if !t.OfferEnabled || t.OfferAll {
 		services = []string{}
 	}
 	reshare, err := cleanReshare(t.OfferReshare, services)
 	if err != nil {
 		return err
 	}
-	if t.OfferEnabled && len(services) == 0 {
+	if t.OfferEnabled && !t.OfferAll && len(services) == 0 {
 		return errors.New("escolha pelo menos um serviço exposto para oferecer")
 	}
 	if !t.OfferEnabled && !t.Consume {

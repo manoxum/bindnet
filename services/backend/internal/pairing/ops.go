@@ -2,6 +2,7 @@ package pairing
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -62,7 +63,11 @@ func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Pairing, 
 	if err := terms.validate(); err != nil {
 		return p, err
 	}
-	if err := s.checkOwnServices(ctx, terms.OfferServices); err != nil {
+	if terms.OfferAll && !p.Mobile {
+		return p, errOfferAll
+	}
+	offered, err := s.offerable(ctx, p, terms.OfferAll, terms.OfferServices)
+	if err != nil {
 		return p, err
 	}
 	me, err := s.identity(ctx)
@@ -78,13 +83,21 @@ func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Pairing, 
 		return p, err
 	}
 	message := acceptMessage{Fingerprint: me.Fingerprint, NodeName: me.NodeName, Gateway: me.Gateway, Channels: announcedChannels(ctx, me), PublicKey: public,
-		CA: me.CA, OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, OfferReshare: terms.OfferReshare, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
-	if err := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/"+p.ID+"/accept", message, p.ID, shared, nil); err != nil {
+		CA: me.CA, OfferEnabled: terms.OfferEnabled, OfferServices: offered, OfferReshare: terms.OfferReshare, Consume: terms.Consume, ExpiresAt: terms.ExpiresAt}
+	if p.Mobile {
+		// O celular nao recebe ligacoes: guarda-se a aceitacao e ele le-a.
+		raw, err := json.Marshal(message)
+		if err != nil {
+			return p, err
+		}
+		p.MobileAccept = string(raw)
+	} else if err := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/"+p.ID+"/accept", message, p.ID, shared, nil); err != nil {
 		touchContact(ctx, s.db, p.ID, err)
 		return p, err
 	}
 	now := time.Now()
 	p.State, p.PrivateKey, p.PublicKey, p.SharedKey = StateActive, private, public, shared
+	p.OfferAll = terms.OfferAll
 	p.OfferEnabled, p.OfferServices, p.OfferReshare, p.ExpiresAt = terms.OfferEnabled, terms.OfferServices, terms.OfferReshare, terms.ExpiresAt
 	p.PeerOfferEnabled = p.PeerOfferEnabled && terms.Consume
 	p.LastContactAt, p.LastError = &now, ""
@@ -117,7 +130,10 @@ func (s *Service) End(ctx context.Context, id string) (Pairing, error) {
 	default:
 		return p, ErrConflict
 	}
-	notifyErr := callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/"+p.ID+suffix, nil, p.ID, key, nil)
+	var notifyErr error
+	if !p.Mobile { // o celular le o fim no proximo status
+		notifyErr = callPeer(ctx, orderedChannels(p), s.panelPort, "POST", "/"+p.ID+suffix, nil, p.ID, key, nil)
+	}
 	message := ""
 	if notifyErr != nil && !peerGone(notifyErr) {
 		message = noticePending + notifyErr.Error()

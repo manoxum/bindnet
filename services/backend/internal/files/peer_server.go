@@ -7,6 +7,7 @@ import (
 	"log"
 	"mime"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -23,14 +24,20 @@ type Peers struct {
 	svc     *Service
 	pairing *pairing.Service
 	busy    sync.Map // um envio de cada vez por emparelhamento
+	phones  phoneCache
 }
 
 func NewPeers(svc *Service, p *pairing.Service) *Peers { return &Peers{svc: svc, pairing: p} }
 
 // canonical e o que a assinatura cobre de um envio: o corpo e um fluxo, por
-// isso assina-se o nome, o tamanho e o SHA-256 do conteudo.
-func canonical(name string, size int64, digest string) []byte {
-	return []byte(name + "\n" + strconv.FormatInt(size, 10) + "\n" + digest)
+// isso assina-se o nome, o tamanho e o SHA-256 do conteudo. O destino (to) so
+// entra quando existe, para continuar igual ao que as versoes antigas assinam.
+func canonical(name string, size int64, digest, to string) []byte {
+	text := name + "\n" + strconv.FormatInt(size, 10) + "\n" + digest
+	if to != "" {
+		text += "\n" + to
+	}
+	return []byte(text)
 }
 
 // peerAuth devolve o emparelhamento ativo a que o pedido diz pertencer, ou
@@ -44,6 +51,10 @@ func (p *Peers) peerAuth(w http.ResponseWriter, r *http.Request) (pairing.Pairin
 	}
 	if r.Header.Get(pairing.HeaderPairingID) != id {
 		http.Error(w, "emparelhamento inválido", http.StatusUnauthorized)
+		return pr, false
+	}
+	if _, live := p.pairing.MobileLive(r.Context(), id); pr.Mobile && !live {
+		http.Error(w, pairing.ErrMeshOff.Error(), http.StatusForbidden)
 		return pr, false
 	}
 	return pr, true
@@ -61,9 +72,15 @@ func (p *Peers) verifyEmpty(w http.ResponseWriter, r *http.Request, pr pairing.P
 func (p *Peers) RegisterPeerRoutes(mux *http.ServeMux) {
 	base := "/api/mesh/pairing/{id}/files/"
 	mux.HandleFunc("PUT "+base+"inbox", p.receive)
+	p.registerMeshRoutes(mux, base)
 	mux.HandleFunc("GET "+base+"shared", func(w http.ResponseWriter, r *http.Request) {
 		pr, ok := p.peerAuth(w, r)
 		if !ok || !p.verifyEmpty(w, r, pr) {
+			return
+		}
+		if pr.Mobile {
+			list, err := listForPhone(r.Context(), p.svc.db, pr.ID)
+			respond(w, map[string]any{"files": list}, err)
 			return
 		}
 		list, err := listPeerVisible(r.Context(), p.svc.db)
@@ -75,12 +92,17 @@ func (p *Peers) RegisterPeerRoutes(mux *http.ServeMux) {
 			return
 		}
 		file, err := fileByID(r.Context(), p.svc.db, r.PathValue("fileId"))
-		if err != nil || !file.PeerVisible {
+		sent := err == nil && pr.Mobile && sentToPhone(r.Context(), p.svc.db, pr.ID, file.ID)
+		if err != nil || (!file.PeerVisible && !sent) {
 			http.Error(w, "ficheiro não disponível para os pares", http.StatusNotFound)
 			return
 		}
 		if err := p.svc.Serve(r.Context(), w, file); err != nil {
 			log.Printf("[backend] ficheiros: falha a servir %s a um par: %v", file.ID, err)
+			return
+		}
+		if sent {
+			markFetched(r.Context(), p.svc.db, pr.ID, file.ID)
 		}
 	})
 }
@@ -104,14 +126,14 @@ func (p *Peers) receive(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	name := cleanName(r.URL.Query().Get("name"))
+	name, to := cleanName(r.URL.Query().Get("name")), r.URL.Query().Get("to")
 	size, _ := strconv.ParseInt(r.URL.Query().Get("size"), 10, 64)
 	if name == "" || size <= 0 || size > maxFileSize || r.ContentLength != size {
 		http.Error(w, "ficheiro inválido (nome, tamanho conhecido e até 128 MB)", http.StatusBadRequest)
 		return
 	}
 	if _, loaded := p.busy.LoadOrStore(pr.ID, true); loaded {
-		http.Error(w, "já há um envio deste Bindnet em curso", http.StatusTooManyRequests)
+		http.Error(w, "já há um envio seu em curso", http.StatusTooManyRequests)
 		return
 	}
 	defer p.busy.Delete(pr.ID)
@@ -133,15 +155,16 @@ func (p *Peers) receive(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	digest := hex.EncodeToString(hasher.Sum(nil))
-	sigErr := pairing.SignedAt(pr, r.Method, r.URL.Path, r.Header.Get(pairing.HeaderTimestamp), r.Header.Get(pairing.HeaderSignature), canonical(name, size, digest), started)
+	sigErr := pairing.SignedAt(pr, r.Method, r.URL.Path, r.Header.Get(pairing.HeaderTimestamp), r.Header.Get(pairing.HeaderSignature), canonical(name, size, digest, to), started)
 	if counted.n != size || sigErr != nil {
 		_ = p.svc.blobs.Delete(bucket, key)
 		http.Error(w, "assinatura ou tamanho inválidos", http.StatusUnauthorized)
 		return
 	}
-	contentType := mime.TypeByExtension(strings.ToLower(extOf(name)))
-	if contentType == "" {
-		contentType = "application/octet-stream"
+	contentType := contentTypeOf(name)
+	if to != "" {
+		p.relay(w, r, pr, to, File{Name: name, SizeBytes: size, ContentType: contentType, objectKey: key})
+		return
 	}
 	rec, err := insertReceived(r.Context(), p.svc.db, Received{PairingID: pr.ID, PeerName: pr.PeerName, Name: name, SizeBytes: size, ContentType: contentType, objectKey: key})
 	if err != nil {
@@ -149,14 +172,14 @@ func (p *Peers) receive(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	log.Printf("[backend] ficheiros: %q (%d bytes) recebido do Bindnet %q, a aguardar aceitação", name, size, pr.PeerName)
-	p.svc.emit("📨 Ficheiro de "+pr.PeerName, name+" ("+humanSize(size)+") aguarda a sua aceitação.", "/files#mesh")
+	log.Printf("[backend] ficheiros: %q (%d bytes) recebido de %q, a aguardar aceitação", name, size, pr.PeerName)
+	p.svc.emit("📨 Ficheiro de "+pr.PeerName, name+" ("+humanSize(size)+") aguarda a sua aceitação.", "/files#receive")
 	respondStatus(w, map[string]string{"id": rec.ID}, nil, http.StatusInternalServerError)
 }
 
-func extOf(name string) string {
-	if i := strings.LastIndex(name, "."); i >= 0 {
-		return name[i:]
+func contentTypeOf(name string) string {
+	if kind := mime.TypeByExtension(strings.ToLower(filepath.Ext(name))); kind != "" {
+		return kind
 	}
-	return ""
+	return "application/octet-stream"
 }

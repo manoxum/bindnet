@@ -13,8 +13,9 @@ import (
 // no painel entrega sempre com Host/SNI GatewayDomain (o Pangolin troca o
 // Host pelo dominio local do recurso), e este site escolhe o servico pelo
 // nome pedido em X-Bindnet-Host. So passam nomes concretos deste no (ver
-// gatewayNames): nunca o painel, os TLDs locais nem as zonas de outros nos
-// (o gateway nao reencaminha para fora).
+// gatewayNames): nunca o painel, os TLDs locais nem as zonas de outros nos.
+// A excecao e o celular do dono: com um emparelhado, entram tambem os nomes do
+// Catalog, que a autorizacao so deixa passar a quem os recebeu.
 // Cada pedido passa ainda pela autorizacao do emparelhamento (token de um
 // Bindnet emparelhado a quem o nome foi oferecido). Pelo mesmo site o
 // vizinho consulta a descoberta (/_bindnet/discover/*, assinada), a CA
@@ -111,8 +112,8 @@ func gatewayPattern(names []gatewayName) string {
 	return "^(?:" + strings.Join(parts, "|") + ")$"
 }
 
-// renderGateway gera o site do gateway; zones ja chegam validadas.
-func renderGateway(publicURL string, names []gatewayName, discoverPort, backendPort string) string {
+// renderGateway gera o site do gateway; os nomes ja chegam validados.
+func renderGateway(publicURL string, names, plain []gatewayName, discoverPort, backendPort string) string {
 	certificate, key := certificatePaths(gatewayCertificateName)
 	var body strings.Builder
 	fmt.Fprintf(&body, "# Gerado pelo Bindnet: gateway reverso da malha (entrada publica %s).\n# Nao editar a mao: e refeito a partir das zonas e servicos expostos.\n", publicURL)
@@ -126,8 +127,8 @@ func renderGateway(publicURL string, names []gatewayName, discoverPort, backendP
     ssl_protocols TLSv1.2 TLSv1.3;
     server_name ~^%s$;
     client_max_body_size 128m;
-    set $gateway_connection close;
-    if ($http_upgrade != "") { set $gateway_connection upgrade; }
+    set $bindnet_connection close;
+    if ($http_upgrade != "") { set $bindnet_connection upgrade; }
     location = /_bindnet/discover/info { proxy_pass http://%s:%s/discover/info; }
     location = /_bindnet/discover/routes { proxy_pass http://%s:%s/discover/routes; }
     location = /_bindnet/ca { proxy_pass http://%s:%s/api/mesh/ca; }
@@ -146,7 +147,7 @@ func renderGateway(publicURL string, names []gatewayName, discoverPort, backendP
         proxy_pass http://%s:%s;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
-    location ~ ^/_bindnet/pairing/[0-9a-f-]+/ssh$ {
+    location ~ ^/_bindnet/pairing/[0-9a-f-]+/(ssh|vpn)$ {
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -175,33 +176,10 @@ func renderGateway(publicURL string, names []gatewayName, discoverPort, backendP
         proxy_pass http://%s:%s;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
-    location /_bindnet/ { return 404; }
-%s    location / {
+%s    location /_bindnet/ { return 404; }
+%s%s}
 `, certificate, key, regexp.QuoteMeta(GatewayDomain), hostFromNginx, discoverPort, hostFromNginx, discoverPort, hostFromNginx, backendPort,
-		hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, exposure.AuthorizeLocation("$http_x_bindnet_host", true))
-	if len(names) == 0 {
-		body.WriteString("        return 421;\n    }\n}\n")
-		return body.String()
-	}
-	fmt.Fprintf(&body, `        set $bindnet_target $http_x_bindnet_host;
-        if ($bindnet_target !~* "%s") { return 421; }
-        auth_request /_bindnet_authz;
-        proxy_set_header X-Bindnet-Pairing "";
-        proxy_pass https://127.0.0.1:443;
-        proxy_ssl_server_name on;
-        proxy_ssl_name $bindnet_target;
-        proxy_ssl_verify off;
-        proxy_http_version 1.1;
-        proxy_set_header Host $bindnet_target;
-        proxy_set_header X-Bindnet-Host "";
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection $gateway_connection;
-        proxy_read_timeout 300s;
-        proxy_buffering off;
-    }
-}
-`, gatewayPattern(names))
+		hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort, hostFromNginx, backendPort,
+		appLocation(backendPort), exposure.AuthorizeLocation("$http_x_bindnet_host", true), serviceLocation(names, plain))
 	return body.String()
 }

@@ -67,7 +67,7 @@ func RegisterHotspotPortalRoutes(mux *http.ServeMux, db *sql.DB, worker *workera
 			http.Error(w, "campo 'code' obrigatorio", http.StatusBadRequest)
 			return
 		}
-		credit, err := redeemVoucher(r.Context(), db, worker, strings.TrimSpace(req.Code), mac)
+		credit, err := redeemPortalVoucher(r.Context(), db, worker, audit, req.Code, mac)
 		if errors.Is(err, errHotspotVoucherInvalid) {
 			http.Error(w, err.Error(), http.StatusConflict)
 			return
@@ -76,7 +76,6 @@ func RegisterHotspotPortalRoutes(mux *http.ServeMux, db *sql.DB, worker *workera
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		audit.Record(r.Context(), "voucher_redeemed", mac, map[string]any{"code": req.Code})
 		w.Header().Set("Content-Type", "application/json")
 		// redeemVoucher ja forca o dispositivo para o tipo credito (ver
 		// hotspot_vouchers.go) - sem necessidade de reler effectiveDeviceLimits.
@@ -99,6 +98,14 @@ func RegisterHotspotPortalRoutes(mux *http.ServeMux, db *sql.DB, worker *workera
 	})
 
 	registerHotspotPortalMessageRoutes(mux, db, worker)
+}
+
+func redeemPortalVoucher(ctx context.Context, db *sql.DB, worker *workerapi.Client, audit *audit.Client, code, mac string) (hotspotDeviceCredit, error) {
+	credit, err := redeemVoucher(ctx, db, worker, strings.TrimSpace(code), mac)
+	if err == nil {
+		audit.Record(ctx, "voucher_redeemed", mac, map[string]any{"code": code})
+	}
+	return credit, err
 }
 
 func portalMeResponse(ctx context.Context, db *sql.DB, worker *workerapi.Client, mac string) (hotspotPortalMeResponse, error) {

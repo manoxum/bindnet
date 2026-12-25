@@ -57,13 +57,13 @@ func TestGatewayNamesOnlyConcreteOwnNames(t *testing.T) {
 	if pattern != want {
 		t.Fatalf("pattern = %s\nwant      %s", pattern, want)
 	}
-	site := renderGateway("https://daniel.example.org", names, "8531", "8090")
+	site := renderGateway("https://daniel.example.org", names, nil, "8531", "8090")
 	for _, text := range []string{`server_name ~^mesh-gateway\.bindnet\.internal$;`, want, "return 421;", "proxy_pass http://10.91.0.1:8531/discover/routes;", "proxy_pass http://10.91.0.1:8090/api/mesh/ca;"} {
 		if !strings.Contains(site, text) {
 			t.Fatalf("falta %q no gateway:\n%s", text, site)
 		}
 	}
-	if empty := renderGateway("https://daniel.example.org", nil, "8531", "8090"); strings.Contains(empty, "proxy_pass https://127.0.0.1") {
+	if empty := renderGateway("https://daniel.example.org", nil, nil, "8531", "8090"); strings.Contains(empty, "proxy_pass https://127.0.0.1") {
 		t.Fatalf("gateway sem nomes nao pode encaminhar:\n%s", empty)
 	}
 }
@@ -71,7 +71,7 @@ func TestGatewayNamesOnlyConcreteOwnNames(t *testing.T) {
 // Ficheiros: o envio entre pares e o link publico de ficheiros/caixas passam
 // pelo gateway com o limite de 128 MB (o resto de /_bindnet/pairing/ fica a 64k).
 func TestRenderGatewayRoutesFiles(t *testing.T) {
-	out := renderGateway("https://pangolin.example", nil, "8081", "8090")
+	out := renderGateway("https://pangolin.example", nil, nil, "8081", "8090")
 	for _, want := range []string{
 		"location ~ ^/_bindnet/pairing/[0-9a-f-]+/files/",
 		"rewrite ^/_bindnet/pairing/(.*)$ /api/mesh/pairing/$1 break;",

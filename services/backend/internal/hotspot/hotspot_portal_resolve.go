@@ -12,7 +12,10 @@ import (
 )
 
 func resolvePortalMAC(ctx context.Context, r *http.Request, db *sql.DB, worker *workerapi.Client) (string, error) {
-	ip := clientIPFromRequest(r)
+	return portalMACByIP(ctx, clientIPFromRequest(r), db, worker, 3)
+}
+
+func portalMACByIP(ctx context.Context, ip string, db *sql.DB, worker *workerapi.Client, attempts int) (string, error) {
 	if ip == "" {
 		log.Printf("[backend] portal: nao foi possivel ler o IP de origem da requisicao (X-Forwarded-For/RemoteAddr ausentes)")
 		return "", errPortalDeviceNotIdentified
@@ -24,7 +27,6 @@ func resolvePortalMAC(ctx context.Context, r *http.Request, db *sql.DB, worker *
 		return "", errPortalDeviceNotIdentified
 	}
 
-	const attempts = 3
 	var lastErr error
 	for attempt := 0; attempt < attempts; attempt++ {
 		if attempt > 0 {
