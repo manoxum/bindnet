@@ -1,8 +1,8 @@
 # Segurança e dados persistentes
 
-Arquivos `.env` e a pasta `.promote/` podem conter segredos. Eles não podem
+Arquivos `.env` e a pasta `.kaxf/` podem conter segredos. Eles não podem
 ser versionados, incluídos em exemplos reais ou impressos em logs. O fluxo
-`bin/promote auth copy` garante a regra `/.promote/` em `.gitignore` antes de
+`bin/promote auth copy` garante a regra `/.kaxf/` em `.gitignore` antes de
 copiar credenciais Docker.
 
 Volumes Compose são dados de produção/localidade. Em especial, o PostgreSQL
