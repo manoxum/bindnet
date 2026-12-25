@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat f56d8453-60a7-4bac-a965-f0b07fe517c4 (2026-12-25)
+
+_(reserved — no entries yet)_
+
+
 ### Chat 87c426f9-46a9-45ae-8c4c-e058f447ce2f (2026-12-25)
 
 - **Celular Android emparelhado (`services/android`, [SoT/mobile.md](SoT/mobile.md))**: app que usa os serviços de um computador Bindnet em qualquer rede. Emparelha por QR, procura ou endereço; DNS e HTTPS por uma VPN local; canal direto ou gateway; ligação automática, favoritos, procura, tráfego, atalho nas definições rápidas e «Abrir no navegador» em cada serviço. Só em retrato, com o logótipo do Bindnet.
