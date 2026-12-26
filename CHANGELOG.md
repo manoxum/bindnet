@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Consumo de recursos (2026-12-26)
+
+- chore(infra): os healthchecks correm a cada 30 s depois do arranque, em vez de 5 a 10 s.
+- chore(android): o Gradle parado sai ao fim de 15 min e liberta vários GB de memória.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Chat 368bce4c-2ce2-43c8-b620-fefdfc63f0f4 (2026-12-26)
 
 _(reserved — no entries yet)_

@@ -179,3 +179,5 @@ alteração parece alheia à rede:
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`
+- 2026-12-26 — healthchecks mais espaçados e saída mais cedo do Gradle parado: sem
+  impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

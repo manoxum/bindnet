@@ -310,9 +310,11 @@ services:
         ipv4_address: ${VPN_EGRESS_IP:-10.91.0.30}
     healthcheck:
       test: [CMD, /usr/local/bin/vpn-egress, healthcheck]
-      interval: 10s
+      interval: 30s
       timeout: 4s
       retries: 6
+      start_period: 60s
+      start_interval: 2s
     mem_limit: 512m
     pids_limit: 96
     logging:
@@ -349,9 +351,11 @@ services:
         ipv4_address: ${VPN_SNX_IP:-10.91.0.31}
     healthcheck:
       test: [CMD, /usr/local/bin/vpn-snx, healthcheck]
-      interval: 10s
+      interval: 30s
       timeout: 4s
       retries: 6
+      start_period: 60s
+      start_interval: 2s
     mem_limit: 256m
     pids_limit: 64
     logging:

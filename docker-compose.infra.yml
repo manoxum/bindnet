@@ -11,9 +11,11 @@ services:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bindnet} -d ${POSTGRES_DB:-bindnet}"]
-      interval: 5s
+      interval: 30s
       timeout: 5s
-      retries: 10
+      retries: 5
+      start_period: 60s
+      start_interval: 2s
     # So na rede "proxy": a CA e os segredos do painel vivem aqui, por isso o
     # banco nao entra em redes partilhadas com outros projetos (ex.: dbnet).
     networks:
@@ -30,9 +32,11 @@ services:
       - redis_data:/data
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep -q PONG"]
-      interval: 5s
+      interval: 30s
       timeout: 5s
-      retries: 10
+      retries: 5
+      start_period: 60s
+      start_interval: 2s
     networks:
       proxy:
         ipv4_address: 10.91.0.11
