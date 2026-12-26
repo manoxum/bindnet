@@ -33,7 +33,7 @@ def install(root=ROOT, home=None, python=None):
     icon = data / "icons/hicolor/scalable/apps/bindnet-dev.svg"
     for path in (launcher, application, icon):
         path.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(root / "services/frontend/public/09-nucleo.svg", icon)
+    shutil.copyfile(root / "services/frontend/public/bindnet-logo.svg", icon)
     launcher.write_text(
         "#!/usr/bin/env bash\nset -euo pipefail\n"
         f"cd {shlex.quote(str(root))}\n"

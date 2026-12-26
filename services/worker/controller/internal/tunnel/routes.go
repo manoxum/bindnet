@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"bindnet/worker/internal/compose"
 )
 
 var lifecycle sync.Mutex
@@ -67,6 +69,10 @@ func handler(d *dockerClient, action string) http.HandlerFunc {
 		}
 		lifecycle.Lock()
 		defer lifecycle.Unlock()
+		if compose.Native {
+			handleNative(w, r, action, name, c)
+			return
+		}
 		state, err := d.inspect(r.Context(), name)
 		if err != nil {
 			http.Error(w, err.Error(), 502)
@@ -101,6 +107,30 @@ func handler(d *dockerClient, action string) http.HandlerFunc {
 		}
 		w.WriteHeader(http.StatusNoContent)
 	}
+}
+
+func handleNative(w http.ResponseWriter, r *http.Request, action, name string, c credentials) {
+	var err error
+	switch action {
+	case "start":
+		err = nativeStart(r.Context(), name, c)
+	case "stop":
+		err = compose.TunnelControl(r.Context(), name, "disable", "--now")
+	case "delete":
+		err = nativeDelete(r.Context(), name)
+	case "status":
+		var status map[string]any
+		if status, err = nativeStatus(r.Context(), name); err == nil {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(status)
+			return
+		}
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadGateway)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func containerName(account string, id int) string {

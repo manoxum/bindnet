@@ -236,3 +236,27 @@ teste exige a operação de rede autorizada descrita em «Validação pendente»
 - Um perfil `.ovpn` importado (`POST /vpn/profiles`) é testado automaticamente: o `vpn-egress` mete-o na fila de testes dos servidores (`QueueTests`) e liga um túnel de política `profile`; o veredicto (`test`: `checkedAt`, `healthy`, `error`) é gravado no perfil. `POST /api/vpn/profiles/{id}/test` repete o teste; `POST /api/vpn/use` aceita `profileId` em vez de `serverId`.
 - Perfil com `expiresAt` (contas gratuitas, p. ex. VPN Jantit, `JANTIT_ACCOUNT_DAYS`, 7 por omissão) é removido pelo `vpn-egress` quando a data passa (verificação a cada 10 min). Quem o usava fica sem saída (nunca direto), como num perfil apagado.
 - O perfil Jantit leva o país (código ISO do servidor) para mostrar a bandeira.
+
+## Rede interna (SNX)
+
+Leva as redes internas de um gateway Check Point aos dispositivos escolhidos.
+Painel: Rede local → VPN → **Rede interna (SNX)**. Só essas redes passam por lá;
+o resto da internet segue como estava, mesmo para quem usa a VPN do hotspot.
+
+- `services/vpn-snx` liga, vigia e volta a ligar o cliente
+  ([README](../services/vpn-snx/README.md)). Uma palavra-passe errada pára logo,
+  para não bloquear a conta.
+- O backend (`internal/snx`, ciclo próprio de 10 s) manda ao worker
+  (`POST /vpn/snx/apply`) as redes anunciadas e quem tem acesso. Sem ligação, o
+  encaminhamento é retirado.
+- No host: `ip rule` 16980/16981 e tabela 1910; para o hotspot, chains
+  `BINDNET-SNX-FWD`/`-NET` depois do gate do hotspot, por isso bloqueios por
+  crédito e tempo valem.
+- Este computador não depende do hotspot. Celulares e Bindnets emparelhados não
+  têm acesso.
+- Uma rede local com os mesmos endereços ganha à interna; o painel avisa.
+
+Limites: os nomes internos não são resolvidos (os DNS internos só são mostrados);
+sem códigos OTP nem perguntas extra; gateways que levam toda a internet não são
+suportados; só amd64. **Ainda não testado contra um gateway real.**
+

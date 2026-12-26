@@ -1,0 +1,103 @@
+package com.bindnet.node.core.control
+
+import com.bindnet.node.core.Pairing
+import com.bindnet.node.core.PairingClient
+import com.bindnet.node.core.PeerException
+import com.bindnet.node.core.ProtocolJson
+import com.bindnet.node.core.hexToBytes
+import com.bindnet.node.core.toHex
+import java.io.IOException
+import java.security.SecureRandom
+import javax.crypto.Mac
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+
+/** Acordo de controle com o computador, visto deste celular (phoneView no backend). */
+@Serializable
+data class ControlAgreement(
+    val state: String = NONE,
+    val grantId: String = "",
+    val mode: String = "",
+    val minutes: Int = 0,
+    /** Inclui ver o ecrã e ouvir o som. */
+    val screen: Boolean = false,
+    /** Segundos desde 1970; 0 = enquanto durar o emparelhamento. */
+    val expiresAt: Long = 0,
+) {
+    val pending: Boolean get() = state == PENDING_OUT
+
+    fun active(now: Long = System.currentTimeMillis() / 1000): Boolean = state == ACTIVE && (expiresAt == 0L || now < expiresAt)
+
+    /** Este celular pode usar o rato e o teclado do computador. */
+    fun controls(now: Long = System.currentTimeMillis() / 1000): Boolean = active(now) && mode != RECEIVE
+
+    companion object {
+        const val NONE = "none"
+        const val PENDING_OUT = "pending_out"
+        const val ACTIVE = "active"
+        const val DECLINED = "declined"
+
+        const val SEND = "send"
+        const val RECEIVE = "receive"
+    }
+}
+
+/** Mensagem assinada de POST /{id}/control; mode é visto de quem envia. */
+@Serializable
+internal data class ControlMessage(
+    val action: String,
+    val grantId: String,
+    val mode: String = ControlAgreement.SEND,
+    val minutes: Int = 0,
+    val screen: Boolean = false,
+    /** Só num pedido com a senha do computador; um Bindnet antigo ignora-a. */
+    val proof: String = "",
+)
+
+/** A mesma conta do computador (accessKey/proofOf no backend): a senha nunca sai daqui. */
+fun accessProof(password: String, pairingId: String, grantId: String): String {
+    val spec = PBEKeySpec(password.toCharArray(), "bindnet-remote-password:$pairingId".toByteArray(), PASSWORD_ROUNDS, 256)
+    val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+    val mac = Mac.getInstance("HmacSHA256")
+    mac.init(SecretKeySpec(key, "HmacSHA256"))
+    return mac.doFinal("bindnet-remote-proof:$grantId".toByteArray()).toHex()
+}
+
+private const val PASSWORD_ROUNDS = 200_000
+
+/** Chave de um acordo (controlKey no backend): morre com ele e não assina pedidos do emparelhamento. */
+fun controlKey(sharedKey: String, grantId: String): ByteArray {
+    val mac = Mac.getInstance("HmacSHA256")
+    mac.init(SecretKeySpec(sharedKey.hexToBytes(), "HmacSHA256"))
+    return mac.doFinal("bindnet-control-v1:$grantId".toByteArray())
+}
+
+fun PairingClient.controlAgreement(pairing: Pairing): ControlAgreement = known {
+    ProtocolJson.decodeFromString(String(signedCall("GET", "/${pairing.id}/control", null, pairing), Charsets.UTF_8))
+}
+
+/** Pede para controlar o computador; sem a senha, o dono responde no painel. */
+fun PairingClient.requestControl(pairing: Pairing, minutes: Int, screen: Boolean, password: String = "") {
+    val grantId = ByteArray(16).also(SecureRandom()::nextBytes).toHex()
+    val proof = if (password.isEmpty()) "" else accessProof(password, pairing.id, grantId)
+    sendControl(pairing, ControlMessage("request", grantId, minutes = minutes, screen = screen, proof = proof))
+}
+
+/** Cancela o pedido ou encerra o acordo. */
+fun PairingClient.endControl(pairing: Pairing, agreement: ControlAgreement) =
+    sendControl(pairing, ControlMessage("end", agreement.grantId))
+
+private fun PairingClient.sendControl(pairing: Pairing, message: ControlMessage) = known {
+    val body = ProtocolJson.encodeToString(message).toByteArray()
+    firstChannel(pairing.route) { http.call(it, "POST", "/${pairing.id}/control", body, pairing) }
+    Unit
+}
+
+private fun <T> known(call: () -> T): T = try {
+    call()
+} catch (error: PeerException) {
+    throw if (error.status == 404 || error.status == 405) IOException("Atualize o Bindnet do computador para o controlar daqui.") else error
+}

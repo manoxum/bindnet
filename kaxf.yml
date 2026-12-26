@@ -177,6 +177,39 @@ bin:
   - darwin-amd64
   - darwin-arm64
   targets:
+    # Programa de computador: bandeja, pedidos, ficheiros e controlo do serviço.
+    desktop:
+      dir: services/desktop
+      main: ./cmd/bindnet-desktop
+      platforms:
+      - linux-amd64
+      - linux-arm64
+      - windows-amd64
+      - darwin-amd64
+      - darwin-arm64
+      ldflags: -s -w -X main.version={version}
+      title: Bindnet
+      icon: services/desktop/branding/bindnet.png
+      gui: true
+      os_tags:
+        darwin:
+        - notray
+      installer:
+        mode: application
+        flexible: false
+    # Bindnet completo sem Docker. Antes de compilar: make native-payload.
+    native:
+      dir: services/desktop
+      main: ./cmd/bindnet-native
+      platforms:
+      - linux-amd64
+      ldflags: -s -w -X main.version={version}
+      title: Bindnet (servidor sem Docker)
+      icon: services/desktop/branding/bindnet.png
+      gui: true
+      installer:
+        mode: application
+        flexible: false
     backend:
       dir: services/backend
       main: ./cmd/backend
@@ -256,6 +289,11 @@ bin:
       reason: container-service
       compose: docker-compose.assets.build.yml
     vpn-egress:
+      kind: container
+      native: false
+      reason: container-service
+      compose: docker-compose.assets.build.yml
+    vpn-snx:
       kind: container
       native: false
       reason: container-service

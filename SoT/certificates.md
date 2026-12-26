@@ -137,7 +137,7 @@ auditadas com o identificador do token. Revogar um token não revoga certificado
 
 ## API de integração v2: sites geridos pelo Bindnet
 
-`/status` devolve `version: 2` e `capabilities: ["certificates","sites","dns-check"]`.
+`/status` devolve `version: 2` e `capabilities: ["certificates","sites","dns-check","site-replace"]`.
 Com `sites`, a aplicação integrada (KaxaFirme) deixa de escrever no nginx de borda
 por `docker exec`: pede o site e o Bindnet faz o resto
 (`internal/integrationsites`). Todas as rotas exigem o Bearer `bnet_`.
@@ -154,6 +154,16 @@ por `docker exec`: pede o site e o Bindnet faz o resto
   `nginx -t` e reversão, e sob o `flock` `.kxf-publication.lock`, que é o mesmo das
   versões do KaxaFirme que ainda escrevem por `docker exec`. A resposta traz o site,
   a configuração gerada e a verificação DNS.
+- `POST /api/integrations/v1/sites/availability` recebe `{domains, ref?}` e diz, por
+  domínio, se está livre (`available`), se é do painel (`reserved`) e que sites ativos
+  o servem (`sites`: `name`, `serverNames`, `replaceable`, `reason`). `ref` exclui o
+  site da própria publicação. O 409 do `PUT` traz os mesmos dados em `conflicts`.
+- Substituição (`site-replace`): o `PUT` aceita `replace: ["<site>"]`, os nomes que o
+  utilizador confirmou. O Bindnet desativa-os, guarda os ficheiros e reativa-os se o
+  nginx recusar o site novo. Um site em conflito fora da lista dá 409. Nunca substitui
+  sites gerados pelo Bindnet (`bindnet`), aplicações integradas (`app`), `conf.d`
+  (`config`) nem sites de outro token ainda válido (`integration`). Remover o site novo
+  não reativa os substituídos: faz-se na página Nginx.
 - `DELETE /api/integrations/v1/sites/{ref}` remove o site, o registo e o certificado.
 - `GET /api/integrations/v1/sites` lista os sites do token.
 - `POST /api/integrations/v1/dns-check` recebe `{domains, service?, stack?}`.

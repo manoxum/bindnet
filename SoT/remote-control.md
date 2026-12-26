@@ -1,0 +1,192 @@
+# Controle remoto (rato, teclado, área de transferência, ecrã e som)
+
+Um só rato e teclado para vários computadores e celulares emparelhados: ao passar
+a borda do ecrã, o cursor continua no outro nó. Também se pode abrir o ecrã do
+outro numa janela, com som, e controlá-lo ali.
+
+## Quem faz o quê
+
+- **`backend`** (`internal/remotecontrol`, tabela `mesh_remote_control`): o
+  emparelhamento de controle, a borda e o interruptor de cada nó. Não vê nem
+  encaminha teclas, movimentos ou imagem.
+- **Agente** (`services/remote`, Rust, `bindnet-remote`): corre na sessão gráfica,
+  captura, injeta, mostra o ecrã e fala **diretamente** com o agente do outro nó.
+- **Programa de computador** (`services/desktop/internal/remote`): traz o agente
+  dentro de si, lança-o só enquanto houver acordos e fala com ele por linhas JSON
+  (`src/ipc.rs`). Sem o programa aberto e com sessão iniciada não há controle.
+- **App Android**: rato, teclado e ecrã do computador. O celular é controlado e
+  visto por adb, sem depender do app.
+- **Painel → Ecrãs**: pedir, aceitar, encerrar e posicionar cada nó.
+
+## Emparelhamento de controle
+
+Um acordo **próprio** por cima de um nó já emparelhado, com pedido, aceitação,
+validade e fim separados: encerrá-lo não toca nos serviços nem nos ficheiros.
+
+- **Sentido**, visto de cada lado: `receive` (ele controla-me), `send` (eu
+  controlo-o) ou `both`. `screen` acrescenta ver o ecrã e ouvir o som.
+- **Validade** em minutos, contados da aceitação em cada relógio (0 = enquanto
+  durar o emparelhamento, que é sempre o limite). Quem aceita só pode estreitar.
+- **Quem controla liga e desliga quando quiser** (`enabled`), sem nova confirmação
+  de quem recebe, enquanto o acordo valer.
+- Pode ser pedido junto com o emparelhamento (`planned`: segue quando este for
+  aceite) ou a qualquer momento. Qualquer lado encerra; vale logo desse lado e o
+  aviso repete-se até chegar. Cada acordo tem a sua chave, que morre com ele.
+- **Entre nós** (assinado): `POST /api/mesh/pairing/{id}/control`
+  `{action: request|accept|end, grantId, mode, minutes, screen}`, `mode` visto de
+  quem envia. Um Bindnet sem esta função responde 404.
+- **Celular**: o dono do computador concede no painel e vale logo; o app também
+  pode pedir (`POST`, mesmo corpo) e encerrar, e lê o acordo em
+  `GET /api/mesh/pairing/{id}/control` → `{state, grantId, mode, minutes, screen,
+  expiresAt}` (assinado, `mode` visto do celular, `expiresAt` em segundos).
+- **API do painel** (sessão): `GET /api/remote-control`;
+  `POST /api/remote-control/nodes/{id}/{request|accept|end|view}`;
+  `PUT /api/remote-control/nodes/{id}` (borda, posição, interruptor).
+- No Linux o sistema pergunta uma vez para deixar injetar e partilhar o ecrã
+  (guardado) e, a cada arranque do agente, para capturar (o portal *InputCapture*
+  v1 não guarda a escolha). Só pergunta o que o sentido acordado precisa, uma
+  janela de cada vez. Partilhar o ecrã sem «Permitir interação remota» não chega
+  para controlar, e o painel diz isso.
+
+## Ligação entre agentes
+
+Porta **8533/TCP**; canal **22** RFCOMM no Bluetooth. Os dois lados tentam ligar.
+Uma firewall no computador tem de deixar entrar 8533/TCP em pelo menos um dos
+lados. O gateway e o Pangolin não servem para isto: é sempre ligação direta. O app
+de um celular ligado por USB chega ao agente em `127.0.0.1:8533` (`adb reverse`).
+
+- Chave `K = HMAC-SHA256(chave do emparelhamento, "bindnet-control-v1:" ‖ grantId)`. O agente
+  recebe `K` do painel com a sessão iniciada, nunca a chave do emparelhamento.
+- Pedido: `"BNRC"`, versão `1`, meio (`1` rede, `2` Bluetooth, `3` USB por adb),
+  papel (`1` quem emitiu o emparelhamento, `0` quem o recebeu), id do
+  emparelhamento (16 bytes), chave X25519 efémera (32), `HMAC(K, "client" ‖ anterior)`.
+- Resposta: chave X25519 efémera (32), `HMAC(K, "server" ‖ pedido ‖ chave)`.
+  Papel igual ao próprio é recusado (evita refletir a ligação).
+- Chaves: `HKDF-SHA256(ECDH, sal K, "bindnet-control-v1" ‖ SHA-256(pedido ‖ resposta))`,
+  64 bytes: os primeiros 32 de quem liga, os outros de quem atende.
+- Moldura: tamanho do cifrado (u32), AES-256-GCM, nonce = 4 zeros + contador u64
+  a partir de 0 em cada sentido. Inteiros em big-endian. Conteúdo: tipo (u8) e dados:
+
+| Tipo | Dados |
+| --- | --- |
+| 1 HELLO | JSON `name`, `os`, `width`, `height`, `accepts`, `addresses`, `bluetooth` |
+| 2 PING / 3 PONG | u64, devolvido igual |
+| 10 ENTER | borda por onde entra (u8: 0 esquerda, 1 direita, 2 cima, 3 baixo), posição (u16, 0–65535) |
+| 11 LEAVE | larga tudo o que estiver premido |
+| 12 MOTION | dx, dy (f32, píxeis) |
+| 13 BUTTON / 15 KEY | código evdev (u16), premido (u8) |
+| 14 SCROLL | dx, dy (i32, 120 = um passo; positivo desce/direita) |
+| 16 HELD | códigos premidos (u16 cada): repõe o estado ao mudar de canal |
+| 17 TEXT | texto UTF-8 a escrever |
+| 20 CLIPBOARD | texto UTF-8 (máx. 1 MiB) / 21 pedido, sem dados |
+| 30 OFFER | JSON `id`, `name`, `size` / 31 ANSWER JSON `id`, `error` |
+| 32 CHUNK | id (u32), posição (u64), bytes / 33 ACK id, posição |
+| 34 END | JSON `id`, `error` |
+| 40 VIEW | JSON `width` (máx.), `fps`, `audio`: começa ou muda a imagem / 41 VIEW_STOP |
+| 42 VIEW_INFO | JSON `width`, `height`, `error` |
+| 43 VIDEO | marcas (u8: 1 = imagem-chave), instante µs (u64), H.264 Annex B de uma imagem |
+| 44 AUDIO | instante µs (u64), um pacote Opus (48 kHz, estéreo) |
+| 45 POINTER | x, y (u16, 0–65535 do ecrã visto) |
+
+HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
+
+## Canais
+
+- Um nó pode ter vários ao mesmo tempo: cada rede em comum (Wi-Fi, cabo, USB-C ou
+  Thunderbolt entre computadores, partilha USB do celular), Bluetooth e adb. O
+  primeiro canal anuncia os endereços dos outros.
+- **Celular por Bluetooth**: o computador publica no BlueZ o serviço
+  `b17d0e7a-6c1f-4a6e-9a57-2b9f5a1c8533` (canal 22) e anuncia o seu endereço; o app
+  liga-se sozinho, sem emparelhar o Bluetooth à mão. No Android 12 ou posterior pede
+  uma autorização. Só o computador em Linux atende.
+- O tempo de ida e volta mede-se sempre. **O controle usa o mais rápido** e só
+  muda de canal com ganho claro ou se o atual cair.
+- **Ficheiros** entre agentes (até 128 MB), em blocos confirmados um a um, por isso
+  mudam de canal a meio sem recomeçar. Sem ligação direta seguem pelo Bindnet, como
+  antes, e aí o agente não lhes regula o débito:
+  - controle parado: canal mais rápido;
+  - controle em uso: o melhor dos outros canais. Dois endereços na mesma placa de
+    rede contam como um só canal;
+  - um só canal: divide-se, com pouco em trânsito e débito que baixa assim que o
+    tempo de resposta sobe.
+- «Em uso» = houve movimento ou teclas há menos de 1,5 s.
+- **Imagem e som** seguem pelo canal do controle, à frente dos ficheiros e atrás das
+  teclas. Se a rede não acompanha, a imagem recomeça completa, com menos qualidade
+  se voltar a falhar, em vez de acumular atraso.
+- **Qualidade**: começa em 20 Mbit/s, baixa até 1 Mbit/s numa rede fraca e volta a
+  subir quando ela estabiliza (30 s, a dobrar se não resultar). O celular por adb é
+  gravado a 12 Mbit/s por cabo e 8 por Wi-Fi, ou menos se o aparelho recusar.
+
+## Captura, injeção e ecrã
+
+- **Linux**: portais *InputCapture* e *RemoteDesktop* (GNOME em Wayland testado).
+  Imagem e som por GStreamer (no Ubuntu: `gstreamer1.0-tools`,
+  `gstreamer1.0-pipewire` e `gstreamer1.0-plugins-ugly`), só para mostrar este
+  computador; usa o codificador da placa gráfica se houver. A área de transferência usa `xclip` ou `wl-clipboard`.
+- **Windows**: `SendInput` e ganchos de baixo nível; ecrã e som também por
+  GStreamer, que tem de estar instalado. Compila, mas ainda não foi experimentado
+  num Windows real. **macOS**: o agente não existe.
+- **Celular por adb** (depuração USB ligada): rato e teclado virtuais (`hid`), imagem
+  por `screenrecord`, sem som (o Android 11 não o deixa sair por adb) e sem área de
+  transferência.
+- **Texto** com letras que o teclado do outro lado pode não ter é colado; o que
+  estava copiado (texto, imagem PNG ou ficheiros) é reposto a seguir.
+- O cursor entra longe do canto superior esquerdo, que no GNOME abre a vista geral.
+  **Ctrl+Alt+Home** traz sempre o rato de volta.
+- Desligar, encerrar ou perder a ligação larga todas as teclas do outro lado.
+- A janela do ecrã é uma página em `127.0.0.1`, com endereço de uso único.
+
+## Porquê Rust
+
+Escolhido por medição entre tecnologias, pela latência, pelo peso e por não ter
+gestão de memória manual num programa que atende a rede. Para compilar basta o
+Docker: `make remote-agent` gera Linux amd64/arm64 e Windows amd64 em
+`services/desktop/internal/remote/bin/`, fora do git, e `make install` já o faz.
+
+## Senha de acesso
+
+O computador controlado pode definir uma senha **por nó** (painel em **Ecrãs** ou
+janela da bandeja). Quem pede com a senha certa fica ativo sem ninguém aceitar; sem
+senha, o pedido continua a ser aprovado à mão.
+
+- Exige o emparelhamento aceite: a senha não substitui o emparelhamento.
+- Só abre o sentido «o outro controla este». A validade é a escolhida por quem pede;
+  o ecrã e o som só se a senha os incluir.
+- Guarda-se a chave derivada (PBKDF2-SHA256, 200 000 voltas, sal por emparelhamento),
+  nunca a senha. Pela rede vai uma prova ligada ao pedido (`proof`), que não serve
+  para outro nem reabre um controle encerrado.
+- 5 erros bloqueiam 15 minutos e avisam o dono.
+- Retirar ou mudar a senha não encerra um controle já ativo: encerre-o à parte.
+- A tabela entra na cópia de segurança.
+
+Risco aceite: na rede local os pedidos são HTTP; quem os capturar pode tentar
+adivinhar uma senha fraca no seu próprio computador. Use uma senha longa.
+
+## Monitor extra
+
+Em vez de controlar o computador, o outro aparelho passa a ser um monitor a mais
+dele. Vale em qualquer sentido do acordo, mesmo sem «ver o ecrã»:
+
+- **no computador principal**: janela da bandeja, **Ecrãs** → **Monitor extra** →
+  **Usar**. O clique é a autorização e dura enquanto o aparelho se mantiver ligado;
+  só dá acesso ao monitor novo, nunca ao ecrã principal. Um celular ligado por cabo
+  (adb) abre o app sozinho; sem isso, abra o app e toque em **Abrir como monitor**;
+- **no aparelho que já pode ver o ecrã** (acordo com ecrã): o ícone de monitor no
+  celular ou o botão **Monitor extra** na janela do computador.
+
+O monitor começa vazio: arrasta-se uma janela para lá (ou Super+Shift+seta). Enquanto
+um nó for monitor, a borda deixa de lhe passar o rato e o teclado.
+
+Para um celular sem acordo de controle ativo, o **Usar** da bandeja cria o acordo com a
+validade escolhida e sem «ver o ecrã».
+
+- O computador principal cria um monitor virtual (portal ScreenCast, fonte
+  `VIRTUAL`) com as proporções do aparelho, até 1920 de largura. Arruma-se em
+  Definições → Ecrãs, como um monitor real; o rato e o teclado são os dele.
+- Só imagem: o aparelho não envia toques, rato nem teclado, e não há som.
+- O monitor existe enquanto o aparelho o estiver a ver.
+- Só quando o computador principal é Linux com um portal que ofereça monitores
+  virtuais. Na primeira vez o sistema pede autorização.
+- Uma falha de rede recomeça a imagem e o sistema pode recriar o monitor,
+  devolvendo por instantes as janelas ao ecrã principal.
+

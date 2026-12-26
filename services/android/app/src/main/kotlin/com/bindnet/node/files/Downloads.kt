@@ -1,5 +1,6 @@
 package com.bindnet.node.files
 
+import android.annotation.TargetApi
 import android.app.DownloadManager
 import android.content.ContentValues
 import android.content.Context
@@ -17,6 +18,7 @@ class Downloads(private val context: Context) {
     fun save(name: String, type: String, write: (() -> OutputStream) -> Unit): Uri =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveShared(name, type, write) else saveLegacy(name, type, write)
 
+    @TargetApi(Build.VERSION_CODES.Q)
     private fun saveShared(name: String, type: String, write: (() -> OutputStream) -> Unit): Uri {
         val resolver = context.contentResolver
         val values = ContentValues().apply {

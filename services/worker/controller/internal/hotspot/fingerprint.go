@@ -2,9 +2,9 @@ package hotspot
 
 import (
 	"bindnet/worker/internal/compose"
+	"context"
 	"encoding/json"
 	"net/http"
-	"os/exec"
 	"strings"
 )
 
@@ -49,7 +49,7 @@ func handleHotspotFingerprint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	output, _ := exec.Command("docker", "exec", containerID, "tail", "-n", "1000", dnsmasqDHCPLog).CombinedOutput()
+	output, _ := compose.ServiceCommand(context.Background(), containerID, nil, "tail", "-n", "1000", dnsmasqDHCPLog).CombinedOutput()
 	_ = json.NewEncoder(w).Encode(parseDHCPFingerprint(string(output), mac))
 }
 

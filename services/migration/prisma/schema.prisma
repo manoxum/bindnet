@@ -881,8 +881,10 @@ model MeshPairing {
   sshPeer           MeshSshPeer?
   sshRequests       MeshSshRequest[]
   mobileVpn         MeshMobileVpn?
+  remoteControl     MeshRemoteControl?
 
   @@index([peerFingerprint])
+  remotePassword MeshRemotePassword?
   @@map("mesh_pairings")
 }
 
@@ -938,6 +940,39 @@ model MeshMobileVpn {
   @@map("mesh_mobile_vpn")
 }
 
+// Senha de acesso remoto por no (ver internal/remotecontrol/password.go).
+model MeshRemotePassword {
+ pairingId String @id @map("pairing_id") @db.Uuid
+ accessKey String @default("") @map("access_key")
+ screen Boolean @default(false)
+ failures Int @default(0)
+ lockedUntil DateTime? @map("locked_until") @db.Timestamptz
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ pairing MeshPairing @relation(fields: [pairingId], references: [id], onDelete: Cascade)
+ @@map("mesh_remote_password")
+}
+
+// Emparelhamento de controle (rato e teclado), separado do dos servicos.
+model MeshRemoteControl {
+  pairingId String      @id @map("pairing_id") @db.Uuid
+  grantId   String      @default("") @map("grant_id")
+  state     String      @default("none")
+  mode      String      @default("")
+  minutes   Int         @default(0)
+  screen    Boolean     @default(false)
+  expiresAt DateTime?   @map("expires_at") @db.Timestamptz
+  notice    Boolean     @default(false)
+  enabled   Boolean     @default(false)
+  side      String      @default("")
+  position  Int         @default(0)
+  clipboard Boolean     @default(true)
+  adbSerial String      @default("") @map("adb_serial")
+  updatedAt DateTime    @default(now()) @map("updated_at") @db.Timestamptz
+  pairing   MeshPairing @relation(fields: [pairingId], references: [id], onDelete: Cascade)
+
+  @@map("mesh_remote_control")
+}
+
 // Aplicacoes compativeis integradas automaticamente (Integracoes ->
 // Aplicacoes): dominio local, site nginx e token de integracao.
 model AppIntegration {
@@ -968,6 +1003,20 @@ model HotspotDeviceVpn {
  policy String @default("{\"mode\":\"direct\"}")
  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
  @@map("hotspot_device_vpn")
+}
+
+// Rede interna por SNX: quem pode chegar la (ver internal/snx).
+model SnxSettings {
+ id Int @id @default(1)
+ host Boolean @default(false)
+ updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ @@map("snx_settings")
+}
+
+model SnxAccess {
+ mac String @id
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+ @@map("snx_access")
 }
 
 // Filtro DNS global (anuncios/rastreadores para todos os clientes).

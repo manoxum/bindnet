@@ -40,7 +40,7 @@ máquina do usuário da rede Wi-Fi ou da internet.
   `nginx`, `worker`, `backend`, `frontend`, `postgres`
   e `migration` têm menor risco, mas ainda assim confirme.
 - **Nunca edite ou apague os volumes Docker persistentes do stack**
-  (`nginx_config`, `nginx_ui_data`, `www_data`, `vpn_egress_data`,
+  (`nginx_config`, `nginx_ui_data`, `www_data`, `vpn_egress_data`, `vpn_snx_data`,
   `cert_proxy_data`, `admin_data`,
   `postgres_data`, `clover_data`, `blob_data`; os legados `mongo_data` e
   `minio_data` também não se apagam). Esses são os nomes
@@ -242,6 +242,11 @@ protocolo entre nós e a regra da busca na rede: `SoT/compatibility.md`.
   `vite build`).
 - Android: `cd services/android && ./gradlew :core:test :app:lintDebug
   :app:assembleDebug` (JDK 17, SDK em `ANDROID_HOME`; ver `SoT/mobile.md`).
+- Agente de controle remoto: `cd services/remote && cargo fmt --check && cargo
+  clippy --all-targets && cargo test`; sem Rust instalado, `make remote-agent`
+  compila em Docker. Os testes não tocam no rato nem na área de transferência.
+  Não corra o agente com acordos `send` ligados ou `receive` na sessão da pessoa
+  sem avisar: o sistema abre pedidos de permissão (ver `SoT/remote-control.md`).
 - Migration: `cd services/migration && npm install && npx prisma validate`
   valida `prisma/schema.prisma` sem precisar de um Postgres vivo.
 - Compose: `docker compose config` para validar sintaxe/interpolação de
@@ -261,6 +266,8 @@ docker-compose.yml    # orquestra todos os serviços
 services/
   frontend/               # React (Vite/shadcn) - UI do painel de gestão
   backend/                # Go - API do painel; cmd/backend + internal/{auth,audit,workerapi,dns,cert,hotspot,setup,platform}
+  desktop/                # Go - programa de PC (cmd/bindnet-desktop) e Bindnet sem Docker (cmd/bindnet-native, internal/native)
+  remote/                 # Rust - agente de controle remoto (rato, teclado, ecrã, som), embutido no desktop
   migration/              # Node/TS + Prisma - aplica o schema do Postgres e encerra
   worker/
     controller/             # Go - único com docker.sock/NetworkManager/host; cmd/controller + internal/{compose,network,shaping,peer,hotspot,trust}

@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"bindnet/worker/internal/compose"
 )
 
 // App e um container da rede wnet com as etiquetas io.bindnet.app*, que
@@ -58,6 +60,9 @@ func handleApps(w http.ResponseWriter, r *http.Request) {
 func scanApps(ctx context.Context) ([]App, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
+	if compose.Native {
+		return []App{}, nil // sem Docker nao ha containers na wnet
+	}
 	// Inclui os frontends do KaxaFirme anteriores as etiquetas
 	// io.bindnet.app (deploys antigos): filtrados depois por legacyApp.
 	output, err := exec.CommandContext(ctx, "docker", "ps", "-a", "-q", "--no-trunc",

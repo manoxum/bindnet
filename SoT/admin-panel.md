@@ -55,6 +55,10 @@ Regras:
   `.env` e troca o segredo de sessão quando as credenciais mudarem.
   Se ambas ficarem vazias e o arquivo já existir, o administrador
   persistido continua valendo.
+- O login aceita no máximo 10 tentativas por minuto (`login_limit.go`);
+  depois responde 429 com `Retry-After` até a janela acabar. O limite é
+  global, não por IP, porque o `X-Forwarded-For` pode ser forjado. Um login
+  correto zera a contagem e as sessões já abertas não são afetadas.
 - A sessão administrativa não tem expiração automática no servidor. O
   cookie `bindnet_session` é persistente, `HttpOnly`, `SameSite=Strict` e
   restrito ao hostname em que o login foi feito, sem `Domain` compartilhado
@@ -144,3 +148,5 @@ em [pangolin.md](pangolin.md).
   Bindnet) o caminho inclui a ligação de volta à lista. A descrição da página
   fica por cima do conteúdo.
 - `nginx.local.com` continua a abrir direto em `/nginx`.
+- A lista de sites em `/nginx` tem pesquisa (nome, domínio, origem) e filtros por
+  estado e origem, guardados no endereço (`?q=`, `?state=`, `?origin=`).

@@ -28,7 +28,7 @@ import java.time.format.FormatStyle
 
 /** O computador emparelhado: identidade, canais, certificado e fim. */
 @Composable
-fun ComputerScreen(model: NodeViewModel, pairing: Pairing, ui: UiState, actions: NodeActions) = Column(
+fun ComputerScreen(model: NodeViewModel, pairing: Pairing, ui: UiState, actions: NodeActions, control: () -> Unit) = Column(
     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
 ) {
@@ -38,6 +38,7 @@ fun ComputerScreen(model: NodeViewModel, pairing: Pairing, ui: UiState, actions:
         DetailRow("Código", "${pairing.verificationCode} (igual ao do painel)")
         DetailRow("Válido até", pairing.expiresAt?.let(::date) ?: "sem prazo")
     }
+    if (pairing.usable()) ControlShortcut(model.control, control)
     ChannelsPanel(model, pairing)
     if (ui.caInstalled) Panel { PanelHeader(Icons.Check, "Certificado instalado", "O navegador reconhece os serviços do computador.") }
     else CertificatePanel(ui, actions)

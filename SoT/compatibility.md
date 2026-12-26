@@ -125,6 +125,57 @@ alteração parece alheia à rede:
   Um computador antigo responde 404 em `/files/phones`: não lhe aparecem celulares
   e nunca recebe `to`. O resto entre computadores não muda, sem quebra;
   MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (programa de computador e Bindnet sem Docker): o programa usa rotas do
+  painel que já existiam e a versão sem Docker corre os mesmos serviços. Nenhuma
+  mensagem entre nós muda; sem impacto; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (limite no login do painel e PostgreSQL fora da `dbnet`): só mudam o
+  login do administrador e a rede do banco. Nenhuma mensagem entre nós muda; sem
+  impacto; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (disponibilidade e substituição de sites pela API de integração): rota nova
+  `/sites/availability` e campo opcional `replace`, só entre o Bindnet e as aplicações
+  integradas. Nenhuma mensagem entre nós muda; sem impacto; MIN_COMPATIBLE: mantido em
+  v0.1.0.0.
+- v1.0.1.0 (pesquisa e filtros nos sites do Nginx): só muda a tela do painel;
+  sem impacto; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (tabela `mesh_ssh_gateway` em falta e mensagem de 502 no programa de
+  computador): repõe uma tabela local e muda um texto; sem impacto;
+  MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (ícone da janela do programa de computador): só muda a janela local; sem
+  impacto; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (notificações com resposta no app Android): usa as rotas de ficheiros e
+  de emparelhamento que já existiam, só consulta mais vezes; sem impacto;
+  MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (app Android fora dos recentes enquanto ligado): só muda o app; sem
+  impacto; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (controle remoto): rota nova e opcional
+  `POST|GET /api/mesh/pairing/{id}/control` e ligação direta entre agentes na porta
+  8533. Um Bindnet sem ela responde 404 e o painel diz que o outro não tem controle
+  remoto; emparelhamento, serviços e ficheiros não mudam. Sem quebra;
+  MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (rede interna SNX e qualidade da imagem remota): serviço, rotas do
+  painel e tabelas locais; o formato entre agentes não muda. Sem impacto no
+  protocolo entre nós; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (Bluetooth no celular e controle remoto na bandeja): o app passa a usar o
+  endereço Bluetooth que o agente já anunciava; o formato não muda e um computador
+  antigo continua por rede e USB. A bandeja usa rotas que já existiam. Sem quebra;
+  MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (senha de acesso remoto): o campo `proof` do pedido e a resposta `accepted`
+  são opcionais. Um computador antigo ignora a prova e o pedido fica por aceitar; um
+  nó antigo não a envia e segue o fluxo de sempre. Migração só acrescenta
+  `mesh_remote_password`. Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (monitor extra): o pedido de imagem ganha `height` e `extend`, opcionais. Um
+  computador antigo ignora-os e mostra o ecrã principal, como antes. Sem quebra;
+  MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (monitor extra pedido no computador): moldura nova `SHOW_MONITOR` (46) no
+  canal direto. Quem não a conhece ignora-a e nada acontece. Sem quebra;
+  MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (monitor extra com o celular controlado): o clique no computador autoriza o
+  monitor extra e abre o app por adb (extra `monitor`). Um app antigo abre só a página
+  inicial. Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (monitor extra na bandeja e borda): só interface e agente locais, sem mudança
+  entre nós. Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- v1.0.1.0 (ajustes de atraso): prioridades e opções do descodificador, sem mudança no
+  protocolo. Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

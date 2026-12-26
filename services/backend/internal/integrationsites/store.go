@@ -17,6 +17,8 @@ type Site struct {
 	Spec      Spec      `json:"spec"`
 	CertName  string    `json:"certificate,omitempty"`
 	UpdatedAt time.Time `json:"updatedAt"`
+	// Replaced sao os sites desativados por este pedido (nao e gravado).
+	Replaced []string `json:"replaced,omitempty"`
 }
 
 func loadSite(ctx context.Context, db *sql.DB, name string) (*Site, error) {

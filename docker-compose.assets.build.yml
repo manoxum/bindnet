@@ -37,6 +37,11 @@ services:
       context: ./services/vpn-egress
       dockerfile: ${DOCKERFILE:-Dockerfile}
 
+  vpn-snx:
+    build:
+      context: ./services/vpn-snx
+      dockerfile: ${DOCKERFILE:-Dockerfile}
+
   frontend:
     build:
       context: ./services/frontend

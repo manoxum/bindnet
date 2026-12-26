@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Ecrã</title>
+<style>
+  :root { color-scheme: dark; font: 14px system-ui, sans-serif; }
+  body { margin: 0; height: 100vh; background: #0c0d0f; color: #e8e8ea; overflow: hidden; }
+  canvas { width: 100%; height: 100%; object-fit: contain; display: block; outline: none; cursor: none; touch-action: none; }
+  canvas.look { cursor: default; }
+  #bar { position: fixed; top: 0; left: 50%; transform: translate(-50%, calc(-100% + 6px)); display: flex; gap: 4px; padding: 6px;
+    background: #1b1d21; border-radius: 0 0 10px 10px; transition: transform .15s; }
+  #bar:hover, #bar:focus-within { transform: translate(-50%, 0); }
+  button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+  button:hover, button:focus-visible { background: #2d3036; }
+  button[aria-pressed=true] { background: #2f5bd8; }
+  #note { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; pointer-events: none; }
+  #note:empty { display: none; }
+</style>
+<canvas id="screen" tabindex="0" aria-label="Ecrã do outro nó"></canvas>
+<div id="bar">
+  <button id="control" aria-pressed="true">Controlar</button>
+  <button id="sound" aria-pressed="false">Som</button>
+  <button id="extend" aria-pressed="false" title="Este ecrã passa a ser um monitor a mais do outro computador">Monitor extra</button>
+  <button id="full">Ecrã inteiro</button>
+</div>
+<div id="note" role="status">A ligar…</div>
+<script>
+'use strict';
+const VIEW = 40, INFO = 42, VIDEO = 43, AUDIO = 44, POINTER = 45, LEAVE = 11, BUTTON = 13, SCROLL = 14, KEY = 15;
+const $ = id => document.getElementById(id);
+const canvas = $('screen'), paint = canvas.getContext('2d', { desynchronized: true, alpha: false });
+const [secret, title, mode] = location.hash.slice(1).split('/');
+document.title = decodeURIComponent(title || 'Ecrã');
+history.replaceState(null, '', '/');
+const socket = new WebSocket(`ws://${location.host}/${secret}`);
+socket.binaryType = 'arraybuffer';
+const note = text => { $('note').textContent = text; };
+
+function send(kind, bytes = []) {
+  if (socket.readyState !== 1) return;
+  socket.send(new Uint8Array([kind, ...bytes]));
+}
+const u16 = n => [n >> 8 & 255, n & 255];
+const i32 = n => [n >> 24 & 255, n >> 16 & 255, n >> 8 & 255, n & 255];
+
+let audio = null, playAt = 0;
+let extend = false;
+const ask = () => {
+  const width = Math.min(1920, Math.round(screen.width * devicePixelRatio));
+  send(VIEW, new TextEncoder().encode(JSON.stringify({
+    width, height: Math.round(width * screen.height / screen.width), fps: 60, audio: !!audio && !extend, extend })));
+};
+
+// Imagem: só a mais recente é desenhada.
+let picture = null, decoder = null, codec = '';
+function draw() {
+  if (!picture) return;
+  if (canvas.width !== picture.displayWidth || canvas.height !== picture.displayHeight) {
+    canvas.width = picture.displayWidth; canvas.height = picture.displayHeight;
+  }
+  paint.drawImage(picture, 0, 0);
+  picture.close(); picture = null;
+}
+function start(data) {
+  // O perfil vem no SPS, logo na primeira imagem-chave.
+  let name = 'avc1.42e028';
+  for (let i = 0; i + 7 < data.length; i++) {
+    if (!data[i] && !data[i + 1] && data[i + 2] === 1 && (data[i + 3] & 31) === 7) {
+      name = 'avc1.' + [4, 5, 6].map(n => data[i + n].toString(16).padStart(2, '0')).join('');
+      break;
+    }
+  }
+  if (decoder?.state === 'configured' && name === codec) return;
+  if (decoder && decoder.state !== 'closed') decoder.close();
+  codec = name;
+  decoder = new VideoDecoder({
+    output(frame) { if (picture) picture.close(); else requestAnimationFrame(draw); picture = frame; note(''); },
+    error() { decoder = null; ask(); },
+  });
+  decoder.configure({ codec, optimizeForLatency: true });
+}
+// Sem acompanhar, saltar imagens estragava as seguintes: pede-se uma completa.
+let waiting = true;
+function video(view) {
+  const key = view.getUint8(1) & 1, data = new Uint8Array(view.buffer, 10);
+  if (key) { start(data); waiting = false; }
+  if (waiting || decoder?.state !== 'configured') return;
+  if (!key && decoder.decodeQueueSize > 8) { waiting = true; return ask(); }
+  decoder.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: Number(view.getBigUint64(2)), data }));
+}
+
+// Som: com 40 ms de folga; se se atrasa muito, salta para o presente.
+function hear(frame) {
+  if (!audio) return frame.close();
+  const buffer = audio.context.createBuffer(frame.numberOfChannels, frame.numberOfFrames, frame.sampleRate);
+  for (let c = 0; c < frame.numberOfChannels; c++) frame.copyTo(buffer.getChannelData(c), { planeIndex: c, format: 'f32-planar' });
+  frame.close();
+  const now = audio.context.currentTime;
+  if (playAt < now || playAt > now + .2) playAt = now + .04;
+  const source = audio.context.createBufferSource();
+  source.buffer = buffer; source.connect(audio.context.destination); source.start(playAt);
+  playAt += buffer.duration;
+}
+$('sound').onclick = () => {
+  if (audio) { audio.context.close(); audio.decoder.close(); audio = null; } else {
+    const sound = new AudioDecoder({ output: hear, error() {} });
+    sound.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 });
+    audio = { context: new AudioContext({ latencyHint: 'interactive' }), decoder: sound };
+  }
+  $('sound').setAttribute('aria-pressed', !!audio); ask(); canvas.focus();
+};
+
+socket.onopen = () => { if ('VideoDecoder' in window) { if (mode === 'monitor') $('extend').onclick(); else ask(); send(20); } else note('Este navegador não consegue mostrar o ecrã. Use o Chrome, o Edge ou o Chromium.'); };
+socket.onclose = () => note('A ligação terminou. Pode fechar esta janela.');
+socket.onmessage = ({ data }) => {
+  const view = new DataView(data), kind = view.getUint8(0);
+  if (kind === VIDEO) video(view);
+  else if (kind === AUDIO && audio) audio.decoder.decode(new EncodedAudioChunk({ type: 'key', timestamp: Number(view.getBigUint64(1)), data: new Uint8Array(data, 9) }));
+  else if (kind === INFO) { const info = JSON.parse(new TextDecoder().decode(data.slice(1))); if (info.error) note(info.error); }
+};
+
+// Controle
+let controlling = true;
+const held = new Set();
+function release() { if (held.size) { held.clear(); send(LEAVE); } }
+$('control').onclick = () => {
+  controlling = !controlling; release();
+  $('control').setAttribute('aria-pressed', controlling); canvas.classList.toggle('look', !controlling); canvas.focus();
+};
+// Como monitor extra só se vê: o rato e o teclado são os do outro computador.
+$('extend').onclick = () => {
+  extend = !extend; release(); controlling = !extend;
+  $('control').disabled = extend; $('sound').disabled = extend;
+  $('control').setAttribute('aria-pressed', controlling); canvas.classList.toggle('look', !controlling);
+  $('extend').setAttribute('aria-pressed', extend);
+  note(extend ? 'A criar o monitor extra… autorize no outro computador, se ele perguntar.' : ''); ask(); canvas.focus();
+};
+$('full').onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  await document.documentElement.requestFullscreen();
+  // Em ecrã inteiro também Alt+Tab e a tecla Super vão para o outro nó.
+  await navigator.keyboard?.lock?.().catch(() => {}); canvas.focus();
+};
+function point(event) {
+  const box = canvas.getBoundingClientRect(), scale = Math.min(box.width / canvas.width, box.height / canvas.height);
+  const at = (value, start, size, real) => Math.round(65535 * Math.min(1, Math.max(0, (value - start - (size - real * scale) / 2) / (real * scale))));
+  send(POINTER, [...u16(at(event.clientX, box.left, box.width, canvas.width)), ...u16(at(event.clientY, box.top, box.height, canvas.height))]);
+}
+function press(kind, code, down) {
+  if (down) held.add(code); else held.delete(code);
+  send(kind, [...u16(code), down ? 1 : 0]);
+}
+canvas.onpointermove = event => { if (controlling) point(event); };
+canvas.onpointerdown = event => {
+  canvas.focus(); if (!controlling) return;
+  canvas.setPointerCapture(event.pointerId); point(event);
+};
+// Os eventos de rato dizem cada botão, mesmo com outro premido.
+const BUTTONS = [272, 274, 273, 275, 276];
+canvas.onmousedown = event => { if (controlling && event.button in BUTTONS) press(BUTTON, BUTTONS[event.button], true); event.preventDefault(); canvas.focus(); };
+canvas.onmouseup = event => { if (controlling && event.button in BUTTONS) press(BUTTON, BUTTONS[event.button], false); event.preventDefault(); };
+canvas.oncontextmenu = event => event.preventDefault();
+canvas.addEventListener('wheel', event => {
+  event.preventDefault(); if (!controlling) return;
+  const unit = event.deltaMode ? 40 : 1.2;
+  send(SCROLL, [...i32(Math.round(event.deltaX * unit)), ...i32(Math.round(event.deltaY * unit))]);
+}, { passive: false });
+
+const CODES = { Escape: 1, Minus: 12, Equal: 13, Backspace: 14, Tab: 15, BracketLeft: 26, BracketRight: 27, Enter: 28, ControlLeft: 29,
+  Semicolon: 39, Quote: 40, Backquote: 41, ShiftLeft: 42, Backslash: 43, Comma: 51, Period: 52, Slash: 53, ShiftRight: 54, NumpadMultiply: 55,
+  AltLeft: 56, Space: 57, CapsLock: 58, NumLock: 69, ScrollLock: 70, NumpadSubtract: 74, NumpadAdd: 78, NumpadDecimal: 83, IntlBackslash: 86,
+  F11: 87, F12: 88, NumpadEnter: 96, ControlRight: 97, NumpadDivide: 98, PrintScreen: 99, AltRight: 100, Home: 102, ArrowUp: 103, PageUp: 104,
+  ArrowLeft: 105, ArrowRight: 106, End: 107, ArrowDown: 108, PageDown: 109, Insert: 110, Delete: 111, AudioVolumeMute: 113,
+  AudioVolumeDown: 114, AudioVolumeUp: 115, Pause: 119, MetaLeft: 125, MetaRight: 126, ContextMenu: 127, MediaTrackNext: 163,
+  MediaPlayPause: 164, MediaTrackPrevious: 165 };
+[...'1234567890'].forEach((c, i) => { CODES['Digit' + c] = 2 + i; });
+[['QWERTYUIOP', 16], ['ASDFGHJKL', 30], ['ZXCVBNM', 44]].forEach(([row, first]) => [...row].forEach((c, i) => { CODES['Key' + c] = first + i; }));
+for (let i = 1; i <= 10; i++) CODES['F' + i] = 58 + i;
+[71, 72, 73, 75, 76, 77, 79, 80, 81, 82].forEach((code, i) => { CODES['Numpad' + [7, 8, 9, 4, 5, 6, 1, 2, 3, 0][i]] = code; });
+canvas.onkeydown = canvas.onkeyup = event => {
+  const code = CODES[event.code];
+  if (!controlling || !code) return;
+  event.preventDefault();
+  if (!event.repeat) press(KEY, code, event.type === 'keydown');
+};
+// O que se copiou de um lado cola-se do outro.
+addEventListener('focus', () => send(20));
+addEventListener('blur', () => { release(); send(21); });
+canvas.focus();
+</script>
+</html>

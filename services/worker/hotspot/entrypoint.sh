@@ -260,7 +260,10 @@ manager() {
   log "Container do hotspot pronto; aguardando configuracao/start pelo painel administrativo."
   tail -n 0 -F "${SERVICE_LOG}" &
   local tail_pid=$!
-  trap 'kill "${tail_pid}" >/dev/null 2>&1 || true; stop_service >/dev/null 2>&1 || true' EXIT INT TERM
+  trap 'kill "${tail_pid}" >/dev/null 2>&1 || true; stop_service >/dev/null 2>&1 || true' EXIT
+  # Sem o exit o ciclo abaixo continuava depois da limpeza e cada paragem
+  # so acabava com o SIGKILL, ao fim dos 30s de tolerancia.
+  trap 'exit 0' INT TERM
   while true; do
     sleep 3600 &
     wait $! || true

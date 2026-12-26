@@ -1,7 +1,6 @@
 package integrationsites
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -39,52 +38,6 @@ func (s *Service) findLegacy(ref string) ([]legacySite, error) {
 	}
 	return out, nil
 }
-
-// checkConflicts recusa dominios que ja sejam server_name exato de outro
-// site ativo (o nginx ignoraria um dos dois em silencio).
-func (s *Service) checkConflicts(name string, legacy []legacySite, domains []string) error {
-	skip := map[string]bool{name: true}
-	for _, old := range legacy {
-		skip[old.name] = true
-	}
-	sites, err := s.edge.List()
-	if err != nil {
-		return err
-	}
-	wanted := map[string]bool{}
-	for _, d := range domains {
-		wanted[d] = true
-	}
-	for _, site := range sites {
-		if skip[site.Name] || !site.Enabled {
-			continue
-		}
-		for _, server := range site.ServerNames {
-			if wanted[strings.ToLower(server)] {
-				return fmt.Errorf("%w: %s (site %s)", ErrConflict, server, site.Name)
-			}
-		}
-	}
-	// conf.d tambem serve sites (painel, servicos locais): o nginx escolheria
-	// um dos dois em silencio.
-	files, _ := filepath.Glob(filepath.Join(s.root, "conf.d", "*.conf"))
-	for _, file := range files {
-		content, err := os.ReadFile(file)
-		if err != nil {
-			continue
-		}
-		for _, m := range serverNameDirective.FindAllStringSubmatch(string(content), -1) {
-			for _, server := range strings.Fields(m[1]) {
-				if wanted[strings.ToLower(server)] {
-					return fmt.Errorf("%w: %s (conf.d/%s)", ErrConflict, server, filepath.Base(file))
-				}
-			}
-		}
-	}
-	return nil
-}
-
-var serverNameDirective = regexp.MustCompile(`(?m)^\s*server_name\s+([^;]+);`)
 
 // sweepLegacyCertificates apaga as pastas ssl/kxf-<sha256> e
 // ssl/kaxafirme-<id> que nenhum

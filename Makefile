@@ -18,6 +18,37 @@ start-dev:
 check-launcher:
 	@python3 -m unittest discover -s scripts/desktop/tests -p '*_test.py'
 
+# O kaxf reaproveita um binario ja feito: os instaladores compilam sempre antes.
+.PHONY: install uninstall remote-agent desktop-build desktop-installer native-payload native-build native-installer
+
+DESKTOP_PLATFORMS ?= linux-amd64,linux-arm64,windows-amd64,darwin-amd64,darwin-arm64
+
+# Agente de controle remoto (Rust), que vai dentro do programa de PC.
+remote-agent:
+	@docker build --output services/desktop/internal/remote/bin services/remote
+
+install: remote-agent
+	@python3 ./scripts/desktop/deploy.py
+	@kaxf bin install desktop --build --reinstall
+
+uninstall:
+	@kaxf bin uninstall desktop
+
+desktop-build: remote-agent
+	@kaxf bin build desktop -p $(DESKTOP_PLATFORMS)
+
+desktop-installer: desktop-build
+	@kaxf bin installer desktop -p $(DESKTOP_PLATFORMS)
+
+native-payload:
+	@./scripts/native-payload.sh
+
+native-build: remote-agent native-payload
+	@kaxf bin build native -p linux-amd64
+
+native-installer: native-build
+	@kaxf bin installer native -p linux-amd64
+
 build:
 	@kaxf promote build
 
@@ -95,6 +126,11 @@ check:
 help:
 	@echo "Available targets:"
 	@echo "  up (padrão)     - Compilar e iniciar com docker compose --env-file .env.main up --build -d"
+	@echo "  install         - Implantar o Bindnet neste PC (Docker) e instalar o programa no menu"
+	@echo "  uninstall       - Retirar o programa do menu (os servicos e os dados ficam)"
+	@echo "  remote-agent    - Compilar o agente de controle remoto que vai dentro do programa de PC"
+	@echo "  desktop-build | desktop-installer - Programa de PC para Linux, Windows e macOS, em dist/"
+	@echo "  native-build | native-installer   - Bindnet completo para Linux sem Docker, em dist/"
 	@echo "  install-dev     - Instalar atalho do Bindnet no menu do Linux"
 	@echo "  start-dev       - Validar, compilar e abrir admin.bindnet.local.com"
 	@echo "  check-launcher  - Validar o launcher sem iniciar serviços reais"

@@ -26,6 +26,8 @@ import (
 	"bindnet/backend/internal/notify"
 	"bindnet/backend/internal/pairing"
 	"bindnet/backend/internal/platform/config"
+	"bindnet/backend/internal/remotecontrol"
+	"bindnet/backend/internal/snx"
 	"bindnet/backend/internal/vpn"
 	"bindnet/backend/internal/workerapi"
 )
@@ -57,6 +59,10 @@ func registerFeatures(deps featureDeps) {
 	hotspot.RegisterHotspotDailyUsageRoutes(deps.mux, deps.admin, deps.db)
 	go hotspot.StartDailyUsageFlushLoop(ctx, deps.db, time.Minute)
 	registerVPN(deps)
+	registerSNX(ctx, deps)
+	control := remotecontrol.NewService(deps.db, deps.pairings)
+	remotecontrol.RegisterRoutes(deps.mux, deps.admin, control, deps.pairings, deps.audit)
+	go control.RunLoop(ctx, 5*time.Second)
 	mobileapp.RegisterRoutes(deps.mux, deps.admin, deps.pairings, "/usr/local/share/bindnet/mobileapp")
 	mobileportal.RegisterRoutes(deps.mux, deps.pairings, hotspot.NewPortal(deps.db, deps.worker, deps.audit))
 	notify.RegisterRoutes(deps.mux, deps.admin, deps.db, deps.audit)
@@ -106,4 +112,24 @@ func registerVPN(deps featureDeps) {
 		}
 		steerer.Reconcile(ctx, iface, live)
 	})
+}
+
+// registerSNX liga o painel ao vpn-snx (rede interna por Check Point). Tem ciclo
+// proprio porque o acesso deste computador nao depende do hotspot; do gancho vem
+// so quem esta ligado. VPN_SNX_IP tem de bater com o ipv4_address no compose.
+func registerSNX(ctx context.Context, deps featureDeps) {
+	service := vpn.NewEgress(
+		config.Getenv("VPN_SNX_ORIGIN", "http://vpn-snx:4576"),
+		config.Getenv("VPN_EGRESS_TOKEN", ""),
+	)
+	steerer := snx.NewSteerer(snx.Store(deps.db), service, deps.worker, config.Getenv("VPN_SNX_IP", "10.91.0.31"))
+	snx.RegisterRoutes(deps.mux, deps.admin, deps.db, service, steerer, deps.audit)
+	hotspot.RegisterReconcileHook(func(_ context.Context, iface string, clients []hotspot.LiveClient) {
+		live := make([]snx.Client, len(clients))
+		for i, c := range clients {
+			live[i] = snx.Client{MAC: c.MAC, IP: c.IP}
+		}
+		steerer.Live(iface, live)
+	})
+	go steerer.Run(ctx, 10*time.Second)
 }

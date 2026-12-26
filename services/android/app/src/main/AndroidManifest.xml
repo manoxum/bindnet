@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Manter o Wi-Fi desperto enquanto o celular espera ser encontrado. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -61,6 +63,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Rato, teclado e ecrã do computador; roda sozinho só a ver a imagem. -->
+        <activity
+            android:name=".control.ControlActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+            android:exported="false"
+            android:screenOrientation="userPortrait"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Leitor de QR próprio, no lugar do da biblioteca (que abre em paisagem). -->
         <activity
             android:name=".QrScannerActivity"
@@ -70,6 +80,11 @@
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
             tools:node="remove" />
+
+        <!-- Botões das notificações (aceitar ou recusar sem abrir o app). -->
+        <receiver
+            android:name=".notify.NoticeReceiver"
+            android:exported="false" />
 
         <!-- systemExempted: uma app de VPN tem direito a este tipo; o lint só conhece os alarmes exatos. -->
         <service

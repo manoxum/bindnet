@@ -53,6 +53,7 @@ fun HomeScreen(model: NodeViewModel, state: NodeState, pairing: Pairing, ui: UiS
     ) {
         Hero(connection, pairing, problem, link, actions)
         FilesShortcut(files) { go(Tab.FILES) }
+        if (pairing.usable()) ControlShortcut(model.control) { go(Tab.CONTROL) }
         ChannelsShortcut(channels, pairing) { go(Tab.COMPUTER) }
         portal?.let { PortalMessages(it.messages, ui.busy, model::markRead) }
         if (portal?.me?.blocked == true) BlockedPanel { go(Tab.PORTAL) }

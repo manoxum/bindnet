@@ -9,6 +9,8 @@ import com.bindnet.node.core.OutgoingFile
 import com.bindnet.node.core.Pairing
 import com.bindnet.node.core.PeerException
 import com.bindnet.node.core.PhoneFile
+import com.bindnet.node.core.TransferCancelled
+import com.bindnet.node.notify.FilesNotice
 import java.io.IOException
 import java.io.InputStream
 import java.time.LocalDateTime
@@ -41,19 +43,21 @@ class FileExchange(private val context: Context, private val node: NodeRepositor
         }
     }
 
-    /** Pergunta ao computador o que há; com announce, avisa do que ainda não se viu. */
+    /** Pergunta ao computador o que há e avisa do que ainda não se viu; sem mesh, só os ficheiros. */
     @Synchronized
-    fun refresh(announce: Boolean = false) {
+    fun refresh(mesh: Boolean = true) {
         val pairing = node.usablePairing() ?: return clear()
         try {
             val files = node.client.files(pairing)
             mutable.update { it.copy(available = files, error = "") }
-            val unseen = files.filter { it.isNew && announced.add(it.id) }
-            if (announce && unseen.isNotEmpty()) notice.show(unseen, pairing.peerName)
+            val fresh = files.filter { it.isNew && !notice.isRefused(it.id) }
+            notice.keep(files.filterNot { notice.isRefused(it.id) }.mapTo(mutableSetOf()) { it.id })
             // Uma tentativa por ficheiro: o que falhar fica à vista para repetir. O
             // que vem de outros nós da malha espera sempre pela pessoa.
-            if (state.value.autoSave) files.filter { it.isNew && it.from.isEmpty() && autoSaved.add(it.id) }.forEach(::fetch)
-            refreshMesh(pairing)
+            val automatic = if (state.value.autoSave) fresh.filter { it.from.isEmpty() } else emptyList()
+            fresh.filterNot { it in automatic }.filter { announced.add(it.id) }.forEach { notice.offer(it, pairing.peerName) }
+            automatic.filter { autoSaved.add(it.id) }.forEach(::fetch)
+            if (mesh) refreshMesh(pairing)
         } catch (error: Exception) {
             val old = (error as? PeerException)?.status == 404
             mutable.update { it.copy(error = if (old) "Atualize o Bindnet do computador para trocar ficheiros." else error.message ?: "sem resposta") }
@@ -141,9 +145,18 @@ class FileExchange(private val context: Context, private val node: NodeRepositor
         val transfer = Transfer(queue.nextId(), file.name, file.contentType, sending = false, size = file.sizeBytes, fileId = file.id, peer = source?.name ?: file.from)
         queue.add(transfer) { progress ->
             progress.start(file.sizeBytes)
-            downloads.save(file.name, file.contentType) { open -> node.client.fetchFile(pairing(), file.id, source?.id.orEmpty(), open, progress::moved) }
+            runCatching { downloads.save(file.name, file.contentType) { open -> node.client.fetchFile(pairing(), file.id, source?.id.orEmpty(), open, progress::moved) } }
+                .onFailure { if (it !is TransferCancelled) notice.failed(file, it.message ?: "falhou") }.getOrThrow()
         }
     }
+
+    /** «Receber» na notificação: mostra o avanço e, se falhar, deixa repetir dali. */
+    fun accept(file: PhoneFile) {
+        notice.receiving(file)
+        fetch(file)
+    }
+
+    fun refuse(id: String) = notice.refuse(id)
 
     fun fetchNew() = state.value.available.orEmpty().filter { it.isNew }.forEach(::fetch)
 
@@ -171,7 +184,9 @@ class FileExchange(private val context: Context, private val node: NodeRepositor
             state.copy(history = (listOf(record) + state.history.filterNot { record.fileId.isNotEmpty() && it.fileId == record.fileId }).take(TransferHistory.LIMIT))
         }
         persist()
-        if (!done.sending) refresh()
+        if (done.sending) return
+        if (saved != null) notice.saved(done.fileId.orEmpty(), done.name, done.type, saved)
+        refresh()
     }
 
     @Synchronized

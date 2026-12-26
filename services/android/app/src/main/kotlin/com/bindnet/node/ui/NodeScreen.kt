@@ -66,6 +66,7 @@ enum class Tab(val label: String, val icon: ImageVector, val inBar: Boolean = tr
 
     /** Abre-se do Início: a barra só tem lugar para cinco. */
     FILES("Ficheiros", Icons.File, inBar = false),
+    CONTROL("Controlar", Icons.Mouse, inBar = false),
 }
 
 private enum class Stage { PAIR, PENDING, PAIRED }
@@ -104,7 +105,7 @@ fun NodeScreen(model: NodeViewModel, actions: NodeActions) {
             AnimatedVisibility(stage == Stage.PAIRED, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Tab.entries.filter { it.inBar }.forEach { item ->
-                        NavigationBarItem(tab == item || (tab == Tab.FILES && item == Tab.HOME), { tab = item }, { Icon(item.icon, null) }, label = { Text(item.label, maxLines = 1, softWrap = false) })
+                        NavigationBarItem(tab == item || (!tab.inBar && item == Tab.HOME), { tab = item }, { Icon(item.icon, null) }, label = { Text(item.label, maxLines = 1, softWrap = false) })
                     }
                 }
             }
@@ -128,7 +129,8 @@ fun NodeScreen(model: NodeViewModel, actions: NodeActions) {
                     page == Tab.VPN -> VpnScreen(model, state, pairing, ui)
                     page == Tab.PORTAL -> PortalScreen(model, pairing, ui, actions)
                     page == Tab.FILES -> FilesScreen(model, pairing, actions) { tab = Tab.HOME }
-                    else -> ComputerScreen(model, pairing, ui, actions)
+                    page == Tab.CONTROL -> AgreementScreen(model.control, pairing) { tab = Tab.HOME }
+                    else -> ComputerScreen(model, pairing, ui, actions) { tab = Tab.CONTROL }
                 }
             }
             if (ui.busy) LinearProgressIndicator(Modifier.fillMaxWidth())

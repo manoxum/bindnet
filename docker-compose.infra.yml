@@ -14,10 +14,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    # So na rede "proxy": a CA e os segredos do painel vivem aqui, por isso o
+    # banco nao entra em redes partilhadas com outros projetos (ex.: dbnet).
     networks:
-      dbnet:
-        aliases:
-          - "${STAGE:-main}.postgres.bindnet.dbnet"
       proxy:
         ipv4_address: 10.91.0.10
 
@@ -46,8 +45,6 @@ networks:
         - subnet: 10.91.0.0/24
   wnet:
     external: true    
-  dbnet:
-    external: true
 
 volumes:
   nginx_config:

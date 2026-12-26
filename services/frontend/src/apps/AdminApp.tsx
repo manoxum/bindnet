@@ -12,6 +12,7 @@ import { DnsPage } from "@/pages/Dns";
 import { CertificatesPage } from "@/pages/Certificates";
 import { BindnetsPage } from "@/pages/Bindnets";
 import { BindnetDetailPage } from "@/pages/BindnetDetail";
+import { DisplaysPage } from "@/pages/Displays";
 import { TunnelsPage } from "@/pages/Tunnels";
 import { SettingsPage } from "@/pages/Settings";
 import { NginxPage } from "@/pages/Nginx";
@@ -65,6 +66,7 @@ export default function AdminApp() {
         <Route path="dns-queries" element={<DnsQueriesPage />} />
         <Route path="bindnets" element={<BindnetsPage />} />
         <Route path="bindnets/:nodeId" element={<BindnetDetailPage />} />
+        <Route path="displays" element={<DisplaysPage />} />
         <Route path="certificates" element={<CertificatesPage />} />
         <Route path="tunnels" element={<TunnelsPage />} />
         <Route path="integrations" element={<IntegrationsPage />} />

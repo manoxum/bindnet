@@ -2,9 +2,7 @@ package apps
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"log"
 	"strings"
 
 	"bindnet/backend/internal/nginxsites"
@@ -60,35 +58,17 @@ func (s *Service) conflictingSites(domain, appID string) ([]ConflictSite, error)
 // replaceSites desativa os sites em conflito (o ficheiro fica em
 // sites-available). Se um falhar, reativa os ja desativados.
 func (s *Service) replaceSites(ctx context.Context, conflicts []ConflictSite) ([]string, error) {
-	var replaced []string
+	var names []string
 	for _, site := range conflicts {
-		if err := s.sites.SetEnabled(ctx, site.Name, false); err != nil {
-			s.restoreSites(ctx, replaced)
-			return nil, fmt.Errorf("desativar o site %s: %w", site.Name, err)
-		}
-		log.Printf("[backend] site %s desativado para dar lugar à aplicação", site.Name)
-		replaced = append(replaced, site.Name)
+		names = append(names, site.Name)
 	}
-	return replaced, nil
+	if err := nginxsites.DisableSites(ctx, s.sites, names); err != nil {
+		return nil, err
+	}
+	return names, nil
 }
 
-// restoreSites volta a ativar sites substituidos; um site que entretanto
-// foi apagado e ignorado. Devolve o primeiro erro, depois de tentar todos.
+// restoreSites volta a ativar os sites substituidos.
 func (s *Service) restoreSites(ctx context.Context, names []string) error {
-	var first error
-	for _, name := range names {
-		err := s.sites.SetEnabled(ctx, name, true)
-		switch {
-		case err == nil:
-			log.Printf("[backend] site %s reativado", name)
-		case errors.Is(err, nginxsites.ErrNotFound):
-			log.Printf("[backend] site substituído %s já não existe; nada a reativar", name)
-		default:
-			log.Printf("[backend] não foi possível reativar o site %s: %v", name, err)
-			if first == nil {
-				first = fmt.Errorf("reativar o site %s: %w", name, err)
-			}
-		}
-	}
-	return first
+	return nginxsites.EnableSites(ctx, s.sites, names)
 }

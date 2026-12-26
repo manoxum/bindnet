@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/bindnets/EmptyState";
 import { BindnetCaSection } from "@/components/bindnets/BindnetCaSection";
 import { BindnetOverviewTab } from "@/components/bindnets/BindnetOverviewTab";
 import { MobileVpnCard } from "@/components/bindnets/MobileVpnCard";
+import { RemoteControlCard } from "@/components/bindnets/RemoteControlCard";
 import { PairingDetailsCard } from "@/components/bindnets/PairingDetailsCard";
 import { PairingServicesPanel } from "@/components/bindnets/PairingServicesPanel";
 import { BindnetServicesTab } from "@/components/bindnets/BindnetServicesTab";
@@ -110,6 +111,7 @@ export function BindnetDetailPage() {
         <TabsContent value="overview">
           <div className="space-y-4">
             {node.pairing && <PairingDetailsCard pairing={node.pairing} />}
+            {node.pairing?.status === "active" && <RemoteControlCard pairingId={node.pairing.id} />}
             {node.pairing?.mobile && node.pairing.status === "active" && <MobileVpnCard pairing={node.pairing} />}
             <BindnetOverviewTab node={node} metrics={metrics} routes={data?.routes} />
           </div>

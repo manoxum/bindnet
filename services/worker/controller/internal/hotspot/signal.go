@@ -2,9 +2,11 @@ package hotspot
 
 import (
 	"bufio"
-	"os/exec"
+	"context"
 	"strconv"
 	"strings"
+
+	"bindnet/worker/internal/compose"
 )
 
 // hotspotClientSignal roda "iw dev <iface> station dump" no container do
@@ -16,7 +18,7 @@ import (
 // quebra a listagem de clientes em handleHotspotClients (hotspot.go) -
 // sinal e so um extra informativo.
 func hotspotClientSignal(containerID, iface string) map[string]int {
-	output, err := exec.Command("docker", "exec", containerID, "iw", "dev", iface, "station", "dump").CombinedOutput()
+	output, err := compose.ServiceCommand(context.Background(), containerID, nil, "iw", "dev", iface, "station", "dump").CombinedOutput()
 	if err != nil {
 		return nil
 	}

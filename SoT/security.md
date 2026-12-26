@@ -11,10 +11,21 @@ recuperação aprovada e verificável. A lista completa de cuidados e as regras
 funcionais relacionadas permanecem em [data.md](data.md),
 [certificates.md](certificates.md) e [cross-cutting.md](cross-cutting.md).
 
+O PostgreSQL e o Redis ficam só na rede `proxy`, sem porta publicada. Não os
+ligue a redes partilhadas com outros projetos (como a `dbnet`). As senhas vêm
+de `scripts/gen-secrets.sh`; os textos do `.env.example` são públicos e nunca
+servem como senha. Mudar `POSTGRES_PASSWORD` num banco já criado exige também
+`ALTER ROLE`, porque a imagem só lê a variável na primeira criação.
+
 Os serviços expostos na malha só respondem a Bindnets emparelhados (token
 por emparelhamento, verificado por `auth_request`), também na LAN; o
 emparelhamento é mútuo e revogável a qualquer momento por qualquer lado
 ([pairing.md](pairing.md)).
+
+O controle remoto ([remote-control.md](remote-control.md)) dá a outro nó o rato, o
+teclado e, se acordado, o ecrã. Exige um acordo próprio, com chave própria e fim
+próprio, além do emparelhamento. O agente atende na porta 8533 com chave efémera
+e recusa quem não prove o acordo; corre com os direitos da pessoa, nunca como root.
 
 Somente `services/worker` tem capacidades equivalentes a root no host. Novas
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
@@ -31,6 +42,18 @@ nunca disponibilize execução arbitrária por API.
   `vpn_egress_data` (0600/0700) e nunca voltam à API do painel.
 - No host, a rota `/vpn/steer/apply` do worker valida IPv4 privado, slot 0–7 e
   DNS público; nunca aceita comando nem filtro livre.
+
+## Rede interna (`vpn-snx`)
+
+- Contentor próprio com `NET_ADMIN` e `/dev/net/tun`, sem `privileged` nem porta
+  publicada; API só com `VPN_EGRESS_TOKEN`. Corre o cliente proprietário da Check
+  Point, por isso não recebe outros segredos.
+- Utilizador e palavra-passe ficam no volume `vpn_snx_data` (0600), nunca voltam à
+  API nem aparecem nos logs. A impressão digital do gateway é confirmada pela
+  pessoa; a palavra-passe guardada nunca vai para outro gateway.
+- Da rede interna ninguém inicia ligações para os dispositivos, e os contentores
+  da rede `proxy` ficam de fora. Este computador, quando escolhido, fica exposto
+  como em qualquer VPN de empresa.
 
 ## Segredos de integrações do painel
 

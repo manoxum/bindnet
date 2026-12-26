@@ -62,6 +62,7 @@ func main() {
 	shaping.RegisterTrafficBlockRoutes(mux)
 	shaping.RegisterIsolationRoutes(mux)
 	vpnsteer.RegisterRoutes(mux, shaping.ResolveAPInterface)
+	vpnsteer.RegisterSnxRoutes(mux, shaping.ResolveAPInterface)
 	shaping.RegisterFirewallRoutes(mux)
 	shaping.RegisterCaptivePortalRoutes(mux)
 	shaping.RegisterDNSEnforceRoutes(mux)

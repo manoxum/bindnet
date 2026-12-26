@@ -9,6 +9,7 @@ import (
 	"errors"
 	"net"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -106,6 +107,11 @@ func covers(pattern, name string) bool {
 	return false
 }
 
+// reservedDomain diz se o dominio (ou curinga) cobre um nome do painel.
+func reservedDomain(domain string) bool {
+	return slices.ContainsFunc(reservedNames, func(name string) bool { return covers(domain, name) })
+}
+
 func seconds(v int) bool { return v == 0 || (v >= 1 && v <= 86400) }
 
 // Validate normaliza e valida o pedido.
@@ -129,10 +135,8 @@ func (s *Spec) Validate() error {
 		if !validDomain(domain) || seen[domain] {
 			return errors.New("domínio inválido ou repetido: " + domain)
 		}
-		for _, reserved := range reservedNames {
-			if covers(domain, reserved) {
-				return errors.New("domínio reservado ao Bindnet: " + domain)
-			}
+		if reservedDomain(domain) {
+			return errors.New("domínio reservado ao Bindnet: " + domain)
 		}
 		seen[domain] = true
 		s.Domains[i] = domain
@@ -142,10 +146,8 @@ func (s *Spec) Validate() error {
 		if !strings.HasPrefix(s.Wildcard, "*.") || !validDomain(s.Wildcard) || s.SSL != "bindnet" {
 			return errors.New("certificado curinga inválido (use *.stack.zona com SSL do Bindnet)")
 		}
-		for _, reserved := range reservedNames {
-			if covers(s.Wildcard, reserved) {
-				return errors.New("curinga reservado ao Bindnet: " + s.Wildcard)
-			}
+		if reservedDomain(s.Wildcard) {
+			return errors.New("curinga reservado ao Bindnet: " + s.Wildcard)
 		}
 		for _, d := range s.Domains {
 			if !covers(s.Wildcard, strings.TrimPrefix(d, "*.")) && d != s.Wildcard && d != s.Wildcard[2:] {

@@ -332,6 +332,22 @@ make stop-all
 make dist       # resolve includes para deployment/
 ```
 
+### Instalar neste computador
+
+```bash
+make install            # implanta em Docker e instala o programa no menu
+make desktop-installer  # instaladores do programa: Linux, Windows e macOS
+make native-installer   # Bindnet completo para Linux, sem Docker
+```
+
+`make install` compila as imagens, inicia o stack (o que pode interromper a rede
+em uso) e instala o **Bindnet** no menu: ícone na bandeja, pedidos, ficheiros e
+controlo do serviço ([SoT/desktop.md](SoT/desktop.md)). Com ele aberto, um só rato e
+teclado servem os computadores e celulares emparelhados, e vê-se o ecrã do outro
+([SoT/remote-control.md](SoT/remote-control.md)). Os instaladores ficam em
+`dist/` e exigem o KaxaFirme (`kaxf`). Para usar o Bindnet num Linux sem Docker,
+ver [SoT/native.md](SoT/native.md).
+
 ### Atalho de desenvolvimento no Linux
 
 Como no Wharnex, `make install-dev` instala um launcher ligado a este
@@ -396,6 +412,7 @@ scripts/                # utilitarios especificos do Bindnet
 services/
   frontend/               # React (Vite) - UI do painel de gestão, container próprio
   backend/                # Go - API pública do painel (auth, hotspot/DNS, certificados)
+  remote/                 # Rust - agente de controle remoto, embutido no programa de computador
   migration/              # Node/TS + Prisma - roda "prisma migrate deploy" no Postgres e encerra
   worker/
     controller/             # Go - único serviço com docker.sock/NetworkManager/host network

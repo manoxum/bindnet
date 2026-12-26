@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os/exec"
 	"strings"
 	"time"
 
@@ -43,7 +42,7 @@ func RegisterRoutes(mux *http.ServeMux) {
 		if err != nil {
 			result.Output = err.Error()
 		} else if running {
-			output, testErr := exec.CommandContext(ctx, "docker", "exec", id, "nginx", "-t").CombinedOutput()
+			output, testErr := compose.ServiceCommand(ctx, id, nil, "nginx", "-t").CombinedOutput()
 			result.Valid = testErr == nil
 			result.Output = strings.TrimSpace(string(output))
 		}
@@ -85,8 +84,8 @@ func activate(ctx context.Context, config map[string]string) error {
 		return fmt.Errorf("nginx de borda ainda não está em execução")
 	}
 	// Comandos e serviço são fixos; o pedido não aceita comandos nem caminhos.
-	for _, args := range [][]string{{"exec", id, "nginx", "-t"}, {"exec", id, "nginx", "-s", "reload"}} {
-		if output, err := exec.CommandContext(ctx, "docker", args...).CombinedOutput(); err != nil {
+	for _, args := range [][]string{{"nginx", "-t"}, {"nginx", "-s", "reload"}} {
+		if output, err := compose.ServiceCommand(ctx, id, nil, args...).CombinedOutput(); err != nil {
 			return fmt.Errorf("falha ao ativar HTTPS local: %s: %w", output, err)
 		}
 	}

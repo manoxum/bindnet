@@ -13,6 +13,7 @@ import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.net.Socket
 import java.net.SocketAddress
 import java.net.UnknownHostException
@@ -83,6 +84,8 @@ class UnderlyingNetwork(private val context: Context) : OutsideNetwork {
     private fun prepare(socket: Socket, destination: InetAddress) {
         socket.bind(InetSocketAddress(0)) // cria o descritor, exigido por protect e bindSocket
         protectTcp(socket)
+        // Um computador ligado à partilha de internet deste celular não está em nenhuma rede do Android.
+        if (sharedHere(destination)) return
         networkFor(destination)?.let { runCatching { it.bindSocket(socket) } }
     }
 
@@ -104,6 +107,21 @@ class UnderlyingNetwork(private val context: Context) : OutsideNetwork {
             (address.address as? Inet4Address)?.let { LanScanner.candidates(it, address.prefixLength) }.orEmpty()
         }
     }.distinct()
+
+    /** O destino está numa rede que este celular partilha (USB ou hotspot próprio). */
+    private fun sharedHere(destination: InetAddress): Boolean = runCatching {
+        val joined = networks.values.mapNotNullTo(mutableSetOf()) { it.link?.interfaceName }
+        NetworkInterface.getNetworkInterfaces().asSequence()
+            .filter { it.isUp && !it.isLoopback && !it.isPointToPoint && it.name !in joined }
+            .any { face -> face.interfaceAddresses.any { sameSubnet(it.address, destination, it.networkPrefixLength.toInt()) } }
+    }.getOrDefault(false)
+
+    private fun sameSubnet(local: InetAddress, other: InetAddress, prefix: Int): Boolean {
+        val a = local.address
+        val b = other.address
+        return prefix > 0 && a.size == b.size && !local.isLinkLocalAddress &&
+            (0 until prefix).all { bit -> (a[bit / 8].toInt() xor b[bit / 8].toInt()) shr (7 - bit % 8) and 1 == 0 }
+    }
 
     /** Abre a ligação pela rede local onde o endereço está. */
     fun networkFor(destination: InetAddress): Network? =

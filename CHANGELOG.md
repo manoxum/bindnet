@@ -3,7 +3,24 @@
 ## Unreleased
 ### Chat f28621a4-4064-44a6-b238-f5e803e10aa6 (2026-12-26)
 
-_(reserved — no entries yet)_
+- **Controle remoto entre nós ([SoT/remote-control.md](SoT/remote-control.md))**: um só rato e teclado para vários computadores e celulares, passando a borda do ecrã, com área de transferência partilhada. Na página nova **Ecrãs** arrasta-se cada nó para a sua borda.
+- **Emparelhamento de controle separado**: pedido, sentido (recebe, controla ou ambos), validade e fim próprios, sem tocar nos serviços nem nos ficheiros. Quem controla liga e desliga quando quiser, sem nova confirmação. Migração `20261226160000_mesh_remote_control`.
+- **Ver o ecrã com som**: abre o ecrã do outro nó numa janela e controla-o ali. O app Android também vê e controla o computador; o celular é visto (sem som) e controlado por adb.
+- **Vários canais ao mesmo tempo**: rede, cabo, USB e Bluetooth. O controle usa o mais rápido; os ficheiros passam para outro enquanto se controla e, com um só canal, deixam-lhe folga.
+- **Agente em Rust (`services/remote`)**: vai dentro do programa de computador; `make install` compila-o em Docker. Usa a porta 8533/TCP. No Windows só foi compilado, não experimentado; no macOS não existe.
+- Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador e o app.
+- Compatibilidade: rota nova e opcional (`/api/mesh/pairing/{id}/control`; um Bindnet antigo responde 404); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Imagem remota deixa de ficar pixelada**: débito até 20 Mbit/s no computador (era 8) e 12 no celular (era 6), a qualidade volta a subir depois de uma falha e as imagens grandes do celular já não saem cortadas. Exige reinstalar o programa de computador.
+- **Monitor extra**: o celular ou outro computador passa a ser um monitor a mais do computador principal (Linux). Pede-se na janela da bandeja do computador principal (um celular ligado por cabo abre o app sozinho) ou no próprio aparelho, ao ver o ecrã.
+- **Correção**: a opção «Monitor extra» não aparecia sem um controle ativo, e o rato saltava para o celular em vez de entrar no monitor novo.
+- **Menos atraso no celular**: o descodificador de vídeo passa a usar o modo de baixo atraso do chip e as linhas do canal de controle têm prioridade. O agente regista no log do programa quando liga e desliga as bordas.
+- **Senha de acesso remoto por nó**: quem souber a senha que definiu para o seu computador ou celular passa a controlar este computador sem precisar de aprovação. Define-se em **Ecrãs** (painel ou janela da bandeja); pede-se no painel, na bandeja e no app. Cinco erros bloqueiam 15 minutos.
+- **Área «Ecrãs» reorganizada**: arranjo mais compacto, estado também em texto, melhor uso em ecrãs largos e com teclado.
+- **Celular também por Bluetooth**: depois do primeiro contacto o app abre sozinho esse canal ao lado da rede e do USB. Exige o app novo e o programa de computador reinstalado.
+- **Controle remoto na bandeja**: aba **Ecrãs** na janela e submenu no ícone. A janela deixa de ficar aberta com «O Bindnet da bandeja fechou» depois de uma reinstalação.
+- **Correção**: o ecrã do celular voltava a travar e a encher-se de blocos com a primeira versão da melhoria de imagem.
+- **Rede interna por SNX ([SoT/vpn.md](SoT/vpn.md))**: liga a um gateway Check Point e dá acesso às redes internas a este computador e aos dispositivos do hotspot escolhidos, em Rede local → VPN. Serviço novo `vpn-snx` e migração `20261226180000_snx_access`; exige correr a `migration`, construir `vpn-snx` e reconstruir `worker`, `backend` e `frontend`. Não testado contra um gateway real.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
 ### Substituição de sites pela API de integração (2026-12-26)
@@ -20,6 +37,7 @@ _(reserved — no entries yet)_
 - **Erro 502 no programa de computador**: enquanto o painel reinicia, diz que está a reiniciar e a tentar de novo. Exige reinstalar o programa.
 - **Ícone na barra de tarefas (Linux)**: a janela do programa de computador aparecia sem ícone quando desenhada pelo Chrome. O endereço de abertura passa a ter um caminho fixo e o programa regista a entrada com o ícone. Exige reinstalar o programa.
 - **Notificações no celular com resposta direta**: cada ficheiro que o computador envia mostra «Receber» e «Recusar», e o pedido de emparelhamento mostra «Aceitar» (com o ecrã desbloqueado) e «Recusar», sem abrir o app. Com a ligação ligada, os ficheiros são procurados de 10 em 10 s. A recusa fica só no celular. Exige o app novo.
+- **Avisos paravam ao limpar o app dos recentes (TCL)**: o limpador do telefone forçava a paragem do app. Enquanto a ligação está ligada, o app deixa de aparecer nos recentes; abre-se pelo ícone.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 

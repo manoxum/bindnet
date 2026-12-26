@@ -36,7 +36,7 @@ func TestServiceSaveAdoptShareAndDelete(t *testing.T) {
 	svc := NewService(db, edge, certs, t.TempDir())
 
 	a := Spec{Ref: "pubA", Domains: []string{"app.loja.local.com"}, Alias: "loja-app", Port: 80, SSL: "bindnet", Wildcard: "*.loja.local.com"}
-	site, err := svc.Save(ctx, tokenA, a)
+	site, err := svc.Save(ctx, tokenA, a, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,10 +44,10 @@ func TestServiceSaveAdoptShareAndDelete(t *testing.T) {
 		t.Fatalf("o site antigo devia ser adotado: %v %+v", edge.files, site)
 	}
 	b := Spec{Ref: "pubB", Domains: []string{"api.loja.local.com"}, Alias: "loja-api", Port: 80, SSL: "bindnet", Wildcard: "*.loja.local.com"}
-	if _, err := svc.Save(ctx, tokenA, b); err != nil {
+	if _, err := svc.Save(ctx, tokenA, b, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := svc.Save(ctx, tokenB, a); !errors.Is(err, ErrNotOwner) {
+	if _, err := svc.Save(ctx, tokenB, a, nil); !errors.Is(err, ErrNotOwner) {
 		t.Fatalf("outro token não pode mexer no site: %v", err)
 	}
 	if err := svc.Delete(ctx, tokenA, "pubA"); err != nil {
@@ -61,6 +61,28 @@ func TestServiceSaveAdoptShareAndDelete(t *testing.T) {
 	}
 	if len(certs.removed) != 1 || certs.removed[0] != "kxf-wild-loja-local-com" || len(edge.files) != 0 {
 		t.Fatalf("depois do último site o curinga sai: %v %v", certs.removed, edge.files)
+	}
+	// Um site escrito a mao no mesmo dominio: so sai com confirmacao e volta se o nginx recusar.
+	edge.files["manual"] = "server { server_name app.loja.local.com; }\n"
+	edge.enabled["manual"] = true
+	if _, err := svc.Save(ctx, tokenA, a, []string{"outro"}); !errors.Is(err, ErrConflict) || !edge.enabled["manual"] {
+		t.Fatalf("sem confirmação deste site devia dar conflito: %v", err)
+	}
+	edge.refuse = true
+	if _, err := svc.Save(ctx, tokenA, a, []string{"manual"}); err == nil || !edge.enabled["manual"] {
+		t.Fatalf("o site substituído devia voltar quando o nginx recusa: %v", err)
+	}
+	edge.refuse = false
+	saved, err := svc.Save(ctx, tokenA, a, []string{"manual"})
+	if err != nil || edge.enabled["manual"] || edge.files["manual"] == "" || len(saved.Replaced) != 1 {
+		t.Fatalf("substituição: %v %+v", err, saved)
+	}
+	checks, err := svc.Availability(ctx, tokenB, "", []string{"app.loja.local.com"})
+	if err != nil || checks[0].Available || checks[0].Sites[0].Reason != blockedIntegration {
+		t.Fatalf("site de outro token não é substituível: %+v %v", checks, err)
+	}
+	if err := svc.Delete(ctx, tokenA, "pubA"); err != nil {
+		t.Fatal(err)
 	}
 	var left int
 	_ = db.QueryRow(`SELECT count(*) FROM integration_sites`).Scan(&left)

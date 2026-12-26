@@ -2,12 +2,16 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PairingTermsFields, type TermsState } from "@/components/bindnets/PairingTermsFields";
+import { ControlRequestSection } from "@/components/displays/ControlRequestSection";
 import { expiryFromHours, formatExpiry, usePairingMutations, type Pairing } from "@/lib/pairing";
+import { useRemoteControlMutations, type ControlTerms } from "@/lib/remoteControl";
 
 // Aceitar um pedido: mostra a proposta do outro lado e os termos deste.
 // Só se oferece se o outro pediu e só se usa o que o outro oferece.
 export function PairingAcceptDialog({ pairing, onClose }: { pairing: Pairing; onClose: () => void }) {
   const { accept } = usePairingMutations();
+  const { request: requestControl } = useRemoteControlMutations();
+  const [control, setControl] = useState<ControlTerms | null>(null);
   const name = pairing.peerName || "O outro Bindnet";
   const [error, setError] = useState("");
   const [terms, setTerms] = useState<TermsState>({
@@ -33,7 +37,13 @@ export function PairingAcceptDialog({ pairing, onClose }: { pairing: Pairing; on
           expiresAt: expiryFromHours(terms.validityHours),
         },
       },
-      { onSuccess: onClose },
+      {
+        // Se só o controle falhar, o emparelhamento fica aceite na mesma: avisa à parte.
+        onSuccess: () => {
+          if (control) requestControl.mutate({ id: pairing.id, terms: control });
+          onClose();
+        },
+      },
     );
   };
 
@@ -69,6 +79,9 @@ export function PairingAcceptDialog({ pairing, onClose }: { pairing: Pairing; on
           offerLocked={!pairing.offerEnabled}
           consumeLocked={!pairing.peerOfferEnabled}
         />
+        <div className="mt-4">
+          <ControlRequestSection value={control} onChange={setControl} peerName={name} mobile={pairing.mobile} />
+        </div>
         {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="outline" onClick={onClose}>

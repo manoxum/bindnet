@@ -15,6 +15,10 @@ services/worker/dns/dns-provider
 services/migration/dist/
 services/migration/prisma/generated/
 /.promote/
+/dist/
+services/desktop/cmd/bindnet-native/payload/bindnet.tar.zst*
+services/desktop/internal/remote/bin/*/bindnet-remote-*
+services/remote/target/
 /.harness/
 
 # Docker credentials of kxf (kaxf). Never commit.

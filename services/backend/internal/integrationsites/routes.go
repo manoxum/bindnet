@@ -32,17 +32,21 @@ func RegisterRoutes(mux *http.ServeMux, svc *Service, token TokenCheck, aud *aud
 		if !ok {
 			return
 		}
-		var spec Spec
+		var req struct {
+			Spec
+			Replace []string `json:"replace"`
+		}
 		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536))
 		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&spec); err != nil {
+		if err := decoder.Decode(&req); err != nil || len(req.Replace) > 100 {
 			http.Error(w, "pedido inválido", http.StatusBadRequest)
 			return
 		}
+		spec := req.Spec
 		spec.Ref = r.PathValue("ref")
-		site, err := svc.Save(context.WithoutCancel(r.Context()), tokenID, spec)
+		site, err := svc.Save(context.WithoutCancel(r.Context()), tokenID, spec, req.Replace)
 		if err == nil {
-			aud.Record(r.Context(), "integration_site_saved", "integration:"+tokenID, map[string]any{"site": site.Name, "domains": site.Domains})
+			aud.Record(r.Context(), "integration_site_saved", "integration:"+tokenID, map[string]any{"site": site.Name, "domains": site.Domains, "replaced": site.Replaced})
 			checks, _ := svc.Check(r.Context(), site.Domains)
 			config, _ := svc.edge.Read(site.Name)
 			respond(w, map[string]any{"site": site, "dns": checks, "config": config}, nil, 0)
@@ -62,6 +66,26 @@ func RegisterRoutes(mux *http.ServeMux, svc *Service, token TokenCheck, aud *aud
 			return
 		}
 		respond(w, nil, err, statusFor(err))
+	})
+	mux.HandleFunc("POST /api/integrations/v1/sites/availability", func(w http.ResponseWriter, r *http.Request) {
+		tokenID, ok := token(w, r, svc.db)
+		if !ok {
+			return
+		}
+		var req struct {
+			Ref     string   `json:"ref"`
+			Domains []string `json:"domains"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 65536)).Decode(&req); err != nil || len(req.Domains) > 100 ||
+			(req.Ref != "" && !refPattern.MatchString(req.Ref)) {
+			http.Error(w, "pedido inválido", http.StatusBadRequest)
+			return
+		}
+		for i, d := range req.Domains {
+			req.Domains[i] = strings.ToLower(strings.TrimSpace(d))
+		}
+		checks, err := svc.Availability(r.Context(), tokenID, req.Ref, req.Domains)
+		respond(w, map[string]any{"checks": checks}, err, http.StatusInternalServerError)
 	})
 	mux.HandleFunc("POST /api/integrations/v1/dns-check", func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := token(w, r, svc.db); !ok {
@@ -114,6 +138,13 @@ func statusFor(err error) int {
 
 func respond(w http.ResponseWriter, value any, err error, status int) {
 	w.Header().Set("Cache-Control", "no-store")
+	var conflict *ConflictError
+	if errors.As(err, &conflict) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		_ = json.NewEncoder(w).Encode(map[string]any{"error": err.Error(), "conflicts": conflict.Domains})
+		return
+	}
 	if err != nil {
 		http.Error(w, err.Error(), status)
 		return

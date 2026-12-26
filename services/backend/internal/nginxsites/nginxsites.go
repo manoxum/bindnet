@@ -84,8 +84,8 @@ func (m *Manager) enabledPath(name string) string {
 	return filepath.Join(m.root, "sites-enabled", name)
 }
 
-// managedBy identifica quem gerou o site pela primeira linha.
-func managedBy(content string) string {
+// ManagedBy identifica quem gerou o site pela primeira linha.
+func ManagedBy(content string) string {
 	first := strings.TrimSpace(strings.SplitN(content, "\n", 2)[0])
 	switch {
 	case strings.HasPrefix(first, "# kaxafirme-publication:"):
@@ -129,7 +129,7 @@ func (m *Manager) List() ([]Site, error) {
 			Name:        entry.Name(),
 			Enabled:     linkErr == nil,
 			ServerNames: parseServerNames(string(content)),
-			ManagedBy:   managedBy(string(content)),
+			ManagedBy:   ManagedBy(string(content)),
 			Size:        int64(len(content)),
 		})
 	}

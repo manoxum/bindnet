@@ -157,6 +157,9 @@ services:
       # ipv4_address do servico: e o proximo salto dos clientes do hotspot.
       VPN_EGRESS_IP: ${VPN_EGRESS_IP:-10.91.0.30}
       VPN_EGRESS_ORIGIN: http://vpn-egress:4575
+      # Rede interna por SNX: mesmo segredo e, como acima, o IP fixo do compose.
+      VPN_SNX_IP: ${VPN_SNX_IP:-10.91.0.31}
+      VPN_SNX_ORIGIN: http://vpn-snx:4576
       VPN_EGRESS_TOKEN: ${VPN_EGRESS_TOKEN:-}
       BINDNET_OUI_DB_PATH: ${BINDNET_OUI_DB_PATH:-/usr/local/share/bindnet/oui.csv}
       # Porta do endpoint de descoberta, so para o painel exibir/montar o
@@ -316,6 +319,45 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
 
+  # vpn-snx: liga o cliente SNX (Check Point) a rede interna de uma organizacao
+  # e leva-a aos dispositivos escolhidos (ver services/vpn-snx/README.md). Sem
+  # --privileged; nao e read_only porque o cliente reescreve o resolv.conf.
+  vpn-snx:
+    image: ${DOCKERHUB:-zootakuxy}/private:bindnet-vpn-snx-${STAGE:-main}-${VERSION:-latest}
+    build:
+      context: ./services/vpn-snx
+      dockerfile: Dockerfile
+    platform: linux/amd64 # o cliente da Check Point e um binario x86
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    security_opt: [no-new-privileges:true]
+    devices: [/dev/net/tun:/dev/net/tun]
+    sysctls:
+      net.ipv4.ip_forward: "1"
+      net.ipv6.conf.all.disable_ipv6: "1"
+      net.ipv4.conf.all.rp_filter: "0"
+      net.ipv4.conf.default.rp_filter: "0"
+    environment:
+      VPN_EGRESS_TOKEN: ${VPN_EGRESS_TOKEN:-}
+    volumes:
+      - vpn_snx_data:/data
+    tmpfs: [/tmp, /etc/snx]
+    networks:
+      proxy:
+        ipv4_address: ${VPN_SNX_IP:-10.91.0.31}
+    healthcheck:
+      test: [CMD, /usr/local/bin/vpn-snx, healthcheck]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+    mem_limit: 256m
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
   # gateway: decide qual servico interno atende cada dominio do Bindnet.
   # O nginx de borda termina o TLS e repassa bindnet.local.com,
   # admin.bindnet.local.com e nginx.local.com para ca pela rede wnet; daqui
@@ -363,3 +405,4 @@ volumes:
   admin_data:
   worker_ipc:
   vpn_egress_data:
+  vpn_snx_data:

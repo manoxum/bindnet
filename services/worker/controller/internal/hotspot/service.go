@@ -1,10 +1,10 @@
 package hotspot
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
-	"os/exec"
 	"strings"
 
 	"bindnet/worker/internal/compose"
@@ -163,7 +163,7 @@ func handleHotspotServiceStatus(w http.ResponseWriter, _ *http.Request) {
 		_ = json.NewEncoder(w).Encode(compose.ContainerStatus{Name: "hotspot", Running: false, Status: "stopped"})
 		return
 	}
-	output, err := exec.Command("docker", "exec", containerID, "/usr/local/bin/hotspot-entrypoint.sh", "status").CombinedOutput()
+	output, err := compose.ServiceCommand(context.Background(), containerID, nil, "/usr/local/bin/hotspot-entrypoint.sh", "status").CombinedOutput()
 	if err != nil {
 		log.Printf("[worker] erro ao ler status do hotspot: %v (%s)", err, output)
 		_ = json.NewEncoder(w).Encode(compose.ContainerStatus{Name: "hotspot", Running: false, Status: "unknown"})

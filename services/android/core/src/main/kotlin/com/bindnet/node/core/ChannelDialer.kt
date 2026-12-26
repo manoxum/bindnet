@@ -115,6 +115,6 @@ class ChannelDialer(
     }
 }
 
-fun closeQuietly(socket: Socket) {
-    runCatching { socket.close() }
+fun closeQuietly(resource: AutoCloseable) {
+    runCatching { resource.close() }
 }

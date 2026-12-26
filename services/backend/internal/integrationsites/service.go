@@ -65,8 +65,9 @@ func (s *Service) tokenActive(ctx context.Context, id string) bool {
 	return n > 0
 }
 
-// Save cria ou atualiza o site da publicacao spec.Ref.
-func (s *Service) Save(ctx context.Context, tokenID string, spec Spec) (*Site, error) {
+// Save cria ou atualiza o site da publicacao spec.Ref. replace sao os sites
+// que o utilizador confirmou desativar por servirem os mesmos dominios.
+func (s *Service) Save(ctx context.Context, tokenID string, spec Spec, replace []string) (*Site, error) {
 	if err := spec.Validate(); err != nil {
 		return nil, err
 	}
@@ -89,7 +90,8 @@ func (s *Service) Save(ctx context.Context, tokenID string, spec Spec) (*Site, e
 	if err != nil {
 		return nil, err
 	}
-	if err := s.checkConflicts(name, legacy, spec.Domains); err != nil {
+	replaced, err := s.sitesToReplace(ctx, tokenID, name, legacy, spec.Domains, replace)
+	if err != nil {
 		return nil, err
 	}
 	certPath, keyPath := "", ""
@@ -101,6 +103,9 @@ func (s *Service) Save(ctx context.Context, tokenID string, spec Spec) (*Site, e
 			return nil, fmt.Errorf("falha ao emitir o certificado: %w", err)
 		}
 	}
+	if err := nginxsites.DisableSites(ctx, s.edge, replaced); err != nil {
+		return nil, fmt.Errorf("o nginx recusou a substituição: %w", err)
+	}
 	// Desliga os sites antigos (escritos pelo KaxaFirme por docker exec)
 	// antes de ativar o novo, para o nginx nao ver server_name duplicado.
 	for _, old := range legacy {
@@ -110,13 +115,14 @@ func (s *Service) Save(ctx context.Context, tokenID string, spec Spec) (*Site, e
 		for _, old := range legacy {
 			_ = s.edge.SetEnabled(ctx, old.name, true)
 		}
+		_ = nginxsites.EnableSites(ctx, s.edge, replaced)
 		return nil, fmt.Errorf("o nginx recusou o site: %w", err)
 	}
 	for _, old := range legacy {
 		_ = s.edge.Delete(ctx, old.name)
 		log.Printf("[backend] site %s do KaxaFirme adotado pelo Bindnet como %s", old.name, name)
 	}
-	site := Site{Name: name, Ref: spec.Ref, TokenID: tokenID, Domains: spec.Domains, SSL: spec.SSL, Spec: spec, CertName: certName}
+	site := Site{Name: name, Ref: spec.Ref, TokenID: tokenID, Domains: spec.Domains, SSL: spec.SSL, Spec: spec, CertName: certName, Replaced: replaced}
 	if err := saveSite(ctx, s.db, site); err != nil {
 		return nil, err
 	}

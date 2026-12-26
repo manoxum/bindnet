@@ -111,15 +111,15 @@ func TestLegacyAdoptionConflictsAndSweep(t *testing.T) {
 	if err != nil || len(legacy) != 1 || legacy[0].name != "loja" {
 		t.Fatalf("findLegacy = %+v, %v", legacy, err)
 	}
-	if err := svc.checkConflicts(SiteName("clx123abc"), legacy, []string{"app.loja.local.com"}); err != nil {
+	if _, err := svc.sitesToReplace(context.Background(), "t", SiteName("clx123abc"), legacy, []string{"app.loja.local.com"}, nil); err != nil {
 		t.Fatalf("o site antigo da mesma publicação não é conflito: %v", err)
 	}
-	if err := svc.checkConflicts(SiteName("clx123abc"), legacy, []string{"ocupado.local.com"}); err == nil {
+	if _, err := svc.sitesToReplace(context.Background(), "t", SiteName("clx123abc"), legacy, []string{"ocupado.local.com"}, nil); err == nil {
 		t.Fatal("domínio de outro site ativo deve ser conflito")
 	}
 	_ = os.MkdirAll(filepath.Join(root, "conf.d"), 0o755)
 	_ = os.WriteFile(filepath.Join(root, "conf.d", "painel.conf"), []byte("server {\n    server_name painel.local.com;\n}\n"), 0o644)
-	if err := svc.checkConflicts(SiteName("clx123abc"), legacy, []string{"painel.local.com"}); err == nil {
+	if _, err := svc.sitesToReplace(context.Background(), "t", SiteName("clx123abc"), legacy, []string{"painel.local.com"}, nil); err == nil {
 		t.Fatal("server_name de conf.d deve ser conflito")
 	}
 	svc.sweepLegacyCertificates()

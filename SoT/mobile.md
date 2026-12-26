@@ -107,12 +107,24 @@ encaminha para terceiros e não entra na busca de servidores da malha. O emparel
   `app/` (Android). Só em retrato, normal ou invertido.
 - Liga sozinho depois da aceitação e ao abrir, até a pessoa desligar. «Abrir no
   navegador» liga primeiro, se for preciso.
+- **Recentes**: ligado, o app não aparece na lista (`keepOutOfRecents`). No TCL,
+  limpar um app dali força a paragem (`com.tct.onetouchbooster`): a ligação cai
+  e nada chega até ser aberto. A exclusão da otimização de bateria não o evita.
 - **Canais**: o app testa todos ao mesmo tempo (estado assinado pelo computador
   e, na rede local, também o TLS dos serviços) e mostra quais funcionam, o
   tempo de resposta, o motivo da falha e qual está em uso.
 - Compilar: `cd services/android && ./gradlew :core:test :app:lintDebug
   :app:assembleDebug` (JDK 17 e Android SDK em `ANDROID_HOME`). Não faz parte do
   Compose nem das imagens Docker.
+
+## Controle remoto
+
+- `core/control/` (protocolo, canais, gestos) e `app/control/` + `ui/Control*.kt`:
+  rato, teclado e ecrã do computador, com som. O acordo pede-se e encerra-se no
+  app; o protocolo está em [remote-control.md](remote-control.md).
+- O contrário, controlar o celular, faz-se por adb a partir do computador e não
+  passa pelo app. O app não usa Bluetooth para o controle.
+- Os atalhos (Ctrl+C e semelhantes) assumem um teclado QWERTY no computador.
 
 ## Ficheiros, QR e visibilidade
 
@@ -125,8 +137,14 @@ encaminha para terceiros e não entra na busca de servidores da malha. O emparel
   - `TransferHistory`: as últimas 100 transferências e a preferência «Guardar
     sozinho o que chegar» em `files.json`, na pasta privada do app. Esta só
     abrange o que foi enviado a este celular, uma tentativa por ficheiro e sessão.
-  - Com a ligação ligada, pergunta de minuto a minuto e avisa do que chegou. O
-    lado do computador está em [lan-tools.md](lan-tools.md).
+  - Com a ligação ligada, pergunta de 10 em 10 s e avisa do que chegou. O lado
+    do computador está em [lan-tools.md](lan-tools.md).
+- **Notificações** (`notify/`): uma por ficheiro, com «Receber» e «Recusar», e
+  uma para o pedido de um computador, com «Aceitar» (pede o ecrã desbloqueado no
+  Android 12+) e «Recusar»; respondem sem abrir o app (`NoticeReceiver`). Não há
+  serviço de push externo: sem a ligação ligada e com o app fechado nada chega.
+  «Recusar» um ficheiro só o esquece no celular; o computador não é avisado. O
+  pedido de emparelhamento continua a só chegar com o app aberto.
   - **Outros nós da malha** (`NodePicker`): no topo escolhe-se com quem trocar, o
     computador emparelhado ou outro nó a que ele chega (computadores, os outros
     celulares dele e os celulares de outros nós). Passa tudo pelo computador, que

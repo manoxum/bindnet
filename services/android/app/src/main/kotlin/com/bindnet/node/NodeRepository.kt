@@ -251,6 +251,6 @@ class NodeRepository(context: Context) {
         return DeviceIdentity(PairingCrypto.sha256(Certificates.parse(pem).encoded).toHex(), deviceName(), pem)
     }
 
-    private fun deviceName(): String =
+    internal fun deviceName(): String =
         if (Build.MODEL.startsWith(Build.MANUFACTURER, ignoreCase = true)) Build.MODEL else "${Build.MANUFACTURER} ${Build.MODEL}"
 }

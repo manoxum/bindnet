@@ -35,6 +35,9 @@ func handleRetireLegacy(w http.ResponseWriter, r *http.Request) {
 func retireLegacy(ctx context.Context) ([]string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
+	if compose.Native {
+		return []string{}, nil // o nginx-ui so existiu como container
+	}
 	output, err := exec.CommandContext(ctx, "docker", "ps", "-aq", "--no-trunc",
 		"--filter", "label=com.docker.compose.project="+compose.ProjectName(),
 		"--filter", "label=com.docker.compose.service="+legacyEdgeService).CombinedOutput()

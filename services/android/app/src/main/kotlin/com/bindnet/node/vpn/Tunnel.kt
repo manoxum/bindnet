@@ -53,7 +53,9 @@ class Tunnel(
             device.release()
             onStopped(this)
         }
-        timer.scheduleWithFixedDelay({ node.sync(); runCatching(onSync) }, 0, SYNC_SECONDS, TimeUnit.SECONDS)
+        timer.scheduleWithFixedDelay(node::sync, 0, SYNC_SECONDS, TimeUnit.SECONDS)
+        // Mais frequente: é o que faz as notificações chegarem depressa.
+        timer.scheduleWithFixedDelay({ runCatching(onSync) }, 2, FILES_SECONDS, TimeUnit.SECONDS)
     }
 
     private fun offers(name: String): Boolean = pairing?.let { it.usable() && it.offers(name) } == true
@@ -69,5 +71,6 @@ class Tunnel(
 
     private companion object {
         const val SYNC_SECONDS = 60L
+        const val FILES_SECONDS = 10L
     }
 }

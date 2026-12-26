@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PairingTermsFields, type TermsState } from "@/components/bindnets/PairingTermsFields";
+import { ControlRequestSection } from "@/components/displays/ControlRequestSection";
 import { isValidPeerAddress } from "@/lib/mesh";
 import { expiryFromHours, usePairingMutations } from "@/lib/pairing";
+import { useRemoteControlMutations, type ControlTerms } from "@/lib/remoteControl";
 
 interface PairingRequestDialogProps {
   initialAddress: string;
@@ -19,6 +21,8 @@ interface PairingRequestDialogProps {
 // aceitar no painel dele, com os termos do lado dele.
 export function PairingRequestDialog({ initialAddress, channels, peerName, onClose }: PairingRequestDialogProps) {
   const { request } = usePairingMutations();
+  const { request: requestControl } = useRemoteControlMutations();
+  const [control, setControl] = useState<ControlTerms | null>(null);
   const [address, setAddress] = useState(initialAddress);
   const [error, setError] = useState("");
   // Vindo da busca, o endereço é o que o outro Bindnet anunciou: não se edita.
@@ -39,7 +43,13 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
         consume: terms.consume,
         expiresAt: expiryFromHours(terms.validityHours),
       },
-      { onSuccess: onClose },
+      {
+        // Se só o controle falhar, o emparelhamento fica pedido na mesma: avisa à parte.
+        onSuccess: (pairing) => {
+          if (control) requestControl.mutate({ id: pairing.id, terms: control });
+          onClose();
+        },
+      },
     );
   };
 
@@ -80,6 +90,7 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
             )}
           </div>
           <PairingTermsFields value={terms} onChange={setTerms} peerName={peerName || "O outro Bindnet"} />
+          <ControlRequestSection value={control} onChange={setControl} peerName={peerName || "O outro Bindnet"} />
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
         <div className="mt-5 flex justify-end gap-2">

@@ -6,10 +6,10 @@ package hotspot
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
-	"os/exec"
 	"strings"
 
 	"bindnet/worker/internal/compose"
@@ -47,7 +47,7 @@ func handleHotspotClients(w http.ResponseWriter, r *http.Request) {
 	}
 
 	realIface := compose.ResolveRunningIface(containerID, iface)
-	output, err := exec.Command("docker", "exec", containerID, "create_ap", "--list-clients", realIface).CombinedOutput()
+	output, err := compose.ServiceCommand(context.Background(), containerID, nil, "create_ap", "--list-clients", realIface).CombinedOutput()
 	w.Header().Set("Content-Type", "application/json")
 	if err != nil {
 		log.Printf("[worker] erro ao listar clientes do hotspot: %v (%s)", err, output)

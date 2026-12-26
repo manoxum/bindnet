@@ -15,6 +15,7 @@ import {
   FolderOpen,
   DatabaseBackup,
   Lock,
+  MonitorSmartphone,
   type LucideIcon,
 } from "lucide-react";
 import type { AreaId } from "@/lib/areas";
@@ -70,7 +71,10 @@ export const navGroups: NavGroup[] = [
   {
     label: "Malha Bindnet",
     area: "mesh",
-    items: [{ to: "/bindnets", label: "Bindnets", icon: Network, description: "Outros Bindnets: emparelhamentos, rotas e serviços partilhados." }],
+    items: [
+      { to: "/bindnets", label: "Bindnets", icon: Network, description: "Outros Bindnets: emparelhamentos, rotas e serviços partilhados." },
+      { to: "/displays", label: "Ecrãs", icon: MonitorSmartphone, description: "Controle remoto: um só rato e teclado para vários computadores e celulares, e ver o ecrã deles." },
+    ],
   },
   {
     label: "Serviços",

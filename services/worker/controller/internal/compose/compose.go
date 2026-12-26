@@ -6,6 +6,7 @@ package compose
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -52,12 +53,8 @@ func EnsureHotspotContainer() error {
 	lifecycleMutex.Lock()
 	defer lifecycleMutex.Unlock()
 
-	if err := ensureImages("hotspot"); err != nil {
+	if err := upServices("hotspot"); err != nil {
 		return err
-	}
-	output, err := exec.Command("docker", composeArgs("up", "-d", "--no-build", "--no-deps", "hotspot")...).CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("%s: %w", strings.TrimSpace(string(output)), err)
 	}
 	for i := 0; i < 20; i++ {
 		_, running, err := ServiceContainerRunning("hotspot")
@@ -93,18 +90,17 @@ func ExecHotspotEntrypoint(action string, env ...string) ([]byte, error) {
 		}
 		return nil, fmt.Errorf("container hotspot nao esta em execucao")
 	}
-	args := []string{"exec"}
-	for _, pair := range env {
-		args = append(args, "-e", pair)
-	}
-	args = append(args, containerID, "/usr/local/bin/hotspot-entrypoint.sh", action)
-	return exec.Command("docker", args...).CombinedOutput()
+	return ServiceCommand(context.Background(), containerID, env, "/usr/local/bin/hotspot-entrypoint.sh", action).CombinedOutput()
 }
 
 func ServiceContainerRunning(service string) (string, bool, error) {
 	containerID, err := ServiceContainerID(service)
 	if err != nil || containerID == "" {
 		return "", false, err
+	}
+	if Native {
+		state, err := unitState(context.Background(), containerID)
+		return containerID, state["ActiveState"] == "active", err
 	}
 	output, err := exec.Command("docker", "inspect", "--format", "{{.State.Running}}", containerID).CombinedOutput()
 	if err != nil {
@@ -120,6 +116,14 @@ func ApplyServices(services []string) error {
 	lifecycleMutex.Lock()
 	defer lifecycleMutex.Unlock()
 
+	return upServices(services...)
+}
+
+// upServices poe os servicos a correr. Chamar com lifecycleMutex ja tomado.
+func upServices(services ...string) error {
+	if Native {
+		return nativeControl(context.Background(), "start", services...)
+	}
 	if err := ensureImages(services...); err != nil {
 		return err
 	}
@@ -201,6 +205,13 @@ func composeArgsWithFiles(extraFiles []string, args ...string) []string {
 }
 
 func ServiceContainerID(service string) (string, error) {
+	if Native {
+		state, err := unitState(context.Background(), unitName(service))
+		if err != nil || state["LoadState"] != "loaded" {
+			return "", err
+		}
+		return unitName(service), nil
+	}
 	output, err := exec.Command("docker", composeArgs("ps", "--all", "-q", service)...).CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", strings.TrimSpace(string(output)), err)
@@ -224,7 +235,7 @@ func ServiceContainerID(service string) (string, error) {
 // caso ou se nada for encontrado, devolve a interface original sem
 // alteracao.
 func ResolveRunningIface(containerID, iface string) string {
-	output, err := exec.Command("docker", "exec", containerID, "create_ap", "--list-running").CombinedOutput()
+	output, err := ServiceCommand(context.Background(), containerID, nil, "create_ap", "--list-running").CombinedOutput()
 	if err != nil {
 		return iface
 	}

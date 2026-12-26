@@ -1,0 +1,58 @@
+# Programa de computador (bandeja)
+
+`services/desktop` (`cmd/bindnet-desktop`) é um programa Go para Linux, Windows e
+macOS: um ícone na bandeja e uma janela pequena para o que se faz depressa. O
+painel web continua a ser o sítio de toda a administração.
+
+## O que faz
+
+- **Pedidos**: mostra, aceita e rejeita pedidos de emparelhamento, SSH e VPN, com
+  aviso do sistema quando chega um novo.
+- **Ficheiros**: envia para outro computador, um celular ou por link, e recebe
+  para `Downloads/Bindnet`.
+- **Serviço**: inicia, reinicia e para o Bindnet deste computador. Parar e
+  reiniciar pedem confirmação, porque cortam a rede do hotspot e o DNS.
+- **Controle remoto**: lança o agente que partilha rato, teclado e ecrã com os
+  outros nós ([remote-control.md](remote-control.md)). Os ficheiros para um nó com
+  ligação direta seguem por ele.
+- Abrir ao iniciar sessão existe, mas está desligado por omissão.
+
+## Regras
+
+- Fala com o Bindnet só pela API do painel, com uma sessão normal. Não há rotas
+  próprias nem acesso ao banco ou ao `.env`.
+- A sessão fica no porta-chaves do sistema; a senha não é guardada.
+- A janela é uma página servida em `127.0.0.1`, numa porta ao acaso: endereço de
+  abertura de uso único, cookie `HttpOnly` e `Host` verificado.
+- Em Docker, iniciar e parar usam `docker compose start|stop` no projeto
+  `bindnet`: nunca recria contentores nem toca em volumes. Sem Docker
+  ([native.md](native.md)) usa o systemd, que pede autorização de administrador.
+- Só há uma instância; abrir outra vez mostra a que já existe.
+
+## Janela
+
+Usa o motor web do sistema: WebView2 (Windows), WKWebView (macOS), WebKitGTK
+(Linux, pacote `gir1.2-webkit-6.0`). Se faltar, abre um navegador Chromium em modo
+de aplicação e, por fim, o navegador normal. No macOS não há ícone na bandeja: o
+programa termina quando a janela fecha.
+
+## Instalar e gerar
+
+- O agente (`services/remote`) é compilado em Docker por `make remote-agent`, antes
+  do programa. Sem ele o programa compila na mesma, mas sem controle remoto.
+- `make install`: implanta o Bindnet em Docker neste computador e instala o
+  programa no menu do sistema. Gera o `.env.main` se não houver nenhum e nunca
+  altera um existente.
+- `make desktop-installer`: binários e instaladores assinados em `dist/`, pelo
+  KaxaFirme (`kaxf.yml`, `bin.targets.desktop`).
+
+## Controle remoto na bandeja
+
+A aba **Ecrãs** da janela e o submenu **Controle remoto** do ícone usam a mesma API
+do painel: ver o ecrã, ligar e desligar o controle, área de transferência, borda,
+canais em uso, pedir e encerrar. A validade oferecida no pedido é mais curta que no
+painel (1 h, 8 h ou enquanto durar o emparelhamento).
+
+Se o programa fechar (por exemplo numa reinstalação), a janela antiga fecha-se ao fim
+de 4 s: o programa novo atende noutra porta.
+

@@ -17,6 +17,8 @@ comportamentos de cada componente estão nos documentos temáticos do
 - `services/vpn-egress` mantém os túneis OpenVPN e encaminha, por IP de origem, os
   dispositivos do hotspot que têm VPN ([vpn.md](vpn.md)); o worker só aplica as
   rotas/regras de encaminhamento no host.
+- `services/vpn-snx` liga o cliente SNX (Check Point) a uma rede interna; o worker
+  encaminha só essas redes, para os dispositivos escolhidos e este computador.
 - `services/migration` aplica o schema Prisma antes dos consumidores de dados.
 - Os serviços de infraestrutura (PostgreSQL e Redis) mantêm
   estado persistente e não podem ser tratados como descartáveis.

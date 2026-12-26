@@ -35,6 +35,15 @@ func handleContainerAction(action string) http.HandlerFunc {
 			http.Error(w, "servico nao permitido", http.StatusForbidden)
 			return
 		}
+		if Native {
+			if err := nativeControl(r.Context(), action, service); err != nil {
+				log.Printf("[worker] erro ao executar systemctl %s %s: %v", action, service, err)
+				http.Error(w, err.Error(), http.StatusBadGateway)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
 		output, err := exec.Command("docker", composeArgs(action, service)...).CombinedOutput()
 		if err != nil {
 			log.Printf("[worker] erro ao executar docker compose %s %s: %v (%s)", action, service, err, output)
@@ -64,6 +73,11 @@ func handleContainerStatus(w http.ResponseWriter, r *http.Request) {
 	name, err := ServiceContainerID(service)
 	if err != nil || name == "" {
 		_ = json.NewEncoder(w).Encode(ContainerStatus{Name: service, Running: false, Status: "ausente"})
+		return
+	}
+
+	if Native {
+		_ = json.NewEncoder(w).Encode(nativeStatus(r.Context(), service))
 		return
 	}
 
@@ -113,15 +127,16 @@ func handleContainerLogs(w http.ResponseWriter, r *http.Request) {
 	if tail == "" {
 		tail = "200"
 	}
+	since, follow := r.URL.Query().Get("since"), r.URL.Query().Get("follow") == "true"
 	args := composeArgs("logs", "--tail", tail)
-	if since := r.URL.Query().Get("since"); since != "" {
+	if since != "" {
 		// --since filtra por timestamp (RFC3339) - usado pelo "Limpar
 		// logs" do painel (ver hotspot_logs.go em services/backend), sem
 		// efeito quando ausente (comportamento igual ao de antes para
 		// dns-provider e outros chamadores deste endpoint).
 		args = append(args, "--since", since)
 	}
-	if r.URL.Query().Get("follow") == "true" {
+	if follow {
 		args = append(args, "-f")
 	}
 	args = append(args, service)
@@ -130,9 +145,12 @@ func handleContainerLogs(w http.ResponseWriter, r *http.Request) {
 	flusher, _ := w.(http.Flusher)
 
 	cmd := exec.CommandContext(r.Context(), "docker", args...)
+	if Native {
+		cmd = nativeLogsCommand(r.Context(), service, tail, since, follow)
+	}
 	cmd.Stdout = flushWriter{w, flusher}
 	cmd.Stderr = flushWriter{w, flusher}
 	if err := cmd.Run(); err != nil {
-		log.Printf("[worker] docker compose logs %s encerrou: %v", service, err)
+		log.Printf("[worker] leitura dos logs de %s encerrou: %v", service, err)
 	}
 }

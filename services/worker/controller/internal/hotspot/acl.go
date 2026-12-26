@@ -1,12 +1,12 @@
 package hotspot
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
 	"net/http"
-	"os/exec"
 	"strings"
 
 	"bindnet/worker/internal/compose"
@@ -72,13 +72,13 @@ func applyHostapdMACAction(iface, mac string, block bool) error {
 	} else {
 		action = append(action, "DEL_MAC", mac)
 	}
-	output, err := exec.Command("docker", append([]string{"exec", containerID}, action...)...).CombinedOutput()
+	output, err := compose.ServiceCommand(context.Background(), containerID, nil, action...).CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("hostapd_cli deny_acl falhou: %s: %w", strings.TrimSpace(string(output)), err)
 	}
 
 	if block {
-		output, err = exec.Command("docker", "exec", containerID, "hostapd_cli", "-p", ctrlDir, "-i", realIface, "deauthenticate", mac).CombinedOutput()
+		output, err = compose.ServiceCommand(context.Background(), containerID, nil, "hostapd_cli", "-p", ctrlDir, "-i", realIface, "deauthenticate", mac).CombinedOutput()
 		if err != nil {
 			return fmt.Errorf("hostapd_cli deauthenticate falhou: %s: %w", strings.TrimSpace(string(output)), err)
 		}
@@ -96,7 +96,7 @@ func applyHostapdMACAction(iface, mac string, block bool) error {
 // candidato so e aceito depois de responder "PONG" a um "hostapd_cli
 // ping": so o socket da instancia viva passa.
 func hotspotControlDir(containerID, iface, realIface string) (string, error) {
-	output, err := exec.Command("docker", "exec", containerID, "sh", "-c", `
+	output, err := compose.ServiceCommand(context.Background(), containerID, nil, "sh", "-c", `
 set -eu
 for path in "/tmp/create_ap.$1.conf."*/hostapd_ctrl/"$2" /tmp/create_ap.*.conf.*/hostapd_ctrl/"$2"; do
   [ -e "$path" ] || continue

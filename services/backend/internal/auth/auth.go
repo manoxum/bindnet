@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -76,16 +77,23 @@ type auditRecorder interface {
 }
 
 func RegisterRoutes(mux *http.ServeMux, admin *Administrator, aud auditRecorder) {
+	limiter := &loginLimiter{}
 	mux.HandleFunc("POST /api/auth/login", func(w http.ResponseWriter, r *http.Request) {
 		var c credentials
 		if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
 			http.Error(w, "corpo invalido", http.StatusBadRequest)
 			return
 		}
+		if wait, ok := limiter.reserve(time.Now()); !ok {
+			w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+			http.Error(w, "muitas tentativas de login; aguarde um minuto e tente de novo", http.StatusTooManyRequests)
+			return
+		}
 		if c.Username != admin.Username || !admin.validPassword(c.Password) {
 			http.Error(w, "usuario ou senha invalidos", http.StatusUnauthorized)
 			return
 		}
+		limiter.reset()
 		token, err := issueToken(admin.Username, admin.secret())
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)

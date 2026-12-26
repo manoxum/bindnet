@@ -22,7 +22,7 @@ data class Link(val channel: String, val millis: Long)
 
 /** API de emparelhamento do computador (services/backend/internal/pairing). */
 class PairingClient(dns: Dns = Dns.SYSTEM, sockets: SocketFactory = SocketFactory.getDefault()) {
-    private val http = PeerHttp(dns, sockets)
+    internal val http = PeerHttp(dns, sockets)
 
     @Volatile var link: Link? = null
         private set
@@ -45,7 +45,7 @@ class PairingClient(dns: Dns = Dns.SYSTEM, sockets: SocketFactory = SocketFactor
             id = id, privateKey = keys.privateHex, publicKey = keys.publicHex,
             peerFingerprint = peer.fingerprint, peerName = peer.nodeName,
             channels = addresses.filterNot(Channel::isGateway),
-            gateway = addresses.firstOrNull(Channel::isGateway).orEmpty(),
+            gateway = addresses.firstOrNull(Channel::isGateway).orEmpty(), issuer = true,
         )
     }
 
@@ -71,7 +71,7 @@ class PairingClient(dns: Dns = Dns.SYSTEM, sockets: SocketFactory = SocketFactor
     private fun undecided(request: ComputerRequest) = Pairing(
         id = request.id, privateKey = "", publicKey = "", peerFingerprint = request.fingerprint, peerName = request.nodeName,
         channels = request.channels.mapNotNull(Channel::normalize).filterNot(Channel::isGateway),
-        gateway = Channel.normalize(request.gateway).orEmpty(),
+        gateway = Channel.normalize(request.gateway).orEmpty(), issuer = false,
     )
 
     fun identity(channel: String): PeerIdentity = decode(http.call(channel, "GET", "/identity").body)
@@ -183,7 +183,7 @@ class PairingClient(dns: Dns = Dns.SYSTEM, sockets: SocketFactory = SocketFactor
         }
     }
 
-    private fun signedCall(method: String, suffix: String, body: ByteArray?, pairing: Pairing): ByteArray =
+    internal fun signedCall(method: String, suffix: String, body: ByteArray?, pairing: Pairing): ByteArray =
         firstChannel(pairing.route) { channel ->
             val reply = http.call(channel, method, suffix, body, pairing)
             verify(reply, suffix, pairing)
@@ -214,7 +214,7 @@ class PairingClient(dns: Dns = Dns.SYSTEM, sockets: SocketFactory = SocketFactor
         pairing.route.any { runCatching { identity(it).fingerprint == pairing.peerFingerprint }.getOrDefault(false) }
 
     /** Tenta os canais por ordem; uma recusa (4xx) só conta se nenhum servir. */
-    private fun <T> firstChannel(channels: List<String>, attempt: (String) -> T): T {
+    internal fun <T> firstChannel(channels: List<String>, attempt: (String) -> T): T {
         var refusal: PeerException? = null
         val failures = mutableListOf<String>()
         for (channel in channels) {

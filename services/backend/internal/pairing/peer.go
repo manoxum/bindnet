@@ -87,3 +87,27 @@ func WriteSigned(w http.ResponseWriter, r *http.Request, p Pairing, value any) {
 
 // Notify avisa o dono no centro de notificacoes do painel.
 func (s *Service) Notify(title, message string, external bool) { s.emit(title, message, external) }
+
+// CallPeer faz um pedido JSON assinado ao outro no, pelo primeiro canal que
+// responder. suffix comeca por "/<id do emparelhamento>/".
+func (s *Service) CallPeer(ctx context.Context, p Pairing, method, suffix string, body, out any) error {
+	return callPeer(ctx, orderedChannels(p), s.panelPort, method, suffix, body, p.ID, p.SharedKey, out)
+}
+
+// PeerStatus e o estado HTTP com que o outro no recusou; 0 se nao respondeu.
+func PeerStatus(err error) int {
+	var refused *peerError
+	if errors.As(err, &refused) {
+		return refused.status
+	}
+	return 0
+}
+
+// SignedLive confere um pedido assinado vindo de um no com emparelhamento vivo.
+func (s *Service) SignedLive(r *http.Request, id string, body []byte) (Pairing, error) {
+	p, err := s.LiveByID(r.Context(), id)
+	if err != nil || !verified(r, p, body) {
+		return Pairing{}, ErrNotLive
+	}
+	return p, nil
+}

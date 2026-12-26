@@ -77,7 +77,7 @@ class BindnetVpnService : VpnService() {
         node.network.protectUdp = { protect(it) }
         val device = TunDevice(descriptor)
         val opened = try {
-            Tunnel(node, device, serverVpn, { (application as BindnetApp).files.refresh(announce = true) }, ::showVpn, ::stopped)
+            Tunnel(node, device, serverVpn, { (application as BindnetApp).files.refresh(mesh = false) }, ::showVpn, ::stopped)
         } catch (error: Exception) {
             device.release()
             throw error

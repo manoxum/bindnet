@@ -2,6 +2,7 @@ package com.bindnet.node
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.bindnet.node.control.ControlActivity
 import com.bindnet.node.certificate.CertificateAssistant
 import com.bindnet.node.core.PortalCode
 import com.bindnet.node.ui.BindnetTheme
@@ -61,6 +63,9 @@ class MainActivity : ComponentActivity() {
     // A VPN funciona sem notificações; o pedido só a torna visível na barra.
     private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { connect() }
 
+    // Pedida logo ao abrir: um celular por emparelhar também recebe pedidos.
+    private val firstNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -78,6 +83,9 @@ class MainActivity : ComponentActivity() {
             shareFile = ::shareFile,
             openFile = { uri, type -> open(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) },
         )
+        if (savedInstanceState == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            firstNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         var ready by mutableStateOf(false)
         setContent { BindnetTheme { if (ready) NodeScreen(model, actions) else SplashScreen() } }
         lifecycleScope.launch {
@@ -85,10 +93,22 @@ class MainActivity : ComponentActivity() {
             withContext(Dispatchers.IO) { (application as BindnetApp).node }
             ready = true
             if (savedInstanceState == null) openLink(intent)
-            launch { BindnetVpnService.connection.collect { if (it.running) pendingService?.let(::openService) } }
+            launch {
+                BindnetVpnService.connection.collect {
+                    keepOutOfRecents(it.running)
+                    if (it.running) pendingService?.let(::openService)
+                }
+            }
             repeatOnLifecycle(Lifecycle.State.STARTED) { model.follow() }
         }
     }
+
+    /**
+     * Ligado, o app não aparece nos recentes: há telefones (TCL) que forçam a paragem
+     * de quem é limpo dali, e parado não recebe avisos até ser aberto.
+     */
+    private fun keepOutOfRecents(connected: Boolean) =
+        getSystemService(ActivityManager::class.java).appTasks.forEach { it.setExcludeFromRecents(connected) }
 
     /** Um serviço só resolve com a ligação ligada: liga primeiro e abre a seguir. */
     private fun openService(name: String) {
@@ -109,6 +129,8 @@ class MainActivity : ComponentActivity() {
     private fun openLink(intent: Intent?) {
         // Reaberto pelos recentes traz o pedido antigo: não se repete.
         if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        // «Usar como monitor extra» no computador abre o app por adb.
+        if (intent.getBooleanExtra("monitor", false)) startActivity(Intent(this, ControlActivity::class.java))
         when (intent.action) {
             Intent.ACTION_VIEW -> intent.dataString?.let(model::openInvite)
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> receiveShared(intent)

@@ -49,6 +49,7 @@ data class UiState(
 class NodeViewModel(application: Application) : AndroidViewModel(application) {
     val node = (application as BindnetApp).node
     val files = (application as BindnetApp).files
+    val control = (application as BindnetApp).control
     val installer = CaInstaller(application)
     private val mutable = MutableStateFlow(UiState(caManual = installer.manual))
     val ui: StateFlow<UiState> = mutable.asStateFlow()

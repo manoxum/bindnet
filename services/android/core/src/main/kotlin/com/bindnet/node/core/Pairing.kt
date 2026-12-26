@@ -20,6 +20,8 @@ data class Pairing(
     val expiresAt: String? = null,
     /** Motivo do fim dito pelo computador; vazio enquanto vale. */
     val ended: String = "",
+    /** Foi este celular que fez o pedido; null num emparelhamento guardado antes de isto se registar. */
+    val issuer: Boolean? = null,
 ) {
     val active: Boolean get() = sharedKey.isNotEmpty()
 

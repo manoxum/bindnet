@@ -33,7 +33,7 @@ func serverNames(content string) []string {
 func (f *fakeEdge) List() ([]nginxsites.Site, error) {
 	var out []nginxsites.Site
 	for name, content := range f.files {
-		out = append(out, nginxsites.Site{Name: name, Enabled: f.enabled[name], ServerNames: serverNames(content)})
+		out = append(out, nginxsites.Site{Name: name, Enabled: f.enabled[name], ServerNames: serverNames(content), ManagedBy: nginxsites.ManagedBy(content)})
 	}
 	return out, nil
 }
