@@ -1,9 +1,26 @@
 # Changelog
 
 ## Unreleased
-### Chat 86475c8d-c6a5-4d7f-9f63-750293be0016 (2026-12-26)
+### Chat f28621a4-4064-44a6-b238-f5e803e10aa6 (2026-12-26)
 
 _(reserved — no entries yet)_
+
+
+### Substituição de sites pela API de integração (2026-12-26)
+
+- **Domínio livre ou ocupado**: `POST /api/integrations/v1/sites/availability` diz às aplicações integradas (KaxaFirme) que site serve cada domínio e se pode ser substituído. O 409 da publicação traz os mesmos dados.
+- **Substituir com confirmação**: o `PUT` de um site aceita `replace` com os sites confirmados. São desativados, os ficheiros ficam guardados e voltam se o nginx recusar o novo. Sites do Bindnet, aplicações integradas, `conf.d` e sites de outra integração são protegidos. Capacidade `site-replace`; exige reconstruir o `backend`.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
+
+### Chat 86475c8d-c6a5-4d7f-9f63-750293be0016 (2026-12-26)
+
+- **Pesquisa e filtros nos sites do Nginx**: procura por nome, domínio ou origem (sem distinguir acentos; encontra também `server_name` em regex) e filtros por estado e origem, com contagem e «Limpar filtros». Ficam no endereço, por isso sobrevivem ao recarregar. Cada domínio passa a aparecer uma só vez por site. Exige reconstruir o `frontend`.
+- **SSH da malha e programa de computador com erro 500**: a tabela `mesh_ssh_gateway` faltava onde a primeira migração do SSH já tinha sido aplicada antes de a incluir. Nova migração `20261226140000_mesh_ssh_gateway`; exige correr a `migration`.
+- **Erro 502 no programa de computador**: enquanto o painel reinicia, diz que está a reiniciar e a tentar de novo. Exige reinstalar o programa.
+- **Ícone na barra de tarefas (Linux)**: a janela do programa de computador aparecia sem ícone quando desenhada pelo Chrome. O endereço de abertura passa a ter um caminho fixo e o programa regista a entrada com o ícone. Exige reinstalar o programa.
+- **Notificações no celular com resposta direta**: cada ficheiro que o computador envia mostra «Receber» e «Recusar», e o pedido de emparelhamento mostra «Aceitar» (com o ecrã desbloqueado) e «Recusar», sem abrir o app. Com a ligação ligada, os ficheiros são procurados de 10 em 10 s. A recusa fica só no celular. Exige o app novo.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
 ### Segurança do banco e do login (2026-12-25)
