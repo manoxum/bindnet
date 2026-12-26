@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat 368bce4c-2ce2-43c8-b620-fefdfc63f0f4 (2026-12-26)
+
+_(reserved — no entries yet)_
+
+
 ### Chat ed169779-68ff-4cac-9b4b-0597eb407180 (2026-12-26)
 
 _(reserved — no entries yet)_
@@ -26,7 +31,11 @@ _(reserved — no entries yet)_
 - **Correção**: o ecrã do celular voltava a travar e a encher-se de blocos com a primeira versão da melhoria de imagem.
 - **Rede interna por SNX ([SoT/vpn.md](SoT/vpn.md))**: liga a um gateway Check Point e dá acesso às redes internas a este computador e aos dispositivos do hotspot escolhidos, em Rede local → VPN. Serviço novo `vpn-snx` e migração `20261226180000_snx_access`; exige correr a `migration`, construir `vpn-snx` e reconstruir `worker`, `backend` e `frontend`. Não testado contra um gateway real.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
-
+- **Três sessões por emparelhamento**: serviços, ecrã externo e controle remoto, cada uma com a sua validade, que se terminam e acrescentam em separado, no painel, na bandeja e no app.
+- **Ecrãs só para projetar**: um nó pode ser usado apenas como monitor, sem rato nem teclado.
+- **Senhas de acesso centrais**: criam-se à parte e ligam-se a um ou vários nós.
+- Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador e o app.
+- Compatibilidade: rota nova e opcional (`/api/mesh/pairing/{id}/display`); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 
