@@ -6,11 +6,6 @@
 _(reserved — no entries yet)_
 
 
-### Chat 8ad72a95-dab7-43ce-b891-867a0e4bd1c9 (2026-12-26)
-
-_(reserved — no entries yet)_
-
-
 ### Segurança do banco e do login (2026-12-25)
 
 - **Limite no login do painel**: no máximo 10 tentativas por minuto, depois 429 com `Retry-After`. Global, porque o `X-Forwarded-For` pode ser forjado. Exige reconstruir o `backend`.
