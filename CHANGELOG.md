@@ -1,9 +1,11 @@
 # Changelog
 
 ## Unreleased
-### Chat f56d8453-60a7-4bac-a965-f0b07fe517c4 (2026-12-25)
+### Segurança do banco e do login (2026-12-25)
 
-_(reserved — no entries yet)_
+- **Limite no login do painel**: no máximo 10 tentativas por minuto, depois 429 com `Retry-After`. Global, porque o `X-Forwarded-For` pode ser forjado. Exige reconstruir o `backend`.
+- **PostgreSQL fora da `dbnet`**: o banco guarda a chave da CA e fica só na rede `proxy`; containers de outros projetos deixam de o alcançar. O nome `main.postgres.bindnet.dbnet` deixa de existir.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
 ### Chat 87c426f9-46a9-45ae-8c4c-e058f447ce2f (2026-12-25)
@@ -29,6 +31,11 @@ _(reserved — no entries yet)_
 - **Portal do hotspot no app**: separador «Wi-Fi» com saldo, cotas, movimentos, avisos e resgate de vouchers (código ou QR; um QR de caixa de receção abre no navegador). Pedidos assinados (`/api/mesh/pairing/{id}/portal*`), sempre por TLS, também com o celular bloqueado por falta de crédito.
 - **Página Servidores Bindnet reorganizada**: um cartão deste servidor com a partilha e a visibilidade, e secções próprias para servidores e celulares, cada uma com as suas ações; o botão flutuante que tapava os cartões saiu. Só `frontend`.
 - **Aspeto do painel revisto em todas as páginas**: cartões, tabelas, separadores, diálogos e botões com o mesmo desenho nos dois temas, e tudo a caber dos 320 px aos ecrãs largos (as tabelas dobram-se ou deslizam dentro da moldura). O menu lateral começa encolhido abaixo de 1024 px; as páginas de detalhe voltam à lista pelo cabeçalho; «Procurar celular» explica melhor o que fazer quando não encontra nada. Só `frontend`, sem impacto no protocolo entre nós.
+- **Bindnet no computador (`services/desktop`, [SoT/desktop.md](SoT/desktop.md))**: ícone na bandeja e janela própria para aceitar ou rejeitar pedidos, enviar e receber ficheiros, e iniciar, reiniciar ou parar o serviço. Linux, Windows e macOS (no macOS sem ícone na bandeja).
+- **`make install`**: implanta o Bindnet neste computador e põe o programa no menu do sistema. `make desktop-installer` gera os instaladores de todas as plataformas com o KaxaFirme.
+- **Bindnet sem Docker ([SoT/native.md](SoT/native.md))**: instalador único para Linux (`make native-installer`) que corre os mesmos serviços no systemd, com a mesma rede e os dados em `/var/lib/bindnet`. O `worker` passa a saber usar o systemd (`BINDNET_RUNTIME=native`); em Docker nada muda.
+- **Parar o hotspot demorava 30 s**: o gestor limpava tudo mas não saía, e era morto no fim da tolerância. Agora sai logo. Exige reconstruir o `hotspot`.
+- **`make install-dev`** falhava por copiar um ícone que já não existe.
 - Compatibilidade: campos e rotas novos são opcionais, sem quebra entre computadores; `MIN_COMPATIBLE` mantido em `v0.1.0.0`. `migration`, `backend`, `frontend` e `vpn-egress` têm de ser reconstruídos.
 
 
