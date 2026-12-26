@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat ed169779-68ff-4cac-9b4b-0597eb407180 (2026-12-26)
+
+_(reserved — no entries yet)_
+
+
 ### Chat f28621a4-4064-44a6-b238-f5e803e10aa6 (2026-12-26)
 
 - **Controle remoto entre nós ([SoT/remote-control.md](SoT/remote-control.md))**: um só rato e teclado para vários computadores e celulares, passando a borda do ecrã, com área de transferência partilhada. Na página nova **Ecrãs** arrasta-se cada nó para a sua borda.
