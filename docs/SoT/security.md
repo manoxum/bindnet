@@ -34,8 +34,12 @@ fora antes do QUIC, o certificado é efémero e conferido pela impressão, e o a
 acordo corre por dentro. Depois de revogado: o canal fecha e a apresentação é recusada (o
 backend corta o canal do gateway em até 2 s). O que se revela: o IP público ao outro nó e ao
 servidor STUN (Cloudflare por omissão; configurável, e vazio desliga). Com só `p2p` aceite o
-gateway não leva dados da sessão. Os pedidos HTTP (serviços pelo nginx) nunca contam como
-internet direta. Há avisos conhecidos sobre o `noq` não ter auditoria: o filtro antes dele é
+gateway não leva dados da sessão. Um pedido HTTP só conta como internet direta quando o agente
+deste computador o confirma com a chave do emparelhamento; os cabeçalhos do pedido não contam, e o
+nginx reescreve sempre os que dizem por onde entrou. Limite conhecido: enquanto um nó emparelhado
+tem ligações abertas pela internet direta, um pedido seu que chegue por outro caminho com endereço
+local (IPv6 pelo proxy do Docker) não se distingue; o token e a assinatura continuam a ser exigidos.
+Há avisos conhecidos sobre o `noq` não ter auditoria: o filtro antes dele é
 a primeira defesa. Por confirmar em aparelho real.
 
 No **celular visto e controlado pelo app**, o ecrã só sai com a confirmação no próprio
@@ -136,9 +140,23 @@ conferidas com o vetor do RFC 8291.
   `attachment` com `nosniff`, para um ficheiro HTML enviado não correr no
   domínio do portal.
 
+## O que o servidor do Pangolin consegue ver
+
+- **Entre dois computadores emparelhados e atualizados**: quem liga a quem (id do emparelhamento e endereços
+  IP), quando, durante quanto tempo e quantos bytes; e os avisos do emparelhamento que vão por HTTPS até ele
+  (assinados: lê-os, mas não os altera nem os repete). Não vê ecrã, som, rato, teclado, ficheiros, pastas,
+  nomes ou conteúdo dos serviços, nem tokens. Pode atrasar ou cortar.
+- **Os serviços pedidos por um celular pelo gateway** e **um navegador num endereço público do Pangolin**: o
+  TLS acaba no servidor dele, por isso vê o pedido e a resposta inteiros, incluindo senhas e cookies desse
+  serviço, e o token do celular. Num endereço público é assim por natureza: o navegador não sabe quem é o nó.
+- **Um nó antigo**: nada de conteúdo, porque pelo gateway esses pedidos deixaram de seguir.
+
+Uma ligação da internet direta ou do gateway já aberta corta-se logo ao revogar. Na rede local, os pedidos novos são
+recusados logo, mas uma ligação longa já aberta (WebSocket) só acaba quando um dos lados a fechar.
+
 ## Túneis e repartilha entre Bindnets
 
-- Os túneis (`bindnet-tunnel-*`) levam o token deste nó, por isso só servem este
+- Os túneis (`bindnet-tunnel-*`) agem em nome deste nó, por isso só servem este
   computador, os contentores e os clientes do hotspot. O nginx recusa (403) as
   redes `/24` dos IPs deste computador e os IPs dos Bindnets emparelhados: um
   vizinho que lhes apontasse o nome usaria o serviço de outro nó sem o dono saber.
@@ -149,6 +167,16 @@ conferidas com o vetor do RFC 8291.
   a cada pedido (até 5 s em memória, que qualquer mudança invalida). Cada par tem
   no máximo 256 pedidos em curso. **O intermediário vê o tráfego em claro**; ver
   [pairing.md](pairing.md#repartilha-abc).
+
+## Pastas entre nós
+
+- Quem recebe uma pasta só chega ao que está dentro dela. O backend só leva bytes cifrados entre os dois
+  programas, mas conhece a chave da partilha. Revogar corta a meio de um ficheiro. Só leitura e sem gateway por
+  omissão. Regras e recusas em [folders.md](folders.md#segurança).
+- No macOS a pasta é servida por NFS num socket de ficheiro `0700`, nunca numa porta. No Windows a DLL do
+  WinFsp é carregada pelo caminho completo lido do registo.
+- `GET /api/folders/stream/{ticket}` não pede sessão: vale o bilhete, aleatório de 128 bits, de uma só vez e de
+  10 s, dado a quem já a tinha.
 
 ## Cópias de segurança
 

@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+### Segurança e atraso entre computadores (2026-12-27)
+
+- **Tudo o que vai de um computador a outro segue cifrado de ponta a ponta em todos os meios**, também pelo Pangolin, que deixa de poder ler serviços, ficheiros e pastas entre os dois ([o que ainda vê](docs/SoT/security.md#o-que-o-servidor-do-pangolin-consegue-ver)).
+- **Com um Bindnet por atualizar do outro lado, os serviços e ficheiros deixam de ir pelo Pangolin**; na rede local continuam. Atualize os dois.
+- O token do emparelhamento fica preso à ligação: copiado, não serve. Sem o certificado do outro nó não há túnel. TLS 1.3 obrigatório entre nós; um Android 8 ou 9 pode perder o acesso pela rede local.
+- fix: um servidor errado num endereço antigo já não bloqueia avisos e envios; uma recusa só é definitiva se vier assinada pelo outro nó.
+- **Internet direta**: fica com o caminho de menor atraso e muda sem cortar; a imagem, os ficheiros e os serviços deixam de fazer fila no router à frente do rato.
+- Mudar a qualidade da imagem já não a para.
+- O agente guarda até 4 MiB em cada sentido para os serviços de todos os nós, em vez de 32 a 64 MiB por nó.
+- Exige reconstruir o `backend` e reinstalar o programa de computador; os sites do nginx refazem-se sozinhos. Por medir em aparelhos.
+- Compatibilidade: ver [SoT/compatibility.md](docs/SoT/compatibility.md); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
+### Serviços entre computadores pela internet direta (2026-12-27)
+
+- **Serviços web, ficheiros e pastas entre dois computadores** passam a poder ir pela internet direta: rede local, internet direta e gateway, por esta ordem e sem ninguém fazer nada. Só com «Internet direta» aceite pelos dois nos serviços e com o agente a correr nos dois.
+- Um pedido que muda dados e fica a meio dá erro em vez de se repetir por outro caminho; antes podia repetir-se pelo gateway.
+- Fora de casa, um endereço da rede local que não responde fica de fora 30 s, em vez de atrasar 3 s cada pedido.
+- fix(segurança): um pedido já não consegue dizer por que entrada chegou; o nginx reescreve sempre `X-Bindnet-Entrance`, `X-Bindnet-Via-Gateway` e `X-Bindnet-Channel`.
+- Os endereços da rede local tentam-se ao mesmo tempo (1,3 s no total) antes da internet direta; antes eram até 5 s cada um, e uma pasta desistia sem lá chegar.
+- fix: um ficheiro enviado a outro nó já não aparece duas vezes quando a resposta se perde.
+- fix(segurança): restaurar uma cópia já não reativa pastas partilhadas entretanto revogadas; depois de um restauro voltam a oferecer-se.
+- fix(segurança): um pedido por uma entrada desconhecida conta como gateway, e um nó não consegue encher a memória do agente.
+- As pastas oferecidas a um celular passam também pela internet direta; o gateway continua a depender do dono da pasta, e é o computador que o impõe.
+- As cópias de pastas podem abrandar também quando só chega som.
+- Os serviços dão a vez ao som também sem imagem nem gestos; ficam mais lentos enquanto toca.
+- Um computador com serviços e «Internet direta» aceites passa a ter o agente a correr mesmo sem acordo de controle.
+- Exige reconstruir o `backend` e reinstalar o programa de computador nos dois lados. Por confirmar atrás de NAT.
+- Compatibilidade: rota nova e opcional; um Bindnet antigo continua pela rede local e pelo gateway; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
+### Pastas do computador no celular (2026-12-27)
+
+- **App Android**: uma pasta que o computador ofereça aparece, depois de aceite, na app Ficheiros e no seletor de documentos ([SoT/folders.md](docs/SoT/folders.md#7-o-celular)). Só computador → celular. A janela do computador ainda não mostra celulares ao partilhar. Ainda não experimentado num aparelho.
+- Compatibilidade: rota nova só para celulares; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Menos memória e processador (2026-12-27)
 
 - O estado do hotspot deixa de lançar processos (de perto de 100 para 7 por segundo): vem do kernel, da API do Docker e de um só leitor com cache.
@@ -14,6 +48,7 @@
 - O backend e o DNS recolhem a memória com menos folga; as listas de bloqueio passam a cerca de 4,3 bytes por domínio.
 - `python3 scripts/resources/check.py` reprova acima de 50 MB ou 5 % de processador. O limite ainda não é cumprido.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Chat a46cc9bc-7c39-41af-b625-69da1b561fe8 (2026-12-27)
 
 - **Painel web redesenhado**: navegação por espaços (Visão geral, Rede, DNS, Sites, Nós, Ficheiros, Sistema), procura com Ctrl K, Centro (interruptores, pedidos, tarefas e novidades), **Visão geral** com o mapa vivo e todas as funcionalidades em ícones, e todas as páginas, a entrada, o assistente e o portal dos convidados com o mesmo desenho.
@@ -181,6 +216,15 @@
 - **Segurança**: «Copiar sozinho» só copia texto e imagem, com limite de tamanho e sem caracteres escondidos; ligar o segundo passo termina as outras sessões do painel; o conteúdo entre computadores segue por TLS com a CA do outro nó (149 MB/s em vez de 449 no mesmo computador); cada origem tem a sua própria fila antes de se identificar ao agente; e os serviços do celular só abrem com o nome do canal dos emparelhados.
 - Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador (com o agente) e o app.
 - Compatibilidade: sem quebra com nós antigos; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Pastas entre nós ([docs/SoT/folders.md](docs/SoT/folders.md))**: a pasta de outro computador aparece neste como local, em `~/Bindnet-pastas`, e abre-se, edita-se e grava-se com qualquer programa. O conteúdo fica na origem.
+  - O dono escolhe a pasta, com quem, só ver ou alterar, e até quando; o outro lado aceita. Terminar corta no momento, a meio de um ficheiro.
+  - Se a rede cair a gravar, continua quando voltar; se não voltar, o ficheiro fica em `~/Bindnet-não-enviados`.
+  - Cede a rede à imagem e ao controle remoto.
+  - Página **Pastas** no painel e nas janelas do computador. Ver a pasta de outro nó: Linux (FUSE), **Windows** (precisa do [WinFsp](https://winfsp.dev/rel/) instalado pela pessoa; o Bindnet não o traz) e **macOS** (NFS num socket local, sem extensões e sem porta de rede). **Windows e macOS só foram compilados, não experimentados em aparelhos.** Falta o Android e a pasta sincronizada.
+  - Só pela rede local e pela internet direta; o Pangolin fica desligado para pastas até o dono o permitir, por partilha. Só leitura por omissão; as pastas aceites voltam a montar-se ao arrancar; há aviso quando a pasta partilhada tem `.env` ou chaves (não são escondidos).
+  - WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos — <https://github.com/winfsp/winfsp>. A exceção de licença dele só cobre software livre e o Bindnet ainda não tem licença declarada: resolver antes de distribuir.
+- Exige correr a `migration` (`20261227160000_mesh_folders` e `20261228010000_mesh_folders_gateway`), reconstruir `backend` e `frontend` e reinstalar o programa de computador, nos dois nós.
+Compatibilidade: rotas e campos novos e opcionais (um Bindnet antigo responde 404 e só a oferta falha); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 
