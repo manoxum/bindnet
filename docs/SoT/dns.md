@@ -219,7 +219,9 @@ Regras:
   `host:porta` do `DISCOVER_PORT` ou a URL do gateway Pangolin do outro nó.
 - A troca de rotas acontece só com pares de emparelhamento ativo (pedidos
   assinados; sem trânsito: cada nó anuncia a um par só os seus nomes
-  oferecidos a esse par, ver [pairing.md](pairing.md)). O texto abaixo
+  oferecidos a esse par, ver [pairing.md](pairing.md)). Um serviço repartilhado
+  por um par não tem rota: o backend cria-lhe só o túnel (`mesh_tunnels.via`), e
+  um nome com túnel responde com IP local mesmo sem rota. O texto abaixo
   descreve o vetor de distância original: o `dns-provider` sobe endpoints HTTP
   próprios (`GET /discover/info` e `GET /discover/routes`, porta
   `DISCOVER_PORT`, padrão `8531`) e uma goroutine que consulta cada peer

@@ -100,6 +100,13 @@ _(reserved — no entries yet)_
   - Ligações paradas pelo gateway já não bloqueiam o agente, e um celular já não lhe enche a memória.
 - Exige correr a `migration`, reconstruir `backend`, `frontend` e `gateway`, reinstalar o programa de computador e atualizar o app.
 - Compatibilidade: campos opcionais e uma rota nova; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Repartilha entre Bindnets ([SoT/pairing.md](SoT/pairing.md#repartilha-abc))**: um Bindnet pode repassar a outro um serviço de um terceiro, se o dono o marcar «repartilhar» e ele próprio o escolher. O painel mostra de onde vem cada serviço («de C, por B»), o que se está a repassar e a quem, com um botão para parar. Só há um intermediário. Migração `20261227120000_mesh_relay`.
+- Quem repassa vê o tráfego em claro; o painel avisa os três lados.
+- **Segurança, muda o comportamento**: os vizinhos da rede local e os Bindnets emparelhados deixam de poder usar os túneis deste computador (recebem 403). Quem usava este computador como DNS na rede local, sem ser pelo hotspot, perde os nomes da malha.
+- **Correção**: repor uma cópia de segurança falhava sempre, por faltarem na lista tabelas ligadas aos emparelhamentos.
+- **Correção**: um aviso de mudança que chegasse durante outra sincronização perdia-se e esperava pelo ciclo de 10 s.
+- Exige correr a `migration` e reconstruir `backend`, `dns-provider` e `frontend`.
+- Compatibilidade: campo e cabeçalhos opcionais; um Bindnet antigo não repassa nem é repassado. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

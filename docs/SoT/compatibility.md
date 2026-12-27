@@ -201,3 +201,4 @@ alteração parece alheia à rede:
   impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: reorganização do backend e do Android em subpacotes, sem mudar rotas, campos nem mensagens. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: serviços convertidos em submódulos (`services/bindnet-<serviço>`), com documentos de entrada próprios; só caminhos e documentação. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-27 — repartilha A→B→C: campo opcional `relay` no `status` assinado e cabeçalhos `X-Bindnet-Relay-To` e `X-Bindnet-Relay-For`. Um Bindnet antigo ignora o campo e não o envia: no meio não repassa, e como dono não é repassado. Sem quebra. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
