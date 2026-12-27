@@ -78,6 +78,7 @@
 - Placas e avisos do celular: molduras 90 a 95, rotas e campos novos, todos opcionais e sem efeito num Bindnet antigo.
 - **Câmara no app Android ([SoT/mobile.md](docs/SoT/mobile.md))**: em «Captar», foto, vídeo curto, leitor de códigos que mostra antes de abrir e documentos em PDF, para um ou vários nós, como ficheiro ou pronto a colar. Pede câmara e microfone só no uso.
 - **App Android com navegação nova**: barra Início · Ferramentas · Captar · Ficheiros · Nós, temas claro e escuro, mapa dos nós, lançador de funções em ícones e favoritos. O orbe liga e desliga (saiu o botão «Ligar») e os canais testam-se ao abrir o nó. Só interface.
+- **Ecrãs do app redesenhados**: Placas do celular (com a imagem da câmara e a onda do microfone), Ficheiros, envio de gravações e fotografias, Partilhar, Controlar o PC, Ecrã externo e Avisos no computador (ícones e procura nas apps). Botões lado a lado, menu de baixo mais leve e menos ecrãs que deslizam sem necessidade.
 - Compatibilidade: sem impacto no protocolo entre nós (rotas novas só de leitura para o painel); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Chat 8cdc391c-6889-4c8c-80b8-b66537b84057 (2026-12-27)

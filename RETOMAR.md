@@ -70,6 +70,10 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 - Canais do controle com gestos confirmados e repetidos, 802.11w opcional e VPN só ligada em uso.
 - O revisor **não aprovou** nenhuma versão final; nenhum limite de latência está provado.
 
+- Ecrãs do app redesenhados a pedido do utilizador, que aprovou o desenho. **Falta** ver no telefone o envio, Partilhar, Controlar e
+  Avisos, e medir com a câmara no ar se a pré-visualização das Placas atrasa ou interrompe o vídeo.
+- O APK do painel ainda não os tem: fazer o APK com a `libbindnet_p2p.so` do `main`, pô-lo no backend e recriar só esse serviço.
+
 **Limites conhecidos**
 
 - O app novo não abre serviços pelo gateway: falta o túnel cifrado (`wip/tunel-gateway`). O backend recusa em
@@ -89,6 +93,13 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 | `wip/kxf-backup` | raiz, backend, migration | cópias de segurança entregues ao KaxaFirme | nunca compilado; painel por fazer; no KaxaFirme, tudo. Contrato em `docs/reports/kxf-backup.md` do ramo |
 | `wip/base-embutida` | raiz, backend | SQLite no lugar do PostgreSQL, desligado por omissão | repetir tempos de escrita com carga baixa, passar os domínios para ficheiro, migrar área a área. Relatório em `docs/reports/2026-12-27-base-embutida.md` do ramo |
 | `wip/janela-leve` | desktop | janela Python com menos ~9 MB | confirmar que o desenho e as animações não mudam |
+
+Só neste computador, nos repositórios locais dos submódulos:
+
+| Ramo | Repositórios | O que é | O que falta |
+|---|---|---|---|
+| `canais2` | remote, android | tipo de conteúdo que passa em cada canal, já sobre o `main` | acabar os testes do agente e compilar o app; depois documentar em `remote-control.md` |
+| `cursores-final` e `refs/outra/cursores` | android, desktop, frontend, migration; backend e remote | vários cursores ao mesmo tempo | 15 conflitos no agente e 2 no backend, no caminho dos gestos e da imagem |
 
 Estes ramos partiram de versões anteriores: juntar primeiro o `main` a cada um.
 
