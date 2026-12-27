@@ -105,9 +105,13 @@ Programa → backend → canal direto (rede local ou internet direta) → backen
 - **Montar**: só em pasta vazia ou nova; se houver conteúdo usa outro nome («(2)»). Ao sair a pasta é retirada,
   mesmo com ficheiros abertos. Se o programa morrer, um vigia retira-a (Linux e macOS; no Windows é o WinFsp) e
   no arranque limpam-se as que ficaram.
-- **Prioridade**: sem sessão de ecrã, de controle nem de som, usa a rede toda. Com uma, começa em 2 MB/s e
-  desce até 256 KB/s se o atraso subir mais de 8 ms (o atraso só se mede nos canais de controle: só com som,
-  fica nos 2 MB/s). Vale para o que se envia e para as escritas que o dono recebe.
+- **Prioridade**: sem sessão de ecrã, de controle nem de som, usa a rede toda. Com uma, pede e envia aos bocados
+  de 16 KiB, começa em 2 MB/s (256 KB/s se a sessão for por Bluetooth) e recua até 256 KB/s quando o atraso dos
+  canais de controle sobe acima do menor visto mais uma folga que depende do meio: 0,2 ms por USB; 0,5 ms numa
+  rede com base abaixo de 2 ms (hotspot ou cabo, que não se distinguem); 6 ms na internet direta e gateway;
+  4 ms no resto. A sessão é sentida no pedaço seguinte ao estado que o agente conta (hoje de segundo a
+  segundo). Limite conhecido: se só um dos lados souber da sessão, o outro pode ainda enviar até 256 KiB de
+  cada pedido sem ritmo. Os tempos do controle com uma cópia em curso estão por medir.
 - **Ficheiros abertos**: com a ligação viva, ficam abertos sem prazo. Perdida a ligação, o dono guarda-os 2
   minutos. Revogar fecha-os logo.
 
@@ -200,11 +204,15 @@ EFBIG ENFILE ESTALE EIO`.
 | `/v1/remove` | `{"path","dir","trash","expect"}` | 204 |
 | `/v1/rename` | `{"path","to","noReplace"}` | 204 |
 | `/v1/change` | `{"path","handle","size","time","mode"}` | entrada |
-| `/v1/open` | `{"path","write","create","exclusive","truncate","patch","mode","expect"}` | `{"handle","entry"}` |
+| `/v1/open` | `{"path","write","create","exclusive","truncate","patch","mode","expect"}` | `{"handle","entry","before"}` |
 | `/v1/commit` | `{"handle","durable"}` | entrada |
 | `/v1/close` | `{"handle"}` | 204 |
 | `GET /v1/read?h=&o=&n=` | — | os bytes, com `Content-Length`; menos do que `n` é o fim |
 | `PUT /v1/write?h=&o=[&c=close\|durable]` | os bytes (até 1 MiB) | 204, ou a entrada se vier `c` (confirma) |
+
+`expect` (uma entrada: valem `d`, `s` e `t`; sem `t` = não existir) é uma condição que o **dono** confere ao abrir
+e outra vez ao confirmar: se o ficheiro mudou, `EBUSY`; se desapareceu e não vem `create`, `ENOENT`. `before`
+só vem quando o dono escreve à parte: é o ficheiro que continua no lugar até ao `commit` (`entry` é a cópia).
 
 Entrada: `{"n":nome,"d":é pasta,"s":tamanho,"t":hora em ns,"m":permissões 0777}`; `d` e `s` omitidos quando
 falsos ou zero.
@@ -227,8 +235,12 @@ falsos ou zero.
 - **Não confiar no dono**: ignorar nomes inválidos, repetidos ou escondidos; tratar tamanhos negativos como 0.
 - Repetir só o que não faz mal repetir; `open` com `exclusive`, `mkdir`, `remove` e `rename` não se repetem
   depois de enviados. Esperar 3 s por religar em geral e 30 s numa gravação.
-- Guardar em disco o que se escreveu até ao `commit`. Com `ESTALE` (o dono recomeçou), reabrir e enviar tudo,
-  só se houver cópia inteira e o ficheiro não tiver sido apagado ou substituído; senão, a gravação falha.
+- Guardar em disco o que se escreveu até ao `commit`. Com `ESTALE` (o dono recomeçou), só se reenvia se
+  houver cópia inteira e o ficheiro não tiver sido apagado ou substituído por quem o grava. Reabre-se com
+  `write`, `truncate`, **sem `create`** e com `expect` = `before` da abertura original (ou `entry`, se não veio
+  `before`), envia-se tudo e confirma-se. Com `EBUSY` ou `ENOENT`, ou em qualquer outra falha, guarda-se a
+  cópia neste aparelho e avisa-se; nunca se escreve sem a condição. Num ficheiro escrito no próprio lugar
+  (novo ou vazio) e já em parte enviado, a condição falha e fica a cópia.
 - O controle remoto tem prioridade: o dono modera o ritmo (`pace.go`).
 
 ### 7. O celular
