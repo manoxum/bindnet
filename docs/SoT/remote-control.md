@@ -385,22 +385,32 @@ tem uma senha de cada vez. Para se poderem ligar mais nós depois, a senha fica
 guardada em `mesh_access_password` (como a do WebDAV, em claro na base de dados);
 a API nunca a devolve. As senhas por nó criadas antes continuam a valer.
 
-## Senha e velocidade ao emparelhar
+## Acesso ao emparelhar, e a senha depois
 
-Pedir e aceitar um emparelhamento deixam logo definir o acesso, dos dois lados e em todos os
-painéis (web, janelas Linux, Windows e macOS, app Android):
+O primeiro emparelhamento **não tem campos de senha**, em nenhum dos lados nem em nenhuma
+plataforma. Pedir e aceitar deixam só escolher as sessões a pedir, os meios e a **velocidade do
+rato** no outro nó (`PUT /api/remote-control/nodes/{id}/pointer-speed`, que não exige acordo).
+O que falhar avisa à parte e não desfaz o emparelhamento.
 
-- **Senha deste computador**: a que o outro nó usa para o controlar sem ninguém aceitar aqui
-  (`PUT /api/remote-control/nodes/{id}/password`). Vale mesmo com o emparelhamento por aceitar.
-- **Senha do outro computador**: só ao aceitar e no sentido «eu controlo»; vai no pedido. Um
-  pedido feito antes de o outro aceitar não a leva: ainda não há chave com que a provar.
-- **Velocidade do rato** no outro nó: `PUT /api/remote-control/nodes/{id}/pointer-speed`, que
-  muda só isso e não exige acordo. Aparece quando alguma sessão leva o rato daqui para lá.
-- A senha do celular define-se nele, em Nós, depois de emparelhar. No app escreve-se também a do
-  computador, a velocidade com que ele o controla e as sessões a pedir (`PairingWish`), que
-  seguem uma só vez, assim que o emparelhamento valer.
+Depois de os dois lados aceitarem, logo a seguir ou mais tarde, cada um define a sua senha em
+«Senha para entrar aqui», nos detalhes do nó (no app, em Nós), e partilha-a com o outro:
 
-O emparelhamento não depende disto: o que falhar avisa à parte e define-se depois em Ecrãs.
+- **Nova**: cria uma senha central já ligada a esse nó.
+- **Já criada**: liga o nó a uma senha central existente. No celular escolhe-se uma das últimas
+  dez criadas nele, guardadas no estado cifrado do app.
+- O backend recusa ligar uma senha a um nó cujo emparelhamento ainda não vale (`errNotTrusted`).
+
+## Ajustar um acordo ativo
+
+`POST /api/remote-control/nodes/{id}/adjust` (e em `/api/external-display/…`) com os termos novos:
+
+- **Tirar acesso** (sentido, ecrã e som, ou prazo; o que se dá ou o que se recebe) vale logo, sem
+  perguntar. A chave mantém-se e o prazo nunca se alarga. O outro nó recebe `narrow`, repetido
+  até chegar; um Bindnet antigo recusa-o, mas a redução vale na mesma deste lado.
+- **Acrescentar acesso** é um pedido novo, que o outro lado confirma (ou a senha dele abre). O
+  acordo atual acaba quando o pedido segue; recusado, não volta. Se não chegar a seguir, fica.
+- O agente larga a imagem que estiver a correr assim que o acordo deixa de incluir o ecrã.
+- «Controlar», «Estender» e «Ver ecrã» sem acordo que os cubra abrem este ajuste em vez de falhar.
 
 ## Monitor extra no GNOME: captura
 

@@ -46,7 +46,7 @@ computador responda 401, 404 ou 410 a outro pedido (`core/pairing/Ended.kt`, `st
 Confirmado o fim, esquece o emparelhamento, fecha a VPN e o controle, avisa e volta ao ecrã de
 emparelhar. Sem rede não conclui nada.
 
-**Acesso ao emparelhar**: ver «Senha e velocidade ao emparelhar» em
+**Acesso ao emparelhar**: ver «Acesso ao emparelhar, e a senha depois» em
 [remote-control.md](remote-control.md).
 
 ## Como um nome chega ao computador
