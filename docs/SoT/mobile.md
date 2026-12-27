@@ -141,7 +141,8 @@ outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
 - **Ver e controlar o celular** sem cabo: o app partilha o ecrã (`MediaProjection`, com
   confirmação no aparelho) e executa os gestos por um serviço de acessibilidade, com uma
   notificação «Parar». Com cabo e adb o computador usa o adb. Detalhes e limites em
-  [remote-control.md](remote-control.md#celular-pelo-app). Por confirmar em aparelho real.
+  [remote-control.md](remote-control.md#celular-pelo-app). Android 8 ou posterior (som só no 10 ou posterior);
+  por confirmar em aparelho real.
 - **Internet direta**: o app usa-a pela biblioteca nativa `libbindnet_p2p.so`
   (`core/direct/NativeDirect`), com os sockets fora da VPN do app; sem a biblioteca no APK não
   há este meio. O servidor STUN chega no `GET /api/mesh/pairing/{id}/control`.

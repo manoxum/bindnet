@@ -15,8 +15,10 @@
 - **Internet direta (`p2p`)**: meio novo, aceite por omissão nas três sessões, novas e existentes, e que se desliga em cada nó; o Pangolin passa a chamar-se «Internet (Pangolin)». Liga os nós sem intermediário (QUIC), com o gateway só a apresentá-los, e volta ao gateway se falhar, onde ele é aceite. Migração `20261228000000_mesh_media_p2p`. Muda a regra de o rato e o ecrã não passarem pela internet sem escolha.
 - **Configurações → Internet direta**: servidor STUN (Cloudflare por omissão; vazio desliga). Painel e janelas mostram o canal, o atraso e, quando não liga, o motivo.
 - **Celular visto e controlado pelo app, sem cabo**: ecrã e som por `MediaProjection`, gestos por um serviço de acessibilidade.
-- **macOS**: agente em construção.
-- Por confirmar em aparelho real: internet direta atrás de NAT, celular sem cabo, macOS e Windows. Guião em [docs/reports/2026-12-27-p2p-testes.md](docs/reports/2026-12-27-p2p-testes.md).
+- **macOS 13 ou posterior** (Intel e Apple): há agente, com rato, teclado, ecrã, som e área de transferência, dentro do programa de computador. No **Windows** cada monitor conta por si.
+- **Som a partir de Windows e macOS**: vai para os nós escolhidos uma cópia de tudo o que toca (sem escolher a aplicação; continua a ouvir-se no computador). No Linux continua a placa «Bindnet».
+- **Celular**: sem toques com a cortina de notificações ou outro painel do sistema à frente; o fim do monitor extra já não para a partilha.
+- **macOS, Windows e o celular sem cabo não foram experimentados em aparelhos reais**, nem a internet direta atrás de NAT. Monitor extra não é prometido em Windows nem macOS. Guião em [docs/reports/2026-12-27-p2p-testes.md](docs/reports/2026-12-27-p2p-testes.md).
 - Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador e o app.
 - Compatibilidade: campos, moldura e cabeçalho novos e opcionais; um Bindnet antigo não recebe `p2p` na lista de meios; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 

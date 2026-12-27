@@ -48,7 +48,8 @@ No Linux e no Windows a janela é nativa, sem motor web, e fala com a mesma API 
 Sem ela, e no macOS, usa o motor web do sistema: WebView2 (Windows), WKWebView (macOS),
 WebKitGTK (Linux, pacote `gir1.2-webkit-6.0`). Se faltar, abre um navegador Chromium em modo
 de aplicação e, por fim, o navegador normal. No macOS não há ícone na bandeja: o
-programa termina quando a janela fecha.
+programa termina quando a janela fecha. O programa de macOS leva o agente de controle remoto
+(macOS 13 ou posterior), ainda não experimentado num Mac real.
 
 ## Instalar e gerar
 
@@ -70,7 +71,8 @@ painel (1 h, 8 h ou enquanto durar o emparelhamento).
 Se o programa fechar (por exemplo numa reinstalação), a janela antiga fecha-se ao fim
 de 4 s: o programa novo atende noutra porta.
 
-A aba **Som** projeta o som deste computador para outras saídas e outros nós
+A aba **Som** projeta o som deste computador para outras saídas e outros nós (no Windows e no
+macOS só para outros nós, numa cópia de tudo o que toca)
 ([remote-control.md](remote-control.md)).
 Em uso, as sessões aparecem no topo dos **Ecrãs** com «Encerrar tudo»; por baixo da grelha, fechado, está o histórico.
 Os textos saem de `internal/bindnet/history`, iguais nas três janelas; regras em [remote-control.md](remote-control.md).

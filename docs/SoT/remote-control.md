@@ -84,7 +84,7 @@ pede a sessão se ainda não existir; arrastar move ou troca.
 - **Cada monitor na sua célula**: um computador com vários monitores pode separá-los
   (`screens`: nome do monitor → célula; coluna `screen_cells`). O agente anuncia-os
   no `HELLO` (`screens`) e o `ENTER` leva um 4.º byte opcional com o índice do
-  monitor, só enviado a quem os anunciou. No Windows o conjunto conta como um só.
+  monitor, só enviado a quem os anunciou. No Windows os monitores também contam um a um.
 - **Monitores deste computador**: o principal fica em `(0, 0)` e os outros
   arrastam-se (`PUT /remote-control/screens`); no GNOME a disposição é aplicada ao
   sistema de forma temporária, e só enquanto nenhum monitor extra tiver saído nesta sessão.
@@ -146,7 +146,7 @@ gateway (ver «Internet direta» e «Meios de cada sessão»).
 | 43 VIDEO | marcas (u8: 1 = imagem-chave), instante µs (u64), H.264 Annex B de uma imagem |
 | 44 AUDIO | instante µs (u64), um pacote Opus (48 kHz, estéreo) |
 | 45 POINTER | x, y (u16, 0–65535 do ecrã visto) |
-| 140 ROUTES | JSON `round` (u32), `addresses` (até 16 `ip:porta`), `certificate` (sha256 em hexadecimal); no máximo 4 KiB |
+| 140 ROUTES | JSON `round` (u32), `addresses` (até 16 `ip:porta`), `certificate` (sha256 em hexadecimal) e, opcional, `flows`; no máximo 4 KiB. Quem não conhece `flows` usa um só fluxo |
 
 HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
 
@@ -229,16 +229,23 @@ Sem cabo, o próprio app mostra o ecrã e executa os gestos, pelo canal que os d
 computador prefere o adb (rato e teclado completos).
 
 - O app anuncia no `HELLO` `width` e `height` (ecrã real, já rodado), `accepts` (acessibilidade
-  ativa e acordo) e `shares_screen`. O computador envia as molduras de sempre (`VIEW`,
+  ativa e acordo), `shares_screen` e, opcional, `watching` (há onde mostrar imagem; sem o campo,
+  vale a largura maior que zero). O computador envia as molduras de sempre (`VIEW`,
   `VIEW_STOP`, `POINTER`, `BUTTON`, `KEY`, `SCROLL`, `MOTION`, `ENTER`, `LEAVE`, `TEXT`, `HELD`)
   e o celular responde `VIEW_INFO`, `VIDEO` e `AUDIO`. Ao rodar, manda um `VIEW_INFO` novo
   seguido de uma imagem-chave.
-- **Ecrã e som**: `MediaProjection`, com confirmação no celular (no Android 14 ou posterior, a
-  cada sessão), por isso não há acesso sem alguém lá. Som só no Android 10 ou posterior e das
+- **Ecrã e som**: `MediaProjection`, com confirmação no celular a cada sessão, por isso não há
+  acesso sem alguém lá. O app pede Android 8 ou posterior; o som só no Android 10 ou posterior e das
   apps que o permitem. Bancos e senhas aparecem a preto; bloquear o ecrã pode parar a captura.
 - **Toques, Voltar, Início e texto**: um serviço de acessibilidade próprio, que só injeta durante
-  uma sessão e não mexe nos ecrãs que dão autorizações. Instalado fora da loja, o Android 13+
-  pede um passo extra para o ativar.
+  uma sessão e não mexe nos ecrãs que dão autorizações. Com a cortina de notificações, os atalhos
+  rápidos ou outro painel do sistema à frente (ou sem se saber qual é a janela da frente) não há
+  toques nem teclas, e nenhum gesto começa na borda de cima; Voltar, Início, Recentes e a barra de
+  navegação continuam. Instalado fora da loja, o Android 13+ pede um passo extra para o ativar.
+- **Texto**: no Android 13 ou posterior escreve-se como um teclado; antes reescreve-se o texto do
+  campo, o que não dá nos campos de senha, e o Enter só no Android 11 ou posterior.
+- `VIEW_STOP` do computador com `{"extend":true}` é o fim do monitor extra: o celular fecha a
+  projeção e continua a partilhar. Sem dados é «deixa de me enviar o teu ecrã».
 - Enquanto se partilha há uma notificação fixa com «Parar»; revogar o acordo corta logo.
 - Tudo isto está **por confirmar em aparelho real**.
 
@@ -248,11 +255,14 @@ computador prefere o adb (rato e teclado completos).
   Imagem e som por GStreamer (no Ubuntu: `gstreamer1.0-tools`,
   `gstreamer1.0-pipewire` e `gstreamer1.0-plugins-ugly`), só para mostrar este
   computador; usa o codificador da placa gráfica se houver. A área de transferência usa `xclip` ou `wl-clipboard`.
-- **Windows**: `SendInput` e ganchos de baixo nível; ecrã e som também por
-  GStreamer, que tem de estar instalado. Compila, mas ainda não foi experimentado
-  num Windows real. **macOS**: o agente está em construção (ecrã, som, rato, teclado e área de
-  transferência pedem «Gravação do ecrã» e «Acessibilidade»); nunca foi corrido num Mac: por
-  confirmar em aparelho real.
+- **Windows**: `SendInput` e ganchos de baixo nível; cada monitor conta por si. Ecrã e som por
+  GStreamer, que tem de estar instalado (MSVC, 64 bits; o agente encontra-o sozinho e diz o que
+  falta). As teclas presas repetem-se e largam-se ao sair. Compila, mas **não foi experimentado num
+  Windows real**.
+- **macOS 13 ou posterior** (Intel e Apple): `CGEvent` para o rato e o teclado, ScreenCaptureKit
+  e VideoToolbox para a imagem, e o som do sistema, sem instalar mais nada. Pede «Acessibilidade»
+  e, para mostrar o ecrã ou enviar o som, «Gravação do ecrã»; sem elas diz o que falta. É ligado a
+  partir do Linux, sem o SDK da Apple (`apple/symbols.txt`). **Nunca correu num Mac real**.
 - **Celular por adb** (depuração USB ligada): rato e teclado virtuais (`hid`), imagem
   por `screenrecord`, sem som (o Android 11 não o deixa sair por adb) e sem área de
   transferência.
@@ -267,7 +277,7 @@ computador prefere o adb (rato e teclado completos).
 
 Escolhido por medição entre tecnologias, pela latência, pelo peso e por não ter
 gestão de memória manual num programa que atende a rede. Para compilar basta o
-Docker: `make remote-agent` gera Linux amd64/arm64 e Windows amd64 em
+Docker: `make remote-agent` gera Linux e macOS (amd64 e arm64) e Windows amd64 em
 `services/bindnet-desktop/internal/remote/bin/`, fora do git, e `make install` já o faz.
 
 ## Senha de acesso
@@ -313,7 +323,9 @@ validade escolhida e sem «ver o ecrã».
 - Só imagem: o aparelho não envia toques, rato nem teclado, e não há som.
 - O monitor existe enquanto o aparelho o estiver a ver.
 - Só quando o computador principal é Linux com um portal que ofereça monitores
-  virtuais. Na primeira vez o sistema pede autorização.
+  virtuais. Na primeira vez o sistema pede autorização. Um Windows ou um Mac pode ser o monitor de outro,
+  mas criar um monitor extra neles **não é prometido** (pede um controlador assinado ou interfaces
+  privadas do sistema).
 - Uma falha de rede recomeça a imagem e o sistema pode recriar o monitor,
   devolvendo por instantes as janelas ao ecrã principal.
 
@@ -473,7 +485,7 @@ aplicação, e desaparece ao fechar a projeção. **Nunca toma o lugar da saída
 - Som em Opus, blocos de 5 ms e 128 kbit/s, à parte do vídeo (`sound/card.rs`).
 - Na fila de saída o som passa à frente da imagem e atrás do controle; guarda no máximo 100 ms
   e deita fora o mais antigo.
-- No Windows ainda não existe.
+- Só no Linux; no Windows e no macOS envia-se uma cópia do som (abaixo).
 
 ## Projetar o som: a placa «Bindnet»
 
@@ -504,8 +516,10 @@ todos os nós ligados; sem nenhum que possa tocar, sai neste computador (`sound/
 - **Atraso primeiro:** cada saída toca logo que o som chega. Não se atrasam as mais rápidas para acertar com as
   mais lentas, por isso em salas diferentes pode notar-se uma diferença. O som que não couber na fila perde-se.
 - Uma saída desligada (auscultadores, HDMI) continua escolhida para quando voltar.
-- Windows e macOS ainda não têm a placa. Um computador Windows deve conseguir tocar o som, mas não foi
-  experimentado.
+- **Windows e macOS não têm a placa** (pediria um controlador instalado no sistema). Ligar «Projetar o som»
+  envia uma cópia de tudo o que toca aos nós escolhidos (sem nada escolhido, a todos os que o possam tocar): não
+  se escolhe a aplicação nem saídas deste computador, e continua a ouvir-se nele. Painel e janelas escondem essas
+  escolhas. Nada disto foi experimentado num Windows ou num Mac real.
 - Ensaio isolado, sem hardware: `shares_with_every_target` em `sound/card.rs`.
 
 ## Fim da projeção no celular
