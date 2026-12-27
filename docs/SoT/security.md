@@ -27,6 +27,21 @@ teclado e, se acordado, o ecrã. Exige um acordo próprio, com chave própria e 
 próprio, além do emparelhamento. O agente atende na porta 8533 com chave efémera
 e recusa quem não prove o acordo; corre com os direitos da pessoa, nunca como root.
 
+A **internet direta** (`p2p`) vem aceite por omissão. Quem pode chamar: só um nó com acordo
+ativo, depois de se apresentar pelo gateway com a assinatura do emparelhamento. O que consegue
+quem não é quem diz: nada — o que não vem de um endereço dado pelo par autenticado é deitado
+fora antes do QUIC, o certificado é efémero e conferido pela impressão, e o aperto de mão do
+acordo corre por dentro. Depois de revogado: o canal fecha e a apresentação é recusada (o
+backend corta o canal do gateway em até 2 s). O que se revela: o IP público ao outro nó e ao
+servidor STUN (Cloudflare por omissão; configurável, e vazio desliga). Com só `p2p` aceite o
+gateway não leva dados da sessão. Os pedidos HTTP (serviços pelo nginx) nunca contam como
+internet direta. Há avisos conhecidos sobre o `noq` não ter auditoria: o filtro antes dele é
+a primeira defesa. Por confirmar em aparelho real.
+
+No **celular visto e controlado pelo app**, o ecrã só sai com a confirmação no próprio
+aparelho, os toques precisam do serviço de acessibilidade (que não mexe nos ecrãs que dão
+autorizações), há uma notificação com «Parar», e revogar o acordo corta logo.
+
 Os projetos em desenvolvimento ([projects.md](projects.md)) só se abrem em redes privadas e por
 emparelhados. O encaminhador atende só na ponte do Bindnet, só leva a portas que o programa de
 computador detetou como projeto e fecha ao parar ou ao terminar a sessão.

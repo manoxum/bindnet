@@ -224,8 +224,10 @@ as sessões. O campo `expiresAt` continua no protocolo e é respeitado se um Bin
 enviar: vale o menor dos dois (`effectiveExpiresAt`) e depois disso conta como `expired`.
 
 Cada lado diz também **por que meios** aceita cada sessão (rede local, USB, Bluetooth,
-internet): ver «Meios de cada sessão» em [remote-control.md](remote-control.md). O que aceita
-para os serviços vai no `status` (`offerMedia`).
+internet direta, Pangolin): ver «Meios de cada sessão» em [remote-control.md](remote-control.md).
+O que aceita para os serviços vai no `status` (`offerMedia`); a internet direta só se anuncia
+a quem a conhece (cabeçalho `X-Bindnet-Media: p2p`, ou o app). A rota `GET
+/api/mesh/pairing/{id}/agent` apresenta os dois agentes para a internet direta.
 
 A direção resulta das duas escolhas: só saída (o outro usa os meus), só
 entrada (eu uso os dele) ou bidirecional. Nas rotas (`/discover/routes`) não há

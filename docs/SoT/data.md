@@ -71,6 +71,10 @@
   cópias de segurança.
 - **Avisos com o painel fechado:** `push_config` (chave VAPID) e `push_subscriptions` (browsers inscritos,
   ligados a uma sessão do painel) vivem no Postgres e ficam fora das cópias de segurança.
+- **Meios de cada sessão:** `mesh_session_media`; a coluna `p2p_seeded` marca as linhas a que a internet direta
+  já foi juntada (migração `20261228000000_mesh_media_p2p`), para correr de novo não a voltar a ligar a quem a
+  desligou. Uma cópia de segurança anterior, ao ser reposta, não a ganha. O servidor STUN é
+  `panel_config.remote_control_stun`.
 - **Redis é cache, nunca fonte de verdade** — hoje só o `dns-provider`
   usa (mapeamento hostname → offset de IP de loopback, hidratado do
   Postgres na inicialização; ver seção do `dns-provider` acima).

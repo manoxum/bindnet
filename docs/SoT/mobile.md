@@ -138,8 +138,13 @@ outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
 - `core/control/` (protocolo, canais, gestos) e `app/control/` + `ui/Control*.kt`:
   rato, teclado e ecrã do computador, com som. O acordo pede-se e encerra-se no
   app; o protocolo está em [remote-control.md](remote-control.md).
-- O contrário, controlar o celular, faz-se por adb a partir do computador e não
-  passa pelo app. O app não usa Bluetooth para o controle.
+- **Ver e controlar o celular** sem cabo: o app partilha o ecrã (`MediaProjection`, com
+  confirmação no aparelho) e executa os gestos por um serviço de acessibilidade, com uma
+  notificação «Parar». Com cabo e adb o computador usa o adb. Detalhes e limites em
+  [remote-control.md](remote-control.md#celular-pelo-app). Por confirmar em aparelho real.
+- **Internet direta**: o app usa-a pela biblioteca nativa `libbindnet_p2p.so`
+  (`core/direct/NativeDirect`), com os sockets fora da VPN do app; sem a biblioteca no APK não
+  há este meio. O servidor STUN chega no `GET /api/mesh/pairing/{id}/control`.
 - Os atalhos (Ctrl+C e semelhantes) assumem um teclado QWERTY no computador.
 - **Tocar aqui o som do computador** (`control/speaker/`): interruptor em Ecrã externo. Um serviço em primeiro
   plano recebe só o som, também com o app fechado. No computador escolhe-se este celular em «Som».

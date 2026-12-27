@@ -7,15 +7,15 @@ outro numa janela, com som, e controlá-lo ali.
 ## Quem faz o quê
 
 - **`backend`** (`internal/remotecontrol`, tabela `mesh_remote_control`): o
-  emparelhamento de controle, a borda e o interruptor de cada nó. Não vê nem
-  encaminha teclas, movimentos ou imagem.
+  emparelhamento de controle, a borda e o interruptor de cada nó. Não vê teclas,
+  movimentos nem imagem; pelo gateway leva só bytes cifrados entre os agentes.
 - **Agente** (`services/bindnet-remote`, Rust, `bindnet-remote`): corre na sessão gráfica,
   captura, injeta, mostra o ecrã e fala **diretamente** com o agente do outro nó.
 - **Programa de computador** (`services/bindnet-desktop/internal/remote`): traz o agente
   dentro de si, lança-o só enquanto houver acordos e fala com ele por linhas JSON
   (`src/ipc.rs`). Sem o programa aberto e com sessão iniciada não há controle.
-- **App Android**: rato, teclado e ecrã do computador. O celular é controlado e
-  visto por adb, sem depender do app.
+- **App Android**: rato, teclado e ecrã do computador; e deixa ver e controlar o
+  próprio celular sem cabo (ver «Celular pelo app»). Com cabo e adb usa-se o adb.
 - **Painel → Ecrãs**: pedir, aceitar, encerrar e posicionar cada nó.
 
 ## Emparelhamento de controle
@@ -111,12 +111,12 @@ pede a sessão se ainda não existir; arrastar move ou troca.
 Porta **8533/TCP**; canal **22** RFCOMM no Bluetooth. Os dois lados tentam ligar.
 Uma firewall no computador tem de deixar entrar 8533/TCP em pelo menos um dos
 lados. O app de um celular ligado por USB chega ao agente em `127.0.0.1:8533` (`adb reverse`).
-Sem nenhum canal direto, e só se os dois lados o aceitarem, usa-se o gateway (ver «Meios de
-cada sessão»).
+Sem nenhum canal na rede, e só se os dois lados o aceitarem, usa-se a internet direta ou o
+gateway (ver «Internet direta» e «Meios de cada sessão»).
 
 - Chave `K = HMAC-SHA256(chave do emparelhamento, "bindnet-control-v1:" ‖ grantId)`. O agente
   recebe `K` do painel com a sessão iniciada, nunca a chave do emparelhamento.
-- Pedido: `"BNRC"`, versão `1`, meio (`1` rede, `2` Bluetooth, `3` USB por adb),
+- Pedido: `"BNRC"`, versão `1`, meio (`1` rede, `2` Bluetooth, `3` USB por adb, `4` internet direta),
   papel (`1` quem emitiu o emparelhamento, `0` quem o recebeu), id do
   emparelhamento (16 bytes), chave X25519 efémera (32), `HMAC(K, "client" ‖ anterior)`.
 - Resposta: chave X25519 efémera (32), `HMAC(K, "server" ‖ pedido ‖ chave)`.
@@ -128,7 +128,7 @@ cada sessão»).
 
 | Tipo | Dados |
 | --- | --- |
-| 1 HELLO | JSON `name`, `os`, `width`, `height`, `accepts`, `addresses`, `bluetooth` |
+| 1 HELLO | JSON `name`, `os`, `width`, `height`, `accepts`, `addresses`, `bluetooth`; um celular ainda `shares_screen` (omitido se falso) |
 | 2 PING / 3 PONG | u64, devolvido igual |
 | 10 ENTER | borda por onde entra (u8: 0 esquerda, 1 direita, 2 cima, 3 baixo), posição (u16, 0–65535) |
 | 11 LEAVE | larga tudo o que estiver premido |
@@ -146,6 +146,7 @@ cada sessão»).
 | 43 VIDEO | marcas (u8: 1 = imagem-chave), instante µs (u64), H.264 Annex B de uma imagem |
 | 44 AUDIO | instante µs (u64), um pacote Opus (48 kHz, estéreo) |
 | 45 POINTER | x, y (u16, 0–65535 do ecrã visto) |
+| 140 ROUTES | JSON `round` (u32), `addresses` (até 16 `ip:porta`), `certificate` (sha256 em hexadecimal); no máximo 4 KiB |
 
 HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
 
@@ -221,6 +222,26 @@ premidas, que o novo canal repõe. A imagem recomeça logo por uma completa, sem
 a qualidade; por Bluetooth começa em 1 Mbit/s. Uma tecla tocada nesse meio segundo pode
 perder-se.
 
+## Celular pelo app
+
+Sem cabo, o próprio app mostra o ecrã e executa os gestos, pelo canal que os dois aceitem
+(rede local, Bluetooth só para controle, Pangolin ou internet direta). Com cabo e adb, o
+computador prefere o adb (rato e teclado completos).
+
+- O app anuncia no `HELLO` `width` e `height` (ecrã real, já rodado), `accepts` (acessibilidade
+  ativa e acordo) e `shares_screen`. O computador envia as molduras de sempre (`VIEW`,
+  `VIEW_STOP`, `POINTER`, `BUTTON`, `KEY`, `SCROLL`, `MOTION`, `ENTER`, `LEAVE`, `TEXT`, `HELD`)
+  e o celular responde `VIEW_INFO`, `VIDEO` e `AUDIO`. Ao rodar, manda um `VIEW_INFO` novo
+  seguido de uma imagem-chave.
+- **Ecrã e som**: `MediaProjection`, com confirmação no celular (no Android 14 ou posterior, a
+  cada sessão), por isso não há acesso sem alguém lá. Som só no Android 10 ou posterior e das
+  apps que o permitem. Bancos e senhas aparecem a preto; bloquear o ecrã pode parar a captura.
+- **Toques, Voltar, Início e texto**: um serviço de acessibilidade próprio, que só injeta durante
+  uma sessão e não mexe nos ecrãs que dão autorizações. Instalado fora da loja, o Android 13+
+  pede um passo extra para o ativar.
+- Enquanto se partilha há uma notificação fixa com «Parar»; revogar o acordo corta logo.
+- Tudo isto está **por confirmar em aparelho real**.
+
 ## Captura, injeção e ecrã
 
 - **Linux**: portais *InputCapture* e *RemoteDesktop* (GNOME em Wayland testado).
@@ -229,7 +250,9 @@ perder-se.
   computador; usa o codificador da placa gráfica se houver. A área de transferência usa `xclip` ou `wl-clipboard`.
 - **Windows**: `SendInput` e ganchos de baixo nível; ecrã e som também por
   GStreamer, que tem de estar instalado. Compila, mas ainda não foi experimentado
-  num Windows real. **macOS**: o agente não existe.
+  num Windows real. **macOS**: o agente está em construção (ecrã, som, rato, teclado e área de
+  transferência pedem «Gravação do ecrã» e «Acessibilidade»); nunca foi corrido num Mac: por
+  confirmar em aparelho real.
 - **Celular por adb** (depuração USB ligada): rato e teclado virtuais (`hid`), imagem
   por `screenrecord`, sem som (o Android 11 não o deixa sair por adb) e sem área de
   transferência.
@@ -383,25 +406,56 @@ Nos painéis é uma barra de 25 a 400 %, de 25 em 25, que só grava ao largar; �
 ## Meios de cada sessão
 
 Cada lado escolhe, por emparelhamento e por sessão (serviços, controle remoto, ecrã externo),
-por que meios aceita ligações: `network` (rede local), `usb`, `bluetooth` e `gateway`
-(internet). Podem ser vários ao mesmo tempo e nunca nenhum. Escolhe-se ao emparelhar e muda-se
-depois, no painel, na janela do computador e no app.
+por que meios aceita ligações: `network` (rede local), `usb`, `bluetooth`, `p2p` («Internet
+direta») e `gateway` («Internet (Pangolin)»). Podem ser vários ao mesmo tempo e nunca nenhum.
+Escolhe-se ao emparelhar e muda-se depois, no painel, na janela do computador e no app.
 
-- **Por defeito**: os serviços aceitam os quatro; o controle e o ecrã externo aceitam todos
-  menos o gateway. O rato e o ecrã só passam pela internet se alguém o escolher.
+- **Por defeito**: a internet direta vem aceite nas três sessões, também nos acordos que já
+  existiam (migração `20261228000000_mesh_media_p2p`, uma única vez); o gateway aceita-se nos
+  serviços, e no controle e no ecrã externo só se alguém o escolher.
 - **Vale o que os dois aceitarem.** O controle e o ecrã anunciam-se no `HELLO`
   (`control_media`, `display_media`); os serviços, no `status` (`offerMedia`). Um Bindnet
-  antigo não anuncia nada e conta como aceitando todos.
+  antigo não anuncia nada: conta como aceitando os outros meios, **nunca** `p2p`. Como deitava
+  fora a lista inteira ao ver um nome que não conhecia, o backend só inclui `p2p` em
+  `offerMedia` para o app e para quem envia `X-Bindnet-Media: p2p` no pedido do `status`.
 - Cada lado aplica a sua escolha ao que recebe, mesmo que o outro a ignore. Nos serviços é o
   backend que decide (`access/authorize.go`), pelo meio que o nginx declara em
-  `X-Bindnet-Entrance` e nunca pelo que o cliente escreve.
+  `X-Bindnet-Entrance` e nunca pelo que o cliente escreve. `p2p` nunca é meio de um pedido
+  HTTP: aceitá-lo não abre a rede local nem o gateway.
 - Guarda-se em `mesh_session_media`. Rotas do painel: `GET` e `PUT
   /api/remote-control/nodes/{id}/media`.
 - **Gateway**: `GET /api/mesh/pairing/{id}/agent`, com a assinatura do emparelhamento, muda de
   protocolo (`Upgrade: bindnet-agent`) e o backend liga os dois agentes. A cifra e a
-  apresentação são as de sempre, de ponta a ponta: o backend só leva bytes. Só se tenta sem
-  mais nenhum canal. Onde o backend não chega ao agente (Docker Desktop no Windows) não há
-  este meio.
+  apresentação são as de sempre, de ponta a ponta: o backend só leva bytes. Abre-se com uma
+  sessão ativa que aceite `gateway` ou `p2p` (num celular, também quando os serviços aceitam
+  `p2p`); fecha em até 2 s se deixar de ser aceite ou se mudar o que pode levar. Só se tenta
+  sem nenhum outro canal; quando só há `p2p`, cada tentativa falhada dobra a espera, de 1 até
+  8 minutos, e volta a tentar-se logo que o canal direto cai. Onde o backend não chega ao
+  agente (Docker Desktop no Windows) não há este meio.
+
+## Internet direta (`p2p`)
+
+Liga os dois nós sem intermediário, por QUIC (biblioteca `noq`), ALPN `bindnet-direct/1`; liga
+quem emitiu o emparelhamento. Quando falha, fica o Pangolin, se o gateway for aceite.
+
+1. **Apresentação.** Pelo canal do gateway, já cifrado entre os agentes, trocam `ROUTES`
+   (endereços e a impressão do certificado efémero). O Pangolin não os lê. Com só `p2p` aceite,
+   por esse canal só passam `HELLO`, `PING`, `PONG` e `ROUTES`: nenhum dado da sessão, imposto
+   dos dois lados pelo agente e pelo app.
+2. **Canal.** Antes do QUIC deita-se fora tudo o que não venha de um endereço dado pelo par
+   autenticado; o certificado confere-se pelo sha256 recebido; por dentro corre o aperto de mão
+   de sempre (meio `4`). Revogar fecha o canal.
+3. **STUN.** Cada lado descobre o seu IP e porta públicos em `stun.cloudflare.com:3478`, que se
+   muda em Configurações (`panel_config.remote_control_stun`; vazio desliga; `PUT
+   /api/remote-control/stun`). Chega ao agente no campo `stun` de `GET /remote-control/agent` e
+   ao app no `GET /api/mesh/pairing/{id}/control`.
+4. **Estado.** O agente pode contar por nó `p2p: {state: connecting|connected|failed, reason}`,
+   com `reason` `no_udp`, `nat`, `refused`, `no_stun`, `old_peer` ou `timeout`; o canal de pé
+   aparece como `links[].kind = "p2p"`. Sem endereços nem dados pessoais.
+
+Não há portas abertas no router (UPnP desligado). O par emparelhado passa a ver o IP público
+deste computador. **Por confirmar em aparelho real e em redes com NAT.** Os serviços entre
+computadores (túneis do nginx) ainda não usam este meio.
 
 ## Canais e velocidade
 
