@@ -24,6 +24,8 @@ Todas as operações privilegiadas passam por rotas específicas e validadas do
 - Os alertas de consumo vêm do monitor de notificações (ver
   [operations.md](operations.md#monitor-e-notificações)).
 
+> Para usar uma pasta de outro computador sem copiar ficheiros, ver [folders.md](folders.md).
+
 ## Partilha de ficheiros (`services/bindnet-backend/internal/files`)
 
 Substitui o LocalSend para o uso comum, sem instalar nada nos

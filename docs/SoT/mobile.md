@@ -173,3 +173,5 @@ emparelhar. Sem rede não conclui nada.
 - **Esconder da rede** (`NodeState.hidden`): fecha a porta 8532, e a escolha
   sobrevive a desligar-se de um computador. Emparelhado, a porta está sempre
   fechada.
+- **Pastas de outros nós** ([folders.md](folders.md)): ainda não existem no app, nem se podem oferecer a um
+  celular.

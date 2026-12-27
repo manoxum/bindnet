@@ -100,6 +100,13 @@ _(reserved — no entries yet)_
   - Ligações paradas pelo gateway já não bloqueiam o agente, e um celular já não lhe enche a memória.
 - Exige correr a `migration`, reconstruir `backend`, `frontend` e `gateway`, reinstalar o programa de computador e atualizar o app.
 - Compatibilidade: campos opcionais e uma rota nova; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Pastas entre nós ([docs/SoT/folders.md](docs/SoT/folders.md))**: a pasta de outro computador aparece neste como local, em `~/Bindnet-pastas`, e abre-se, edita-se e grava-se com qualquer programa. O conteúdo fica na origem.
+  - O dono escolhe a pasta, com quem, só ver ou alterar, e até quando; o outro lado aceita. Terminar corta no momento, a meio de um ficheiro.
+  - Se a rede cair a gravar, continua quando voltar; se não voltar, o ficheiro fica em `~/Bindnet-não-enviados`.
+  - Cede a rede à imagem e ao controle remoto.
+  - Página **Pastas** no painel e nas janelas do computador. Só o Linux mostra pastas de outros nós; Windows e macOS só partilham. Falta o Android e a pasta sincronizada.
+- Exige correr a `migration` (`20261227160000_mesh_folders`), reconstruir `backend` e `frontend` e reinstalar o programa de computador, nos dois nós.
+- Compatibilidade: rotas novas e opcionais (um Bindnet antigo responde 404); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

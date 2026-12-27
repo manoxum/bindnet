@@ -201,3 +201,4 @@ alteração parece alheia à rede:
   impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: reorganização do backend e do Android em subpacotes, sem mudar rotas, campos nem mensagens. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: serviços convertidos em submódulos (`services/bindnet-<serviço>`), com documentos de entrada próprios; só caminhos e documentação. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-27: pastas partilhadas entre nós (rotas novas `/api/mesh/pairing/{id}/folders` e `/folder/{share}`). Sem quebra: um Bindnet antigo responde 404 e só a oferta falha. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

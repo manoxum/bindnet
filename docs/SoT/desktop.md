@@ -15,6 +15,8 @@ painel web continua a ser o sítio de toda a administração.
 - **Controle remoto**: lança o agente que partilha rato, teclado e ecrã com os
   outros nós ([remote-control.md](remote-control.md)). Os ficheiros para um nó com
   ligação direta seguem por ele.
+- **Pastas**: mostra as pastas de outros nós como locais (Linux) e partilha as deste
+  computador ([folders.md](folders.md)).
 - Abrir ao iniciar sessão existe, mas está desligado por omissão.
 
 ## Regras
