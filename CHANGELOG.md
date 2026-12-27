@@ -117,6 +117,12 @@ _(reserved — no entries yet)_
 - Quem perder tudo desliga o segundo passo no servidor: `docker compose --env-file .env.main exec backend backend second-step reset`.
 - Exige correr a `migration` (`20261227110000_admin_second_step`), reconstruir `backend` e `frontend` e reinstalar o programa de computador.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Vouchers ligados a um perfil, com subscrição por prazo ([SoT/hotspot-clients.md](SoT/hotspot-clients.md))**: na emissão escolhe-se o perfil, a duração e até quando o código pode ser usado. Resgatar outra vez o mesmo perfil soma o tempo; no fim o dispositivo volta ao perfil Padrão. Os vouchers já emitidos continuam a valer como crédito.
+- **Trocar de perfil com um voucher pede confirmação**, no portal e no app, e o código não é gasto se a pessoa recusar.
+- O painel mostra a subscrição do dispositivo e avisa antes de a terminar; um perfil com vouchers por usar ou subscrições ativas não pode ser apagado.
+- **Correção**: um dispositivo bloqueado por falta de crédito, com configuração própria, ficava bloqueado mesmo depois de passar para um perfil sem crédito.
+- Exige correr a `migration` (`20261227140000_voucher_profile_subscription`) antes do `backend`, reconstruir `backend` e `frontend` e reinstalar o app.
+- Compatibilidade: campos novos e opcionais no portal do celular; um app antigo recebe uma mensagem a explicar. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 
