@@ -261,10 +261,18 @@ No app (`services/bindnet-android`, `core/folders` e `folders/`): um `DocumentsP
 `StorageManager.openProxyFileDescriptor`, por blocos, sem descarregar o ficheiro. O TLS é o da BouncyCastle
 (`bctls`), porque o do Android não dá o exportador; o HTTP/2 é o do OkHttp. Os caminhos
 são, por esta ordem, a rede local, a internet direta (pela sessão de serviços com o agente, se os dois a
-aceitarem) e o gateway, só se o dono o permitir. Cópias travadas a 1 MiB/s enquanto há ecrã ou
-controle remoto. O que se escreve num ficheiro novo ou reescrito fica em disco (até 512 MiB) até o dono
-confirmar; se falhar, vai para `Transferências/Bindnet`, com notificação. Uma alteração parcial que falhe não
-deixa cópia: a notificação pede para gravar de novo.
+aceitarem) e o gateway, só se o dono o permitir. O que se escreve num ficheiro novo ou reescrito fica em
+disco (até 512 MiB) até o dono confirmar; se falhar, vai para `Transferências/Bindnet`, com notificação, e fica
+na lista do app até a pessoa a dispensar. Uma alteração parcial que falhe não deixa cópia: a notificação pede
+para gravar de novo.
+
+**Ritmo no celular** (`core/folders/files/Pace.kt`). Sem sessão, pedaços de 64 KiB e a rede toda. Com ecrã,
+controle ou som, cada pedaço (4 a 16 KiB, um de cada vez por ficheiro, sem leitura adiantada) só pode ocupar o
+canal a folga do meio, como no computador (`pace.go`): 0,2 ms por USB, 0,5 ms numa rede com base abaixo de
+2 ms (hotspot), 6 ms na internet direta e pelo gateway, 4 ms no resto. O débito mede-se pelos próprios pedaços
+e o atraso é o do canal do controle; o ritmo recua quando o atraso sobe e nunca passa de metade do débito
+visto. Se nem 4 KiB couberem, a cópia espera enquanto houver gestos nos últimos 2 s, sem falhar a gravação. Os
+limites que isto serve (ida e volta, p95) só se confirmam medindo com carga.
 
 **Por que meio chegou o pedido.** O dono não acredita no que o pedido diz:
 
@@ -279,8 +287,9 @@ Uma recusa só por causa do meio é um `421`: por outro caminho ainda pode valer
 
 O app tem de: (1) abrir a ligação na sessão de serviços com o nome `mesh-direct.bindnet.internal`, como as
 outras; (2) assinar o pedido como nos outros caminhos, sem dizer o meio; (3) passar ao caminho seguinte com um
-`421`, e parar logo com `403`, `410` e `429`, que valem por qualquer caminho (vêm com `X-Bindnet-Final` igual
-ao identificador do emparelhamento); (4) com o gateway fechado na partilha, não aceitar segmentos por ele. O
+`421`, e parar logo com um `403` ou `410` que traga `X-Bindnet-Final` igual ao identificador do emparelhamento
+(sem o cabeçalho pode ser outro servidor no mesmo endereço); um `429` não é definitivo: volta a tentar mais
+tarde; (4) com o gateway fechado na partilha, não aceitar segmentos por ele. O
 dono impõe a mesma regra do gateway sem depender do app.
 
 Por fazer:
