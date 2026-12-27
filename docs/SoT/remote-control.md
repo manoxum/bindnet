@@ -147,6 +147,11 @@ gateway (ver «Internet direta» e «Meios de cada sessão»).
 | 44 AUDIO | instante µs (u64), um pacote Opus (48 kHz, estéreo) |
 | 45 POINTER | x, y (u16, 0–65535 do ecrã visto) |
 | 140 ROUTES | JSON `round` (u32), `addresses` (até 16 `ip:porta`), `certificate` (sha256 em hexadecimal) e, opcional, `flows`; no máximo 4 KiB. Quem não conhece `flows` usa um só fluxo |
+| 120 CROWD | JSON `people` (`id`, `name`, `color`, `controls`), `me`, `shared`, `seated`, `refused` |
+| 121 CURSORS | por pessoa: `id` (u8), x, y (u16), marcas (u8: 1 tem o rato ou o teclado, 2 o que escrever sai na janela da frente, 4 sítio desconhecido) |
+
+CROWD e CURSORS só vão para quem anuncia `cursors` no HELLO e está a ver o ecrã (ver «Várias pessoas ao
+mesmo tempo»).
 
 HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
 
@@ -534,10 +539,14 @@ direta e gateway. O caminho que não responde dá a vez ao seguinte sem ninguém
 
 ## Canais e velocidade
 
-O agente conta o que passa em cada canal (`link/meter.rs`) e dá, por canal, o tempo de ida e
+O agente conta o que passa em cada canal (`link/meter/`) e dá, por canal, o tempo de ida e
 volta, o que recebe e envia agora e o máximo já visto (`receivedKbps`, `sentKbps`, `bestKbps`),
 também para os canais dos serviços (`services`). Vê-se nos detalhes do nó em Bindnets e na
 página Ecrãs. Contar é somar dois números por moldura: não há sondagens a ocupar o canal.
+
+Cada canal diz também o tipo de conteúdo que passou nos últimos 2 s (`carries`, ausente num agente antigo): controle,
+imagem, som, área de transferência, ficheiros e serviços. Olha-se só para o tipo da moldura, nunca para o conteúdo. No
+celular vê-se em Nós → computador → Canais, em «Abertos agora».
 
 ## Um nó como placa de som
 
@@ -666,6 +675,61 @@ todos os nós ligados; sem nenhum que possa tocar, sai neste computador (`sound/
   se escolhe a aplicação nem saídas deste computador, e continua a ouvir-se nele. Painel e janelas escondem essas
   escolhas. Nada disto foi experimentado num Windows ou num Mac real.
 - Ensaio isolado, sem hardware: `shares_with_every_target` em `sound/card.rs`.
+
+## Várias pessoas ao mesmo tempo
+
+Vários nós veem e controlam o mesmo computador ao mesmo tempo que a pessoa sentada nele. **Cada um precisa do
+seu próprio acordo**: outro já estar ligado não abre nada a ninguém. **Com uma só pessoa a controlar, tudo passa
+como antes**, sem árbitro nem cursores desenhados.
+
+- **Um ponteiro e um teclado só.** O GNOME (mutter 50) tem um único assento: o ponteiro vive em
+  `meta-seat-impl.c`, e tanto o portal como o `libei` injetam nesse («mutter default seat»). No Windows o
+  `SendInput` também escreve num fluxo único. Por isso os cursores são desenhados por quem vê, por cima da imagem.
+- **Cada um tem o seu cursor**, com o nome e uma cor que sai do identificador do nó (`hub/crowd/colors.rs`): é
+  sempre a mesma, exceto se dois presentes calharem na mesma, e aí o segundo usa a livre seguinte. O próprio
+  cursor responde logo; os dos outros chegam em CURSORS, no máximo a cada 8 ms.
+- **Mover só mexe o cursor desenhado.** Clicar ou rodar leva o ponteiro verdadeiro até lá e faz a ação
+  (`hub/crowd/arbiter.rs`, `turn.rs`, `waiting.rs`). Consequência: com mais gente, passar o rato por cima de um
+  botão não o realça nem abre dicas.
+- **Vez.** Quem prime um botão ou uma tecla fica com o ponteiro até largar, mais 0,4 s depois de um clique e
+  0,3 s depois de uma tecla; só mover o próprio cursor não prende nada. Uma ação de outro espera até 1 s pela vez e depois desiste, com aviso. Quem escreve
+  sem parar cede entre teclas a quem espera há 0,5 s. Uma coisa premida sem mais gestos há 10 s, ou há mais de
+  60 s, larga-se se outro quiser a vez. Perder a ligação larga tudo já.
+- **Foco do teclado.** A janela da frente é uma só. O teclado é de quem clicou ou escreveu por último; outro só
+  escreve depois de clicar, ou se o dono estiver parado há 10 s. As teclas recusadas dizem com quem está.
+- **A pessoa sentada tem prioridade**: ao mexer no rato ou no teclado, o que os outros tinham premido larga-se e
+  ninguém age durante 0,8 s. No GNOME sabe-se pelo tempo sem atividade (`org.gnome.Mutter.IdleMonitor`, a cada
+  0,1 s), descontando o que o próprio agente injetou; só se pergunta com duas ou mais pessoas a controlar. No
+  Windows usa-se `GetLastInputInfo` e no macOS o relógio de eventos do Quartz (nenhum experimentado). Noutros ambientes não
+  se deteta.
+- **Uma captura e uma codificação** (`screen/cast`) para todos os que pedem a mesma largura, fps e débito. Quem
+  chega precisa de uma imagem completa: abre-se uma segunda captura ao lado e troca-se quando ela a dá, sem parar
+  a dos outros. Quem tem rede mais fraca, ou pede outra qualidade (o celular pede 30 imagens/s), tem a sua. O som
+  continua a ser codificado por pessoa, e o monitor extra é só de quem o usa.
+  O compasso da imagem (`screen/pace.rs`) é de cada um; a captura partilhada segue quem tiver espaço primeiro, e quem
+  fica para trás desce de qualidade e passa a ter a sua.
+- **Limite de pessoas** (`remote_control_max_guests` em `panel_config`, 4 por omissão, 0 = sem limite, máximo
+  32): `PUT /api/remote-control/guests {max}`. Baixá-lo não põe ninguém fora.
+- **Só ver** (`view_only` no acordo): `PUT /api/remote-control/nodes/{id}/view-only {viewOnly}`. Vale logo, larga
+  o que a pessoa tinha premido e também lhe tira a área de transferência; as outras não dão por nada. É deste
+  computador e não vai ao outro nó. Aceitar um pedido novo à mão repõe o controle; entrar por senha não.
+- **Quem está cá** vê-se em **Ecrãs → Controlam este computador** (painel e as três janelas): cor, o que cada um
+  faz, «Pode controlar», encerrar e o limite. O agente diz `viewing`, `acting` e `color` por nó.
+- **No celular** os gestos são os mesmos. Com companhia, o touchpad sobre a imagem mexe o cursor do celular em vez
+  do ponteiro do computador. Sem a imagem aberta não há onde o desenhar: o touchpad mexe o ponteiro verdadeiro
+  quando está livre, tal como quem passa a borda do ecrã.
+- **Um nó antigo** controla como antes: não vê os cursores dos outros, mas os outros veem o dele, e o ponteiro
+  verdadeiro segue-o quando está livre.
+- **Celular controlado por adb**: só o controla o computador que tem o cabo, com um rato virtual. Um segundo rato
+  `hid` move o mesmo ponteiro do Android, por isso não há várias pessoas.
+- **No ecrã controlado** só se vê o ponteiro verdadeiro.
+- **Nada fica preso**: tudo o que está premido no sistema pertence sempre a alguém presente, e «largar» nunca se perde
+  (`hub/crowd/tests/stress.rs` confirma-o com milhares de gestos ao acaso, saídas e pausas).
+- **Se a captura partilhada falhar**, todos os que a viam recebem o motivo; quem vê outra qualidade não dá por isso.
+- Medições: `gesture_delay` (`hub/tests/delay.rs`), `picture_delay` (`screen/cast/tests/delay.rs`) e, com um GNOME
+  isolado, `crowd_bench` (`hub/crowd/bench`). Em 2026-12-27, com um só controlador, da moldura à fila do sistema:
+  mediana de 1,8–2,5 µs antes e 2,2–2,6 µs depois. A plateia acrescenta 1–2 µs a cada imagem. O atraso até ao ecrã
+  e o CPU com várias pessoas continuam por medir.
 
 ## Fim da projeção no celular
 
