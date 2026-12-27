@@ -449,3 +449,15 @@ clientes com VPN têm o `:53` desviado pelo `worker` para o resolver do túnel e
 não passam por esta cache. O pedido ao servidor público leva um identificador
 próprio, para quem escolhe o do cliente não poder envenenar a cache.
 
+### Saída por TLS (`dns/internal/upstream`)
+
+As perguntas públicas vão por DNS sobre TLS (porta 853, TLS 1.3, nome do
+certificado verificado) a `1.1.1.1` e `8.8.8.8`: há acessos que reescrevem o TTL
+das respostas UDP para 0. A ligação é reaproveitada, leva várias perguntas em voo
+e mantém-se aberta enquanto há quem pergunte. Vai primeiro o servidor mais
+rápido; o outro entra se ele falhar ou demorar. Só quando o TLS falha em todos se
+usa UDP **sem cifra**, com aviso no registo e nova tentativa a cada 30 s — quem
+bloqueie a porta 853 consegue forçar este recurso. Perguntas iguais em
+simultâneo partilham uma só ida. Uma resposta positiva expirada há menos de 1
+minuto é entregue com TTL 10 enquanto se renova (RFC 8767); o bloqueio por
+cliente continua a ser decidido antes, em cada pergunta.

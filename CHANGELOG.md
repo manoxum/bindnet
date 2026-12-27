@@ -6,6 +6,7 @@
 
 - O estado do hotspot deixa de lançar processos (de perto de 100 para 7 por segundo): vem do kernel, da API do Docker e de um só leitor com cache.
 - Uma pergunta repetida ao DNS deixa de sair para a internet: fica em cache até ao TTL.
+- O DNS público passa a ser perguntado por TLS, com UDP só como último recurso.
 - O Redis deixa de ser preciso (o `dns-provider` guarda tudo em memória).
 - As listas de bloqueio do DNS ocupam cerca de 5,5 bytes por domínio e só se relê a que mudou (de 140 para 35 MB).
 - O registo de auditoria e de crédito (CloverDB) ocupa menos memória, com os mesmos ficheiros (backend de 89 para 40 MB).
