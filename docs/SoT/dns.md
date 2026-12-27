@@ -274,12 +274,12 @@ Regras:
     persistido no Postgres (tabela `local_dns_records`, coluna
     `loopback_offset` vinda de uma sequence que começa em 2 — o offset
     1/`127.0.0.1` fica reservado) — o mesmo hostname sempre resolve
-    para o mesmo IP entre reinícios. Um cache Redis (hash
-    `local_dns_records`, hostname → offset) fica na frente do Postgres
+    para o mesmo IP entre reinícios. Um mapa em memória
+    (hostname → offset, no máximo 50 mil nomes) fica na frente do Postgres
   e é **hidratado com todos os registros existentes na
     inicialização do serviço** (não espera cada hostname ser
     consultado de novo para voltar a estar em cache); cache miss vai
-    ao Postgres, aloca se necessário, e grava de volta no Redis.
+    ao Postgres, aloca se necessário, e grava de volta no mapa.
     Cada registro guarda sua origem: **manual**, quando foi cadastrado
     em “Zonas DNS locais”, ou **dinâmica**, quando nasceu de uma
     consulta sob um TLD local (inclusive qual TLD). Ao salvar alterações
@@ -437,3 +437,15 @@ Os domínios das categorias ficam em memória como hashes ordenados
 cada arranque; a probabilidade de um nome alheio coincidir é inferior a um em
 cem mil milhões por consulta. Só se relê a categoria cuja marca
 (`updated_at` e `domain_count`) mudou.
+
+## Cache das respostas do DNS público
+
+Uma pergunta repetida dentro do TTL é respondida pelo `dns-provider` sem sair
+para a internet (`internal/answers`): no máximo 4096 respostas de até 4 KB, TTL
+descontado e limitado a 1 h, «não existe» no máximo 1 min, falhas e respostas
+cortadas nunca. Só entram respostas dos servidores públicos; nomes locais, da
+malha e o bloqueio por cliente são decididos antes, em cada consulta. Os
+clientes com VPN têm o `:53` desviado pelo `worker` para o resolver do túnel e
+não passam por esta cache. O pedido ao servidor público leva um identificador
+próprio, para quem escolhe o do cliente não poder envenenar a cache.
+
