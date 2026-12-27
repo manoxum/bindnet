@@ -433,9 +433,9 @@ Publicar um projeto em desenvolvimento cria um registo local dinâmico com o nom
 ## Memória das listas de bloqueio
 
 Os domínios das categorias ficam em memória como hashes ordenados
-(`blocklist/set.go`), cerca de 5,5 bytes por domínio, com semente sorteada em
+(`blocklist/set.go`), cerca de 4,3 bytes por domínio, com semente sorteada em
 cada arranque; a probabilidade de um nome alheio coincidir é inferior a um em
-cem mil milhões por consulta. Só se relê a categoria cuja marca
+dez milhões por consulta. Só se relê a categoria cuja marca
 (`updated_at` e `domain_count`) mudou.
 
 ## Cache das respostas do DNS público
