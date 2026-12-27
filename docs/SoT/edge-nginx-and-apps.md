@@ -8,7 +8,7 @@
   `proxy`): é por aí que o `frontend` (`network_mode: host`) e os sites
   com `auth_request` da malha chegam à API. `frontend` escuta só em
   `10.91.0.1:9090` (`FRONTEND_LISTEN_ADDR`).
-- Postgres e Redis não publicam portas (antes:
+- O Postgres não publica portas (antes:
   `POSTGRES_PORT=9054`, `NGINX_UI_PORT=9080`).
 - Exceções inerentes a `network_mode: host`: DNS (53/udp+tcp) e DHCP do
   `dns-provider`/`hotspot`, e a porta de descoberta da malha
@@ -83,7 +83,7 @@
 ## Setup inicial e `.env`
 
 - `.env.main` guarda só bootstrap: `PROJECT/STAGE/VERSION/DOCKERHUB`,
-  `BINDNET_ENV_FILE`, credenciais do admin e de Postgres e Redis.
+  `BINDNET_ENV_FILE`, credenciais do admin e do Postgres.
 - O assistente de setup pede hotspot, TLDs locais (padrão
   `local.com,local,test,example`), **fuso horário** (`panel_config.TZ`) e
   **malha de descoberta** (`DOMAINS`, `DISCOVER_NODE_NAME` em `dns_config`),

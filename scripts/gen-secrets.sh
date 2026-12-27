@@ -4,11 +4,11 @@ set -euo pipefail
 # gen-secrets.sh gera segredos fortes para producao do stack bindnet.
 #
 # Segredos cobertos (os "Obrigatorias" do .env.example): ADMIN_PASSWORD,
-# POSTGRES_PASSWORD, REDIS_PASSWORD, VPN_EGRESS_TOKEN.
+# POSTGRES_PASSWORD, VPN_EGRESS_TOKEN.
 # (WIFI_PASSWORD nao entra aqui: e configuracao do painel, nao do .env.)
 #
 # Alfabeto proposital: apenas [A-Za-z0-9]. Estes valores vao para
-# docker-compose ${VAR}, para URLs de ligacao (postgres/redis) e
+# docker-compose ${VAR}, para URLs de ligacao (postgres) e
 # para o shell - caracteres como @ : / # $ % & = " partiriam essas
 # strings ou exigiriam escaping. Alfanumerico evita isso sem perder
 # entropia (40 chars ~ 238 bits; 24 chars ~ 142 bits).
@@ -30,7 +30,6 @@ log() {
 SECRET_SPECS=(
   "ADMIN_PASSWORD:24"
   "POSTGRES_PASSWORD:40"
-  "REDIS_PASSWORD:40"
   "VPN_EGRESS_TOKEN:40"
 )
 

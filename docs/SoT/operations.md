@@ -152,6 +152,8 @@ browsers inscritos.
   perfis, planos, regras, categorias, horários, vouchers, créditos e
   limites, mensagens), Pangolin, túneis/exposições/pareamentos,
   integrações, inventário da LAN, filtro global, notificações e monitor.
+- As pastas partilhadas entre nós ficam fora da cópia, e as que uma cópia antiga traga não voltam: uma
+  partilha revogada depois da cópia ficaria ativa outra vez. Depois de um restauro voltam a oferecer-se.
 - **Fica de fora, de propósito:** tráfego, históricos, sessões, consultas
   DNS, eventos do monitor, consumo diário, simulações de rede, ligações
   IP→plano (republicadas a cada 15 s), ficheiros partilhados e a própria

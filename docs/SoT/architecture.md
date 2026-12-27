@@ -20,8 +20,8 @@ comportamentos de cada componente estão nos documentos temáticos do
 - `services/bindnet-vpn-snx` liga o cliente SNX (Check Point) a uma rede interna; o worker
   encaminha só essas redes, para os dispositivos escolhidos e este computador.
 - `services/bindnet-migration` aplica o schema Prisma antes dos consumidores de dados.
-- Os serviços de infraestrutura (PostgreSQL e Redis) mantêm
-  estado persistente e não podem ser tratados como descartáveis.
+- O serviço de infraestrutura (PostgreSQL) mantém
+  estado persistente e não pode ser tratado como descartável.
 
 O submódulo [bin/](../../bin/README.md) é transversal e reutilizável. Ele não é
 uma camada de domínio do Bindnet; o seu contrato reside em `bin/SoT/`.

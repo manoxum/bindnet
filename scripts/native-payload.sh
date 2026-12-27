@@ -17,7 +17,7 @@ compose() { docker compose --project-name bindnet-native-build --env-file .env.e
 
 log "a construir as imagens da versao ${VERSION}"
 compose build
-for image in postgres:16-alpine redis:7-alpine fosrl/newt:1.19.0; do
+for image in postgres:16-alpine fosrl/newt:1.19.0; do
   docker image inspect "${image}" >/dev/null 2>&1 || docker pull "${image}"
 done
 

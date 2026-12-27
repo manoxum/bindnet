@@ -173,6 +173,9 @@ microfone na primeira vez.
   aparelho suportam; virar e luz. A imagem fica direita com o celular de pé ou deitado.
 - Microfone: Opus mono em pacotes de 20 ms (o codificador do Android não faz mais curtos), com a
   redução de ruído do aparelho quando existe. Precisa do Android 10.
+- No ar, o cartão mostra a imagem que segue para o computador e a onda do microfone. A pré-visualização é uma
+  saída à parte da câmara, até 720p, e só recebe imagem com o ecrã à vista (`CameraPreview`).
+- O escudo do cabeçalho mostra o que está autorizado e retira-o.
 - Nada fica gravado, e só vai pela rede local ou pelo cabo USB.
 - A câmara é uma só: enquanto o computador a usa, «Captar» diz onde a parar, e volta a mostrar a
   imagem quando fica livre; com «Captar» aberto, a placa não começa e diz porquê.
@@ -184,7 +187,7 @@ códigos, folhas), `app/camera/` liga-a à câmara (`device/`: Camera2 e MediaRe
 Sem dependências novas: a CameraX não está em cache; o leitor é o zxing-cpp que o app já traz.
 
 - **Gravar áudio e ecrã** (também em «Captar»): num serviço em primeiro plano, com aviso permanente e **Parar**, até
-  120 MB. O Android pede autorização a cada gravação do ecrã. Antes de enviar revê-se e escolhe-se o destino; o
+  120 MB. Uma gravação por enviar perde-se se o app for fechado ou atualizado. O Android pede autorização a cada gravação do ecrã. Antes de enviar revê-se e escolhe-se o destino; o
   ficheiro fica na pasta privada das capturas, apaga-se depois de enviado ou descartado e nada vai para a galeria.
 - **Foto e vídeo**: vídeo até 60 s ou 100 MB, H.264 720p a 6 Mbit/s com AAC. Revê-se, escolhem-se um ou vários nós e
   «Guardar lá» ou «Pronto a colar»; o envio é o de Ficheiros (`Uploads`), com progresso, cancelar e repetir.
@@ -216,6 +219,7 @@ instalação por fora da loja o Android 13 ou posterior pode pedir que se permit
   que abre o TLS a meio do caminho; o computador recusa-os por aí. Só o «desligado», sem conteúdo, vai por qualquer canal.
 - **Envio:** quando os avisos mudam (`PUT /api/mesh/pairing/{id}/notices`, assinado, com a resposta assinada). Não há
   consulta nova: a lista de ficheiros, que o app já pede, diz se o computador perdeu o retrato ou tem pedidos.
+- **Escolher as apps:** com ícone e procura; as já escolhidas ao abrir ficam em cima. «O que nunca sai» resume as regras acima.
 - **No computador** ficam só em memória (30 por celular, 1 h sem notícias do celular), nunca na base de dados nem em registos.
   Aparecem no painel (**Nós → Celular**), na janela do Linux (**Nós → Celular**) e como aviso do sistema.
 - **Responder** usa apenas a resposta que a própria notificação oferece; **dispensar** tira-a do celular. Só vale
@@ -267,3 +271,5 @@ instalação por fora da loja o Android 13 ou posterior pode pedir que se permit
 - **Esconder da rede** (`NodeState.hidden`): fecha a porta 8532, e a escolha
   sobrevive a desligar-se de um computador. Emparelhado, a porta está sempre
   fechada.
+- **Pastas de outros nós** ([folders.md](folders.md)): ainda não existem no app, nem se podem oferecer a um
+  celular.
