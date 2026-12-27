@@ -86,6 +86,17 @@ esses contratos com dependências simuladas, sem operar hardware.
 - Um envio falhado só fica no log; nunca interrompe a verificação ou a
   amostragem que o pediu.
 
+## Históricos para os gráficos do painel
+
+Tabelas criadas pela migração `20261227230000_panel_history`, fora do ficheiro de
+cópia: `hotspot_hourly_usage` (total por hora, 90 dias), `dns_query_buckets`
+(contagens por 5 min, sem cliente nem domínio, 8 dias; só há dados com o registo de
+consultas ligado), `monitor_check_buckets` (por alvo e 5 min, 8 dias) e
+`backup_results` (uma linha por cópia, 90 dias). Rotas só de leitura, com sessão:
+`/api/hotspot/usage/weekly`, `/api/dns/query-log/series`, `/api/monitor/history`,
+`/api/backup/history`, `/api/http-log/series` e `/api/hotspot/clients/speed-history`.
+Nada foi acrescentado ao caminho do tráfego nem do DNS.
+
 ## Centro de notificações do painel
 
 - **Sino no cabeçalho** (`notify/feed.go`, tabela `panel_notifications`, migração
