@@ -2,6 +2,10 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # Base pequena de um so no: menos memoria partilhada (o padrao sao 128 MB),
+    # sem compilacao JIT (picos de memoria em consultas curtas) e um so
+    # trabalhador de limpeza.
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "jit=off", "-c", "autovacuum_max_workers=1", "-c", "max_worker_processes=4"]
     environment:
       TZ: ${TZ:-UTC}
       POSTGRES_USER: ${POSTGRES_USER:-bindnet}
@@ -21,25 +25,6 @@ services:
     networks:
       proxy:
         ipv4_address: 10.91.0.10
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
-    environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep -q PONG"]
-      interval: 30s
-      timeout: 5s
-      retries: 5
-      start_period: 60s
-      start_interval: 2s
-    networks:
-      proxy:
-        ipv4_address: 10.91.0.11
 
 networks:
   proxy:
@@ -66,4 +51,5 @@ volumes:
   blob_data:
   # CloverDB embutida no backend (auditoria e trace de credito), montada em /clover.
   clover_data:
+  # Legado do Redis (removido): sem uso, mantido para nao apagar dados.
   redis_data:

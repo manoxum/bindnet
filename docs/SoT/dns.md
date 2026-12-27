@@ -274,12 +274,12 @@ Regras:
     persistido no Postgres (tabela `local_dns_records`, coluna
     `loopback_offset` vinda de uma sequence que começa em 2 — o offset
     1/`127.0.0.1` fica reservado) — o mesmo hostname sempre resolve
-    para o mesmo IP entre reinícios. Um cache Redis (hash
-    `local_dns_records`, hostname → offset) fica na frente do Postgres
+    para o mesmo IP entre reinícios. Um mapa em memória
+    (hostname → offset, no máximo 50 mil nomes) fica na frente do Postgres
   e é **hidratado com todos os registros existentes na
     inicialização do serviço** (não espera cada hostname ser
     consultado de novo para voltar a estar em cache); cache miss vai
-    ao Postgres, aloca se necessário, e grava de volta no Redis.
+    ao Postgres, aloca se necessário, e grava de volta no mapa.
     Cada registro guarda sua origem: **manual**, quando foi cadastrado
     em “Zonas DNS locais”, ou **dinâmica**, quando nasceu de uma
     consulta sob um TLD local (inclusive qual TLD). Ao salvar alterações
@@ -325,7 +325,7 @@ Regras:
   vazio), mas isso nunca bloqueia nem derruba o processo: o servidor
   HTTP de descoberta (`GET /discover/info`/`GET /discover/routes`,
   `DISCOVER_PORT`) e o poll de peers sobem incondicionalmente assim que
-  Postgres/Redis/fingerprint estiverem prontos, sem depender de nenhuma
+  Postgres/fingerprint estiverem prontos, sem depender de nenhuma
   interface de rede do host. Cada socket DNS UDP:53 que depende de um IP
   específico (gateway Docker, `HOST_SOURCE_CIDR`, `HOTSPOT_GATEWAY`) sobe
   em loop próprio e não-fatal: se o IP ainda não existir (até
@@ -349,9 +349,9 @@ Regras:
   acoplamento que não existe no código.
 - `dns-provider` roda com `network_mode: host` (precisa bindar IPs
   reais do host) e por isso **não enxerga a DNS interna do Docker**
-  para resolver `postgres`/`redis` pelo nome do serviço — fala com
+  para resolver `postgres` pelo nome do serviço — fala com
   eles pelos IPs fixos atribuídos na rede `proxy`
-  (`POSTGRES_HOST`/`REDIS_HOST` apontam para esses IPs fixos no
+  (`POSTGRES_HOST` aponta para esse IP fixo no
   `docker-compose.services.yml`, não para os nomes dos serviços).
 - Para que **qualquer container de qualquer projeto** resolva os TLDs
   locais pela view container, o Docker daemon do host deve usar o
@@ -429,3 +429,35 @@ Publicar um projeto em desenvolvimento cria um registo local dinâmico com o nom
   decisão e cliente, e um resumo da última hora
   (`GET /api/dns/query-log/stats`: total, bloqueadas, domínios, bloqueados
   e clientes mais frequentes).
+
+## Memória das listas de bloqueio
+
+Os domínios das categorias ficam em memória como hashes ordenados
+(`blocklist/set.go`), cerca de 5,5 bytes por domínio, com semente sorteada em
+cada arranque; a probabilidade de um nome alheio coincidir é inferior a um em
+cem mil milhões por consulta. Só se relê a categoria cuja marca
+(`updated_at` e `domain_count`) mudou.
+
+## Cache das respostas do DNS público
+
+Uma pergunta repetida dentro do TTL é respondida pelo `dns-provider` sem sair
+para a internet (`internal/answers`): no máximo 4096 respostas de até 4 KB, TTL
+descontado e limitado a 1 h, «não existe» no máximo 1 min, falhas e respostas
+cortadas nunca. Só entram respostas dos servidores públicos; nomes locais, da
+malha e o bloqueio por cliente são decididos antes, em cada consulta. Os
+clientes com VPN têm o `:53` desviado pelo `worker` para o resolver do túnel e
+não passam por esta cache. O pedido ao servidor público leva um identificador
+próprio, para quem escolhe o do cliente não poder envenenar a cache.
+
+### Saída por TLS (`dns/internal/upstream`)
+
+As perguntas públicas vão por DNS sobre TLS (porta 853, TLS 1.3, nome do
+certificado verificado) a `1.1.1.1` e `8.8.8.8`: há acessos que reescrevem o TTL
+das respostas UDP para 0. A ligação é reaproveitada, leva várias perguntas em voo
+e mantém-se aberta enquanto há quem pergunte. Vai primeiro o servidor mais
+rápido; o outro entra se ele falhar ou demorar. Só quando o TLS falha em todos se
+usa UDP **sem cifra**, com aviso no registo e nova tentativa a cada 30 s — quem
+bloqueie a porta 853 consegue forçar este recurso. Perguntas iguais em
+simultâneo partilham uma só ida. Uma resposta positiva expirada há menos de 1
+minuto é entregue com TTL 10 enquanto se renova (RFC 8767); o bloqueio por
+cliente continua a ser decidido antes, em cada pergunta.

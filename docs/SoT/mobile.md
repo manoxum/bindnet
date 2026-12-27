@@ -121,6 +121,10 @@ outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
 
 - **Navegação:** barra Início · Ferramentas · **Captar** · Ficheiros · Nós. Serviços, Internet, Controlar, Ecrã externo e
   Sessões abrem-se do Início; o nó, do mapa em Nós ou da linha da ligação. O orbe do Início liga e desliga.
+- **Ferramentas pela sessão de controle:** **Slides** (seguinte, anterior, ecrã preto, começar e sair), **Média**
+  (tocar ou pausar, faixas e volume) e **Ditar** (reconhecimento de voz do Android; o texto mostra-se antes de ser
+  escrito). Só usam teclas e texto que o computador já aceita, pedem a autorização de Controle e contam no histórico
+  de sessões.
 - **Tema** claro, escuro ou do sistema, em Definições. «Captar» abre a câmara ou envia da galeria, ficheiros e o que estiver copiado.
 - Kotlin e Compose: `core/` (protocolo, DNS, TCP, TLS; JVM pura, com testes) e
   `app/` (Android). Só em retrato, normal ou invertido.
@@ -155,12 +159,33 @@ outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
 - **Sessões** (Início): o que este celular fez com o computador e «Encerrar tudo», que funciona sem rede e se
   entrega depois; regras em [remote-control.md](remote-control.md). O registo fica só no celular.
 
+## Placas do celular
+
+**Ferramentas → Câmara no PC** (ou o ecrã do nó → Placas do celular) empresta a câmara e o microfone ao computador. Cada um liga-se à
+parte: só agora, 1 hora ou sempre. Quando é o computador a pedir, chega uma notificação que abre
+este ecrã; nada começa sem um toque aqui. O Android pede a sua própria autorização da câmara e do
+microfone na primeira vez.
+
+- No ar, há uma notificação permanente «No ar · <computador>» com **Parar**, também com o app
+  fora do ecrã (serviço em primeiro plano, tipos `camera` e `microphone`). Se o Android fechar o
+  app, a captura acaba e não volta sozinha.
+- Câmara: 720p, 1080p ou 4K a 30 imagens por segundo, só as que a câmara e o codificador do
+  aparelho suportam; virar e luz. A imagem fica direita com o celular de pé ou deitado.
+- Microfone: Opus mono em pacotes de 20 ms (o codificador do Android não faz mais curtos), com a
+  redução de ruído do aparelho quando existe. Precisa do Android 10.
+- Nada fica gravado, e só vai pela rede local ou pelo cabo USB.
+- A câmara é uma só: enquanto o computador a usa, «Captar» diz onde a parar, e volta a mostrar a
+  imagem quando fica livre; com «Captar» aberto, a placa não começa e diz porquê.
+
 ## Câmara
 
 Abre-se em «Captar» (Foto, Vídeo, Código, Documento) e em Ficheiros. `core/capture/` tem a lógica sem Android (estado, ficheiros temporários, destinos,
 códigos, folhas), `app/camera/` liga-a à câmara (`device/`: Camera2 e MediaRecorder) e `ui/camera/` só desenha.
 Sem dependências novas: a CameraX não está em cache; o leitor é o zxing-cpp que o app já traz.
 
+- **Gravar áudio e ecrã** (também em «Captar»): num serviço em primeiro plano, com aviso permanente e **Parar**, até
+  120 MB. O Android pede autorização a cada gravação do ecrã. Antes de enviar revê-se e escolhe-se o destino; o
+  ficheiro fica na pasta privada das capturas, apaga-se depois de enviado ou descartado e nada vai para a galeria.
 - **Foto e vídeo**: vídeo até 60 s ou 100 MB, H.264 720p a 6 Mbit/s com AAC. Revê-se, escolhem-se um ou vários nós e
   «Guardar lá» ou «Pronto a colar»; o envio é o de Ficheiros (`Uploads`), com progresso, cancelar e repetir.
 - **Privacidade**: a fotografia sai sem EXIF (localização, aparelho, hora), só com a orientação (`JpegCleaner`). Os
@@ -175,6 +200,28 @@ Sem dependências novas: a CameraX não está em cache; o leitor é o zxing-cpp 
 - **Documento**: até 20 folhas; encontra os cantos (ou arrastam-se), endireita, tira a sombra e junta num PDF.
 - **Tempos**: `adb logcat -s bindnet` mostra a abertura até à primeira imagem e o disparo até ao ficheiro.
 - O leitor do emparelhamento (`QrScannerActivity`, abaixo) continua à parte.
+
+## Avisos no computador
+
+**Ferramentas → Avisos no PC** mostra no computador emparelhado os avisos deste celular. Desligado por omissão e sem
+nenhuma app escolhida: a pessoa liga, dá o acesso às notificações nas definições do Android e escolhe as apps. Numa
+instalação por fora da loja o Android 13 ou posterior pode pedir que se permitam antes as definições restritas.
+
+- **Não saem** avisos secretos (no aviso ou no canal), fixos, resumos de grupo, marcados só para o aparelho, de outro
+  perfil, do próprio Bindnet nem de apps por escolher.
+- **Códigos de verificação** e, com o ecrã bloqueado, o que o celular foi configurado para esconder vão sem título nem
+  texto e sem resposta. Se o Android não deixar ler essa escolha, o conteúdo fica no celular. A deteção de códigos é
+  por palavras e formatos: prefere esconder a mais, mas não é infalível.
+- **Só pela rede local, pelo cabo ou Bluetooth, ou pela internet direta**, com o TLS verificado; nunca pelo gateway,
+  que abre o TLS a meio do caminho; o computador recusa-os por aí. Só o «desligado», sem conteúdo, vai por qualquer canal.
+- **Envio:** quando os avisos mudam (`PUT /api/mesh/pairing/{id}/notices`, assinado, com a resposta assinada). Não há
+  consulta nova: a lista de ficheiros, que o app já pede, diz se o computador perdeu o retrato ou tem pedidos.
+- **No computador** ficam só em memória (30 por celular, 1 h sem notícias do celular), nunca na base de dados nem em registos.
+  Aparecem no painel (**Nós → Celular**), na janela do Linux (**Nós → Celular**) e como aviso do sistema.
+- **Responder** usa apenas a resposta que a própria notificação oferece; **dispensar** tira-a do celular. Só vale
+  para um aviso ainda ativo, com sessão no painel; o pedido expira em 2 minutos. Com o app fora do ecrã e ligado,
+  chega em cerca de 10 s.
+- Desligar os avisos, tirar o acesso, desligar a ligação ou desemparelhar apaga-os no computador.
 
 ## Ficheiros, QR e visibilidade
 

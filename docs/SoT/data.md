@@ -16,6 +16,10 @@
   O `backend` só sobe depois dele terminar com sucesso
   (`depends_on: migration: condition: service_completed_successfully`
   no `docker-compose.yml`) — nunca cria/altera tabelas sozinho.
+- A CloverDB é aberta por `internal/platform/leanclover`, com o badger
+  afinado (memtables de 8 MB em vez de 64 MB, cache de 8 MB). Os ficheiros no
+  volume são os mesmos. Cada transação fica limitada a cerca de 14 mil
+  registos, por isso apagar muitos faz-se por partes.
 - **A CloverDB (embutida no `backend`, volume `clover_data` em `/clover`) guarda a trilha de auditoria do painel** (coleção
   `audit_log`) — eventos discretos de ações administrativas: `login`,
   `logout`, `config_changed` (hotspot/DNS), `certificate_issued`,
@@ -75,11 +79,9 @@
   já foi juntada (migração `20261228000000_mesh_media_p2p`), para correr de novo não a voltar a ligar a quem a
   desligou. Uma cópia de segurança anterior, ao ser reposta, não a ganha. O servidor STUN é
   `panel_config.remote_control_stun`.
-- **Redis é cache, nunca fonte de verdade** — hoje só o `dns-provider`
-  usa (mapeamento hostname → offset de IP de loopback, hidratado do
-  Postgres na inicialização; ver seção do `dns-provider` acima).
-  Perder o volume do Redis não perde dado nenhum, só custa uma
-  rehidratação no próximo boot do serviço que o usa.
+- **Não há Redis.** O `dns-provider` guarda em memória o mapa hostname → offset
+  de loopback (carregado do Postgres em cada arranque) e as respostas do DNS
+  público. O volume `redis_data` de instalações antigas fica sem uso.
 - Nenhum dos serviços de dados publica porta no host por padrão —
   ficam só na rede interna `proxy`, mesma postura de exposição mínima
   do resto do stack.

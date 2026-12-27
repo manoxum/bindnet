@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+
 ### Segurança e atraso entre computadores (2026-12-27)
 
 - **Tudo o que vai de um computador a outro segue cifrado de ponta a ponta em todos os meios**, também pelo Pangolin, que deixa de poder ler serviços, ficheiros e pastas entre os dois ([o que ainda vê](docs/SoT/security.md#o-que-o-servidor-do-pangolin-consegue-ver)).
@@ -35,6 +36,18 @@
 - **App Android**: uma pasta que o computador ofereça aparece, depois de aceite, na app Ficheiros e no seletor de documentos ([SoT/folders.md](docs/SoT/folders.md#7-o-celular)). Só computador → celular. A janela do computador ainda não mostra celulares ao partilhar. Ainda não experimentado num aparelho.
 - Compatibilidade: rota nova só para celulares; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
+### Menos memória e processador (2026-12-27)
+
+- O estado do hotspot deixa de lançar processos (de perto de 100 para 7 por segundo): vem do kernel, da API do Docker e de um só leitor com cache.
+- Uma pergunta repetida ao DNS deixa de sair para a internet: fica em cache até ao TTL.
+- O DNS público passa a ser perguntado por TLS, com UDP só como último recurso.
+- O Redis deixa de ser preciso (o `dns-provider` guarda tudo em memória).
+- As listas de bloqueio do DNS ocupam cerca de 5,5 bytes por domínio e só se relê a que mudou (de 140 para 35 MB).
+- O registo de auditoria e de crédito (CloverDB) ocupa menos memória, com os mesmos ficheiros (backend de 89 para 40 MB).
+- O nginx de borda passa a 4 processos e o gateway e o painel a 2 (eram um por núcleo): menos memória, sem atrasar as páginas.
+- `python3 scripts/resources/check.py` reprova acima de 50 MB ou 5 % de processador. O limite ainda não é cumprido.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Chat a46cc9bc-7c39-41af-b625-69da1b561fe8 (2026-12-27)
 
 - **Painel web redesenhado**: navegação por espaços (Visão geral, Rede, DNS, Sites, Nós, Ficheiros, Sistema), procura com Ctrl K, Centro (interruptores, pedidos, tarefas e novidades), **Visão geral** com o mapa vivo e todas as funcionalidades em ícones, e todas as páginas, a entrada, o assistente e o portal dos convidados com o mesmo desenho.
@@ -42,6 +55,11 @@
 - Passam a pedir confirmação, entre outras: ligar ou desligar a VPN, escolher o país de saída, parar um túnel, remover a rede interna, revogar um certificado, limpar ou desligar o registo de pedidos, remover um horário ou um alvo do monitor e apagar um ficheiro guardado.
 - **Históricos para os gráficos**: consumo por hora da semana, consultas DNS (só com o registo ligado), monitor e cópias de segurança. Migração `20261227230000_panel_history`; correr a `migration` antes de trocar o `backend`.
 - App Android e janela nativa do Linux com o desenho novo.
+- **Ferramentas novas no app**: Slides, Média e Ditar pela sessão de controle, e gravar áudio ou o ecrã a partir de «Captar», para enviar a um ou vários nós. O tempo em ms mostrado passa a ser só a ida e volta.
+- **Avisos do celular no computador ([SoT/mobile.md](docs/SoT/mobile.md))**: ligados no celular, app a app, aparecem no painel, na janela do Linux e como aviso do sistema, com responder e dispensar. Códigos de verificação e conteúdo escondido no ecrã de bloqueio ficam no celular; nada é guardado.
+- Janela do Linux: «Ecrãs» passa a chamar-se **Nós**, com os separadores Ecrãs, Câmara e Celular.
+- **Placas do celular**: a câmara e o microfone de um celular emparelhado aparecem num computador Linux como dispositivos normais, «<celular> (Bindnet)», em reuniões, OBS e outros. Cada um tem a sua autorização, dada sempre no celular (só agora, 1 hora, sempre) e desligada por omissão. No app, **Ferramentas → Câmara no PC**; no painel, **Nós → Câmara e micro**; na janela do Linux, **Nós → Câmara**. A câmara aparece em todos os programas com o módulo v4l2loopback; sem ele, só nos que usam o PipeWire. Migração `20261228000000_mesh_phone_devices`.
+- Placas e avisos do celular: molduras 90 a 95, rotas e campos novos, todos opcionais e sem efeito num Bindnet antigo.
 - **Câmara no app Android ([SoT/mobile.md](docs/SoT/mobile.md))**: em «Captar», foto, vídeo curto, leitor de códigos que mostra antes de abrir e documentos em PDF, para um ou vários nós, como ficheiro ou pronto a colar. Pede câmara e microfone só no uso.
 - **App Android com navegação nova**: barra Início · Ferramentas · Captar · Ficheiros · Nós, temas claro e escuro, mapa dos nós, lançador de funções em ícones e favoritos. O orbe liga e desliga (saiu o botão «Ligar») e os canais testam-se ao abrir o nó. Só interface.
 - Compatibilidade: sem impacto no protocolo entre nós (rotas novas só de leitura para o painel); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
@@ -145,6 +163,11 @@
 - **Os dois maiores desafios do projeto**, latência com qualidade e segurança, ficam escritos em `AGENTS.md`, no `README.md` e em cada serviço.
 - **Correção: o telefone ficava «À espera da imagem» e o toque não mexia o rato**: uma falha curta do Wi-Fi fechava a sessão do sistema no computador, e a imagem e o rato ficavam presos à espera dela. Agora a sessão aguenta 60 s sem canais e nada fica preso; se faltar a permissão no computador, o telefone diz isso.
 - **Correção: adb por Wi-Fi contava como cabo USB** e o rato ia por esse caminho lento.
+- **Terminal no painel**: página nova **Terminal**, com separadores para vários nós e teclas para o celular, sobre o SSH da malha que o dono já autorizou. Pede a senha do painel em cada abertura e, se estiver ligado, o segundo passo; não guarda senhas nem o que se escreve. Migração `20261227170000_mesh_ssh_host_keys`.
+- **SSH da malha mais seguro**: a chave do outro nó e a do `sshd` deste computador ficam guardadas e uma diferente é recusada; retirar o SSH ou terminar o emparelhamento fecha as sessões abertas. A biblioteca `x/crypto` sobe de v0.33 para v0.56 (falhas conhecidas no SSH) e o backend passa a compilar com Go 1.26.
+- **Correção: restaurar uma cópia de segurança falhava** por as tabelas do SSH da malha e dos meios por sessão ficarem de fora; agora vão na cópia.
+- **Etiquetas dos canais (painel e programa do computador)**: ficam prontas para mostrar o que passa em cada canal; só aparecem quando o agente que as envia for instalado, e até lá a linha é a de sempre.
+- Compatibilidade (terminal): dois cabeçalhos opcionais; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - **Segurança, primeira varredura**:
   - Sair do painel termina mesmo a sessão, e por HTTPS o cookie nunca vai em claro.
   - Um aparelho do hotspot já não consegue passar por outro no portal.

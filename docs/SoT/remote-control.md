@@ -550,6 +550,88 @@ aplicação, e desaparece ao fechar a projeção. **Nunca toma o lugar da saída
   e deita fora o mais antigo.
 - Só no Linux; no Windows e no macOS envia-se uma cópia do som (abaixo).
 
+## Placas do celular: a câmara e o micro no computador
+
+A câmara e o microfone de um celular emparelhado aparecem no computador como dispositivos
+normais, «<nome do celular> (Bindnet)», em qualquer programa. É a placa de som ao contrário.
+
+**Autorização.** Cada um tem a sua (`mesh_phone_devices`), desligada por omissão e nos
+emparelhamentos que já existiam. Controle, ecrã e som não a incluem. O computador só **pede**;
+quem autoriza é o celular, por quanto tempo quiser: só agora (`-1`), 1 hora (`60`) ou sempre
+(`0`). Um pedido sem resposta vale 5 minutos. Mesmo com «sempre», a captura só começa com um
+toque no celular: o computador nunca a liga. «Só agora» acaba com o uso (ou 1 minuto depois de
+a ligação cair, ou ao fim de 5 minutos sem começar). «Encerrar tudo», dos dois lados, também as retira.
+
+**Ligação.** Cada autorização tem uma sessão só dela na porta 8533, com o aperto de mão de
+sempre, e `S` = chave do emparelhamento:
+
+- id: os primeiros 16 bytes de `HMAC-SHA256(S, "bindnet-card-v1:id:" ‖ grantId)`;
+- chave: `HMAC-SHA256(S, "bindnet-card-v1:key:" ‖ grantId)`.
+
+Retirar a autorização mata a chave e fecha a ligação. O prazo segue em `expiresAt` e é cumprido
+dos dois lados sem perguntar a ninguém: pelo agente e pelo celular, a cada segundo. Nada disto passa pelas filas do controle,
+da imagem ou do som, e nas do Wi-Fi vai abaixo deles. Só se aceitam **rede e USB**, e só
+se o ecrã externo também os aceitar: a imagem de uma pessoa não sai pela internet, nem pela direta (`p2p`).
+
+| Tipo | Sentido | Dados |
+| --- | --- | --- |
+| 90 DEVICE_INFO | celular → PC | JSON `width`, `height`, `fps`, `facing`, `torch`, `options`; começa o uso e repete-se quando muda. O micro envia `{}` |
+| 91 DEVICE_SET | PC → celular | JSON `turn` e `quality` (`720p`, `1080p`, `4k`). A lente e a luz só se mudam no celular |
+| 92 DEVICE_STOP | ambos | acabou; do PC pode levar o motivo em texto |
+| 93 CAMERA | celular → PC | marcas (u8: bit 0 imagem-chave, bits 1 e 2 quartos de volta à direita até ficar de pé), número (u32), instante µs (u64), H.264 Annex B de uma imagem |
+| 94 MICROPHONE | celular → PC | número (u32), instante µs (u64), um pacote Opus (48 kHz, mono) |
+| 95 DEVICE_ACK | PC → celular | número (u32) da última entregue ao descodificador, 1 se é precisa uma imagem-chave (u8) |
+
+90 a 99 ficam reservadas para isto. O celular só tem em trânsito o que ainda não foi confirmado
+há 150 ms (imagem) ou 100 ms (som): depois disso **larga** em vez de acumular, baixa o débito e
+recomeça por uma imagem-chave.
+
+**No computador (Linux).** O dispositivo só existe enquanto chega imagem ou som: sai ao parar,
+3 s depois de a ligação se calar, ao retirar a autorização e se o agente morrer. Tem a
+prioridade mais baixa, por isso não toma o lugar do que está em uso; se não houver mais nenhum,
+o sistema usa-o por ser o único.
+
+- **Micro**: fonte do PipeWire (`bindnet.microphone.<emparelhamento>`), por `pw-play`. Nunca
+  espera mais de 10 ms de som por usar.
+- **Câmara**: se existir um dispositivo v4l2loopback com «Bindnet» no nome, usa-o e serve todos
+  os programas; senão é uma fonte de vídeo do PipeWire (`bindnet.camera.<emparelhamento>`), que
+  só vêem os programas que o usam. O agente **não** carrega nem instala o módulo. Para o ter:
+  `modprobe v4l2loopback devices=1 card_label="Bindnet" exclusive_caps=1` (pede administrador).
+- O tamanho é o do começo do uso: mudar a qualidade a meio muda o que chega, não o dispositivo.
+  Com o celular de pé, a imagem fica ao centro, com barras.
+- `cardSupport` no estado do agente diz o que falta, em texto pronto a mostrar.
+
+**Rotas do painel** (com sessão):
+
+| Rota | Corpo e resposta |
+| --- | --- |
+| `GET /api/phone-devices` | `{phones:[{id,name,camera,microphone}],agent,support}` |
+| `POST /api/phone-devices/nodes/{id}/{device}/request` | `{"minutes":-1\|0\|60…}`: pede; decide-se no celular |
+| `POST /api/phone-devices/nodes/{id}/{device}/stop` | para o uso ou desiste do pedido; o prazo continua |
+| `POST /api/phone-devices/nodes/{id}/{device}/end` | retira a autorização |
+| `PUT /api/phone-devices/nodes/{id}/camera` | `{"quality":"720p"\|"1080p"\|"4k"}`; devolve o pedido em vigor |
+
+`device` é `camera` ou `microphone`. Cada um traz `state` (`none`, `active`, `denied`, `ended`),
+`minutes`, `grantedAt`, `expiresAt`, `startedAt`, `asked`, `askedMinutes`, `wish` e `live` (nulo
+sem o programa aberto): `{state:"on"|"off", method:"v4l2"|"pipewire", problem, width, height, fps,
+facing, torch, options, links}`. `support` é `{camera:{method,problem},microphone:{method,problem}}`;
+`method` vazio quer dizer que não dá, e com `method` o `problem` é só um aviso.
+
+**Rotas do celular** (assinadas): `GET /api/mesh/pairing/{id}/devices` e `POST` no mesmo caminho
+com `{action:"allow"|"deny"|"end", device, grantId, minutes}`.
+
+O agente recebe as ligações dentro de cada entrada de `tunnels` (`cards`), para o programa de
+computador as passar sem precisar de mudar.
+
+**Medidas** (2026-12-27, PipeWire isolado e sem prioridade de tempo real, com sinal de teste).
+Com o agente final: a câmara entrega todas as imagens pedidas; o micro tem 4 a 9 falhas curtas em
+15 s (até 10 ms cada, 0,2 a 0,5 % do som; num ensaio chegaram a 46), e a mesma fonte sem o agente
+tem 3 a 4. Com um protótipo dos mesmos elementos, da imagem codificada até o programa a ler: 720p
+mediana 9,4 ms (p95 13,7), 1080p 19 a 23,5 ms (p95 23 a 25); primeira imagem 66 a 103 ms. O
+descodificador trabalha por fatias: por imagens, como vem de origem, eram 375 ms. Por medir: o
+atraso com o agente final, a captura e a codificação no celular, o caminho todo pelo Wi-Fi e o
+v4l2loopback.
+
 ## Projetar o som: a placa «Bindnet»
 
 No computador (Linux com PipeWire) há sempre uma saída de som chamada **«Bindnet»**. O menu **Som** (painel,

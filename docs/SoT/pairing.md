@@ -89,9 +89,42 @@ emparelhamento (canais diretos ou gateway), por isso não há nome nem túnel no
 - **Lado cliente**: a aba abre uma porta em `127.0.0.1` (≥1024, guardada e reposta no
   arranque) que liga ao gateway do outro nó: `ssh -p <porta> <utilizador>@127.0.0.1`
   com a conta que o dono lhe deu.
-- Limites: sem redirecionamento de portas nem agente; a chave do host do `sshd` local
-  não é fixada (o alvo é o próprio computador); sessões ativas não são cortadas se o
-  dono apagar a conta durante a sessão (valem até fechar).
+- **Fim do acesso**: uma sessão aberta fecha em 1 a 3 s se o dono retirar o SSH, trocar a
+  conta ou a senha, terminar o emparelhamento ou parar de enviar (`watch.go`); se a base
+  não responder durante cerca de 10 s, também fecha.
+- **Chaves de anfitrião** (`mesh_ssh_host_keys`, pacote `hostkeys`), nos dois saltos:
+  - *gateway do outro nó*: ele assina a chave com a chave do emparelhamento na resposta que
+    abre a ligação (`X-Bindnet-Ssh-Host-Key` e `-Signature`, presas ao pedido). A primeira
+    fica guardada. Um nó antigo não assina: a pessoa confirma a impressão digital. Vale para
+    o terminal do painel; na porta local quem confere é o `ssh` da pessoa.
+  - *`sshd` deste computador*: a primeira de cada destino fica guardada.
+  - Chave diferente: recusa antes de enviar a senha e explica, mesmo que venha assinada. Só
+    se esquece a antiga com a mesma prova (`POST /api/mesh/ssh/host-keys/forget`).
+- Limites: sem redirecionamento de portas nem agente.
+
+### Terminal no painel (`meshssh/terminal`, página `/terminal`)
+
+Um cliente SSH dentro do backend, ligado ao navegador por WebSocket. Usa o mesmo caminho da
+porta local (`dialSSHPeer`): ligação assinada, aprovação do dono, conta dedicada. Não há rota
+nova no worker nem acesso novo a nenhum computador.
+
+1. `POST /api/mesh/terminal/tickets` com a senha do painel e, se estiver ligado, o segundo passo dá um bilhete de uso único, de
+   30 s, preso à sessão e ao nó. A senha errada tem o travão das configurações (`secondstep.Prove`).
+2. `GET /api/mesh/terminal/ws` (sessão, HTTPS e origem do painel). A primeira mensagem leva o
+   bilhete, o utilizador e a senha do SSH; nunca vão no endereço.
+3. O backend abre o túnel, confere a chave, autentica e pede um pseudo-terminal.
+
+- **Limites**: 8 terminais, 4 por nó. 30 min sem escrever fecham (aviso 1 min antes; a saída
+  não conta como atividade). Fecha também ao sair do painel, ao terminar o emparelhamento e
+  ao parar de receber.
+- **Contrapressão**: até 256 KB por desenhar no navegador; cheio, deixa-se de ler do SSH e o
+  programa espera. Cada salto SSH guarda até 2 MB (constante da biblioteca), por isso, com um
+  programa a escrever sem parar, o Ctrl+C só se vê depois de desenhado o que já vinha.
+- **Auditoria**: `mesh_terminal_opened`, `_closed` (motivo e segundos), `_refused` e
+  `_identity_refused`, com nó, conta e endereço. Nunca o que se escreveu nem o que apareceu.
+- **Navegador**: xterm.js, carregado só nessa página. OSC 52 pede um clique antes de escrever
+  na área de transferência e nunca a lê; colar tira caracteres de controle; só abre ligações
+  http e https, e mostra o destino quando o texto o pode esconder (OSC 8).
 
 ## Modo da malha (ligar/desligar por sentido)
 
