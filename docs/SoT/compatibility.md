@@ -187,9 +187,13 @@ alteração parece alheia à rede:
 - 2026-12-26 — `pointerSpeed` nos acordos (coluna `pointer_speed` com valor por defeito; agentes antigos ignoram o campo, e sem ele o valor é 0 = automática) e ajustes do canal Bluetooth sem mudança de protocolo: `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — grelha de ecrãs (colunas `cell_x`/`cell_y`, campos `x`/`y`/`monitorSide` entre painel e agente local): a navegação usa as mesmas molduras ENTER/LEAVE, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — ecrãs por monitor (coluna `screen_cells`): `HELLO` ganha `screens` e `ENTER` um 4.º byte, ambos opcionais e só usados com quem os anuncia: sem quebra. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — ladrilhos largos (colunas `cell_w`/`cell_h`, campos `w`/`h`/`monitorX`/`monitorY`/`monitorW`/`monitorH` só entre painel e agente local) e janela nativa: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — serviços do celular por todos os canais (molduras 50 a 52, sessão própria na porta 8533 e segundo serviço Bluetooth): opcional; com um agente ou app antigo o aperto de mão é recusado e usa-se o caminho direto, sem quebra. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — senha e velocidade definidas ao emparelhar (rotas só do painel; o pedido com senha entre nós é o que já existia) e app que reconhece logo o fim do emparelhamento (usa o `status` de sempre): sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`
 - 2026-12-26 — healthchecks mais espaçados e saída mais cedo do Gradle parado: sem
   impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: reorganização do backend e do Android em subpacotes, sem mudar rotas, campos nem mensagens. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-27: serviços convertidos em submódulos (`services/bindnet-<serviço>`), com documentos de entrada próprios; só caminhos e documentação. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

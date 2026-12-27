@@ -71,8 +71,21 @@ pede a sessão se ainda não existir; arrastar move ou troca.
   monitor, só enviado a quem os anunciou. No Windows o conjunto conta como um só.
 - **Monitores deste computador**: o principal fica em `(0, 0)` e os outros
   arrastam-se (`PUT /remote-control/screens`); no GNOME a disposição é aplicada ao
-  sistema de forma temporária.
-- A mesma grelha existe no painel web e na janela do computador (`panel/static/grid`).
+  sistema de forma temporária, e só enquanto nenhum monitor extra tiver saído nesta sessão.
+- **Ladrilho largo** (`w`, `h`; colunas `cell_w`, `cell_h`; 0 = uma célula): um nó pode
+  ocupar várias células para a direita e para baixo de `x`, `y`, até 5. Entra-se nele a
+  partir de qualquer ecrã ao lado, cada um na sua parte da borda (`input/span.rs`), e
+  volta-se ao ecrã correspondente. O monitor extra fica ao meio dos que abrange.
+- O monitor extra é posto junto ao monitor físico da célula vizinha (`monitorX`,
+  `monitorY`, `monitorW`, `monitorH`); sem célula vale `monitorSide`. Só se aplica enquanto
+  nenhum monitor extra tiver saído nesta sessão do GNOME (ver «Monitor extra no GNOME»).
+- O tamanho ajusta-se puxando as pegas nos lados do ladrilho.
+- Clicar num nó mostra controlar, projetar e a velocidade do ponteiro. A página Ecrãs só
+  tem a grelha; as senhas e quem usa este computador estão em Bindnets (na janela do
+  computador, no separador Bindnet).
+- Os monitores virtuais (`Meta-*`) não contam como monitores deste computador.
+- A mesma grelha existe no painel web, na janela nativa do Linux
+  (`bindnet-desktop/internal/window/native/linux`) e do Windows (`bindnet-desktop/native-window/windows`) e na janela web (`panel/static/grid`).
 
 ## Ligação entre agentes
 
@@ -130,8 +143,8 @@ HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
 - **Ficheiros** entre agentes (até 128 MB), em blocos confirmados um a um, por isso
   mudam de canal a meio sem recomeçar. Sem ligação direta seguem pelo Bindnet, como
   antes, e aí o agente não lhes regula o débito:
-  - controle parado: canal mais rápido;
-  - controle em uso: o melhor dos outros canais. Dois endereços na mesma placa de
+  - controle parado: todos os canais ao mesmo tempo;
+  - controle em uso: todos os outros canais. Dois endereços na mesma placa de
     rede contam como um só canal;
   - um só canal: divide-se, com pouco em trânsito e débito que baixa assim que o
     tempo de resposta sobe.
@@ -142,6 +155,51 @@ HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
 - **Qualidade**: começa em 20 Mbit/s, baixa até 1 Mbit/s numa rede fraca e volta a
   subir quando ela estabiliza (30 s, a dobrar se não resultar). O celular por adb é
   gravado a 12 Mbit/s por cabo e 8 por Wi-Fi, ou menos se o aparelho recusar.
+
+## Serviços, ficheiros e VPN por todos os canais
+
+As ligações de um celular aos serviços do computador (HTTPS: serviços, ficheiros,
+internet pela VPN) repartem-se por todos os canais abertos: `src/tunnel/` no agente
+e `core/multipath` no app. Se um canal cai, o que faltava confirmar segue por outro
+e a ligação continua, sem quem a usa dar por isso.
+
+- **Sessão própria**, na mesma porta 8533, com o mesmo aperto de mão. O
+  identificador e a chave derivam da chave do emparelhamento: `HMAC-SHA256` de
+  `bindnet-tunnel-v1:id` (16 bytes) e `bindnet-tunnel-v1:key`. Vale enquanto durar o
+  emparelhamento, **sem precisar de acordo de controle**. No Bluetooth é outro
+  serviço (canal **23**, UUID terminado em `8534`): cada um só aceita uma ligação
+  por celular.
+- O backend entrega-os ao agente em `tunnels` (`GET /remote-control/agent`); o
+  programa de computador lança o agente também só por causa deles.
+- **Só chega a `127.0.0.1:443`** do computador, onde o nginx confere o token e a
+  assinatura como em qualquer rede.
+- **Molduras** (inteiros em big-endian), numa ligação `u32` cujo último bit diz se a
+  abriu quem emitiu o emparelhamento:
+  - `50` dados: ligação, deslocamento `u64`, marcas `u8` (`1` abre, `2` fim; o fim
+    ocupa um lugar), bytes;
+  - `51` confirmação: ligação, deslocamento confirmado `u64`, tudo recebido até
+    `u64`, pode enviar até `u64`;
+  - `52` ligação largada.
+- Cada canal tem a sua janela, medida pelo atraso das confirmações (`bulk/pace.rs`).
+  Um canal calado há mais de 0,5 s devolve à fila o que levava.
+- **O controle tem prioridade**: o meio por onde ele vai fica livre; só sem outro é
+  que se partilha, com blocos pequenos e folga. O Bluetooth só leva serviços sem mais
+  nenhum canal.
+- **Sem canal nenhum** a ligação espera 45 s (8 s se houver gateway, para onde o app
+  passa). O gateway não faz parte do conjunto: passar da rede local para a internet
+  recomeça as ligações.
+- O app abre os canais com o primeiro uso e fecha-os 60 s depois do último. Se ao fim
+  de 1 s não há nenhum, segue pelo caminho direto. Os pedidos curtos (estado, acordos)
+  vão primeiro pelo caminho direto, e o portal do hotspot só por ele, porque o
+  computador reconhece o aparelho pelo endereço.
+- **Entre computadores** os serviços ainda vão por um só caminho; os ficheiros e o
+  controle do agente já usam todos.
+
+**Trocar de canal sem se notar**: um canal em uso mede-se a cada 200 ms (parado, 1 s;
+10 s nos dos serviços). Sem resposta há 0,5 s perde a vez para outro, mesmo com teclas
+premidas, que o novo canal repõe. A imagem recomeça logo por uma completa, sem baixar
+a qualidade; por Bluetooth começa em 1 Mbit/s. Uma tecla tocada nesse meio segundo pode
+perder-se.
 
 ## Captura, injeção e ecrã
 
@@ -245,12 +303,59 @@ tem uma senha de cada vez. Para se poderem ligar mais nós depois, a senha fica
 guardada em `mesh_access_password` (como a do WebDAV, em claro na base de dados);
 a API nunca a devolve. As senhas por nó criadas antes continuam a valer.
 
+## Senha e velocidade ao emparelhar
+
+Pedir e aceitar um emparelhamento deixam logo definir o acesso, dos dois lados e em todos os
+painéis (web, janelas Linux, Windows e macOS, app Android):
+
+- **Senha deste computador**: a que o outro nó usa para o controlar sem ninguém aceitar aqui
+  (`PUT /api/remote-control/nodes/{id}/password`). Vale mesmo com o emparelhamento por aceitar.
+- **Senha do outro computador**: só ao aceitar e no sentido «eu controlo»; vai no pedido. Um
+  pedido feito antes de o outro aceitar não a leva: ainda não há chave com que a provar.
+- **Velocidade do rato** no outro nó: `PUT /api/remote-control/nodes/{id}/pointer-speed`, que
+  muda só isso e não exige acordo. Aparece quando alguma sessão leva o rato daqui para lá.
+- O celular não tem senha própria (o acordo com ele vale logo). No app escreve-se a do
+  computador, a velocidade com que ele o controla e as sessões a pedir (`PairingWish`), que
+  seguem uma só vez, assim que o emparelhamento valer.
+
+O emparelhamento não depende disto: o que falhar avisa à parte e define-se depois em Ecrãs.
+
 ## Monitor extra no GNOME: captura
 
 - O monitor virtual é criado pelo portal e mantido vivo por uma captura descartada.
 - A imagem enviada vem de `org.gnome.Mutter.ScreenCast.RecordMonitor` sobre esse monitor: a captura do próprio monitor virtual não entrega imagem quando só o ponteiro se mexe.
 - O pipeline passa por `glupload` (DMABuf). Com buffers em memória o mutter só grava em `g_idle_add`, e durante um arrasto o telefone deixava de receber imagem.
 
+**O monitor extra fica vivo.** É criado um por nó e mantém-se enquanto houver sessão de ecrã
+externo, mesmo que o telefone saia do ecrã ou perca a ligação; por isso fica no sítio da grelha
+e uma mudança de célula move-o. Enquanto ninguém o vê é um ecrã do sistema como os outros:
+janelas e ponteiro podem lá ficar.
+
+**A disposição só se muda enquanto nenhum monitor virtual tiver saído** (`layout/intact.rs`). O
+GNOME 50.1 cai, com a sessão toda, num `ApplyMonitorsConfig` feito depois de um monitor virtual
+ter saído. Aconteceu três vezes a 2026-12-27, com 30 ms, 1,7 s e menos de 1 s de intervalo:
+esperar não chega. Por isso:
+
+- depois de «Encerrar» o ecrã externo, de o tamanho pedido mudar ou de o programa reiniciar, o
+  monitor seguinte fica onde o GNOME o puser e a grelha dos monitores daqui também não se
+  aplica, até terminar e voltar a iniciar sessão;
+- a marca é `$XDG_RUNTIME_DIR/bindnet-virtual-monitor`, com a identidade do GNOME em curso e o
+  número do programa que criou o monitor (ou `retirado`). Sem a conseguir ler, não se mexe em nada;
+- nunca chamar `ApplyMonitorsConfig` fora de `place::rearrange`, nem retirar um monitor sem
+  `layout::spoil`.
+
+**Salto do ponteiro** (`layout/jumps.rs`, `capture/`). Se o monitor extra não está onde a grelha o
+quer, o agente põe uma barreira da captura (InputCapture) na borda pedida do monitor físico e
+outra na borda oposta do extra, e larga logo o ponteiro do outro lado. Não muda os ecrãs, por
+isso vale também depois de um monitor ter saído. Limite: onde o GNOME deixou o monitor
+encostado (em regra à direita), o ponteiro continua a passar também por aí.
+
+A queda não se reproduz num GNOME isolado (`--headless`), que não usa a placa gráfica.
+
+**Os testes não abrem janelas**: `Viewer::start` recebe quem abre o navegador.
+
 ## Velocidade do ponteiro
 
-`pointerSpeed` (25 a 400 %, 0 = automática) é uma escolha de quem controla, por nó. O agente multiplica o movimento antes de o enviar; automática é 200 % num celular e 100 % num computador. O touchpad do app Android tem a sua própria, guardada por computador (150 % por defeito). O monitor extra usa o ponteiro do próprio computador e não é afetado.
+`pointerSpeed` (25 a 400 %, 0 = automática) é uma escolha de quem controla, por nó. O agente multiplica o movimento antes de o enviar; automática é 200 % num celular e 100 % num computador. O touchpad do app Android tem a sua própria, guardada por emparelhamento (150 % por defeito). O monitor extra usa o ponteiro do próprio computador e não é afetado.
+
+Nos painéis é uma barra de 25 a 400 %, de 25 em 25, que só grava ao largar; «Automática» repõe o 0. A página não se refaz enquanto se puxa.

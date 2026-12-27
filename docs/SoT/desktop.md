@@ -31,8 +31,15 @@ painel web continua a ser o sítio de toda a administração.
 
 ## Janela
 
-Usa o motor web do sistema: WebView2 (Windows), WKWebView (macOS), WebKitGTK
-(Linux, pacote `gir1.2-webkit-6.0`). Se faltar, abre um navegador Chromium em modo
+No Linux e no Windows a janela é nativa, sem motor web, e fala com a mesma API local:
+
+- Linux: GTK 4 e libadwaita (`internal/window/native/linux`).
+- Windows: WPF no .NET Framework 4.8, que vem com o sistema (`native-window/windows`,
+  compilada em Docker por `make native-window`). Só foi experimentada em Wine, não num
+  Windows real.
+
+Sem ela, e no macOS, usa o motor web do sistema: WebView2 (Windows), WKWebView (macOS),
+WebKitGTK (Linux, pacote `gir1.2-webkit-6.0`). Se faltar, abre um navegador Chromium em modo
 de aplicação e, por fim, o navegador normal. No macOS não há ícone na bandeja: o
 programa termina quando a janela fecha.
 

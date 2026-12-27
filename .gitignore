@@ -18,6 +18,7 @@ services/bindnet-migration/prisma/generated/
 /dist/
 services/bindnet-desktop/cmd/bindnet-native/payload/bindnet.tar.zst*
 services/bindnet-desktop/internal/remote/bin/*/bindnet-remote-*
+services/bindnet-desktop/internal/window/bin/*/bindnet-window*
 services/bindnet-remote/target/
 /.harness/
 

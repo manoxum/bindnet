@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Serviços como submódulos (2026-12-27)
+
+- refactor: `services/<serviço>` passa a `services/bindnet-<serviço>`, igual ao repositório público de cada um, e as 12 pastas passam a submódulos (`git clone --recurse-submodules`).
+- docs: cada serviço tem `README.md`, `AGENTS.md` e `CLAUDE.md` próprios, para um agente aberto só nele seguir as normas aplicáveis.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Consumo de recursos (2026-12-26)
 
 - chore(infra): os healthchecks correm a cada 30 s depois do arranque, em vez de 5 a 10 s.
@@ -13,8 +19,17 @@
 - **Cadeias de ecrãs**: o cursor passa de nó em nó na horizontal, na vertical e, pelos cantos, em diagonal, saltando os desligados. Dois nós que dividiam uma borda passam a estar em fila.
 - **Cada ecrã na sua célula**: os monitores de um nó, e os deste computador, posicionam-se um a um. Migração `20261227000000_mesh_screen_cells`.
 - **A mesma grelha na janela do computador**, que deixou de repetir o nome e o logótipo por baixo da barra de título.
-- **Ecrã virtual do lado escolhido** (GNOME; ainda por experimentar numa sessão real).
-- Exige correr a `migration` (`20261226230000_mesh_grid_cells`), reconstruir `backend` e `frontend` e reinstalar o programa de computador.
+- **Ladrilhos largos**: um nó pode ocupar várias células e entra-se nele a partir de cada ecrã ao lado. Migração `20261227030000_mesh_tile_span`.
+- **Ecrã virtual na célula escolhida** (GNOME): fica junto ao monitor da célula vizinha, e não sempre à direita. O monitor extra fica criado enquanto durar a sessão de ecrã externo, mesmo com o telefone fora dele, e mudar a célula move-o; depois de encerrada a sessão ou de o programa reiniciar, só volta a ser posicionado após novo início de sessão no GNOME.
+- **Janela nativa no Linux** (GTK 4 e libadwaita), sem navegador; sem elas abre-se a janela web de antes. Tem as cores, os ícones e o menu do Bindnet.
+- **Janela nativa no Windows** (WPF, `make native-window`), com o WebView2 como recurso; experimentada só em Wine, ainda não num Windows real.
+- **Pegas nos ladrilhos**: puxa-se um lado para o nó ocupar mais células, em vez dos botões «Alargar».
+- **Ecrãs só com a grelha**; as senhas de acesso e quem usa este computador passaram para a página Bindnets (na janela do computador, para o separador Bindnet).
+- **Entrar no ecrã virtual pela borda da grelha** (GNOME): quando o monitor não pode ser rearrumado, o ponteiro salta para ele a partir da borda certa e volta pela oposta; a passagem pelo lado onde o GNOME o deixou continua.
+- **Velocidade do rato** ajusta-se logo ao clicar no nó, em qualquer modalidade, se houver sessão de controle; é uma barra que se puxa (25 a 400 %), com um botão para voltar à automática, em vez de uma lista.
+- O monitor virtual (`Meta-0`) deixa de aparecer como monitor deste computador.
+- **Clicar num nó** mostra o que se pode fazer com ele (controlar, projetar, alargar, trocar, retirar), nas janelas e nos painéis web.
+- Exige correr a `migration` (`20261226230000_mesh_grid_cells` e as duas acima), reconstruir `backend` e `frontend` e reinstalar o programa de computador.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
@@ -54,6 +69,12 @@
 - Compatibilidade: rota nova e opcional (`/api/mesh/pairing/{id}/display`); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - Monitor extra: o ponteiro passa a ver-se sem clicar e a captura usa a placa gráfica (DMABuf), para o GNOME a gravar no próprio desenho também durante um arrasto (arrasto por confirmar num aparelho). Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
 - Velocidade do ponteiro por nó (painel, bandeja e touchpad do Android); num telefone o movimento passa a ir a 200 % por defeito. Canal Bluetooth: tentativa à parte e endereço anunciado mesmo com o rádio desligado. Compatibilidade: v0.1.0.0 (coluna nova com valor por defeito).
+- **Todos os canais para tudo**: os serviços, os ficheiros e a VPN do celular passam a ir por USB, rede e Bluetooth ao mesmo tempo; se um cair, a ligação continua pelos outros. O controle remoto fica sempre com o canal mais rápido e os restantes desviam-se dele. Um canal que deixa de responder é trocado em cerca de meio segundo (eram 5 s). Exige reconstruir o `backend`, reinstalar o programa de computador e o app. Compatibilidade: v0.1.0.0 (função opcional; com um lado antigo usa-se o caminho direto).
+- **Correção: projetar terminava a sessão do computador (GNOME)**: ao projetar pela segunda vez, o programa mudava a disposição dos ecrãs e o GNOME 50 caía. Agora só muda a disposição enquanto nenhum monitor extra tiver saído nesta sessão; nas vezes seguintes o monitor fica onde o GNOME o puser. Exige reinstalar o programa de computador. Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
+- **Correção: janelas «127.0.0.1 refused to connect»**: os testes do agente abriam o navegador verdadeiro e fechavam a página logo a seguir. Compatibilidade: v0.1.0.0 (só testes).
+- **Projeção no Android em ecrã completo**: a barra do topo recolhe-se sozinha e a imagem ocupa o ecrã todo. Volta ao puxar da borda de cima ou com «Voltar»; como monitor extra, basta um toque. Exige o app novo. Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
+- **Senha e velocidade do rato ao emparelhar**: ao pedir ou aceitar um emparelhamento define-se logo a senha com que o outro nó entra neste computador e a velocidade do rato nele, no painel, nas janelas Linux, Windows e macOS e no app. No app escolhem-se também as sessões a pedir. Exige `backend`, `frontend`, programa de computador e app novos. Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
+- **Correção: o celular não reconhecia a revogação feita no computador**: ficava com o emparelhamento morto e era preciso desligar também nele. Agora confirma logo que o computador recusa um pedido, desliga a VPN, volta ao ecrã de emparelhar e avisa. Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
 
 
 

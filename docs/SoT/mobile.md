@@ -41,6 +41,14 @@ encaminha para terceiros e não entra na busca de servidores da malha. O emparel
   ou outros), expostos na malha ou não. Os nomes de outros Bindnets só entram
   se o dono deles permitir repartilha. Não inclui portas sem site no nginx.
 
+**Fim decidido no computador**: o app pergunta o `status` uma vez por minuto e também logo que o
+computador responda 401, 404 ou 410 a outro pedido (`core/pairing/Ended.kt`, `state/NodeSync.kt`).
+Confirmado o fim, esquece o emparelhamento, fecha a VPN e o controle, avisa e volta ao ecrã de
+emparelhar. Sem rede não conclui nada.
+
+**Acesso ao emparelhar**: ver «Senha e velocidade ao emparelhar» em
+[remote-control.md](remote-control.md).
+
 ## Como um nome chega ao computador
 
 1. O app abre uma VPN local (`VpnService`, rede `198.18.0.0/16`) que só leva o
