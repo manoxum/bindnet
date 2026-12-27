@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### Chat 8dd09c1e-58e0-4df2-bac3-04943035f9b7 (2026-12-27)
+
+_(reserved — no entries yet)_
+
 
 ### Cópias de segurança pelo KaxaFirme (2026-12-27)
 
