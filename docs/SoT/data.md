@@ -16,6 +16,10 @@
   O `backend` só sobe depois dele terminar com sucesso
   (`depends_on: migration: condition: service_completed_successfully`
   no `docker-compose.yml`) — nunca cria/altera tabelas sozinho.
+- A CloverDB é aberta por `internal/platform/leanclover`, com o badger
+  afinado (memtables de 8 MB em vez de 64 MB, cache de 8 MB). Os ficheiros no
+  volume são os mesmos. Cada transação fica limitada a cerca de 14 mil
+  registos, por isso apagar muitos faz-se por partes.
 - **A CloverDB (embutida no `backend`, volume `clover_data` em `/clover`) guarda a trilha de auditoria do painel** (coleção
   `audit_log`) — eventos discretos de ações administrativas: `login`,
   `logout`, `config_changed` (hotspot/DNS), `certificate_issued`,

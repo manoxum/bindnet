@@ -175,3 +175,17 @@ scripts tinham, só que dentro do container privilegiado em vez de
   consertar uma falha de driver, não para desfazer uma decisão do
   operador.
 
+## Leitura do estado sem lançar processos
+
+O estado é perguntado a cada segundo pelo `backend`, por isso o `worker` não
+pode lançar programas para o responder:
+
+- sem `runner.pid` o serviço está parado; com ele e uma interface Wi-Fi a
+  anunciar uma rede (netlink) está no ar; o rádio bloqueado lê-se em
+  `/sys/class/rfkill`;
+- os casos duvidosos (a arrancar, pid órfão) continuam decididos por
+  `hotspot-entrypoint.sh status`, com a resposta partilhada durante 3 s;
+- o id e o estado do contentor vêm da API do Docker (só leituras), tal como as
+  últimas linhas de log que o painel mostra;
+- as contagens do `iptables` são lidas uma vez por ciclo de amostragem (prazo de
+  500 ms, invalidadas quando o `worker` altera regras).
