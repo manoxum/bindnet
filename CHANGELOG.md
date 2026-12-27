@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+### Menos memória e processador (2026-12-27)
+
+- O estado do hotspot deixa de lançar processos (perto de 100 por segundo): vem do kernel, da API do Docker e de um só leitor com cache.
+- As listas de bloqueio do DNS ocupam cerca de 5,5 bytes por domínio e só se relê a que mudou.
+- O registo de auditoria e de crédito (CloverDB) ocupa menos memória, com os mesmos ficheiros.
+- PostgreSQL com menos memória partilhada (só se aplica recriando o contentor).
+- `python3 scripts/resources/check.py` reprova acima de 50 MB ou 5 % de processador. O limite ainda não é cumprido.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Serviços entre computadores pela internet direta (2026-12-27)
 
 - **Serviços web, ficheiros e pastas entre dois computadores** passam a poder ir pela internet direta: rede local, internet direta e gateway, por esta ordem e sem ninguém fazer nada. Só com «Internet direta» aceite pelos dois nos serviços e com o agente a correr nos dois.

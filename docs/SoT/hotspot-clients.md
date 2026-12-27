@@ -1,7 +1,11 @@
 # Clientes do hotspot: identificação e bloqueio por MAC (`services/bindnet-backend/hotspot_devices.go`)
 
-- `GET /api/hotspot/clients` continua vindo de `create_ap --list-clients`
-  (via `worker`), mas agora cada cliente é enriquecido com dados
+- `GET /api/hotspot/clients` vem do `worker`: os MAC e o sinal são pedidos ao
+  kernel (netlink/nl80211, o mesmo que o `iw station dump` mostra) e o IP e o
+  nome vêm do `dnsmasq.leases` da instância do `create_ap`, lido pela API do
+  Docker e guardado (releitura a cada 2 s; nova procura quando falta o IP de
+  um aparelho). Sem netlink, ou na instalação sem Docker, cai no
+  `create_ap --list-clients`. Cada cliente é depois enriquecido com dados
   cacheados na tabela `hotspot_device_info` (fabricante/tipo/SO
   aproximados) e uma flag `blocked` cruzada com `hotspot_blocked_devices`.
   O enriquecimento nunca é automático a cada poll (a tela reconsulta a
