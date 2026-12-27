@@ -124,6 +124,11 @@
 - **Os dois maiores desafios do projeto**, latência com qualidade e segurança, ficam escritos em `AGENTS.md`, no `README.md` e em cada serviço.
 - **Correção: o telefone ficava «À espera da imagem» e o toque não mexia o rato**: uma falha curta do Wi-Fi fechava a sessão do sistema no computador, e a imagem e o rato ficavam presos à espera dela. Agora a sessão aguenta 60 s sem canais e nada fica preso; se faltar a permissão no computador, o telefone diz isso.
 - **Correção: adb por Wi-Fi contava como cabo USB** e o rato ia por esse caminho lento.
+- **Terminal no painel**: página nova **Terminal**, com separadores para vários nós e teclas para o celular, sobre o SSH da malha que o dono já autorizou. Pede a senha do painel em cada abertura e, se estiver ligado, o segundo passo; não guarda senhas nem o que se escreve. Migração `20261227170000_mesh_ssh_host_keys`.
+- **SSH da malha mais seguro**: a chave do outro nó e a do `sshd` deste computador ficam guardadas e uma diferente é recusada; retirar o SSH ou terminar o emparelhamento fecha as sessões abertas. A biblioteca `x/crypto` sobe de v0.33 para v0.56 (falhas conhecidas no SSH) e o backend passa a compilar com Go 1.26.
+- **Correção: restaurar uma cópia de segurança falhava** por as tabelas do SSH da malha e dos meios por sessão ficarem de fora; agora vão na cópia.
+- **Etiquetas dos canais (painel e programa do computador)**: ficam prontas para mostrar o que passa em cada canal; só aparecem quando o agente que as envia for instalado, e até lá a linha é a de sempre.
+- Compatibilidade (terminal): dois cabeçalhos opcionais; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - **Segurança, primeira varredura**:
   - Sair do painel termina mesmo a sessão, e por HTTPS o cookie nunca vai em claro.
   - Um aparelho do hotspot já não consegue passar por outro no portal.

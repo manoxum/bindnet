@@ -46,6 +46,13 @@ Os projetos em desenvolvimento ([projects.md](projects.md)) só se abrem em rede
 emparelhados. O encaminhador atende só na ponte do Bindnet, só leva a portas que o programa de
 computador detetou como projeto e fecha ao parar ou ao terminar a sessão.
 
+O terminal do painel ([pairing.md](pairing.md#terminal-no-painel-meshsshterminal-página-terminal))
+é só um cliente do SSH da malha: quem não tem a conta que o dono do outro nó deu não entra.
+Quem roubar a sessão do painel não abre terminais sem a senha do painel e, se estiver ligado, sem o segundo passo; outra página não os
+abre, porque a origem é conferida. Quem controlar este Bindnet pode ver as senhas e o que
+passa, como em qualquer cliente SSH que corra nele. Com o painel publicado na Internet, o
+terminal também fica lá.
+
 Somente `services/bindnet-worker` tem capacidades equivalentes a root no host. Novas
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
 nunca disponibilize execução arbitrária por API.
