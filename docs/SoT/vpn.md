@@ -73,6 +73,18 @@ dispositivos do hotspot** por túneis OpenVPN, e também serve a API HTTP de sa�
   todos (`all` = padrão + apaga as políticas próprias). Liga a VPN se estiver
   desligada. Só grava política; quem encaminha continua a ser o ciclo de 15 s.
 
+## Ligados a pedido
+
+`vpn-egress` e `vpn-snx` só correm com uma VPN em uso. O backend
+(`internal/vpn/ondemand`) pede o arranque ao worker (lista fechada em
+`/containers/{nome}`) antes de um pedido do painel, de um cliente do hotspot com
+VPN ou de um celular, e para o contentor ao fim de 10 minutos sem uso. Impedem a
+paragem: um canal de celular aberto, e uma ligação SNX que não esteja desligada
+ou por configurar (um arranque novo repetiria o início de sessão). As leituras de
+fundo não arrancam nada; a lista de países do celular fica guardada no backend. O
+primeiro pedido depois de parado espera o arranque (até 10 s). Sem
+`VPN_EGRESS_TOKEN` nada é arrancado nem parado.
+
 ## Limites conhecidos
 
 - **Os controlos do hotspot não vêem o tráfego da VPN.** Bloqueios por

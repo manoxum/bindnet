@@ -8,6 +8,8 @@
 - Uma pergunta repetida ao DNS deixa de sair para a internet: fica em cache até ao TTL.
 - O Redis deixa de ser preciso (o `dns-provider` guarda tudo em memória).
 - As listas de bloqueio do DNS ocupam cerca de 5,5 bytes por domínio e só se relê a que mudou (de 140 para 35 MB).
+- `vpn-egress` e `vpn-snx` só ficam ligados com uma VPN em uso: arrancam ao primeiro pedido e param ao fim de 10 minutos (cerca de 12 MB a menos sem VPN).
+- Os três nginx deixam de lançar um processo por núcleo: 4 na borda, 2 no gateway e no painel.
 - O registo de auditoria e de crédito (CloverDB) ocupa menos memória, com os mesmos ficheiros (backend de 89 para 40 MB).
 - `python3 scripts/resources/check.py` reprova acima de 50 MB ou 5 % de processador. O limite ainda não é cumprido.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
