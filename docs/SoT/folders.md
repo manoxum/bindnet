@@ -164,6 +164,8 @@ um Bindnet sem pastas. O id é escolhido pelo programa do dono; o caminho no dis
   estiver a pedir há mais de 3 s conta como «programa fechado».
 - `PUT /api/folders/agent/status`: o que o programa vê, para o painel.
 - `POST /api/folders` (oferecer), `POST /api/folders/{id}/{accept|link|unlink|end|gateway-on|gateway-off}`.
+  Uma pasta oferecida a vários nós são várias partilhas da mesma pasta: cada nó tem as suas permissões, o seu
+  gateway e o seu prazo, e acabar com uma não mexe nas outras. A janela do computador faz um pedido por nó.
 - **Quem usa** a pasta: `POST /api/folders/{id}/connect` devolve `{"ticket"}`.
 - **O dono** recebe o bilhete em `calls`.
 - Ambos trocam o bilhete por um fluxo de bytes: `GET /api/folders/stream/{ticket}` com
