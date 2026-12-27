@@ -34,8 +34,12 @@ fora antes do QUIC, o certificado é efémero e conferido pela impressão, e o a
 acordo corre por dentro. Depois de revogado: o canal fecha e a apresentação é recusada (o
 backend corta o canal do gateway em até 2 s). O que se revela: o IP público ao outro nó e ao
 servidor STUN (Cloudflare por omissão; configurável, e vazio desliga). Com só `p2p` aceite o
-gateway não leva dados da sessão. Os pedidos HTTP (serviços pelo nginx) nunca contam como
-internet direta. Há avisos conhecidos sobre o `noq` não ter auditoria: o filtro antes dele é
+gateway não leva dados da sessão. Um pedido HTTP só conta como internet direta quando o agente
+deste computador o confirma com a chave do emparelhamento; os cabeçalhos do pedido não contam, e o
+nginx reescreve sempre os que dizem por onde entrou. Limite conhecido: enquanto um nó emparelhado
+tem ligações abertas pela internet direta, um pedido seu que chegue por outro caminho com endereço
+local (IPv6 pelo proxy do Docker) não se distingue; o token e a assinatura continuam a ser exigidos.
+Há avisos conhecidos sobre o `noq` não ter auditoria: o filtro antes dele é
 a primeira defesa. Por confirmar em aparelho real.
 
 No **celular visto e controlado pelo app**, o ecrã só sai com a confirmação no próprio
