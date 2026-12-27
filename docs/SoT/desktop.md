@@ -64,3 +64,5 @@ painel (1 h, 8 h ou enquanto durar o emparelhamento).
 Se o programa fechar (por exemplo numa reinstalação), a janela antiga fecha-se ao fim
 de 4 s: o programa novo atende noutra porta.
 
+A aba **Som** projeta o som deste computador para outras saídas e outros nós
+([remote-control.md](remote-control.md)).

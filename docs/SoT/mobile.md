@@ -133,6 +133,8 @@ emparelhar. Sem rede não conclui nada.
 - O contrário, controlar o celular, faz-se por adb a partir do computador e não
   passa pelo app. O app não usa Bluetooth para o controle.
 - Os atalhos (Ctrl+C e semelhantes) assumem um teclado QWERTY no computador.
+- **Tocar aqui o som do computador** (`control/speaker/`): interruptor em Ecrã externo. Um serviço em primeiro
+  plano recebe só o som, também com o app fechado. No computador escolhe-se este celular em «Som».
 
 ## Ficheiros, QR e visibilidade
 

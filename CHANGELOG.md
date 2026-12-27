@@ -103,6 +103,8 @@ _(reserved — no entries yet)_
 - **Partilhar para a área de transferência** ([SoT/lan-tools.md](SoT/lan-tools.md)): ao partilhar entre celular, computador e outros nós escolhe-se «Como ficheiro» ou «Área de transferência», com texto, imagens ou ficheiros. Do outro lado toca-se em «Copiar» (também no aviso do sistema) e fica pronto a colar; quem quiser liga «Copiar sozinho». «Partilhar» do Android passa a perguntar o destino. «O que copiei» envia o que está copiado neste aparelho. O conteúdo apaga-se do Bindnet depois de copiado, ou ao fim de 24 horas. Migração `20261227070000_file_clipboard`.
 - **Retirado o texto «Wake-on-LAN»** e «inventário» da descrição da área Rede local: a função já tinha sido removida.
 - Compatibilidade: parâmetro `clip` e rota `DELETE .../files/shared/{id}` opcionais; um nó antigo recebe um ficheiro normal. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Projetar o som: placa «Bindnet»** ([SoT/remote-control.md](SoT/remote-control.md)): o Bindnet aparece nas saídas de som do computador (Linux) como mais uma placa. O menu novo **Som** (painel, bandeja e janelas) escolhe para que nós projeta e em que saídas daqui toca ao mesmo tempo; sem escolha, toca em todos os nós ligados. Cada nó aparece também como «<nome> (Bindnet)». No celular liga-se «Tocar aqui o som do computador», em Ecrã externo, e continua com o app fechado. O nó precisa da sessão de ecrã externo.
+- Exige reconstruir `backend` e `frontend`, reinstalar o programa de computador (com o agente) e o app. Compatibilidade: moldura `SPEAKER` (47) só para quem a anuncia; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

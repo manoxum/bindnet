@@ -413,7 +413,37 @@ Ao projetar para um nó com o som ligado, ele aparece neste computador (Linux co
 mais uma saída, «<nome> (Bindnet)». Escolhe-se nas definições de som, para tudo ou para uma só
 aplicação, e desaparece ao fechar a projeção. **Nunca toma o lugar da saída por defeito.**
 
-- Som em Opus, blocos de 5 ms e 128 kbit/s, à parte do vídeo (`screen/sound.rs`).
+- Som em Opus, blocos de 5 ms e 128 kbit/s, à parte do vídeo (`sound/card.rs`).
 - Na fila de saída o som passa à frente da imagem e atrás do controle; guarda no máximo 100 ms
   e deita fora o mais antigo.
 - No Windows ainda não existe.
+
+## Projetar o som: a placa «Bindnet»
+
+No computador (Linux com PipeWire) há sempre uma saída de som chamada **«Bindnet»**. O menu **Som** (painel,
+bandeja e janelas) escolhe para que nós projeta e em que saídas daqui toca também. Sem nada escolhido, toca em
+todos os nós ligados.
+
+- **Ligar:** «Projetar o som» no Bindnet, ou escolher «Bindnet» nas definições de som do sistema: é o mesmo, e o
+  estado do agente diz qual está em uso (`soundOn`). Desligar volta à saída usada antes. Mudar só os destinos
+  nunca muda a saída em uso.
+- **Quando existe:** enquanto o programa estiver aberto e houver um nó com sessão de ecrã externo, mesmo sem
+  ligação, ou uma saída daqui escolhida. Um nó entra na placa quando se liga, sem a interromper.
+- **Cada nó é também uma placa**, «<nome> (Bindnet)», para tocar só nele. Todas têm a prioridade mínima: nunca
+  tomam o lugar da saída em uso, e sem ninguém a usá-las não enviam nada. Saem sozinhas se o programa morrer.
+- **Escolha:** `{enabled, outputs, nodes}` em `panel_config` (`remote_control_sound`), por
+  `PUT /api/remote-control/sound`; `switch: true` diz que a pessoa ligou ou desligou, e o backend muda `turn`. Os
+  nomes das saídas são conferidos no backend e outra vez no agente, porque entram na configuração do servidor de som.
+- **Quem distribui** é o PipeWire (`combine-stream`). O som não passa pelo agente a caminho das saídas locais.
+- **Um nó** toca com a sessão de ecrã externo (este computador como quem projeta) e por meios que essa sessão
+  aceite. Recebe só som, em molduras `SPEAKER` (47, iguais a `AUDIO`). Quem sabe tocar anuncia `speaker` no
+  `HELLO`. Se também for monitor extra, o som não vai repetido.
+- **No computador que recebe** toca-o o GStreamer, com 30 ms de reserva. **No celular** toca com o ecrã do
+  computador aberto ou, com «Tocar aqui o som do computador» ligado em Ecrã externo, também com o app fechado
+  (`SpeakerService`). Só mantém o aparelho acordado enquanto há som, e parado não ocupa o melhor canal.
+- **Atraso primeiro:** cada saída toca logo que o som chega. Não se atrasam as mais rápidas para acertar com as
+  mais lentas, por isso em salas diferentes pode notar-se uma diferença. O som que não couber na fila perde-se.
+- Uma saída desligada (auscultadores, HDMI) continua escolhida para quando voltar.
+- Windows e macOS ainda não têm a placa. Um computador Windows deve conseguir tocar o som, mas não foi
+  experimentado.
+- Ensaio isolado, sem hardware: `shares_with_every_target` em `sound/card.rs`.
