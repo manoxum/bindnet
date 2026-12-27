@@ -215,6 +215,8 @@ falsos ou zero.
   255 bytes e caminhos acima de 4096. `.ssh`, `.gnupg`, `.bindnet-lixo` e o prefixo `.bindnet-parte-` respondem
   `ENOENT`, sem distinguir maiúsculas. Nunca seguir ligações para fora da pasta.
 - Só leitura é imposta aqui: tudo o que muda responde `EROFS`.
+- O `handle` de um ficheiro aberto é um número **ao acaso** de 62 bits, nunca em série: depois de o dono
+  recomeçar, um número antigo não pode calhar a outro ficheiro. Um número desconhecido responde `ESTALE`.
 - Abrir para reescrever um ficheiro com conteúdo (`truncate`, `patch` ou `expect`) escreve numa cópia à parte,
   que só o substitui em `commit` (ou `c=`). Fechar sem confirmar deita-a fora. Se o original mudou entretanto,
   fica ao lado com o nome `nome (versão de <dono> AAAA-MM-DD HH.MM.SS).ext`; com `expect`, responde `EBUSY`.
@@ -225,7 +227,8 @@ falsos ou zero.
 - **Não confiar no dono**: ignorar nomes inválidos, repetidos ou escondidos; tratar tamanhos negativos como 0.
 - Repetir só o que não faz mal repetir; `open` com `exclusive`, `mkdir`, `remove` e `rename` não se repetem
   depois de enviados. Esperar 3 s por religar em geral e 30 s numa gravação.
-- Guardar em disco o que se escreveu até ao `commit`. Com `ESTALE` (o dono recomeçou), reabrir e enviar tudo.
+- Guardar em disco o que se escreveu até ao `commit`. Com `ESTALE` (o dono recomeçou), reabrir e enviar tudo,
+  só se houver cópia inteira e o ficheiro não tiver sido apagado ou substituído; senão, a gravação falha.
 - O controle remoto tem prioridade: o dono modera o ritmo (`pace.go`).
 
 ### 7. O celular
@@ -281,3 +284,8 @@ atrasa, cala e corta, e só pastas temporárias. A tradução dos pedidos do Win
 próprios que correm no Linux. No Linux, o processo de ensaio que abre ficheiros na sua própria pasta montada já
 ficou preso uma vez, ao lançar outro processo: é do ensaio, porque o programa não abre ficheiros nas pastas que
 monta.
+
+Para ensaiar outro cliente contra o dono verdadeiro (serve, TLS e prova), sem o resto do Bindnet:
+`go run ./internal/folders/serve/testowner -dir D -key HEX -share ID -listen 127.0.0.1:0 [-write]`. Escreve
+`READY <porta>`; depois de ligar por TCP começa logo o TLS da pasta. Uma linha `restart` na entrada recomeça o
+dono (responde `RESTARTED`); o fim da entrada termina-o.
