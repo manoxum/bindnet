@@ -135,6 +135,8 @@ emparelhar. Sem rede não conclui nada.
 - Os atalhos (Ctrl+C e semelhantes) assumem um teclado QWERTY no computador.
 - **Tocar aqui o som do computador** (`control/speaker/`): interruptor em Ecrã externo. Um serviço em primeiro
   plano recebe só o som, também com o app fechado. No computador escolhe-se este celular em «Som».
+- **Sessões** (Início): o que este celular fez com o computador e «Encerrar tudo», que funciona sem rede e se
+  entrega depois; regras em [remote-control.md](remote-control.md). O registo fica só no celular.
 
 ## Ficheiros, QR e visibilidade
 

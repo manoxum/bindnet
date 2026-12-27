@@ -66,3 +66,5 @@ de 4 s: o programa novo atende noutra porta.
 
 A aba **Som** projeta o som deste computador para outras saídas e outros nós
 ([remote-control.md](remote-control.md)).
+Em uso, as sessões aparecem no topo dos **Ecrãs** com «Encerrar tudo»; por baixo da grelha, fechado, está o histórico.
+Os textos saem de `internal/bindnet/history`, iguais nas três janelas; regras em [remote-control.md](remote-control.md).
