@@ -180,7 +180,7 @@
   `hotspot_portal.go`) são as únicas rotas do hotspot sem
   `requireSession` — mesmo precedente de `GET /api/mesh/ca`. O MAC do
   dispositivo chamador **nunca** vem do corpo/query: é sempre resolvido
-  no servidor a partir do IP de origem (`X-Forwarded-For` ou
+  no servidor a partir do IP de origem (último de `X-Forwarded-For` ou
   `RemoteAddr`), cruzado contra `GET /hotspot/clients` (mesma função
   `liveHotspotClients` já usada pelo resto do hotspot). Falha em
   resolver o MAC devolve 409 — nunca aceita um MAC alternativo vindo do

@@ -44,7 +44,7 @@ domínio** do Bindnet. Não é exposto ao host nem à rede do hotspot: a
   conservando HTTP/HTTPS. O `gateway` faz uma subconsulta `auth_request`
   a `GET /api/portal/access`; o backend consulta
   `GET /network/local-client?ip=...` no socket interno do worker. O worker
-  compara o IP original da cadeia `X-Forwarded-For` com os endereços
+  compara o último IP da cadeia `X-Forwarded-For` com os endereços
   atuais das interfaces do host (incluindo bridges Docker) ou loopback,
   em IPv4/IPv6. A comparação é por endereço exato, nunca por sub-rede:
   clientes do hotspot e da LAN continuam no portal. Não há mudança de
@@ -66,8 +66,9 @@ domínio** do Bindnet. Não é exposto ao host nem à rede do hotspot: a
 - **`X-Forwarded-For` é obrigatório em todo salto**
   (`services/bindnet-gateway/bindnet-proxy.conf`, incluído em cada `location`):
   o backend descobre o MAC do dispositivo do hotspot a partir do IP de
-  origem (`resolvePortalMAC`). `$proxy_add_x_forwarded_for` **acrescenta**
-  o IP do salto anterior à cadeia em vez de substituir — perder isso
+  origem (`resolvePortalMAC`), que lê **no fim** da cadeia: os primeiros
+  endereços pode tê-los escrito o próprio cliente. O gateway acrescenta aí quem
+  o nginx de borda viu (`$visitor`), sem substituir o que já lá está — perder isso
   faria o portal cativo deixar de reconhecer quem está conectado.
 - **Redes**: fica em `wnet` (por onde o nginx de borda o alcança por nome) e
   em `proxy` (por onde alcança o host em `10.91.0.1`, já que `frontend`

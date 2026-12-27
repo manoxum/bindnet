@@ -79,6 +79,22 @@
 - **Duração «Apenas a próxima sessão»**, em todos os painéis e no app: quando essa sessão termina, o acordo acaba e é preciso pedir de novo. Migração `20261227050000_mesh_single_session`.
 - **Emparelhamento sem validade geral**: cada sessão tem a sua. Os prazos que já existiam passaram para as sessões (`20261227051000_mesh_validity_per_session`), por isso nenhuma dura mais do que o combinado. Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador e atualizar o app.
 - Compatibilidade: mesmas rotas e campos; um app antigo não sabe confirmar pedidos e tem de ser atualizado. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Por onde cada sessão aceita ligações**: para os serviços, o controle remoto e o ecrã externo escolhe-se rede local, USB, Bluetooth e internet (gateway), vários ao mesmo tempo. Define-se ao emparelhar e muda-se depois, no painel, na janela do computador e no app; vale o que os dois lados aceitarem. Migração `20261227060000_mesh_session_media`.
+- **Controle e ecrã pela internet**: sem canal direto, e só se os dois lados o escolherem, passam pelo gateway, cifrados de ponta a ponta. Vem desligado.
+- **Canais e velocidade nos detalhes do nó**: o que passa agora em cada canal, nos dois sentidos, e o tempo de ida e volta, no painel e na janela do computador.
+- **O nó como placa de som** (Linux): ao projetar para um nó, ele aparece como mais uma saída de som do computador. O som passa à frente da imagem na fila.
+- **Imagem no Android direta ao ecrã** (`SurfaceView`) e cifra mais rápida no agente, para menos atraso.
+- **Os dois maiores desafios do projeto**, latência com qualidade e segurança, ficam escritos em `AGENTS.md`, no `README.md` e em cada serviço.
+- **Correção: o telefone ficava «À espera da imagem» e o toque não mexia o rato**: uma falha curta do Wi-Fi fechava a sessão do sistema no computador, e a imagem e o rato ficavam presos à espera dela. Agora a sessão aguenta 60 s sem canais e nada fica preso; se faltar a permissão no computador, o telefone diz isso.
+- **Correção: adb por Wi-Fi contava como cabo USB** e o rato ia por esse caminho lento.
+- **Segurança, primeira varredura**:
+  - Sair do painel termina mesmo a sessão, e por HTTPS o cookie nunca vai em claro.
+  - Um aparelho do hotspot já não consegue passar por outro no portal.
+  - Um pedido de emparelhamento falso já não apaga o que enviou a outro nó.
+  - Com a área de transferência desligada para um nó, ele também não a lê.
+  - Ligações paradas pelo gateway já não bloqueiam o agente, e um celular já não lhe enche a memória.
+- Exige correr a `migration`, reconstruir `backend`, `frontend` e `gateway`, reinstalar o programa de computador e atualizar o app.
+- Compatibilidade: campos opcionais e uma rota nova; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

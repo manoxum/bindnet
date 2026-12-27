@@ -59,16 +59,22 @@ Regras:
   depois responde 429 com `Retry-After` até a janela acabar. O limite é
   global, não por IP, porque o `X-Forwarded-For` pode ser forjado. Um login
   correto zera a contagem e as sessões já abertas não são afetadas.
-- A sessão administrativa não tem expiração automática no servidor. O
-  cookie `bindnet_session` é persistente, `HttpOnly`, `SameSite=Strict` e
-  restrito ao hostname em que o login foi feito, sem `Domain` compartilhado
-  com o portal. O navegador o guarda por até 400 dias, prazo renovado em
-  cada `GET /api/auth/me` (incluindo cada visita ao painel). Fechar o
-  navegador ou reiniciar o backend com as mesmas credenciais preserva o
-  login. Sair remove o cookie; apagar cookies ou mudar as credenciais
-  exige novo login. Navegadores podem remover dados antes desse prazo.
-  Tokens antigos ainda válidos são migrados ao consultar a sessão; tokens
-  antigos já expirados continuam rejeitados.
+- Cada login abre uma sessão com identificador próprio e prazo de 400 dias,
+  renovado em cada `GET /api/auth/me` (incluindo cada visita ao painel). O
+  cookie é persistente, `HttpOnly`, `SameSite=Strict` e restrito ao hostname
+  em que o login foi feito, sem `Domain` compartilhado com o portal. Por HTTPS
+  chama-se `__Host-bindnet_session` e é `Secure`: o navegador nunca o envia em
+  claro. Por HTTP, e para o programa de computador, mantém-se
+  `bindnet_session` (`internal/auth/cookie.go`).
+- **Sair termina a sessão no servidor**, não só no navegador: uma cópia do
+  cookie deixa de servir (`internal/auth/ended.go`, guardado em
+  `/data/admin.json`). As outras sessões continuam. Mudar as credenciais
+  termina todas. Reiniciar o backend não termina nenhuma.
+- Os tokens anteriores, iguais em todas as sessões e sem prazo, são trocados
+  na primeira visita ao painel e deixam de valer em 2027-03-31. O programa de
+  computador não os troca: nessa data pede a senha outra vez.
+- O painel ainda abre por HTTP, onde quem escuta a rede pode ver a sessão.
+  Use sempre `https://admin.bindnet.local.com`.
 - `PORTAL_HOST_REDIRECT_ENABLED` é uma opção de implantação, vinda do
   ambiente do backend/Compose (padrão `true`). Controla o encaminhamento
   da raiz pública ao painel quando o acesso vem do próprio host, conforme

@@ -56,6 +56,13 @@ validade e fim separados: encerrá-lo não toca nos serviços nem nos ficheiros.
   v1 não guarda a escolha). Só pergunta o que o sentido acordado precisa, uma
   janela de cada vez. Partilhar o ecrã sem «Permitir interação remota» não chega
   para controlar, e o painel diz isso.
+- A permissão fica em nome da aplicação `kxf-bindnet-desktop`, que o portal tira do
+  nome da unidade do systemd. Arrancado à mão, o programa tem de ir numa unidade
+  `app-kxf\x2dbindnet\x2ddesktop@….service`; com outro nome o GNOME volta a perguntar.
+- A sessão do sistema (`hub/permit.rs`) fecha logo que o acordo acaba, mas aguenta 60 s
+  sem canais: reabri-la leva segundos sem imagem nem rato. Sem ligação não entra
+  nenhum gesto. Nunca se espera pelo portal com ela trancada, porque ele pode não
+  responder. Sem permissão ao fim de 2 s, quem pediu a imagem recebe um aviso.
 
 ## Grelha de ecrãs
 
@@ -100,8 +107,9 @@ pede a sessão se ainda não existir; arrastar move ou troca.
 
 Porta **8533/TCP**; canal **22** RFCOMM no Bluetooth. Os dois lados tentam ligar.
 Uma firewall no computador tem de deixar entrar 8533/TCP em pelo menos um dos
-lados. O gateway e o Pangolin não servem para isto: é sempre ligação direta. O app
-de um celular ligado por USB chega ao agente em `127.0.0.1:8533` (`adb reverse`).
+lados. O app de um celular ligado por USB chega ao agente em `127.0.0.1:8533` (`adb reverse`).
+Sem nenhum canal direto, e só se os dois lados o aceitarem, usa-se o gateway (ver «Meios de
+cada sessão»).
 
 - Chave `K = HMAC-SHA256(chave do emparelhamento, "bindnet-control-v1:" ‖ grantId)`. O agente
   recebe `K` do painel com a sessão iniciada, nunca a chave do emparelhamento.
@@ -195,8 +203,8 @@ e a ligação continua, sem quem a usa dar por isso.
   que se partilha, com blocos pequenos e folga. O Bluetooth só leva serviços sem mais
   nenhum canal.
 - **Sem canal nenhum** a ligação espera 45 s (8 s se houver gateway, para onde o app
-  passa). O gateway não faz parte do conjunto: passar da rede local para a internet
-  recomeça as ligações.
+  passa). Para os serviços, o gateway não faz parte do conjunto: passar da rede local para a
+  internet recomeça as ligações.
 - O app abre os canais com o primeiro uso e fecha-os 60 s depois do último. Se ao fim
   de 1 s não há nenhum, segue pelo caminho direto. Os pedidos curtos (estado, acordos)
   vão primeiro pelo caminho direto, e o portal do hotspot só por ele, porque o
@@ -368,3 +376,44 @@ A queda não se reproduz num GNOME isolado (`--headless`), que não usa a placa 
 `pointerSpeed` (25 a 400 %, 0 = automática) é uma escolha de quem controla, por nó. O agente multiplica o movimento antes de o enviar; automática é 200 % num celular e 100 % num computador. O touchpad do app Android tem a sua própria, guardada por emparelhamento (150 % por defeito). O monitor extra usa o ponteiro do próprio computador e não é afetado.
 
 Nos painéis é uma barra de 25 a 400 %, de 25 em 25, que só grava ao largar; «Automática» repõe o 0. A página não se refaz enquanto se puxa.
+
+## Meios de cada sessão
+
+Cada lado escolhe, por emparelhamento e por sessão (serviços, controle remoto, ecrã externo),
+por que meios aceita ligações: `network` (rede local), `usb`, `bluetooth` e `gateway`
+(internet). Podem ser vários ao mesmo tempo e nunca nenhum. Escolhe-se ao emparelhar e muda-se
+depois, no painel, na janela do computador e no app.
+
+- **Por defeito**: os serviços aceitam os quatro; o controle e o ecrã externo aceitam todos
+  menos o gateway. O rato e o ecrã só passam pela internet se alguém o escolher.
+- **Vale o que os dois aceitarem.** O controle e o ecrã anunciam-se no `HELLO`
+  (`control_media`, `display_media`); os serviços, no `status` (`offerMedia`). Um Bindnet
+  antigo não anuncia nada e conta como aceitando todos.
+- Cada lado aplica a sua escolha ao que recebe, mesmo que o outro a ignore. Nos serviços é o
+  backend que decide (`access/authorize.go`), pelo meio que o nginx declara em
+  `X-Bindnet-Entrance` e nunca pelo que o cliente escreve.
+- Guarda-se em `mesh_session_media`. Rotas do painel: `GET` e `PUT
+  /api/remote-control/nodes/{id}/media`.
+- **Gateway**: `GET /api/mesh/pairing/{id}/agent`, com a assinatura do emparelhamento, muda de
+  protocolo (`Upgrade: bindnet-agent`) e o backend liga os dois agentes. A cifra e a
+  apresentação são as de sempre, de ponta a ponta: o backend só leva bytes. Só se tenta sem
+  mais nenhum canal. Onde o backend não chega ao agente (Docker Desktop no Windows) não há
+  este meio.
+
+## Canais e velocidade
+
+O agente conta o que passa em cada canal (`link/meter.rs`) e dá, por canal, o tempo de ida e
+volta, o que recebe e envia agora e o máximo já visto (`receivedKbps`, `sentKbps`, `bestKbps`),
+também para os canais dos serviços (`services`). Vê-se nos detalhes do nó em Bindnets e na
+página Ecrãs. Contar é somar dois números por moldura: não há sondagens a ocupar o canal.
+
+## Um nó como placa de som
+
+Ao projetar para um nó com o som ligado, ele aparece neste computador (Linux com PipeWire) como
+mais uma saída, «<nome> (Bindnet)». Escolhe-se nas definições de som, para tudo ou para uma só
+aplicação, e desaparece ao fechar a projeção. **Nunca toma o lugar da saída por defeito.**
+
+- Som em Opus, blocos de 5 ms e 128 kbit/s, à parte do vídeo (`screen/sound.rs`).
+- Na fila de saída o som passa à frente da imagem e atrás do controle; guarda no máximo 100 ms
+  e deita fora o mais antigo.
+- No Windows ainda não existe.

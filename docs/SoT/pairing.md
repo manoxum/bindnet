@@ -175,6 +175,10 @@ tem o seu. A migração `20261227051000_mesh_validity_per_session` passou os pra
 as sessões. O campo `expiresAt` continua no protocolo e é respeitado se um Bindnet antigo o
 enviar: vale o menor dos dois (`effectiveExpiresAt`) e depois disso conta como `expired`.
 
+Cada lado diz também **por que meios** aceita cada sessão (rede local, USB, Bluetooth,
+internet): ver «Meios de cada sessão» em [remote-control.md](remote-control.md). O que aceita
+para os serviços vai no `status` (`offerMedia`).
+
 A direção resulta das duas escolhas: só saída (o outro usa os meus), só
 entrada (eu uso os dele) ou bidirecional. Não há trânsito: a um par, cada
 nó só anuncia os seus próprios nomes oferecidos, nunca rotas aprendidas de
