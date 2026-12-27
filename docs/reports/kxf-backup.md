@@ -1,7 +1,8 @@
 # Cópias do Bindnet feitas pelo KaxaFirme (por acabar)
 
 Estado em 2026-12-27. Ramo `kxf-backup` em backend, migration e neste repositório. No KaxaFirme (KXF) o ramo existe
-sem alterações. Nada disto está instalado.
+sem alterações. Nada disto está instalado. **A compilação e os testes não chegaram a ser confirmados**: começar por
+`go build ./... && go vet ./... && go test ./internal/apps/... ./internal/backup/... ./internal/cert/... ./internal/notify/...`.
 
 ## Contrato
 
