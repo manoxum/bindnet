@@ -28,7 +28,6 @@ O `bindnet` provê, para uma rede local doméstica/pequeno escritório:
    `services/bindnet-worker`) para gerenciar hotspot/DNS e emitir/gerenciar
    certificados TLS, sem depender de shell/`.env` manual.
 6. Um banco de dados PostgreSQL como armazenamento principal do
-   stack, uma CloverDB embutida no backend para trilha de auditoria, um Redis como cache do
-   `dns-provider`, um volume de ficheiros no backend, e um job
+   stack, uma CloverDB embutida no backend para trilha de auditoria, um volume de ficheiros no backend, e um job
    Node.js/Prisma (`services/bindnet-migration`) que aplica o schema do
    Postgres antes de `backend`/`dns-provider` subirem.

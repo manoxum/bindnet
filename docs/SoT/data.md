@@ -1,4 +1,4 @@
-# Banco de dados e armazenamento (`postgres`, CloverDB embutida, volume de ficheiros, `redis`, `migration`)
+# Banco de dados e armazenamento (`postgres`, CloverDB embutida, volume de ficheiros, `migration`)
 
 - **Postgres é o banco de dados principal** do stack. Hoje guarda a CA
   local e os certificados emitidos (`services/bindnet-backend/certificates.go`)
@@ -6,10 +6,10 @@
   (`services/bindnet-worker/dns/db.go`); disponível para uso por futuras
   funcionalidades. Tanto `backend` quanto `dns-provider` acessam via
   `database/sql` + driver `pgx` puro — nunca via Prisma Client (que é
-  Node-only). `postgres` e `redis` têm **IP fixo** na rede `proxy`
+  Node-only). `postgres` tem **IP fixo** na rede `proxy`
   (`docker-compose.yml`, bloco `networks`) porque `dns-provider` roda
   em `network_mode: host` e não enxerga a DNS interna do Docker para
-  resolvê-los pelo nome do serviço.
+  resolvê-lo pelo nome do serviço.
 - O schema do Postgres é criado/atualizado só pelo serviço
   `migration` (`services/bindnet-migration/`, Node.js + Prisma), que roda
   `prisma migrate deploy` uma vez no boot e encerra (`restart: "no"`).

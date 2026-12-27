@@ -11,7 +11,7 @@ recuperação aprovada e verificável. A lista completa de cuidados e as regras
 funcionais relacionadas permanecem em [data.md](data.md),
 [certificates.md](certificates.md) e [cross-cutting.md](cross-cutting.md).
 
-O PostgreSQL e o Redis ficam só na rede `proxy`, sem porta publicada. Não os
+O PostgreSQL fica só na rede `proxy`, sem porta publicada. Não o
 ligue a redes partilhadas com outros projetos (como a `dbnet`). As senhas vêm
 de `scripts/gen-secrets.sh`; os textos do `.env.example` são públicos e nunca
 servem como senha. Mudar `POSTGRES_PASSWORD` num banco já criado exige também

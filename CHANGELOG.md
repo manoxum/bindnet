@@ -43,6 +43,8 @@
 - O DNS público passa a ser perguntado por TLS, com UDP só como último recurso.
 - O Redis deixa de ser preciso (o `dns-provider` guarda tudo em memória).
 - As listas de bloqueio do DNS ocupam cerca de 5,5 bytes por domínio e só se relê a que mudou (de 140 para 35 MB).
+- `vpn-egress` e `vpn-snx` só ficam ligados com uma VPN em uso: arrancam ao primeiro pedido e param ao fim de 10 minutos (cerca de 12 MB a menos sem VPN).
+- Os três nginx deixam de lançar um processo por núcleo: 4 na borda, 2 no gateway e no painel.
 - O registo de auditoria e de crédito (CloverDB) ocupa menos memória, com os mesmos ficheiros (backend de 89 para 40 MB).
 - O nginx de borda passa a 4 processos e o gateway e o painel a 2 (eram um por núcleo): menos memória, sem atrasar as páginas.
 - O backend e o DNS recolhem a memória com menos folga; as listas de bloqueio passam a cerca de 4,3 bytes por domínio.
