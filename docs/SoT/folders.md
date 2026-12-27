@@ -11,7 +11,7 @@ dos serviços, do controle e do ecrã.
 | Linux | sim | sim, por FUSE, em `~/Bindnet-pastas/<nó>/<pasta>` | ensaios com duas pastas na mesma máquina |
 | Windows | sim | sim, com o [WinFsp](#windows-winfsp) instalado pela pessoa | só compilado; a tradução dos pedidos tem ensaios |
 | macOS | sim | sim, por [NFSv3 num socket local](#macos-nfsv3-num-socket-local) | só compilado; o servidor NFS tem ensaios pelo protocolo |
-| Android | não: só recebe | sim, na app, pela aplicação Ficheiros; só rede local ou gateway | ensaios do cliente, não num aparelho |
+| Android | não: só recebe | sim, na app Ficheiros e no seletor de documentos; rede local, internet direta ou gateway (ver [o celular](#7-o-celular)) | ensaios do cliente, não num aparelho |
 
 A **pasta sincronizada** (a mesma pasta nos dois lados, também com um deles desligado) não está feita e não
 aparece em lado nenhum. O programa do dono já responde a `tree` e `blocks`, pensados para ela.
@@ -230,10 +230,47 @@ falsos ou zero.
 
 ### 7. O celular
 
-O celular emparelha com um Bindnet, não é um, e **só recebe** pastas: uma oferta vinda dele é recusada
-(`403`). Nada se lhe envia: lê o que lhe oferecem em `GET /api/mesh/pairing/{id}/folders` (pedido e resposta
-assinados; `state` é `pending` ou `active`, e o que acabou deixa de aparecer), responde com `accept` ou `end`
-na rota do ponto 1 e liga-se ao dono pela rota assinada que um Bindnet usa. Os pontos 3 a 6 valem sem mudanças.
+O celular emparelha com um Bindnet, não é um, e não recebe ligações. Só há um sentido: **computador → celular**.
+O acordo usa as rotas entre nós, com os pedidos assinados dele:
+
+- `GET /api/mesh/pairing/{id}/folders` (só para um celular; um nó recebe 404): resposta assinada
+  `{"folders":[{"id","name","write","gateway","state":"pending"|"active","expiresAt"}]}`. O que acabou deixa de
+  vir. Ao celular nada se envia: ele pergunta.
+- `POST /api/mesh/pairing/{id}/folders` com `accept` ou `end` (recusar ou deixar de usar). `offer` vindo de um
+  celular responde 403.
+- Os bytes: `GET /_bindnet/pairing/{id}/folder/{shareId}` assinado, com `Upgrade: bindnet-folder`. A chave da
+  prova deriva-a o celular da chave do emparelhamento. Os pontos 3 a 6 valem sem mudanças.
+
+No app (`services/bindnet-android`, `core/folders` e `folders/`): um `DocumentsProvider`, exportado só com
+`MANAGE_DOCUMENTS`, dá uma raiz por pasta aceite; ler e gravar passam por
+`StorageManager.openProxyFileDescriptor`, por blocos, sem descarregar o ficheiro. O TLS é o da BouncyCastle
+(`bctls`), porque o do Android não dá o exportador; o HTTP/2 é o do OkHttp. Os caminhos
+são, por esta ordem, a rede local, a internet direta (pela sessão de serviços com o agente, se os dois a
+aceitarem) e o gateway, só se o dono o permitir. Cópias travadas a 1 MiB/s enquanto há ecrã ou
+controle remoto. O que se escreve num ficheiro novo ou reescrito fica em disco (até 512 MiB) até o dono
+confirmar; se falhar, vai para `Transferências/Bindnet`, com notificação. Uma alteração parcial que falhe não
+deixa cópia: a notificação pede para gravar de novo.
+
+**Por que meio chegou o pedido.** O dono não acredita no que o pedido diz:
+
+| Como chega ao computador | Meio que conta |
+| --- | --- |
+| Ao nginx, pela rede | o do endereço visto pelo nginx (rede, USB ou Bluetooth) |
+| Ao nginx, pelo gateway | gateway: só com a partilha aberta ao gateway |
+| Pela sessão com o agente | o que o agente disser ao painel, numa resposta autenticada: o meio por onde chegam agora as ligações desse celular, e o mais aberto se forem vários (gateway, internet direta, rede local, Bluetooth, USB) |
+| Pela sessão com o agente, sem essa resposta (agente antigo ou fechado) | nenhum: `403` |
+
+O app tem de: (1) abrir a ligação na sessão de serviços com o nome `mesh-direct.bindnet.internal`, como as
+outras; (2) assinar o pedido como nos outros caminhos, sem dizer o meio; (3) passar ao caminho seguinte com um
+`403` sem `X-Bindnet-Final`, e parar logo se esse cabeçalho trouxer o identificador do emparelhamento (a
+recusa vale por qualquer caminho); (4) com o gateway fechado na partilha, não aceitar segmentos por ele. O
+dono impõe a mesma regra do gateway sem depender do app.
+
+Por fazer:
+
+- **O celular partilhar pastas suas**: seria preciso o celular fazer de dono (pasta escolhida pelo seletor do
+  Android, servidor HTTP/2 e TLS, as regras do ponto 5), ir buscar os pedidos por uma ligação sua, como o
+  programa faz em `agent`, e um serviço em primeiro plano; e o backend aceitar `offer` de um celular.
 
 ## Ensaios
 

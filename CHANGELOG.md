@@ -12,6 +12,11 @@
 - Exige reconstruir o `backend` e reinstalar o programa de computador nos dois lados. Por confirmar atrás de NAT.
 - Compatibilidade: rota nova e opcional; um Bindnet antigo continua pela rede local e pelo gateway; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
+### Pastas do computador no celular (2026-12-27)
+
+- **App Android**: uma pasta que o computador ofereça aparece, depois de aceite, na app Ficheiros e no seletor de documentos ([SoT/folders.md](docs/SoT/folders.md#7-o-celular)). Só computador → celular. A janela do computador ainda não mostra celulares ao partilhar. Ainda não experimentado num aparelho.
+- Compatibilidade: rota nova só para celulares; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Chat a46cc9bc-7c39-41af-b625-69da1b561fe8 (2026-12-27)
 
 - **Painel web redesenhado**: navegação por espaços (Visão geral, Rede, DNS, Sites, Nós, Ficheiros, Sistema), procura com Ctrl K, Centro (interruptores, pedidos, tarefas e novidades), **Visão geral** com o mapa vivo e todas as funcionalidades em ícones, e todas as páginas, a entrada, o assistente e o portal dos convidados com o mesmo desenho.
