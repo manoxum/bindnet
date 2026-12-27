@@ -23,6 +23,10 @@ painel web continua a ser o sítio de toda a administração.
 - Fala com o Bindnet só pela API do painel, com uma sessão normal. Não há rotas
   próprias nem acesso ao banco ou ao `.env`.
 - A sessão fica no porta-chaves do sistema; a senha não é guardada.
+- Se o Bindnet tiver o [segundo passo](admin-panel.md#segundo-passo-na-entrada) ligado, a
+  janela mostra o campo do código (temporário ou de recuperação) depois da senha. As chaves
+  de acesso só funcionam no navegador. Um programa anterior a isto mostra um aviso para
+  atualizar e mantém a sessão que já tinha.
 - A janela é uma página servida em `127.0.0.1`, numa porta ao acaso: endereço de
   abertura de uso único, cookie `HttpOnly` e `Host` verificado.
 - Em Docker, iniciar e parar usam `docker compose start|stop` no projeto

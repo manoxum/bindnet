@@ -478,6 +478,9 @@ AGENTS.md                   # diretrizes para ferramentas de IA neste repo
   primeiro usuário administrador. Depois disso, manter ambas definidas
   faz o backend sincronizar o login com o env principal a cada boot; deixar
   ambas vazias reaproveita o `/data/admin.json` já persistido.
+- Quem ligou o segundo passo na entrada e perdeu o telefone e os códigos de recuperação
+  desliga-o com `docker compose --env-file .env.main exec backend backend second-step reset`
+  (ver [docs/SoT/admin-panel.md](docs/SoT/admin-panel.md#saída-de-emergência)).
 - **`backend` não sobe / erro ao conectar no Postgres**:
   confirme que `POSTGRES_PASSWORD` estão definidos no
   `.env.main` e que os containers `postgres` está rodando e

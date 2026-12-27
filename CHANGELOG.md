@@ -112,6 +112,11 @@ _(reserved — no entries yet)_
 - **Avisos com o painel fechado (Web Push)**: em Monitor, cada dispositivo pode receber as novidades do sino sem o painel aberto, por categoria, com teste e lista dos dispositivos ligados. Passam pelo serviço de push do navegador, na internet, cifrados e só com um título geral. Sair do painel desliga-os. Migração `20261227150000_web_push`; exige correr a `migration` e reconstruir `backend` e `frontend`.
 - **Correção: o painel nem sempre ficava instalável**: o service worker só era registado se o painel carregasse antes do fim da página. No Android, as notificações do sistema com o painel em segundo plano passam a aparecer.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Segundo passo na entrada do painel**: código temporário do telefone ou chave de acesso (impressão digital, rosto, PIN), além da senha. Desligado até o ligar em Configurações, com dez códigos de recuperação de uso único.
+- O programa de computador pede o código quando for preciso; um programa antigo mostra um aviso para atualizar.
+- Quem perder tudo desliga o segundo passo no servidor: `docker compose --env-file .env.main exec backend backend second-step reset`.
+- Exige correr a `migration` (`20261227110000_admin_second_step`), reconstruir `backend` e `frontend` e reinstalar o programa de computador.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 
