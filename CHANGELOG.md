@@ -131,6 +131,7 @@
 - **Terminal no painel**: página nova **Terminal**, com separadores para vários nós e teclas para o celular, sobre o SSH da malha que o dono já autorizou. Pede a senha do painel em cada abertura e, se estiver ligado, o segundo passo; não guarda senhas nem o que se escreve. Migração `20261227170000_mesh_ssh_host_keys`.
 - **SSH da malha mais seguro**: a chave do outro nó e a do `sshd` deste computador ficam guardadas e uma diferente é recusada; retirar o SSH ou terminar o emparelhamento fecha as sessões abertas. A biblioteca `x/crypto` sobe de v0.33 para v0.56 (falhas conhecidas no SSH) e o backend passa a compilar com Go 1.26.
 - **Correção: restaurar uma cópia de segurança falhava** por as tabelas do SSH da malha e dos meios por sessão ficarem de fora; agora vão na cópia.
+- **App Android, lista de canais**: mostra também a internet direta (ligada, de reserva ou não aceite), o cabo USB e o Bluetooth, que faltavam por não terem endereço no emparelhamento.
 - **Etiquetas dos canais (painel e programa do computador)**: ficam prontas para mostrar o que passa em cada canal; só aparecem quando o agente que as envia for instalado, e até lá a linha é a de sempre.
 - Compatibilidade (terminal): dois cabeçalhos opcionais; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - **Segurança, primeira varredura**:
