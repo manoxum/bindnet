@@ -93,6 +93,8 @@
 - Corrigido: a janela do Linux ficava em branco quando não havia pedidos à espera. Uma página que falhe mostra agora o erro com «Tentar de novo», e a causa fica no registo do programa.
 - Corrigido: **o que o computador pedia ao aceitar um celular perdia-se** enquanto se comparava o código. Agora espera e aparece no celular para confirmar.
 - O pedido do celular já vem na janela de aceitar do computador e não volta a aparecer depois. Pedidos em sentidos contrários juntam-se em vez de um apagar o outro.
+- **O celular só mostra quem emparelhou com ele**: os outros computadores e celulares do seu computador ficam atrás do atalho «Vizinhos próximos».
+- **O que se decide ao emparelhar não volta como pedido**: um pedido de controle ou de ecrã só aparece se alguém o fizer de propósito, e a senha certa entra mesmo com um pedido por responder.
 - **A procura ao emparelhar só mostra o que está à mão**: a mesma rede, o cabo USB ou uma rede por Bluetooth. Os resultados de outra rede ou de uma busca antiga deixam de aparecer.
 - **Senha de cada nó à vista** na página dele, em todas as plataformas, e oferecida nos dois lados logo a seguir ao emparelhamento.
 - **Capturas de ecrã do celular ([SoT/mobile.md](docs/SoT/mobile.md#capturas-de-ecrã))**: um aviso logo a seguir à captura envia-a ao computador ou copia-a lá, sem «Partilhar». Liga-se em Definições → «Oferecer capturas» e pede a permissão de ver imagens.

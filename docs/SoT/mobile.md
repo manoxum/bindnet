@@ -49,6 +49,10 @@ emparelhar. Sem rede não conclui nada.
 **Acesso ao emparelhar**: ver «Acesso ao emparelhar, e a senha depois» em
 [remote-control.md](remote-control.md).
 
+**Vizinhos próximos:** quem emparelhou com o computador mas não com este celular não aparece nos nós, nos
+ficheiros nem nos destinos de envio. O atalho «Vizinhos próximos» lista-os; escolher um só serve para trocar
+ficheiros através do computador, e não cria nenhum emparelhamento.
+
 **Quem aparece na procura:** só o que está à mão. O telefone e o computador varrem a rede local,
 o cabo USB (partilha de internet por USB) e uma rede por Bluetooth, se houver; túneis e VPN ficam
 de fora. Ao mudar de rede, a lista esvazia-se e a procura recomeça. Por Bluetooth sem essa rede

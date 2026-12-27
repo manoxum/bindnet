@@ -411,6 +411,11 @@ computador). Pode ser a mesma nos dois lados, ou cada um a sua:
   dez criadas nele, guardadas no estado cifrado do app.
 - O backend recusa ligar uma senha a um nó cujo emparelhamento ainda não vale (`errNotTrusted`).
 
+Depois de emparelhar, o celular repete as escolhas com `paired: true`. O computador já as viu e decidiu ao
+aceitar: se as aceitou, ficam ativas; se não, o pedido é ignorado e não aparece nenhum cartão. Só um pedido
+feito de propósito (sem `paired`) se mostra. Um pedido com a senha certa entra mesmo que haja outro por
+responder, nos dois sentidos. Um app antigo não envia `paired` e continua a mostrar o cartão.
+
 ## Ajustar um acordo ativo
 
 `POST /api/remote-control/nodes/{id}/adjust` (e em `/api/external-display/…`) com os termos novos:
