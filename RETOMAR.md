@@ -39,11 +39,9 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 - **Primeiro passo:** instalar nesse computador, antes dos outros: cópia da base (`pg_dump`), depois `migration`,
   `worker`, `backend` e `frontend`, um de cada vez e a vigiar (ver «Como trabalhar»), e por fim o programa. A migração só
   acrescenta tabelas e colunas. Não recriar o hotspot sem pedir.
-- **App:** o APK que o painel oferece por QR (`services/bindnet-backend/mobileapp`) pode ser o antigo. Tem de ser feito do
-  `main` do android, com a `libbindnet_p2p.so` do `main` do remote (`make phone-direct`, depois `release.sh`), e o
-  backend reconstruído. Outra sessão ficou de juntar ecrãs novos do app e «tipo de conteúdo em cada canal»: ver o
-  histórico do android e do remote antes de começar.
-- Testes desta versão: app 346 passam; agente 213 passam e 1 falha (abaixo); backend, programa e worker passam; o
+- **App:** o APK em `services/bindnet-backend/mobileapp` é o do `main`; falta reconstruir e recriar o backend para o oferecer
+  por QR. O «tipo de conteúdo em cada canal» ficou no ramo local `canais2`.
+- Testes desta versão: app 351 passam; agente 213 passam e 1 falha (abaixo); backend, programa e worker passam; o
   painel compila; o programa compila em Linux, Windows e macOS.
 
 ### Instalado e no `main`
@@ -72,7 +70,8 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 - Ecrãs do app redesenhados a pedido do utilizador, que aprovou o desenho. **Falta** ver no telefone o envio, Partilhar, Controlar e
   Avisos, e medir com a câmara no ar se a pré-visualização das Placas atrasa ou interrompe o vídeo.
-- O APK do painel ainda não os tem: fazer o APK com a `libbindnet_p2p.so` do `main`, pô-lo no backend e recriar só esse serviço.
+- O APK do `main` do backend já os tem, com a `libbindnet_p2p.so` do `main`, e está instalado no telefone de ensaio. Falta
+  reconstruir e recriar só o backend para o painel o oferecer por QR.
 
 **Limites conhecidos**
 
@@ -98,7 +97,7 @@ Só neste computador, nos repositórios locais dos submódulos:
 
 | Ramo | Repositórios | O que é | O que falta |
 |---|---|---|---|
-| `canais2` | remote, android | tipo de conteúdo que passa em cada canal, já sobre o `main` | acabar os testes do agente e compilar o app; depois documentar em `remote-control.md` |
+| `canais2` | remote, android | tipo de conteúdo que passa em cada canal, já sobre o `main` | agente: 195 passam e falha `what_is_new_is_optional` (`carries` sai sempre no estado; decidir se é opcional ou mudar o teste); compilar o app; depois documentar em `remote-control.md` |
 | `cursores-final` e `refs/outra/cursores` | android, desktop, frontend, migration; backend e remote | vários cursores ao mesmo tempo | 15 conflitos no agente e 2 no backend, no caminho dos gestos e da imagem |
 
 Estes ramos partiram de versões anteriores: juntar primeiro o `main` a cada um.
