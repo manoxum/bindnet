@@ -1,7 +1,7 @@
 # vpn-snx
 
 Liga o cliente SNX da Check Point a uma rede interna e mantém a ligação. Desenho e
-limites em [SoT/vpn.md](../../SoT/vpn.md).
+limites em [docs/SoT/vpn.md](../../docs/SoT/vpn.md).
 
 - `internal/client`: fala com o cliente (palavra-passe, certificado, sessão).
 - `internal/link`: configuração, supervisão, rotas e firewall do contentor.

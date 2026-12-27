@@ -25,7 +25,7 @@ const (
 	// malha (ver internal/exposure).
 	KeyAutoExpose = "MESH_AUTO_EXPOSE"
 	// KeyVisible liga a localizacao: os outros Bindnets encontram este na
-	// busca e recebem os seus enderecos no emparelhamento (ver SoT/pairing.md).
+	// busca e recebem os seus enderecos no emparelhamento (ver docs/SoT/pairing.md).
 	KeyVisible = "DISCOVER_VISIBLE"
 	// KeyMeshMode liga a malha: both, receive, send ou off (ver internal/meshmode).
 	KeyMeshMode = meshmode.Key

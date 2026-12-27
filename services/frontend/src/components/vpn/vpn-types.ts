@@ -1,4 +1,4 @@
-// Tipos da API /api/vpn (ver services/backend/internal/vpn e SoT/vpn.md).
+// Tipos da API /api/vpn (ver services/backend/internal/vpn e docs/SoT/vpn.md).
 export type VpnMode = "direct" | "automatic" | "profile" | "server" | "countries" | "dynamic";
 
 export interface VpnPolicy {

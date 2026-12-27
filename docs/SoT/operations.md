@@ -6,7 +6,7 @@ para utilizadores ativos. Não execute essas ações sem autorização explícit
 operador.
 
 O ponto de entrada operacional para imagens é `bin/promote`; consulte
-[bin/SoT/promote.md](../bin/SoT/promote.md) para o contrato de build,
+[bin/SoT/promote.md](../../bin/SoT/promote.md) para o contrato de build,
 publicação e promoção. A topologia Compose e as configurações de ambiente são
 definidas no repositório raiz.
 

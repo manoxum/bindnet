@@ -2,7 +2,7 @@
 // rato e o teclado de quem, por quanto tempo, e em que borda do ecra fica cada
 // no. E um acordo proprio por cima de um no ja emparelhado: acabar com ele nao
 // toca nos servicos nem nos ficheiros. Quem captura e injeta e o programa de
-// computador: aqui nunca passam teclas nem movimentos (SoT/remote-control.md).
+// computador: aqui nunca passam teclas nem movimentos (docs/SoT/remote-control.md).
 package remotecontrol
 
 import (

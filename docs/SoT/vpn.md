@@ -244,7 +244,7 @@ Painel: Rede local → VPN → **Rede interna (SNX)**. Só essas redes passam po
 o resto da internet segue como estava, mesmo para quem usa a VPN do hotspot.
 
 - `services/vpn-snx` liga, vigia e volta a ligar o cliente
-  ([README](../services/vpn-snx/README.md)). Uma palavra-passe errada pára logo,
+  ([README](../../services/vpn-snx/README.md)). Uma palavra-passe errada pára logo,
   para não bloquear a conta.
 - O backend (`internal/snx`, ciclo próprio de 10 s) manda ao worker
   (`POST /vpn/snx/apply`) as redes anunciadas e quem tem acesso. Sem ligação, o

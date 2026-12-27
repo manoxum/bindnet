@@ -1,7 +1,7 @@
 include:
   - docker-compose.infra.yml
 
-# Compatibilidade entre Bindnets (ver SoT/compatibility.md): a versao que este
+# Compatibilidade entre Bindnets (ver docs/SoT/compatibility.md): a versao que este
 # build anuncia e a mais antiga com que ainda interopera. MIN_COMPATIBLE e o
 # unico sitio a mexer quando uma alteracao quebra o protocolo entre nos.
 x-bindnet-compat: &bindnet-compat
@@ -153,7 +153,7 @@ services:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
       HOTSPOT_CREDIT_TRACE_RETENTION_DAYS: ${HOTSPOT_CREDIT_TRACE_RETENTION_DAYS:-180}
-      # API privada do vpn-egress (ver SoT/vpn.md). O IP tem de bater com o
+      # API privada do vpn-egress (ver docs/SoT/vpn.md). O IP tem de bater com o
       # ipv4_address do servico: e o proximo salto dos clientes do hotspot.
       VPN_EGRESS_IP: ${VPN_EGRESS_IP:-10.91.0.30}
       VPN_EGRESS_ORIGIN: http://vpn-egress:4575
@@ -278,7 +278,7 @@ services:
   # SO dentro do proprio container (rede propria, sem host network). Fica no
   # IP fixo VPN_EGRESS_IP da bridge "proxy": o backend chama a API (Bearer) e o
   # worker encaminha para este IP o trafego dos clientes do hotspot que tem VPN
-  # (ver SoT/vpn.md). Sem "ports:": a API so existe na rede interna.
+  # (ver docs/SoT/vpn.md). Sem "ports:": a API so existe na rede interna.
   vpn-egress:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-vpn-egress-${STAGE:-main}-${VERSION:-latest}
     build:

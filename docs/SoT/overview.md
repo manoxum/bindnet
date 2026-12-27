@@ -2,7 +2,7 @@
 
 Este documento descreve o comportamento funcional esperado de cada
 serviço do stack `bindnet`. É a referência de "o que o sistema deve
-fazer"; para "como rodar" veja o [README.md](../README.md).
+fazer"; para "como rodar" veja o [README.md](../../README.md).
 
 ## Visão geral do domínio
 

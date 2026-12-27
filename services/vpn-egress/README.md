@@ -1,7 +1,7 @@
 # vpn-egress
 
 Gateway VPN do Bindnet, porte do `vpn-egress` do tomato-apk. Contrato completo,
-desenho e limites em [SoT/vpn.md](../../SoT/vpn.md).
+desenho e limites em [docs/SoT/vpn.md](../../docs/SoT/vpn.md).
 
 Gere saídas OpenVPN: perfis, descoberta (VPN Gate, VPNBook), seleção, saúde,
 DNS público e transporte. Até `VPN_MAX_TUNNELS` (1–8) túneis isolados, um por
@@ -39,7 +39,7 @@ NET_ADMIN e TUN. Servidores públicos têm disponibilidade variável.
 O catálogo inclui VPN Gate, VPNBook, RiseupVPN e CoopVPN (beta). As duas fontes
 LEAP começam desativadas; ative-as no painel e peça a descoberta. Obtêm
 certificados anónimos automaticamente, sem conta ou CAPTCHA. Consulte
-[SoT/vpn.md](../../SoT/vpn.md) para autenticação, renovação, filtros e limites.
+[docs/SoT/vpn.md](../../docs/SoT/vpn.md) para autenticação, renovação, filtros e limites.
 
 O teste externo opcional de descoberta não liga túneis:
 

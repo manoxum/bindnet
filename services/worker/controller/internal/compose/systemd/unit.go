@@ -11,7 +11,7 @@ import (
 )
 
 // Native indica a instalacao sem Docker: cada servico e uma unidade systemd
-// "bindnet-<servico>" com o proprio sistema de ficheiros (ver SoT/native.md).
+// "bindnet-<servico>" com o proprio sistema de ficheiros (ver docs/SoT/native.md).
 // O worker corre no espaco de processos do host, por isso alcanca o systemd
 // pelo PID 1 e os outros servicos pelo PID deles.
 var Native = os.Getenv("BINDNET_RUNTIME") == "native"

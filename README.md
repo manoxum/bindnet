@@ -10,7 +10,7 @@ também é a porta de entrada para o banco de dados principal
 (PostgreSQL), a trilha de auditoria (CloverDB embutida no backend) e armazenamento
 de arquivos em disco (volume Docker).
 
-> Regras de negócio detalhadas por serviço: veja [SoT/](SoT/README.md).
+> Regras de negócio detalhadas por serviço: veja [docs/SoT/](docs/SoT/README.md).
 > Diretrizes para ferramentas de IA trabalhando neste repo:
 > veja [AGENTS.md](AGENTS.md).
 
@@ -56,7 +56,7 @@ de arquivos em disco (volume Docker).
 - **dns-provider** (`services/worker/dns/`) — servidor DNS Go próprio
   (não usa CoreDNS): resolve TLDs locais (`DNS_LOCAL_TLDS`) de forma
   diferente conforme quem pergunta (host/container/hotspot, ver
-  [SoT/edge-and-ca-page.md](SoT/edge-and-ca-page.md)), usa `server_name` declarados no nginx de borda como
+  [docs/SoT/edge-and-ca-page.md](docs/SoT/edge-and-ca-page.md)), usa `server_name` declarados no nginx de borda como
   anúncios locais, trata zonas concretas de discover (`DOMAINS`, ex.:
   `costa.bnet`) como domínios locais anunciados aos peers, e roteia
   domínios remotos conhecidos por próximo salto entre servidores
@@ -74,7 +74,7 @@ de arquivos em disco (volume Docker).
   remove pelo `worker` o container órfão do antigo `nginx-ui` (que ocupava
   80/443), passa `proxy_pass` com nomes fixos a resolução por pedido e põe em
   quarentena sites que impeçam o `nginx -t`. Ver
-  [SoT/edge-nginx-and-apps.md](SoT/edge-nginx-and-apps.md).
+  [docs/SoT/edge-nginx-and-apps.md](docs/SoT/edge-nginx-and-apps.md).
 - **worker** (`services/worker/controller/`) — único serviço com
   acesso privilegiado ao host (`docker.sock`, NetworkManager,
   `network_mode: host`); orquestra hotspot/dns-provider e expõe uma
@@ -86,7 +86,7 @@ de arquivos em disco (volume Docker).
 - **frontend** (`services/frontend/`) — interface web (React) do
   painel de gestão, consumida pelo navegador.
 - **postgres** — banco de dados principal do stack (dados de
-  certificados, ver [SoT/certificates.md](SoT/certificates.md)); imagem oficial, sem pasta
+  certificados, ver [docs/SoT/certificates.md](docs/SoT/certificates.md)); imagem oficial, sem pasta
   própria em `services/`.
 - **CloverDB** — banco de documentos embutido no `backend` (volume `clover_data`): trilha de auditoria do painel e trace de consumo de crédito. Sem container próprio.
 - **redis** — cache do `dns-provider` (hostname → IP de loopback),
@@ -242,7 +242,7 @@ Resumo das mais relevantes:
 | `TZ` | não | `UTC` | só sobrepõe o fuso dos containers; o fuso de operação é pedido no setup inicial (tabela `panel_config`) |
 
 As regras de resolução automática de canal/banda do hotspot estão
-detalhadas em [SoT/hotspot-radio.md](SoT/hotspot-radio.md).
+detalhadas em [docs/SoT/hotspot-radio.md](docs/SoT/hotspot-radio.md).
 
 ## Domínios locais automáticos
 
@@ -311,7 +311,7 @@ automaticamente para o Postgres no primeiro boot do `backend`, desde
 que o volume `cert_proxy_data` ainda exista — nenhuma ação
 manual é necessária, e os dispositivos que já confiam na CA antiga
 continuam funcionando sem precisar reimportar nada (veja
-[SoT/certificates.md](SoT/certificates.md)).
+[docs/SoT/certificates.md](docs/SoT/certificates.md)).
 
 ## Operação
 
@@ -342,11 +342,11 @@ make native-installer   # Bindnet completo para Linux, sem Docker
 
 `make install` compila as imagens, inicia o stack (o que pode interromper a rede
 em uso) e instala o **Bindnet** no menu: ícone na bandeja, pedidos, ficheiros e
-controlo do serviço ([SoT/desktop.md](SoT/desktop.md)). Com ele aberto, um só rato e
+controlo do serviço ([docs/SoT/desktop.md](docs/SoT/desktop.md)). Com ele aberto, um só rato e
 teclado servem os computadores e celulares emparelhados, e vê-se o ecrã do outro
-([SoT/remote-control.md](SoT/remote-control.md)). Os instaladores ficam em
+([docs/SoT/remote-control.md](docs/SoT/remote-control.md)). Os instaladores ficam em
 `dist/` e exigem o KaxaFirme (`kaxf`). Para usar o Bindnet num Linux sem Docker,
-ver [SoT/native.md](SoT/native.md).
+ver [docs/SoT/native.md](docs/SoT/native.md).
 
 ### Atalho de desenvolvimento no Linux
 
@@ -375,7 +375,7 @@ guardada no painel e interromper a rede em uso.
 
 O domínio deve resolver para esta máquina, com o site HTTPS do nginx de borda
 configurado para o gateway e a CA local já confiada pelo sistema/navegador
-(veja [SoT/edge-and-ca-page.md](SoT/edge-and-ca-page.md)). Numa instalação
+(veja [docs/SoT/edge-and-ca-page.md](docs/SoT/edge-and-ca-page.md)). Numa instalação
 nova, prepare o ambiente com `scripts/gen-secrets.sh --out .env.main` e
 revise-o. Se DNS/TLS ainda não estiverem configurados, o launcher indica
 o acesso direto ao painel por `http://10.91.0.1:9090` (só no próprio host;
@@ -418,7 +418,7 @@ services/
     controller/             # Go - único serviço com docker.sock/NetworkManager/host network
     hotspot/                # Dockerfile + entrypoint.sh do serviço "hotspot" (create_ap)
     dns/                    # Go - servidor DNS split-horizon proprio do "dns-provider" (sem CoreDNS)
-SoT/                        # fonte de verdade e regras de negócio do projeto
+docs/SoT/                   # fonte de verdade e regras de negócio do projeto
 AGENTS.md                   # diretrizes para ferramentas de IA neste repo
 ```
 
@@ -504,6 +504,6 @@ A disponibilidade do nome é confirmada pelo Pangolin na criação.
 Recursos têm edição de destino, proxy, autenticação, acesso e manutenção.
 Chaves e credenciais ficam no PostgreSQL. As migrations preservam a integração
 anterior como conta principal. Consulte pré-requisitos, limitações e operação
-em [SoT/pangolin.md](SoT/pangolin.md).
+em [docs/SoT/pangolin.md](docs/SoT/pangolin.md).
 
 Configuração unificada: [`kaxf.yml`](kaxf.yml); binários e compatibilidade de promoção: [guia KXF](docs/kxf-binaries.md).

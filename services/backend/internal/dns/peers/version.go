@@ -10,7 +10,7 @@ import (
 func localVersion() string { return os.Getenv("BINDNET_VERSION") }
 
 // localMinCompatible e a versao mais antiga com que este build interopera
-// (BINDNET_MIN_COMPATIBLE; ver SoT/compatibility.md).
+// (BINDNET_MIN_COMPATIBLE; ver docs/SoT/compatibility.md).
 func localMinCompatible() string { return os.Getenv("BINDNET_MIN_COMPATIBLE") }
 
 // parseVersion le "v1.2.3" (ou "1.2", "v1.0.0.1") como numeros; ok=false se

@@ -36,7 +36,7 @@ correspondente na mesma alteração.
 | [native.md](native.md) | Bindnet sem Docker: serviços no systemd, instalação e limites |
 | [operations.md](operations.md) | operação segura, ambientes e comandos de manutenção |
 | [security.md](security.md) | segredos, privilégios, volumes e dados persistentes |
-| [bin/](../bin/SoT/README.md) | contrato operacional reutilizável do submódulo `bin` |
+| [bin/](../../bin/SoT/README.md) | contrato operacional reutilizável do submódulo `bin` |
 
 `RULE.md` na raiz é somente um ponteiro de compatibilidade; não adicione regras
 novas nele. Escolha o documento temático acima ao alterar comportamento.

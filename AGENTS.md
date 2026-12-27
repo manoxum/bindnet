@@ -2,7 +2,7 @@
 
 Diretrizes para qualquer agente trabalhando neste repositório. Leia também
 [README.md](README.md) (visão geral e como rodar) e a fonte de verdade em
-[SoT/](SoT/README.md) antes de propor mudanças de comportamento.
+[docs/SoT/](docs/SoT/README.md) antes de propor mudanças de comportamento.
 
 ## O que é este repositório
 
@@ -92,7 +92,7 @@ máquina do usuário da rede Wi-Fi ou da internet.
   `${VAR:-padrao}` quando fizer sentido, documentadas em
   `.env.example` (com comentário explicando obrigatoriedade e efeito)
   e, se alterarem comportamento de negócio, descritas no documento temático
-  correspondente em `SoT/`.
+  correspondente em `docs/SoT/`.
 - Go em `services/worker/controller` não tem dependências externas
   (`go.mod` sem `require`) — mantenha assim a menos que haja motivo forte
   para introduzir uma dependência (por isso a autenticação do backend usa
@@ -227,7 +227,7 @@ não tocar em rede, e mesmo quando outro agente já mexeu nele), o agente tem de
    `MIN_COMPATIBLE` para a primeira versão que já tem a mudança; senão,
    deixe-o. Prefira mudanças aditivas (campos opcionais, rotas antigas
    mantidas) para não ter de subir.
-3. Registe **sempre** a decisão em `SoT/compatibility.md` (Histórico) e numa
+3. Registe **sempre** a decisão em `docs/SoT/compatibility.md` (Histórico) e numa
    linha `Compatibilidade:` na entrada do `CHANGELOG.md` — «sem impacto no
    protocolo entre nós» também se regista, para ficar claro que foi avaliado.
 4. Diga na resposta final ao operador o resultado: `MIN_COMPATIBLE` mantido
@@ -238,7 +238,7 @@ ficheiro `VERSION`, em `MIN_COMPATIBLE` e nos registos; ao tocar neles,
 mantenha esse formato. `MIN_COMPATIBLE` nunca fica acima da versão em uso.
 
 Uma tarefa sem este passo está incompleta. Detalhes, o que conta como
-protocolo entre nós e a regra da busca na rede: `SoT/compatibility.md`.
+protocolo entre nós e a regra da busca na rede: `docs/SoT/compatibility.md`.
 
 ## Como validar mudanças
 
@@ -257,19 +257,19 @@ protocolo entre nós e a regra da busca na rede: `SoT/compatibility.md`.
 - Frontend: `cd services/frontend && npm run build` (roda `tsc -b` +
   `vite build`).
 - Android: `cd services/android && ./gradlew :core:test :app:lintDebug
-  :app:assembleDebug` (JDK 17, SDK em `ANDROID_HOME`; ver `SoT/mobile.md`).
+  :app:assembleDebug` (JDK 17, SDK em `ANDROID_HOME`; ver `docs/SoT/mobile.md`).
 - Agente de controle remoto: `cd services/remote && cargo fmt --check && cargo
   clippy --all-targets && cargo test`; sem Rust instalado, `make remote-agent`
   compila em Docker. Os testes não tocam no rato nem na área de transferência.
   Não corra o agente com acordos `send` ligados ou `receive` na sessão da pessoa
-  sem avisar: o sistema abre pedidos de permissão (ver `SoT/remote-control.md`).
+  sem avisar: o sistema abre pedidos de permissão (ver `docs/SoT/remote-control.md`).
 - Migration: `cd services/migration && npm install && npx prisma validate`
   valida `prisma/schema.prisma` sem precisar de um Postgres vivo.
 - Compose: `docker compose config` para validar sintaxe/interpolação de
   variáveis sem subir nada.
 - Antes de considerar uma tarefa em
   `services/worker/hotspot/entrypoint.sh` concluída, confirme que as
-  regras de `SoT/hotspot-radio.md` (seleção de canal, banda, variáveis obrigatórias)
+  regras de `docs/SoT/hotspot-radio.md` (seleção de canal, banda, variáveis obrigatórias)
   continuam válidas — é fácil quebrar a lógica de fallback
   silenciosamente.
 
@@ -292,7 +292,7 @@ services/
 ```
 Cada serviço Go compila o binário a partir de `cmd/<serviço>` (ver
 `Dockerfile`: `go build ... ./cmd/<serviço>`). Referências a arquivos Go
-neste documento e nos documentos de `SoT/` citam o nome do arquivo (ex.:
+neste documento e nos documentos de `docs/SoT/` citam o nome do arquivo (ex.:
 `certificates.go`, `hotspot_config_store.go`); o caminho completo agora
 inclui o pacote `internal/` correspondente (ex.:
 `services/backend/internal/cert/certificates.go`).

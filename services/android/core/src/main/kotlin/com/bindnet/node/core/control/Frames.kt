@@ -3,7 +3,7 @@ package com.bindnet.node.core.control
 import java.nio.ByteBuffer
 import kotlinx.serialization.Serializable
 
-/** Uma moldura já decifrada: tipo e dados (tabela em SoT/remote-control.md). Inteiros em big-endian. */
+/** Uma moldura já decifrada: tipo e dados (tabela em docs/SoT/remote-control.md). Inteiros em big-endian. */
 class Frame(val kind: Int, val data: ByteArray = ByteArray(0)) {
     companion object {
         const val HELLO = 1

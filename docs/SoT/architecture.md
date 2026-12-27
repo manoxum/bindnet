@@ -23,5 +23,5 @@ comportamentos de cada componente estão nos documentos temáticos do
 - Os serviços de infraestrutura (PostgreSQL e Redis) mantêm
   estado persistente e não podem ser tratados como descartáveis.
 
-O submódulo [bin/](../bin/README.md) é transversal e reutilizável. Ele não é
+O submódulo [bin/](../../bin/README.md) é transversal e reutilizável. Ele não é
 uma camada de domínio do Bindnet; o seu contrato reside em `bin/SoT/`.

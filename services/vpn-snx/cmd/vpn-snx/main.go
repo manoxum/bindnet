@@ -1,5 +1,5 @@
 // vpn-snx liga o Bindnet a uma rede interna por um gateway Check Point (SNX) e
-// encaminha para la o que o host lhe entregar. Ver SoT/vpn.md.
+// encaminha para la o que o host lhe entregar. Ver docs/SoT/vpn.md.
 package main
 
 import (
