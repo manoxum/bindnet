@@ -11,7 +11,7 @@ dos serviços, do controle e do ecrã.
 | Linux | sim | sim, por FUSE, em `~/Bindnet-pastas/<nó>/<pasta>` | ensaios com duas pastas na mesma máquina |
 | Windows | sim | sim, com o [WinFsp](#windows-winfsp) instalado pela pessoa | só compilado; a tradução dos pedidos tem ensaios |
 | macOS | sim | sim, por [NFSv3 num socket local](#macos-nfsv3-num-socket-local) | só compilado; o servidor NFS tem ensaios pelo protocolo |
-| Android | não | não: o backend recusa oferecer pastas a um celular | — |
+| Android | não | sim, na app Ficheiros e no seletor de documentos (ver [o celular](#7-o-celular)) | por experimentar |
 
 A **pasta sincronizada** (a mesma pasta nos dois lados, também com um deles desligado) não está feita e não
 aparece em lado nenhum. O programa do dono já responde a `tree` e `blocks`, pensados para ela.
@@ -218,11 +218,36 @@ falsos ou zero.
 - Guardar em disco o que se escreveu até ao `commit`. Com `ESTALE` (o dono recomeçou), reabrir e enviar tudo.
 - O controle remoto tem prioridade: o dono modera o ritmo (`pace.go`).
 
-### 7. O que falta para o Android
+### 7. O celular
 
-O celular emparelha com um Bindnet, não é um: hoje o backend recusa pastas para celular (`p.Mobile`) e as
-rotas do ponto 2 são do painel. É preciso, no backend, aceitar o celular no acordo e dar-lhe, com os pedidos
-assinados dele, o equivalente a `agent`, `connect` e `stream`. Os pontos 3 a 6 valem sem mudanças.
+O celular emparelha com um Bindnet, não é um, e não recebe ligações. Só há um sentido: **computador →
+celular**. O acordo usa as rotas entre nós, com os pedidos assinados dele:
+
+- `GET /api/mesh/pairing/{id}/folders` (só para um celular; um nó recebe 404): resposta assinada
+  `{"folders":[{"id","name","write","gateway","state":"pending"|"active","expiresAt"}]}`. O que acabou deixa de
+  vir. Ao celular nada se envia: ele pergunta.
+- `POST /api/mesh/pairing/{id}/folders` com `accept` ou `end` (recusar ou deixar de usar). `offer` vindo de um
+  celular responde 403.
+- Os bytes: `GET /_bindnet/pairing/{id}/folder/{shareId}` assinado, com `Upgrade: bindnet-folder`. A chave da
+  prova deriva-a o celular da chave do emparelhamento. Os pontos 3 a 6 valem sem mudanças.
+
+No app (`services/bindnet-android`, `core/folders` e `folders/`): um `DocumentsProvider`, exportado só com
+`MANAGE_DOCUMENTS`, dá uma raiz por pasta aceite; ler e gravar passam por
+`StorageManager.openProxyFileDescriptor`, por blocos, sem descarregar o ficheiro. O TLS é o da BouncyCastle
+(`bctls`), porque o do Android não dá o exportador; o HTTP/2 é o do OkHttp. Meios por omissão como no
+computador: rede local; o gateway só se o dono o permitir. Cópias travadas a 1 MiB/s enquanto há ecrã ou
+controle remoto. O que se escreve num ficheiro novo ou reescrito fica em disco (até 512 MiB) até o dono
+confirmar; se falhar, vai para `Transferências/Bindnet`, com notificação. Uma alteração parcial que falhe não
+deixa cópia: a notificação pede para gravar de novo.
+
+Por fazer:
+
+- **Internet direta**: ainda não leva pastas. O fluxo novo entra em `ChannelFolderDialer`.
+- **Janela do computador**: não mostra celulares ao partilhar (`internal/panel/static/folders/share.js`,
+  filtro `!peer.mobile`); enquanto não mudar, não há onde oferecer uma pasta a um celular.
+- **O celular partilhar pastas suas**: seria preciso o celular fazer de dono (pasta escolhida pelo seletor do
+  Android, servidor HTTP/2 e TLS, as regras do ponto 5), ir buscar os pedidos por uma ligação sua, como o
+  programa faz em `agent`, e um serviço em primeiro plano; e o backend aceitar `offer` de um celular.
 
 ## Ensaios
 
