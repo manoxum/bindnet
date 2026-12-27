@@ -123,6 +123,13 @@ _(reserved — no entries yet)_
 - **Correção**: um dispositivo bloqueado por falta de crédito, com configuração própria, ficava bloqueado mesmo depois de passar para um perfil sem crédito.
 - Exige correr a `migration` (`20261227140000_voucher_profile_subscription`) antes do `backend`, reconstruir `backend` e `frontend` e reinstalar o app.
 - Compatibilidade: campos novos e opcionais no portal do celular; um app antigo recebe uma mensagem a explicar. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Repartilha entre Bindnets ([SoT/pairing.md](SoT/pairing.md#repartilha-abc))**: um Bindnet pode repassar a outro um serviço de um terceiro, se o dono o marcar «repartilhar» e ele próprio o escolher. O painel mostra de onde vem cada serviço («de C, por B»), o que se está a repassar e a quem, com um botão para parar. Só há um intermediário. Migração `20261227120000_mesh_relay`.
+- Quem repassa vê o tráfego em claro; o painel avisa os três lados.
+- **Segurança, muda o comportamento**: os vizinhos da rede local e os Bindnets emparelhados deixam de poder usar os túneis deste computador (recebem 403). Quem usava este computador como DNS na rede local, sem ser pelo hotspot, perde os nomes da malha.
+- **Correção**: repor uma cópia de segurança falhava sempre, por faltarem na lista tabelas ligadas aos emparelhamentos.
+- **Correção**: um aviso de mudança que chegasse durante outra sincronização perdia-se e esperava pelo ciclo de 10 s.
+- Exige correr a `migration` e reconstruir `backend`, `dns-provider` e `frontend`.
+- Compatibilidade: campo e cabeçalhos opcionais; um Bindnet antigo não repassa nem é repassado. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

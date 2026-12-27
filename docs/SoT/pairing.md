@@ -106,17 +106,65 @@ dns-provider responde a `/discover/routes` com lista vazia. Sem
 tabela) e o backend não cria túneis (os existentes saem no ciclo de 20 s).
 O acesso do próprio computador aos seus serviços não é afetado.
 
-## Repartilha (saltos A→B→C) — política do dono
+## Repartilha (A→B→C)
 
-Ao oferecer um serviço, o dono (C) marca se o consumidor (B) o pode
-**repartilhar** a um terceiro (A). `offerReshare` é um subconjunto da oferta
-(`mesh_pairings.offer_reshare_services`; o outro lado guarda-o em
-`peer_offer_reshare_services`), vai no pedido, na aceitação e no `status`
-assinado, e define-se na lista «Adicionar serviços» (caixa «repartilhar»;
-`PUT /api/mesh/pairings/{id}/offer` com `reshare`). Sem a marca, quem está
-mais longe precisa do seu próprio emparelhamento com o dono. **Estado atual:
-só a política está implementada**; o B ainda não repassa rotas nem encaminha
-tráfego (ver «Saltos» abaixo quando existir).
+C é o dono do serviço, B o emparelhado que o usa e o repassa, A quem o recebe
+por B. São precisas **duas escolhas**, e basta uma cair para o acesso acabar:
+
+1. C marca que B pode **repartilhar** o serviço. `offerReshare` é um
+   subconjunto da oferta (`mesh_pairings.offer_reshare_services`; o outro lado
+   guarda-o em `peer_offer_reshare_services`) e define-se em «Adicionar
+   serviços» (`PUT /api/mesh/pairings/{id}/offer` com `reshare`).
+2. B escolhe repassá-lo a A («Repartilha» na página do Bindnet;
+   `PUT /api/mesh/pairings/{id}/relay`). Fica em `mesh_relay_offers`, preso ao
+   fingerprint do dono: outro nó com o mesmo nome não herda a escolha.
+
+Regras em `internal/pairing/relay` (escolhas e anúncios), `pairing/access`
+(autorização) e tráfego em `internal/meshrelay`.
+
+**Anúncio.** Só no `status` assinado, no campo opcional `relay`: `services` (o
+que repasso a quem pergunta, com o dono) e `targets` (a quem repasso os
+serviços de quem pergunta). Um campo vazio diz «conheço a repartilha»; um
+Bindnet antigo não o envia. O que o par disse fica em `mesh_relay_peers`. Uma
+mudança avisa logo os afetados (`POST /{id}/changed`).
+
+**Limites.** Há no máximo **um intermediário**: o que chega repassado nunca
+volta a sair. Quem recebe confirma: A larga anúncios cujo dono seja ele próprio
+ou B; B recusa (508) um pedido que já venha a favor de outro, ou cujo dono seja
+A ou B; C recusa um pedido com mais do que uma origem, ou cuja origem seja C ou B.
+
+**Dois caminhos.** O emparelhamento direto que ofereça o nome ganha sempre,
+mesmo que não responda. Entre intermediários ganha o que responde e, entre
+esses, o emparelhamento mais antigo.
+
+**Pedido.** O túnel de A leva o pedido à entrada direta de B
+(`mesh-direct.bindnet.internal`, 443) com `X-Bindnet-Host`, o token A–B e
+`X-Bindnet-Relay-To: <fingerprint do dono>`. O nginx de B entrega-o ao backend
+(`/_bindnet_relay`, só interno), que confere tudo e abre TLS com C, verificado
+pela CA de C, com o token B–C e `X-Bindnet-Relay-For: <fingerprint de A>`. C só
+aceita se o serviço ainda estiver marcado para repartilhar por B.
+
+**Fim do acesso.** Não depende de A. C recusa logo os pedidos novos; B corta
+também as ligações abertas assim que recebe o aviso de C, ou no ciclo de 10 s se
+o aviso se perder. O corte em B é imediato. Um prazo que acaba sozinho corta até
+5 s depois.
+
+**O que cada um vê.** B decifra o tráfego ao passar, como já fazia nos túneis
+dele e dos celulares: quem administra B pode ler e alterar o que A e C trocam.
+C vê o nome e o fingerprint de A e o último uso, mas é B quem os diz: um B
+alterado pode omiti-los e fazer passar o pedido por seu. A marca «repartilhar»
+é, por isso, confiança em B. O acesso dos celulares de B não leva a indicação.
+
+**Nós antigos.** B antigo não anuncia nada e recusa o pedido. Um C antigo não
+saberia que o acesso é a favor de outro: B não o repassa e o painel pede que o
+atualizem.
+
+API do painel (sessão): `GET /api/mesh/relays` (o que repasso, o que posso
+repassar, o que recebo, quem usa os meus), `PUT` e
+`DELETE /api/mesh/pairings/{id}/relay` (`?service=`). O uso conta-se em memória,
+desde o arranque do backend.
+
+Ensaio com três nginx reais: `internal/meshrelay/edge/run.sh <pasta vazia>`.
 
 ## Canal funcional
 
@@ -180,9 +228,9 @@ internet): ver «Meios de cada sessão» em [remote-control.md](remote-control.m
 para os serviços vai no `status` (`offerMedia`).
 
 A direção resulta das duas escolhas: só saída (o outro usa os meus), só
-entrada (eu uso os dele) ou bidirecional. Não há trânsito: a um par, cada
-nó só anuncia os seus próprios nomes oferecidos, nunca rotas aprendidas de
-terceiros.
+entrada (eu uso os dele) ou bidirecional. Nas rotas (`/discover/routes`) não há
+trânsito: a um par, cada nó só anuncia os seus próprios nomes oferecidos. O que
+é de terceiros só passa pela [repartilha](#repartilha-abc), que o dono autoriza.
 
 ## Criptografia
 

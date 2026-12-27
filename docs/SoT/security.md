@@ -114,6 +114,20 @@ conferidas com o vetor do RFC 8291.
   `attachment` com `nosniff`, para um ficheiro HTML enviado não correr no
   domínio do portal.
 
+## Túneis e repartilha entre Bindnets
+
+- Os túneis (`bindnet-tunnel-*`) levam o token deste nó, por isso só servem este
+  computador, os contentores e os clientes do hotspot. O nginx recusa (403) as
+  redes `/24` dos IPs deste computador e os IPs dos Bindnets emparelhados: um
+  vizinho que lhes apontasse o nome usaria o serviço de outro nó sem o dono saber.
+  O worker só dá os IPs, sem máscara; numa rede maior que `/24` ficam de fora da
+  recusa os vizinhos dos outros blocos.
+- Repartilha: a entrada `/_bindnet_relay` do backend não tem sessão. Protege-a o
+  token do emparelhamento de quem pede, a escolha de B e a marca de C, conferidas
+  a cada pedido (até 5 s em memória, que qualquer mudança invalida). Cada par tem
+  no máximo 256 pedidos em curso. **O intermediário vê o tráfego em claro**; ver
+  [pairing.md](pairing.md#repartilha-abc).
+
 ## Cópias de segurança
 
 - Um token de integração (`bnet_`) emite certificados e, desde a API v2, publica
