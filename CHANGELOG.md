@@ -168,6 +168,15 @@
 - **Segurança**: «Copiar sozinho» só copia texto e imagem, com limite de tamanho e sem caracteres escondidos; ligar o segundo passo termina as outras sessões do painel; o conteúdo entre computadores segue por TLS com a CA do outro nó (149 MB/s em vez de 449 no mesmo computador); cada origem tem a sua própria fila antes de se identificar ao agente; e os serviços do celular só abrem com o nome do canal dos emparelhados.
 - Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador (com o agente) e o app.
 - Compatibilidade: sem quebra com nós antigos; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Pastas entre nós ([docs/SoT/folders.md](docs/SoT/folders.md))**: a pasta de outro computador aparece neste como local, em `~/Bindnet-pastas`, e abre-se, edita-se e grava-se com qualquer programa. O conteúdo fica na origem.
+  - O dono escolhe a pasta, com quem, só ver ou alterar, e até quando; o outro lado aceita. Terminar corta no momento, a meio de um ficheiro.
+  - Se a rede cair a gravar, continua quando voltar; se não voltar, o ficheiro fica em `~/Bindnet-não-enviados`.
+  - Cede a rede à imagem e ao controle remoto.
+  - Página **Pastas** no painel e nas janelas do computador. Ver a pasta de outro nó: Linux (FUSE), **Windows** (precisa do [WinFsp](https://winfsp.dev/rel/) instalado pela pessoa; o Bindnet não o traz) e **macOS** (NFS num socket local, sem extensões e sem porta de rede). **Windows e macOS só foram compilados, não experimentados em aparelhos.** Falta o Android e a pasta sincronizada.
+  - Só pela rede local e pela internet direta; o Pangolin fica desligado para pastas até o dono o permitir, por partilha. Só leitura por omissão; as pastas aceites voltam a montar-se ao arrancar; há aviso quando a pasta partilhada tem `.env` ou chaves (não são escondidos).
+  - WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos — <https://github.com/winfsp/winfsp>. A exceção de licença dele só cobre software livre e o Bindnet ainda não tem licença declarada: resolver antes de distribuir.
+- Exige correr a `migration` (`20261227160000_mesh_folders` e `20261228010000_mesh_folders_gateway`), reconstruir `backend` e `frontend` e reinstalar o programa de computador, nos dois nós.
+Compatibilidade: rotas e campos novos e opcionais (um Bindnet antigo responde 404 e só a oferta falha); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

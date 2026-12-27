@@ -18,6 +18,8 @@ painel web continua a ser o sítio de toda a administração.
   ligação direta seguem por ele.
 - **Projetos**: encontra os projetos em desenvolvimento a correr aqui e publica-os com
   HTTPS e código QR ([projects.md](projects.md)).
+- **Pastas**: mostra as pastas de outros nós como locais (Linux) e partilha as deste
+  computador ([folders.md](folders.md)).
 - Abrir ao iniciar sessão existe, mas está desligado por omissão.
 
 ## Regras

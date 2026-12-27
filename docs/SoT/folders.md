@@ -1,0 +1,233 @@
+# Pastas entre nós emparelhados
+
+Uma pasta de um computador aparece noutro como se fosse local: abre-se, edita-se e grava-se com qualquer
+programa. **O conteúdo fica sempre na origem**; não se copia a pasta antes. A partilha é um acordo à parte
+dos serviços, do controle e do ecrã.
+
+## O que existe e o que falta
+
+| | Partilhar uma pasta sua | Ver a pasta de outro nó | Experimentado |
+| --- | --- | --- | --- |
+| Linux | sim | sim, por FUSE, em `~/Bindnet-pastas/<nó>/<pasta>` | ensaios com duas pastas na mesma máquina |
+| Windows | sim | sim, com o [WinFsp](#windows-winfsp) instalado pela pessoa | só compilado; a tradução dos pedidos tem ensaios |
+| macOS | sim | sim, por [NFSv3 num socket local](#macos-nfsv3-num-socket-local) | só compilado; o servidor NFS tem ensaios pelo protocolo |
+| Android | não | não: o backend recusa oferecer pastas a um celular | — |
+
+A **pasta sincronizada** (a mesma pasta nos dois lados, também com um deles desligado) não está feita e não
+aparece em lado nenhum. O programa do dono já responde a `tree` e `blocks`, pensados para ela.
+
+A cache, o por-enviar, as tentativas de novo e os conflitos são os mesmos nos três sistemas
+(`internal/folders/link`); só muda a camada que os mostra ao sistema (`internal/folders/mount`).
+
+## Porquê cada forma de montar
+
+- **Linux, FUSE**: o `fusermount3` já vem nas distribuições com ambiente gráfico: monta sem root e sem
+  instalar nada. A biblioteca é a `go-fuse`, dentro do programa de computador.
+- **sshfs/SFTP** pede um pacote a mais e uma conta ou chave SSH, que dá muito mais do que uma pasta.
+- **WebDAV** não tem escrita parcial nem erros de ficheiro como os locais, e cada sistema guarda a sua cache.
+
+### Windows (WinFsp)
+
+A biblioteca é a `cgofuse` sem cgo: carrega a DLL do WinFsp em tempo de execução, pelo caminho completo lido
+de `HKLM\SOFTWARE\WinFsp\InstallDir`, por isso a compilação cruzada não muda. Compilado com cgo no Windows, o
+programa só partilha.
+
+- **Licença** ([License.txt](https://github.com/winfsp/winfsp/blob/master/License.txt), conferida a
+  2026-12-27): GPLv3 com exceção para software livre. A exceção permite usar a DLL e distribuir o instalador
+  sem o alterar **só** se o programa for distribuído com uma licença livre, mostrar na interface e na
+  documentação «WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos» com o endereço
+  <https://github.com/winfsp/winfsp>, e não for distribuído com software proprietário.
+- **O Bindnet não tem hoje ficheiro de licença**, por isso a exceção não se aplica a quem o distribuir. O
+  Bindnet não inclui o instalador: se o WinFsp faltar, diz onde o obter (<https://winfsp.dev/rel/>). Antes de
+  distribuir o programa com esta função é preciso escolher uma licença livre ou comprar a licença comercial do
+  WinFsp. **Decisão por tomar.**
+- WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos — <https://github.com/winfsp/winfsp>
+- A pasta aparece com permissões só para quem iniciou sessão. Nomes que o Windows não aceita (`: * ? " < > |`,
+  ponto ou espaço no fim, nomes reservados) não se mostram.
+
+### macOS (NFSv3 num socket local)
+
+Não precisa de extensão do núcleo: o programa serve a pasta com a `go-nfs` e o `/sbin/mount_nfs` monta-a.
+
+Um servidor NFS numa porta, mesmo só em `127.0.0.1`, estaria ao alcance de qualquer utilizador do computador,
+e o NFSv3 não autentica quem liga. Por isso **não há porta**: o servidor escuta num socket de ficheiro dentro
+de uma pasta temporária `0700`, que só a própria pessoa (e o root) alcança. O `mount_nfs` da Apple declara esse
+transporte (`port=/caminho`, `mountport=/caminho`,
+[código](https://github.com/apple-oss-distributions/NFS/blob/main/mount_nfs/mount_nfs.c)). Se um macOS o
+recusar, a montagem falha com aviso; nunca se passa para uma porta de rede. As pastas `Bindnet-pastas` e a do
+nó ficam `0700`, para os outros utilizadores não chegarem à pasta já montada.
+
+Diferenças em relação ao Linux: o NFS não abre nem fecha ficheiros, por isso o que se grava chega ao dono
+cerca de 1 s depois da última escrita, e uma falha é avisada pelo programa (com cópia em
+`~/Bindnet-não-enviados`) e não ao programa que gravou. Numa pasta com escrita o macOS pode criar ficheiros
+`._nome` e `.DS_Store`.
+
+## Acordo (`services/bindnet-backend/internal/folders`, tabela `mesh_folders`)
+
+1. O dono escolhe a pasta **no computador** (janela do Bindnet), o nó, só ver ou alterar, e até quando.
+2. O outro lado aceita. Só então a pasta passa a existir para ele.
+3. Qualquer dos dois termina quando quiser; o aviso repete-se até chegar. Quem recebe pode também só
+   «Desligar»: a pasta sai do computador e o acordo fica.
+
+O caminho no disco nunca sai do programa do dono (`folders.json`, na configuração dele): nem o backend nem o
+outro nó o conhecem. O painel mostra-o porque o programa deste computador lho diz.
+
+## Por onde passa
+
+Programa → backend → canal direto (rede local ou internet direta) → backend → programa.
+
+- **Por omissão não passa pelo gateway (Pangolin).** Só o dono o pode permitir, por partilha, ao criá-la ou
+  depois («Permitir pelo gateway»). Fechar vale logo e corta o que estiver ligado; abrir só vale depois de o
+  outro nó o saber. O dono recusa uma ligação que chegue pelo gateway sem isso, mesmo que o outro a tente.
+- Entre os dois programas vai HTTP/2 em TLS 1.3 (ver [o protocolo](#protocolo-entre-os-programas)).
+
+## Predefinições
+
+- **Só leitura** até o dono escolher o contrário.
+- As pastas aceites **voltam a montar-se sozinhas** quando o programa arranca. «Desligar» (ou retirá-la no
+  explorador) desliga-a até a pessoa a voltar a ligar; desligar o computador não conta.
+- Ao partilhar, o programa **avisa** se a pasta tiver `.env`, chaves ou afins, mas **não os esconde**. Esconder
+  ou não é uma decisão por tomar.
+
+## Regras
+
+- **Rede em baixo**: uma operação espera até 3 s por uma ligação que caiu agora; com o nó desligado falha
+  logo («host is down»), para o explorador não prender. Uma gravação espera até 30 s.
+- **Gravar sem perder**: cada escrita fica também em disco (`por-enviar`) até o dono confirmar. Se a rede ou o
+  programa do dono caírem a meio, continua do que falta. Se não chegar, a gravação dá erro e o ficheiro fica
+  em `~/Bindnet-não-enviados`, com aviso na janela.
+- **Dois a mudar o mesmo ficheiro**: ficam as duas versões, a segunda com o nome do nó e a hora.
+- **Apagar** é a sério, como numa pasta local: não passa pelo lixo do dono.
+- **Montar**: só em pasta vazia ou nova; se houver conteúdo usa outro nome («(2)»). Ao sair a pasta é retirada,
+  mesmo com ficheiros abertos. Se o programa morrer, um vigia retira-a (Linux e macOS; no Windows é o WinFsp) e
+  no arranque limpam-se as que ficaram.
+- **Prioridade**: sem sessão de ecrã nem de controle, usa a rede toda. Com uma, começa em 2 MB/s e desce até
+  256 KB/s se o atraso subir mais de 8 ms.
+
+## Segurança
+
+- Só se abre pela raiz (`os.Root`): `..`, ligações simbólicas para fora e trocas a meio não saem da pasta.
+- Nunca passam setuid, setgid nem sticky. Só leitura é imposta pelo dono, não por quem recebe.
+- **Nunca se partilham**: o disco, a pasta pessoal inteira, as do sistema, as de configuração (tudo o que na
+  pasta pessoal começa por ponto), as de chaves e a instalação do Bindnet. Dentro de uma pasta partilhada, os
+  pastas `.ssh` e `.gnupg` não aparecem, nem por um nome alternativo (curto do Windows, outras maiúsculas).
+  Um `.env` ou uma chave com outro nome aparecem, com aviso ao partilhar.
+- **Revogar** corta as ligações abertas no momento, a meio de um ficheiro. Prazo, fim do emparelhamento, meio
+  ou modo da malha que deixem de valer são conferidos a cada segundo.
+- Contam as mesmas regras dos serviços: modo da malha e meios aceites («Por onde»).
+- **O que os backends veem**: levam só bytes cifrados, mas conhecem a chave da partilha (derivam-na da do
+  emparelhamento). Um backend comprometido podia fazer-se passar por um dos lados. Não é cifra ponta a ponta
+  contra o próprio Bindnet.
+- O meio de um pedido que chega é decidido pelo cabeçalho `X-Bindnet-Channel`, que o nginx escreve; a rota do
+  painel apaga-o.
+- **Limites**: 1024 ficheiros abertos e 16 sessões por partilha, 4 ligações por partilha e sentido, blocos de
+  1 MiB, pedidos JSON de 64 KiB, árvore até 500 000 entradas com 2 pedidos pesados de cada vez, 50 partilhas
+  abertas.
+
+## Protocolo entre os programas
+
+Para quem for fazer outro cliente ou dono (Android, por exemplo). Fonte: `internal/folders/wire`, `serve`,
+`host` e `link` em `services/bindnet-desktop`; `internal/folders` em `services/bindnet-backend`.
+
+### 1. Acordo entre os dois nós
+
+`POST /api/mesh/pairing/{id}/folders`, assinado como os outros pedidos entre nós
+([pairing.md](pairing.md)), corpo até 4 KiB:
+
+```json
+{"action":"offer","shareId":"<32 hex>","name":"Fotos","write":false,"minutes":0,"gateway":false}
+```
+
+`action`: `offer` (cria um pedido no destino), `accept`, `end` (recusar, cancelar ou encerrar; repete-se até
+haver resposta) e `route` (o dono abre ou fecha o gateway). Respostas: 204, ou 400/401/409/410; 404 quer dizer
+um Bindnet sem pastas. O id é escolhido pelo programa do dono; o caminho no disco nunca é enviado.
+
+### 2. Programa ↔ o seu Bindnet (sessão do painel)
+
+- `GET /api/folders/agent?tag=T`: espera até 20 s por uma mudança e responde
+  `{"tag","folders":[...],"calls":[{"shareId","ticket"}],"choose"}`. Cada pasta: `id`, `pairingId`, `node`,
+  `direction` (`out` = é deste computador), `name`, `write`, `gateway`, `minutes`, `state` (`pending_out`,
+  `pending_in`, `active`, `declined`, `ended`), `expiresAt`, `linked` e, só ativa, `key` (64 hex). Quem não
+  estiver a pedir há mais de 3 s conta como «programa fechado».
+- `PUT /api/folders/agent/status`: o que o programa vê, para o painel.
+- `POST /api/folders` (oferecer), `POST /api/folders/{id}/{accept|link|unlink|end|gateway-on|gateway-off}`.
+- **Quem usa** a pasta: `POST /api/folders/{id}/connect` devolve `{"ticket"}`.
+- **O dono** recebe o bilhete em `calls`.
+- Ambos trocam o bilhete por um fluxo de bytes: `GET /api/folders/stream/{ticket}` com
+  `Connection: Upgrade` e `Upgrade: bindnet-folder`, resposta `101`. Sem sessão; o bilhete serve uma vez e dura
+  10 s. Depois do `101` a ligação é o fluxo em bruto. Os computadores tentam primeiro `http://10.91.0.1:8090`
+  (só existe na própria máquina) e depois o endereço do painel.
+
+### 3. TLS e prova
+
+Sobre o fluxo: **TLS 1.3**, quem usa é o cliente TLS e o dono é o servidor; ALPN `h2`; certificados
+autoassinados de ocasião, **não verificados**; sem tickets de sessão. A autenticação é a prova seguinte, e
+nada de HTTP passa antes dela (10 s no total):
+
+1. `chave` = os 32 bytes de `key` = `HMAC-SHA256(chave do emparelhamento, "bindnet-folder-v1:" + shareId)`.
+2. `material` = exportador TLS com o rótulo `EXPORTER-bindnet-folder-v1`, sem contexto, 32 bytes.
+3. O cliente envia `HMAC-SHA256(chave, "client" || material)` (32 bytes).
+4. O servidor confere (comparação em tempo constante); se falhar, fecha sem responder. Se não, envia
+   `HMAC-SHA256(chave, "server" || material)`, que o cliente confere.
+
+### 4. HTTP/2
+
+Todos os pedidos levam `X-Bindnet-Session`: 32 hex minúsculos, ao acaso, um por montagem e **o mesmo nas
+religações**: o dono guarda os ficheiros abertos dessa sessão 2 minutos sem pedidos.
+
+JSON em `POST`: resposta 200 com JSON ou 204; falha 404 (`ENOENT`) ou 409, sempre com `{"code":"..."}`.
+Códigos: `ENOENT EEXIST ENOTDIR EISDIR ENOTEMPTY EACCES EPERM EROFS EINVAL ENOSPC ENAMETOOLONG EXDEV EBUSY
+EFBIG ENFILE ESTALE EIO`.
+
+| Rota | Pedido | Resposta |
+| --- | --- | --- |
+| `/v1/info` | `{}` | `{"write","total","free"}` |
+| `/v1/stat` | `{"path"}` | entrada |
+| `/v1/list` | `{"path"}` | lista de entradas |
+| `/v1/tree` | `{"skip":[],"tag"}` | `{"tag","same","entries":[]}` (caminhos em `n`) |
+| `/v1/blocks` | `{"path"}` | `{"entry","sums":[base64 SHA-256 por bloco de 1 MiB]}` |
+| `/v1/mkdir` | `{"path","mode"}` | 204 |
+| `/v1/remove` | `{"path","dir","trash","expect"}` | 204 |
+| `/v1/rename` | `{"path","to","noReplace"}` | 204 |
+| `/v1/change` | `{"path","handle","size","time","mode"}` | entrada |
+| `/v1/open` | `{"path","write","create","exclusive","truncate","patch","mode","expect"}` | `{"handle","entry"}` |
+| `/v1/commit` | `{"handle","durable"}` | entrada |
+| `/v1/close` | `{"handle"}` | 204 |
+| `GET /v1/read?h=&o=&n=` | — | os bytes, com `Content-Length`; menos do que `n` é o fim |
+| `PUT /v1/write?h=&o=[&c=close\|durable]` | os bytes (até 1 MiB) | 204, ou a entrada se vier `c` (confirma) |
+
+Entrada: `{"n":nome,"d":é pasta,"s":tamanho,"t":hora em ns,"m":permissões 0777}`; `d` e `s` omitidos quando
+falsos ou zero.
+
+### 5. Regras do dono
+
+- Caminhos relativos com `/`; `.` é a raiz. Recusar `..`, nomes vazios, `\0`, UTF-8 inválido, nomes acima de
+  255 bytes e caminhos acima de 4096. `.ssh`, `.gnupg`, `.bindnet-lixo` e o prefixo `.bindnet-parte-` respondem
+  `ENOENT`, sem distinguir maiúsculas. Nunca seguir ligações para fora da pasta.
+- Só leitura é imposta aqui: tudo o que muda responde `EROFS`.
+- Abrir para reescrever um ficheiro com conteúdo (`truncate`, `patch` ou `expect`) escreve numa cópia à parte,
+  que só o substitui em `commit` (ou `c=`). Fechar sem confirmar deita-a fora. Se o original mudou entretanto,
+  fica ao lado com o nome `nome (versão de <dono> AAAA-MM-DD HH.MM.SS).ext`; com `expect`, responde `EBUSY`.
+- Só passam ficheiros normais e pastas.
+
+### 6. Obrigações de quem usa
+
+- **Não confiar no dono**: ignorar nomes inválidos, repetidos ou escondidos; tratar tamanhos negativos como 0.
+- Repetir só o que não faz mal repetir; `open` com `exclusive`, `mkdir`, `remove` e `rename` não se repetem
+  depois de enviados. Esperar 3 s por religar em geral e 30 s numa gravação.
+- Guardar em disco o que se escreveu até ao `commit`. Com `ESTALE` (o dono recomeçou), reabrir e enviar tudo.
+- O controle remoto tem prioridade: o dono modera o ritmo (`pace.go`).
+
+### 7. O que falta para o Android
+
+O celular emparelha com um Bindnet, não é um: hoje o backend recusa pastas para celular (`p.Mobile`) e as
+rotas do ponto 2 são do painel. É preciso, no backend, aceitar o celular no acordo e dar-lhe, com os pedidos
+assinados dele, o equivalente a `agent`, `connect` e `stream`. Os pontos 3 a 6 valem sem mudanças.
+
+## Ensaios
+
+`go test ./internal/folders/...` em `services/bindnet-desktop`: dois nós na mesma máquina, com rede que se
+atrasa, cala e corta, e só pastas temporárias. A tradução dos pedidos do WinFsp e o servidor NFS têm ensaios
+próprios que correm no Linux. No Linux, o processo de ensaio que abre ficheiros na sua própria pasta montada já
+ficou preso uma vez, ao lançar outro processo: é do ensaio, porque o programa não abre ficheiros nas pastas que
+monta.
