@@ -11,7 +11,7 @@ dos serviços, do controle e do ecrã.
 | Linux | sim | sim, por FUSE, em `~/Bindnet-pastas/<nó>/<pasta>` | ensaios com duas pastas na mesma máquina |
 | Windows | sim | sim, com o [WinFsp](#windows-winfsp) instalado pela pessoa | só compilado; a tradução dos pedidos tem ensaios |
 | macOS | sim | sim, por [NFSv3 num socket local](#macos-nfsv3-num-socket-local) | só compilado; o servidor NFS tem ensaios pelo protocolo |
-| Android | não | não: o backend recusa oferecer pastas a um celular | — |
+| Android | não: só recebe | sim, na app, pela aplicação Ficheiros; só rede local ou gateway | ensaios do cliente, não num aparelho |
 
 A **pasta sincronizada** (a mesma pasta nos dois lados, também com um deles desligado) não está feita e não
 aparece em lado nenhum. O programa do dono já responde a `tree` e `blocks`, pensados para ela.
@@ -93,16 +93,23 @@ Programa → backend → canal direto (rede local ou internet direta) → backen
 
 - **Rede em baixo**: uma operação espera até 3 s por uma ligação que caiu agora; com o nó desligado falha
   logo («host is down»), para o explorador não prender. Uma gravação espera até 30 s.
-- **Gravar sem perder**: cada escrita fica também em disco (`por-enviar`) até o dono confirmar. Se a rede ou o
-  programa do dono caírem a meio, continua do que falta. Se não chegar, a gravação dá erro e o ficheiro fica
-  em `~/Bindnet-não-enviados`, com aviso na janela.
+- **Gravar sem perder** (computadores): com a rede em baixo por pouco tempo, o que ia a caminho repete-se. A
+  cópia em disco (`por-enviar`) só existe para um ficheiro **reescrito por inteiro** (aberto a cortar, ou criado)
+  **até 256 MB**, e só até à primeira confirmação do dono: aí a gravação continua mesmo que o programa do dono
+  recomece e, se não chegar, o ficheiro fica em `~/Bindnet-não-enviados`, com aviso na janela.
+  Nos outros casos (mudar no sítio, acrescentar, acima de 256 MB, escrever depois de já confirmado) o que
+  falta enviar está só na memória: se não chegar, a gravação dá erro e o aviso diz que não ficou cópia; se o
+  dono recomeçar a meio não se reenvia; e se o programa do Bindnet ou o computador forem abaixo, perde-se.
 - **Dois a mudar o mesmo ficheiro**: ficam as duas versões, a segunda com o nome do nó e a hora.
 - **Apagar** é a sério, como numa pasta local: não passa pelo lixo do dono.
 - **Montar**: só em pasta vazia ou nova; se houver conteúdo usa outro nome («(2)»). Ao sair a pasta é retirada,
   mesmo com ficheiros abertos. Se o programa morrer, um vigia retira-a (Linux e macOS; no Windows é o WinFsp) e
   no arranque limpam-se as que ficaram.
-- **Prioridade**: sem sessão de ecrã nem de controle, usa a rede toda. Com uma, começa em 2 MB/s e desce até
-  256 KB/s se o atraso subir mais de 8 ms.
+- **Prioridade**: sem sessão de ecrã, de controle nem de som, usa a rede toda. Com uma, começa em 2 MB/s e
+  desce até 256 KB/s se o atraso subir mais de 8 ms (o atraso só se mede nos canais de controle: só com som,
+  fica nos 2 MB/s). Vale para o que se envia e para as escritas que o dono recebe.
+- **Ficheiros abertos**: com a ligação viva, ficam abertos sem prazo. Perdida a ligação, o dono guarda-os 2
+  minutos. Revogar fecha-os logo.
 
 ## Segurança
 
@@ -121,7 +128,8 @@ Programa → backend → canal direto (rede local ou internet direta) → backen
 - O meio de um pedido que chega é decidido pelo cabeçalho `X-Bindnet-Channel`, que o nginx escreve; a rota do
   painel apaga-o.
 - **Limites**: 1024 ficheiros abertos e 16 sessões por partilha, 4 ligações por partilha e sentido, blocos de
-  1 MiB, pedidos JSON de 64 KiB, árvore até 500 000 entradas com 2 pedidos pesados de cada vez, 50 partilhas
+  1 MiB (24 em memória ao mesmo tempo; os outros pedidos de bytes esperam, os restantes passam), pedidos JSON de
+  64 KiB, árvore até 500 000 entradas com 2 pedidos pesados de cada vez, 50 partilhas
   abertas.
 
 ## Protocolo entre os programas
@@ -173,7 +181,9 @@ nada de HTTP passa antes dela (10 s no total):
 ### 4. HTTP/2
 
 Todos os pedidos levam `X-Bindnet-Session`: 32 hex minúsculos, ao acaso, um por montagem e **o mesmo nas
-religações**: o dono guarda os ficheiros abertos dessa sessão 2 minutos sem pedidos.
+religações**: o dono guarda os ficheiros abertos dessa sessão enquanto houver uma ligação que a tenha usado, e
+2 minutos depois de a última cair. Quem fecha as ligações paradas perde os ficheiros abertos ao fim desse
+prazo. O dono aceita até 128 pedidos por ligação, com 256 KiB por ler em cada um.
 
 JSON em `POST`: resposta 200 com JSON ou 204; falha 404 (`ENOENT`) ou 409, sempre com `{"code":"..."}`.
 Códigos: `ENOENT EEXIST ENOTDIR EISDIR ENOTEMPTY EACCES EPERM EROFS EINVAL ENOSPC ENAMETOOLONG EXDEV EBUSY
@@ -218,11 +228,12 @@ falsos ou zero.
 - Guardar em disco o que se escreveu até ao `commit`. Com `ESTALE` (o dono recomeçou), reabrir e enviar tudo.
 - O controle remoto tem prioridade: o dono modera o ritmo (`pace.go`).
 
-### 7. O que falta para o Android
+### 7. O celular
 
-O celular emparelha com um Bindnet, não é um: hoje o backend recusa pastas para celular (`p.Mobile`) e as
-rotas do ponto 2 são do painel. É preciso, no backend, aceitar o celular no acordo e dar-lhe, com os pedidos
-assinados dele, o equivalente a `agent`, `connect` e `stream`. Os pontos 3 a 6 valem sem mudanças.
+O celular emparelha com um Bindnet, não é um, e **só recebe** pastas: uma oferta vinda dele é recusada
+(`403`). Nada se lhe envia: lê o que lhe oferecem em `GET /api/mesh/pairing/{id}/folders` (pedido e resposta
+assinados; `state` é `pending` ou `active`, e o que acabou deixa de aparecer), responde com `accept` ou `end`
+na rota do ponto 1 e liga-se ao dono pela rota assinada que um Bindnet usa. Os pontos 3 a 6 valem sem mudanças.
 
 ## Ensaios
 
