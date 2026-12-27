@@ -145,8 +145,11 @@ conferidas com o vetor do RFC 8291.
 
 ## Pastas entre nós
 
-- Quem recebe uma pasta só chega ao que está dentro dela, e o backend só leva bytes cifrados entre os dois
-  programas. Revogar corta a meio de um ficheiro. Regras e recusas em [folders.md](folders.md#segurança).
+- Quem recebe uma pasta só chega ao que está dentro dela. O backend só leva bytes cifrados entre os dois
+  programas, mas conhece a chave da partilha. Revogar corta a meio de um ficheiro. Só leitura e sem gateway por
+  omissão. Regras e recusas em [folders.md](folders.md#segurança).
+- No macOS a pasta é servida por NFS num socket de ficheiro `0700`, nunca numa porta. No Windows a DLL do
+  WinFsp é carregada pelo caminho completo lido do registo.
 - `GET /api/folders/stream/{ticket}` não pede sessão: vale o bilhete, aleatório de 128 bits, de uma só vez e de
   10 s, dado a quem já a tinha.
 
