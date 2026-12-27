@@ -101,8 +101,36 @@ esses contratos com dependências simuladas, sem operar hardware.
   oferecidos/retirados, par sem resposta/de volta — externos), ficheiros (recebido
   numa caixa, descarregado por relay, ficheiro de um par à espera — só no sino, para
   não inundar o Telegram).
-- Push com o painel fechado (Web Push/VAPID) continua por fazer: precisa de um
-  serviço push na internet.
+
+## Avisos com o painel fechado (Web Push)
+
+Pacote `services/bindnet-backend/internal/notify/push`, migração
+`20261227150000_web_push`. Cada evento guardado no sino segue também para os
+browsers inscritos.
+
+- **Liga-se em cada dispositivo**, em Monitor, com as categorias do sino (malha,
+  emparelhamento, ficheiros, sistema; os ficheiros começam desligados). Exige
+  contexto seguro (HTTPS com a CA confiada); sem ele, com as notificações
+  bloqueadas ou, no iPhone, sem o painel no ecrã principal, a página diz porquê.
+- **Passa pela internet**, pelo serviço de push do navegador (Google, Mozilla,
+  Apple ou Microsoft), e a página di-lo antes de ligar. A mensagem vai cifrada
+  (RFC 8291) e com tamanho fixo. Leva o número do evento, o tipo, a página a abrir
+  e um **título geral escolhido em `push/public.go`**, nunca o do sino, que tem
+  nomes de ficheiros e de aparelhos. Um evento novo sem título próprio ali sai como
+  «Novidade…» da sua categoria.
+- **Rotas** (sessão do painel): `GET /api/push`, `PUT /api/push/subscription`,
+  `DELETE /api/push/subscriptions/{id}`, `POST /api/push/test`.
+- **Uma inscrição por sessão, no máximo 10 por utilizador.** Sair do painel apaga-a;
+  mudar a senha invalida todas; retirá-la da lista noutro dispositivo também. A
+  sessão é conferida outra vez em cada envio. Um 404 ou 410 do serviço apaga-a, tal
+  como 400 dias sem visita ao painel.
+- **Quem gera o evento nunca espera**: fila de 64 eventos e 200 entregas, três envios
+  ao mesmo tempo, 10 s por envio. Erros de rede, 429 e 5xx repetem-se até três vezes
+  (30 s, 5 min, 30 min, ou o `Retry-After` se for maior). Um aviso vale 12 h; um
+  pedido SSH, que expira, vale 1 min. Com a fila cheia o aviso fica só no sino. A fila
+  está em memória: reiniciar o `backend` perde o que faltava entregar.
+- As cópias de segurança não levam a chave nem as inscrições: depois de restaurar
+  noutra máquina, volta-se a ligar em cada dispositivo.
 
 ## Cópias de segurança da configuração (`services/bindnet-backend/internal/backup`)
 

@@ -121,9 +121,13 @@ Regras:
   mas não é instalável. `sw.js` e o manifest são servidos com
   `Cache-Control: no-cache`.
 - O sino do cabeçalho mostra os eventos (malha, emparelhamento, ficheiros, alertas)
-  e usa a API `Notification` do browser com o painel aberto em segundo plano. Push
-  com o painel fechado (Web Push) ainda não existe: precisa de chaves VAPID e de
-  acesso a um serviço push na internet.
+  e usa a API `Notification` do browser com o painel aberto em segundo plano.
+- Com o painel fechado, os avisos chegam por Web Push, ligado dispositivo a
+  dispositivo em **Monitor → Avisos com o painel fechado** (regras em
+  [operations.md](operations.md#avisos-com-o-painel-fechado-web-push)). O service
+  worker mostra o aviso e, ao toque, muda de página no painel já aberto sem o
+  recarregar, ou abre-o; só aceita endereços do próprio painel. Continua a não
+  guardar `/api/*`.
 
 ## Túneis Pangolin
 

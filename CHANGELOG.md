@@ -109,6 +109,9 @@ _(reserved — no entries yet)_
 - **Encerrar tudo**: acaba todas as sessões nos dois sentidos, revoga os acordos e desliga as senhas de acesso dos nós, mesmo com o outro lado sem ligação. As sessões em curso aparecem no topo dos Ecrãs.
 - Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador (com o agente) e o app.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Avisos com o painel fechado (Web Push)**: em Monitor, cada dispositivo pode receber as novidades do sino sem o painel aberto, por categoria, com teste e lista dos dispositivos ligados. Passam pelo serviço de push do navegador, na internet, cifrados e só com um título geral. Sair do painel desliga-os. Migração `20261227150000_web_push`; exige correr a `migration` e reconstruir `backend` e `frontend`.
+- **Correção: o painel nem sempre ficava instalável**: o service worker só era registado se o painel carregasse antes do fim da página. No Android, as notificações do sistema com o painel em segundo plano passam a aparecer.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

@@ -197,6 +197,7 @@ alteração parece alheia à rede:
 - 2026-12-27 — partilha para a área de transferência: parâmetro opcional `clip` em `PUT /files/inbox`, campo `clipboard` nas listas e rota `DELETE /files/shared/{id}`. Um nó antigo ignora a marca e recebe um ficheiro; um app antigo mostra-o como ficheiro. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — projetar o som para vários nós: moldura nova `SPEAKER` (47), só enviada a quem anuncia `speaker` no `HELLO`, e rota `PUT /api/remote-control/sound` (só no painel). Um nó antigo não a anuncia e fica de fora. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — histórico de sessões e «Encerrar tudo»: `sessions` só vai no estado do agente para o seu próprio Bindnet (opcional; sem ele não há registo) e o fim dos acordos usa a mensagem `end` de sempre. Um Bindnet sem as rotas novas responde 404 e a janela pede que se atualize. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — avisos com o painel fechado (Web Push: rotas `/api/push*` só entre o navegador e o painel, tabelas próprias): sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

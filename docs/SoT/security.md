@@ -65,6 +65,22 @@ nunca disponibilize execução arbitrária por API.
   souber lê os avisos. Use um nome de tópico difícil de adivinhar ou um
   servidor ntfy próprio.
 
+- A chave privada VAPID (`push_config.vapid_private_key`) é gerada no servidor, fica
+  só no Postgres e nunca sai pela API. O endereço de push e as chaves de cada browser
+  (`push_subscriptions`) também não: quem os tiver sabe para onde enviar.
+
+## Endereços de push (Web Push)
+
+O endereço vem do browser e o `backend` liga-se a ele, por isso podia servir de porta
+para a rede interna. Só entra com sessão do painel e só se aceita HTTPS na porta 443,
+com nome (nunca IP) e sem utilizador no URL. **Em cada ligação, depois do DNS**, o IP
+tem de ser público: privados, locais, CGNAT, reservados e IPv6 que embrulha IPv4 são
+recusados, mesmo que o nome mude de IP a meio. Não segue redirecionamentos nem usa
+proxy, e o tempo e o tamanho da resposta têm limite. O contacto (`sub`) que o serviço
+de push vê é `https://admin.bindnet.local.com`, igual em todas as instalações; nunca o
+e-mail nem o nome do dono. A cifra usa só primitivas da biblioteca padrão do Go,
+conferidas com o vetor do RFC 8291.
+
 ## Partilha de ficheiros sem login
 
 - `GET /api/files/s/{token}`, `GET /api/files/box/{token}` e
