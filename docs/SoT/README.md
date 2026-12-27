@@ -31,6 +31,7 @@ correspondente na mesma alteração.
 | [cross-cutting.md](cross-cutting.md) | regras que atravessam todo o stack |
 | [architecture.md](architecture.md) | composição do sistema, responsabilidades e fronteiras entre serviços |
 | [narto.md](narto.md) | site HTTPS Narto Studio, DNS e certificado local |
+| [projects.md](projects.md) | publicar projetos em desenvolvimento: deteção, encaminhador, HTTPS, QR e acesso |
 | [desktop.md](desktop.md) | programa de computador: bandeja, pedidos, ficheiros e controlo do serviço |
 | [remote-control.md](remote-control.md) | controle remoto entre nós: acordo, protocolo, canais, ecrã e som |
 | [native.md](native.md) | Bindnet sem Docker: serviços no systemd, instalação e limites |

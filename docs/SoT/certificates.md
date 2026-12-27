@@ -109,6 +109,9 @@ Regras:
   os certificados já confiados nos dispositivos do usuário.
 
 
+Os certificados `bindnet-project-<nome>` são dos projetos em desenvolvimento: emitidos ao publicar,
+renovados pelo backend e apagados ao parar ([projects.md](projects.md)).
+
 ## API de integração v1
 
 A página **API Token** permite emitir vários tokens independentes, com nome,

@@ -64,6 +64,9 @@ emparelhar. Sem rede não conclui nada.
    site local (443, ou 80 se só tiver HTTP). Nome desconhecido: 421; sem
    permissão: 403; HTTP em claro no canal direto: 404.
 
+Os projetos em desenvolvimento publicados ([projects.md](projects.md)) são sites locais como os
+outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
+
 ## Certificado
 
 - O celular confia na **CA do computador**, a mesma que o hotspot distribui

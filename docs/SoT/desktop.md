@@ -16,6 +16,8 @@ painel web continua a ser o sítio de toda a administração.
 - **Controle remoto**: lança o agente que partilha rato, teclado e ecrã com os
   outros nós ([remote-control.md](remote-control.md)). Os ficheiros para um nó com
   ligação direta seguem por ele.
+- **Projetos**: encontra os projetos em desenvolvimento a correr aqui e publica-os com
+  HTTPS e código QR ([projects.md](projects.md)).
 - Abrir ao iniciar sessão existe, mas está desligado por omissão.
 
 ## Regras

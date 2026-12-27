@@ -123,7 +123,11 @@ _(reserved — no entries yet)_
 - **Domínio livre ou ocupado**: `POST /api/integrations/v1/sites/availability` diz às aplicações integradas (KaxaFirme) que site serve cada domínio e se pode ser substituído. O 409 da publicação traz os mesmos dados.
 - **Substituir com confirmação**: o `PUT` de um site aceita `replace` com os sites confirmados. São desativados, os ficheiros ficam guardados e voltam se o nginx recusar o novo. Sites do Bindnet, aplicações integradas, `conf.d` e sites de outra integração são protegidos. Capacidade `site-replace`; exige reconstruir o `backend`.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
-
+- **Publicar projeto ([SoT/projects.md](SoT/projects.md))**: o programa de computador encontra os projetos a correr (Vite, Next.js, Django, um contentor…) e, com um clique, dá-lhes um endereço HTTPS e um código QR para abrir no telefone. Separador **Projetos** nas três janelas e página nova no painel, em Desenvolvimento. Migração `20261227180000_dev_projects`.
+- **Sem abrir o projeto à rede**: o que só atende em `127.0.0.1` chega ao nginx por um encaminhador na ponte do Bindnet. Só abre em redes privadas e nos celulares emparelhados; bases de dados, SSH e administração nunca se publicam.
+- **Temporário por omissão**: três minutos depois de o projeto parar, saem o site, o DNS e o certificado. Pode fixar-se o endereço.
+- Exige correr a `migration`, reconstruir `backend` e `frontend` e reinstalar o programa de computador. O app Android não muda.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Chat 86475c8d-c6a5-4d7f-9f63-750293be0016 (2026-12-26)
 

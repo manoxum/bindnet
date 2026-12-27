@@ -27,6 +27,10 @@ teclado e, se acordado, o ecrã. Exige um acordo próprio, com chave própria e 
 próprio, além do emparelhamento. O agente atende na porta 8533 com chave efémera
 e recusa quem não prove o acordo; corre com os direitos da pessoa, nunca como root.
 
+Os projetos em desenvolvimento ([projects.md](projects.md)) só se abrem em redes privadas e por
+emparelhados. O encaminhador atende só na ponte do Bindnet, só leva a portas que o programa de
+computador detetou como projeto e fecha ao parar ou ao terminar a sessão.
+
 Somente `services/bindnet-worker` tem capacidades equivalentes a root no host. Novas
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
 nunca disponibilize execução arbitrária por API.
