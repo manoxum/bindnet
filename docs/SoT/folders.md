@@ -228,6 +228,8 @@ falsos ou zero.
 - Abrir para reescrever um ficheiro com conteúdo (`truncate`, `patch` ou `expect`) escreve numa cópia à parte,
   que só o substitui em `commit` (ou `c=`). Fechar sem confirmar deita-a fora. Se o original mudou entretanto,
   fica ao lado com o nome `nome (versão de <dono> AAAA-MM-DD HH.MM.SS).ext`; com `expect`, responde `EBUSY`.
+- Um ficheiro novo (`create`) também é escrito à parte: só aparece na pasta do dono quando é fechado ou
+  confirmado, para ninguém lá abrir um ficheiro a meio.
 - Só passam ficheiros normais e pastas.
 
 ### 6. Obrigações de quem usa
