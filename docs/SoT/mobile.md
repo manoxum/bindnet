@@ -119,6 +119,9 @@ outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
 
 ## App
 
+- **Navegação:** barra Início · Ferramentas · **Captar** · Ficheiros · Nós. Serviços, Internet, Controlar, Ecrã externo e
+  Sessões abrem-se do Início; o nó, do mapa em Nós ou da linha da ligação. O orbe do Início liga e desliga.
+- **Tema** claro, escuro ou do sistema, em Definições. «Captar» oferece fotos, ficheiros e o que estiver copiado.
 - Kotlin e Compose: `core/` (protocolo, DNS, TCP, TLS; JVM pura, com testes) e
   `app/` (Android). Só em retrato, normal ou invertido.
 - Liga sozinho depois da aceitação e ao abrir, até a pessoa desligar. «Abrir no
