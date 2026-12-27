@@ -441,6 +441,9 @@ todos os nós ligados.
 - **No computador que recebe** toca-o o GStreamer, com 30 ms de reserva. **No celular** toca com o ecrã do
   computador aberto ou, com «Tocar aqui o som do computador» ligado em Ecrã externo, também com o app fechado
   (`SpeakerService`). Só mantém o aparelho acordado enquanto há som, e parado não ocupa o melhor canal.
+  Se o computador for também a coluna Bluetooth do celular, o som voltava para ele e dava voltas sem se ouvir:
+  `SoundRoute` reconhece-o pelo endereço ou pelo nome da saudação e toca nos auscultadores ou no altifalante
+  (também no som do ecrã). Só nesse caso impõe a saída; nos outros decide o Android.
 - **Atraso primeiro:** cada saída toca logo que o som chega. Não se atrasam as mais rápidas para acertar com as
   mais lentas, por isso em salas diferentes pode notar-se uma diferença. O som que não couber na fila perde-se.
 - Uma saída desligada (auscultadores, HDMI) continua escolhida para quando voltar.
