@@ -269,7 +269,8 @@ computador prefere o adb (rato e teclado completos).
   e VideoToolbox para a imagem, e o som do sistema, sem instalar mais nada. Pede «Acessibilidade»
   e, para mostrar o ecrã ou enviar o som, «Gravação do ecrã»; sem elas diz o que falta. É ligado a
   partir do Linux, sem o SDK da Apple (`apple/symbols.txt`). **Nunca correu num Mac real**.
-- **Celular por adb** (depuração USB ligada): rato e teclado virtuais (`hid`), imagem
+- **Celular por adb** (depuração USB ligada): rato e teclado virtuais (`hid`; o teclado só existe
+  enquanto se controla e sai 20 s depois, para não encolher o do ecrã), imagem
   por `screenrecord`, sem som (o Android 11 não o deixa sair por adb) e sem área de
   transferência.
 - **Texto** com letras que o teclado do outro lado pode não ter é colado; o que
@@ -286,27 +287,37 @@ gestão de memória manual num programa que atende a rede. Para compilar basta o
 Docker: `make remote-agent` gera Linux e macOS (amd64 e arm64) e Windows amd64 em
 `services/bindnet-desktop/internal/remote/bin/`, fora do git, e `make install` já o faz.
 
-## Senha de acesso
+## PIN e senha de acesso
 
-O computador controlado pode definir uma senha **por nó** (painel em **Ecrãs** ou
-janela da bandeja). Quem pede com a senha certa fica ativo sem ninguém aceitar; sem
-senha, o pedido continua a ser aprovado à mão.
+O computador controlado pode definir um PIN, uma senha, ou os dois, **por nó** (painel em
+**Ecrãs** ou janela da bandeja). Quem entra com um deles fica ativo sem ninguém aceitar; sem
+eles, o pedido continua a ser aprovado à mão.
+
+| | Abre a quem vem de | Tamanho |
+| --- | --- | --- |
+| **PIN** | perto: rede local, cabo USB ou Bluetooth | 4 a 12 algarismos |
+| **Senha** | qualquer sítio, também gateway e internet direta | 8 a 128 caracteres |
+
+- O pedido é igual nos dois casos. Quem confere vê por onde chegou (`near.go`; no celular
+  `Nearby.kt`) e, de longe, nem experimenta o PIN: a resposta não diz se estava certo.
+- Um acordo aberto com PIN fica marcado `near`: enquanto valer, não passa pela internet nos dois
+  lados. Entrar outra vez com a senha, ou pedir e ser aceite, tira esse limite.
 
 - Exige o emparelhamento aceite: a senha não substitui o emparelhamento.
-- No controle só abre o sentido «o outro controla este». A validade é a escolhida por quem pede;
+- No controle abre «o outro controla este» ou os dois sentidos, nunca só o contrário. A validade é a escolhida por quem pede;
   o ecrã e o som só se a senha os incluir.
 - Abre também o ecrã externo: projetar neste computador com qualquer senha; ver nele uma extensão deste, só com
   uma senha que inclua o ecrã. Um Bindnet anterior a isto ignora a prova e pergunta ao dono.
 - Guarda-se a chave derivada (PBKDF2-SHA256, 200 000 voltas, sal por emparelhamento),
   nunca a senha. Pela rede vai uma prova ligada ao pedido (`proof`), que não serve
   para outro nem reabre um controle encerrado.
-- 5 erros bloqueiam 15 minutos e avisam o dono.
+- 5 erros, de PIN ou de senha, bloqueiam os dois 15 minutos e avisam o dono.
 - Retirar ou mudar a senha não encerra um controle já ativo: encerre-o à parte.
 - A tabela entra na cópia de segurança.
 
-### A senha do celular
+### O PIN e a senha do celular
 
-No app, em **Nós**, por baixo do computador, define-se a senha com que ele entra no celular. Quem a escrever
+No app, em **Nós**, por baixo do computador, definem-se o PIN e a senha com que ele entra no celular. Quem os escrever
 no pedido (painel ou programa) controla o celular, projeta nele e usa a câmara e o microfone sem ninguém
 confirmar lá.
 
@@ -323,8 +334,8 @@ confirmar lá.
   pedido começa-os com um toque.
 - Os outros nós da lista só trocam ficheiros com o celular, por isso não têm senha.
 
-Risco aceite: na rede local os pedidos são HTTP; quem os capturar pode tentar
-adivinhar uma senha fraca no seu próprio computador. Use uma senha longa.
+A prova leva a chave do emparelhamento: quem a capture na rede não consegue experimentar PINs nem
+senhas em casa. Quem tenha acesso à base de dados consegue, e um PIN curto cai depressa.
 
 ## Monitor extra
 
@@ -378,7 +389,7 @@ uma não mexe nas outras, e pode pedir-se de novo mais tarde.
 
 ## Senhas de acesso centrais
 
-Criam-se à parte (nome, senha, ecrã sim/não) e ligam-se a um ou vários nós
+Criam-se à parte (nome, PIN, senha, ecrã sim/não) e ligam-se a um ou vários nós
 (`/api/remote-control/passwords`). Cada ligação grava em `mesh_remote_password`
 a chave derivada daquele nó, a mesma conta de sempre: quem pede não muda. Um nó
 tem uma senha de cada vez. Para se poderem ligar mais nós depois, a senha fica
@@ -402,8 +413,8 @@ O que falhar avisa à parte e não desfaz o emparelhamento.
 - Se os dois querem sentidos contrários, juntam-se num acordo «nos dois sentidos» (`crossed`):
   cada pessoa só confirma a parte que ainda não aceitou. Recusar a do outro mantém a própria.
 
-Assim que o emparelhamento vale, cada lado oferece criar a sua senha (pode dizer «Agora não»).
-Fica sempre em «Senha para entrar aqui», na página de cada nó (no app, em Nós e no ecrã do
+Assim que o emparelhamento vale, cada lado oferece criar o seu PIN ou senha (pode dizer «Agora não»).
+Fica sempre em «PIN e senha para entrar aqui», na página de cada nó (no app, em Nós e no ecrã do
 computador). Pode ser a mesma nos dois lados, ou cada um a sua:
 
 - **Nova**: cria uma senha central já ligada a esse nó.
@@ -416,17 +427,24 @@ aceitar: se as aceitou, ficam ativas; se não, o pedido é ignorado e não apare
 feito de propósito (sem `paired`) se mostra. Um pedido com a senha certa entra mesmo que haja outro por
 responder, nos dois sentidos. Um app antigo não envia `paired` e continua a mostrar o cartão.
 
-## Ajustar um acordo ativo
+## Entrar noutro nó
 
+«Controlar», «Estender», «Ver ecrã» e «Entrar» abrem sempre a mesma escolha, em todas as
+plataformas: **PIN** (não aparece se o nó só estiver ligado pela internet), **Senha** ou **Pedir
+e esperar**. O sentido e a duração escolhem-se só ao emparelhar e repetem-se daí em diante; sem
+nada combinado, valem enquanto durar o emparelhamento. Quem aceita um pedido aceita-o como
+veio, ou só desta vez.
+
+Num acordo ativo que já dá tudo não há nada a escolher: só «Encerrar». «Entrar» aparece se falta
+usar o outro nó, ver o ecrã dele, ou se foi aberto com PIN. Usa
 `POST /api/remote-control/nodes/{id}/adjust` (e em `/api/external-display/…`) com os termos novos:
 
-- **Tirar acesso** (sentido, ecrã e som, ou prazo; o que se dá ou o que se recebe) vale logo, sem
-  perguntar. A chave mantém-se e o prazo nunca se alarga. O outro nó recebe `narrow`, repetido
-  até chegar; um Bindnet antigo recusa-o, mas a redução vale na mesma deste lado.
-- **Acrescentar acesso** é um pedido novo, que o outro lado confirma (ou a senha dele abre). O
+- **Mais acesso, ou entrar de novo** é um pedido novo, que o PIN, a senha ou o outro lado abrem. O
   acordo atual acaba quando o pedido segue; recusado, não volta. Se não chegar a seguir, fica.
+- **Menos acesso** (já sem botão, mantido na API) vale logo: a chave mantém-se e o prazo nunca se
+  alarga. O outro nó recebe `narrow`, repetido até chegar; um Bindnet antigo recusa-o, mas a
+  redução vale na mesma deste lado.
 - O agente larga a imagem que estiver a correr assim que o acordo deixa de incluir o ecrã.
-- «Controlar», «Estender» e «Ver ecrã» sem acordo que os cubra abrem este ajuste em vez de falhar.
 
 ## Monitor extra no GNOME: captura
 
@@ -617,7 +635,7 @@ normais, «<nome do celular> (Bindnet)», em qualquer programa. É a placa de so
 emparelhamentos que já existiam. Controle, ecrã e som não a incluem. O computador só **pede**;
 quem autoriza é o celular, por quanto tempo quiser: só agora (`-1`), 1 hora (`60`) ou sempre
 (`0`). Um pedido sem resposta vale 5 minutos. Mesmo com «sempre», a captura só começa com um
-toque no celular. A exceção é um pedido feito com a senha do celular e com o app à vista (ver «A senha do celular»). «Só agora» acaba com o uso (ou 1 minuto depois de
+toque no celular. A exceção é um pedido feito com a senha do celular e com o app à vista (ver «O PIN e a senha do celular»). «Só agora» acaba com o uso (ou 1 minuto depois de
 a ligação cair, ou ao fim de 5 minutos sem começar). «Encerrar tudo», dos dois lados, também as retira.
 
 **Ligação.** Cada autorização tem uma sessão só dela na porta 8533, com o aperto de mão de

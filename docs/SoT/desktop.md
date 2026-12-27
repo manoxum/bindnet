@@ -36,6 +36,10 @@ painel web continua a ser o sítio de toda a administração.
 - Em Docker, iniciar e parar usam `docker compose start|stop` no projeto
   `bindnet`: nunca recria contentores nem toca em volumes. Sem Docker
   ([native.md](native.md)) usa o systemd, que pede autorização de administrador.
+- No Linux, ao abrir, vê se o Docker de que o Bindnet deste computador depende está parado e
+  inicia-o; o sistema pede a autorização. Sem ela, a janela mostra «O Docker está parado» e o
+  botão «Iniciar» volta a tentar. Os contentores que a pessoa parou ficam parados. No Windows
+  não existe: a ideia é o Bindnet correr lá sem Docker.
 - Só há uma instância; abrir outra vez mostra a que já existe.
 
 ## Janela

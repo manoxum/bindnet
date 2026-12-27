@@ -75,6 +75,10 @@
 
 ### Chat a46cc9bc-7c39-41af-b625-69da1b561fe8 (2026-12-27)
 
+- **PIN ou senha para entrar**, à escolha ou os dois: o PIN (4 a 12 algarismos) abre só a quem está perto, por rede local, cabo ou Bluetooth; a senha abre também de fora. Um acordo aberto com PIN não passa pela internet.
+- **«Ajustar acordo» acabou**: em todas as plataformas escolhe-se só como entrar (PIN, senha, ou pedir e esperar). O sentido e a duração são os combinados ao emparelhar. Aceitar um pedido passa a ter «Aceitar» e «Só desta vez».
+- **Ecrã externo no celular**: deixa de dizer que o celular não controla o computador quando já tem esse acesso.
+- **Programa no Linux**: se o Docker estiver parado ao abrir, inicia-o, com a autorização do sistema.
 - **Escrever no celular ligado por USB**: o teclado do ecrã já não encolhe. O teclado virtual do controle só existe enquanto se controla e sai 20 s depois do último gesto; a folha da senha abre por inteiro.
 - **Data e hora nos históricos**, iguais em todas as plataformas: «Agora», «há 20 s», «22:34» se foi hoje e «20-10-2026 23:44» nos outros dias. As transferências do programa passam a mostrá-las.
 - **Painel web redesenhado**: navegação por espaços (Visão geral, Rede, DNS, Sites, Nós, Ficheiros, Sistema), procura com Ctrl K, Centro (interruptores, pedidos, tarefas e novidades), **Visão geral** com o mapa vivo e todas as funcionalidades em ícones, e todas as páginas, a entrada, o assistente e o portal dos convidados com o mesmo desenho.
