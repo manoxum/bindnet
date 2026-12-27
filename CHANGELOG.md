@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat 8cdc391c-6889-4c8c-80b8-b66537b84057 (2026-12-27)
+
+_(reserved — no entries yet)_
+
+
 ### Serviços como submódulos (2026-12-27)
 
 - refactor: `services/<serviço>` passa a `services/bindnet-<serviço>`, igual ao repositório público de cada um, e as 12 pastas passam a submódulos (`git clone --recurse-submodules`).
