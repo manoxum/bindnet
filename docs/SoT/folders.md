@@ -284,6 +284,7 @@ limites que isto serve (ida e volta, p95) só se confirmam medindo com carga.
 | Ao nginx, pela rede | o do endereço visto pelo nginx (rede, USB ou Bluetooth) |
 | Ao nginx, pelo gateway | gateway: só com a partilha aberta ao gateway |
 | Pela sessão com o agente | o que o agente disser ao painel, numa resposta autenticada: o meio por onde chegam agora as ligações desse celular, e o mais aberto se forem vários (gateway, internet direta, rede local, Bluetooth, USB) |
+| Direto ao nginx, com o endereço do celular escondido pelo Docker, e o agente a responder que não traz nada dele | rede local, como nos outros serviços: o que vem pelo gateway traz a marca do nginx |
 | Pela sessão com o agente, sem essa resposta (agente antigo ou fechado) | nenhum: recusado |
 
 Uma recusa só por causa do meio é um `421`: por outro caminho ainda pode valer.
@@ -306,6 +307,9 @@ computador aparece como as outras, em `~/Bindnet-pastas/<celular>/<pasta>`.
   e HTTP/2 (pontos 3 a 5). `409` quer dizer que já ninguém está à espera; `421` e `410` como no outro sentido.
 - Diferenças do ponto 5: não há `tree`, `blocks` nem lixo (respondem com erro); a hora e as permissões não se
   mudam; até 256 ficheiros abertos; uma pasta com conteúdo nunca se apaga de uma vez, porque o Android levava tudo.
+- Ao partilhar escolhe-se, por pasta, se passa também pela internet direta (P2P, ligada de origem) e pelo gateway
+  (desligado de origem). O P2P é só do celular, que é quem abre a ligação: sem ele, a pasta não usa a sessão com o
+  agente, que muda de canal sozinha, e vai só pela rede local e pelo gateway, se deixado. Não passa no protocolo.
 - Uma pasta do celular só se abre com o app a correr. O Android pode pará-lo; com a ligação do Bindnet ligada, o
   serviço dela mantém-no. Sem resposta em poucos segundos o computador mostra que o celular não respondeu.
 - O Android não deixa escolher a raiz do armazenamento, `Transferências` nem `Android/data`.
