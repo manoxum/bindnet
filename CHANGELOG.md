@@ -75,8 +75,10 @@
 - **Projeção no Android em ecrã completo**: a barra do topo recolhe-se sozinha e a imagem ocupa o ecrã todo. Volta ao puxar da borda de cima ou com «Voltar»; como monitor extra, basta um toque. Exige o app novo. Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
 - **Senha e velocidade do rato ao emparelhar**: ao pedir ou aceitar um emparelhamento define-se logo a senha com que o outro nó entra neste computador e a velocidade do rato nele, no painel, nas janelas Linux, Windows e macOS e no app. No app escolhem-se também as sessões a pedir. Exige `backend`, `frontend`, programa de computador e app novos. Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
 - **Correção: o celular não reconhecia a revogação feita no computador**: ficava com o emparelhamento morto e era preciso desligar também nele. Agora confirma logo que o computador recusa um pedido, desliga a VPN, volta ao ecrã de emparelhar e avisa. Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
-
-
+- **O outro lado confirma sempre**: o controle remoto e o ecrã externo pedidos a um celular deixam de valer logo. A pessoa vê o pedido no app (diálogo ou notificação) e aceita ou recusa, e pode aceitar só para uma sessão.
+- **Duração «Apenas a próxima sessão»**, em todos os painéis e no app: quando essa sessão termina, o acordo acaba e é preciso pedir de novo. Migração `20261227050000_mesh_single_session`.
+- **Emparelhamento sem validade geral**: cada sessão tem a sua. Os prazos que já existiam passaram para as sessões (`20261227051000_mesh_validity_per_session`), por isso nenhuma dura mais do que o combinado. Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador e atualizar o app.
+- Compatibilidade: mesmas rotas e campos; um app antigo não sabe confirmar pedidos e tem de ser atualizado. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

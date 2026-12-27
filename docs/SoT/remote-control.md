@@ -27,6 +27,13 @@ validade e fim separados: encerrá-lo não toca nos serviços nem nos ficheiros.
   controlo-o) ou `both`. `screen` acrescenta ver o ecrã e ouvir o som.
 - **Validade** em minutos, contados da aceitação em cada relógio (0 = enquanto
   durar o emparelhamento, que é sempre o limite). Quem aceita só pode estreitar.
+- **Apenas a próxima sessão** (`minutes: -1`, `once.go`): o acordo acaba com a primeira
+  sessão que o usar, e depois disso o outro lado tem de pedir de novo. Começa no primeiro uso
+  a sério (`started_at`): o rato entra, abre-se o ecrã ou começa a projeção; estar ligado não
+  a gasta. Acaba quando se encerra, quando quem controla desliga o interruptor, ou com 60 s
+  sem ligação (controle) ou sem projeção (ecrã externo); uma falha mais curta não a acaba.
+  Quem aceita pode estreitar qualquer pedido para uma só sessão, nunca o contrário. Um
+  Bindnet antigo recusa o pedido como validade inválida.
 - **Quem controla liga e desliga quando quiser** (`enabled`), sem nova confirmação
   de quem recebe, enquanto o acordo valer.
 - Pode ser pedido junto com o emparelhamento (`planned`: segue quando este for
@@ -35,7 +42,9 @@ validade e fim separados: encerrá-lo não toca nos serviços nem nos ficheiros.
 - **Entre nós** (assinado): `POST /api/mesh/pairing/{id}/control`
   `{action: request|accept|end, grantId, mode, minutes, screen}`, `mode` visto de
   quem envia. Um Bindnet sem esta função responde 404.
-- **Celular**: o dono do computador concede no painel e vale logo; o app também
+- **Celular**: o que o computador pede fica `pending_out` até a pessoa confirmar no app
+  (diálogo ou notificação com Aceitar/Recusar). O celular não recebe ligações: vê o pedido
+  quando pergunta, a cada 15 s com o app à vista ou com a VPN local ligada. O app também
   pode pedir (`POST`, mesmo corpo) e encerrar, e lê o acordo em
   `GET /api/mesh/pairing/{id}/control` → `{state, grantId, mode, minutes, screen,
   expiresAt}` (assinado, `mode` visto do celular, `expiresAt` em segundos).
@@ -276,7 +285,7 @@ validade escolhida e sem «ver o ecrã».
 
 ## Três sessões por emparelhamento
 
-O emparelhamento é a relação de confiança (chaves e validade geral). Por cima
+O emparelhamento é a relação de confiança (chaves), sem prazo: dura até alguém o revogar. Por cima
 dele há três sessões, cada uma com pedido, validade e fim próprios; acabar com
 uma não mexe nas outras, e pode pedir-se de novo mais tarde.
 
@@ -314,7 +323,7 @@ painéis (web, janelas Linux, Windows e macOS, app Android):
   pedido feito antes de o outro aceitar não a leva: ainda não há chave com que a provar.
 - **Velocidade do rato** no outro nó: `PUT /api/remote-control/nodes/{id}/pointer-speed`, que
   muda só isso e não exige acordo. Aparece quando alguma sessão leva o rato daqui para lá.
-- O celular não tem senha própria (o acordo com ele vale logo). No app escreve-se a do
+- O celular não tem senha própria (cada pedido é confirmado nele). No app escreve-se a do
   computador, a velocidade com que ele o controla e as sessões a pedir (`PairingWish`), que
   seguem uma só vez, assim que o emparelhamento valer.
 

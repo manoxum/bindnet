@@ -190,6 +190,7 @@ alteração parece alheia à rede:
 - 2026-12-27 — ladrilhos largos (colunas `cell_w`/`cell_h`, campos `w`/`h`/`monitorX`/`monitorY`/`monitorW`/`monitorH` só entre painel e agente local) e janela nativa: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — serviços do celular por todos os canais (molduras 50 a 52, sessão própria na porta 8533 e segundo serviço Bluetooth): opcional; com um agente ou app antigo o aperto de mão é recusado e usa-se o caminho direto, sem quebra. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — senha e velocidade definidas ao emparelhar (rotas só do painel; o pedido com senha entre nós é o que já existia) e app que reconhece logo o fim do emparelhamento (usa o `status` de sempre): sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — sessões confirmadas no celular, «apenas a próxima sessão» (`minutes: -1`) e emparelhamento sem prazo próprio: as rotas e os campos são os mesmos. Um Bindnet antigo recusa `-1` (validade inválida) e aceita o resto. Um app antigo mostra o pedido mas não o sabe confirmar: tem de ser atualizado para o computador o controlar ou usar como ecrã. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

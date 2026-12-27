@@ -168,8 +168,12 @@ Cada lado decide, ao emitir e ao aceitar:
 - se o outro pode usar os seus serviços e **quais** (nomes de
   `mesh_exposures`; um nome de zona cobre os subdomínios);
 - se quer usar os serviços do outro;
-- a validade. Vale a menor das duas (`effectiveExpiresAt`); depois disso o
-  emparelhamento conta como `expired` e deixa de ter efeito.
+- a validade dos serviços que oferece (`offerExpiresAt`).
+
+O emparelhamento em si não tem prazo: cada sessão (serviços, controle remoto, ecrã externo)
+tem o seu. A migração `20261227051000_mesh_validity_per_session` passou os prazos antigos para
+as sessões. O campo `expiresAt` continua no protocolo e é respeitado se um Bindnet antigo o
+enviar: vale o menor dos dois (`effectiveExpiresAt`) e depois disso conta como `expired`.
 
 A direção resulta das duas escolhas: só saída (o outro usa os meus), só
 entrada (eu uso os dele) ou bidirecional. Não há trânsito: a um par, cada
