@@ -266,6 +266,12 @@ trânsito: a um par, cada nó só anuncia os seus próprios nomes oferecidos. O 
   (e nunca pelo gateway). Decisões ficam em cache 10s; os sites expostos
   antigos são re-renderizados no arranque e a cada 5 minutos.
 
+## Pastas
+
+Cada pasta partilhada é um acordo próprio, preso ao emparelhamento: acaba com ele e segue o modo da malha e os
+meios aceites. Rotas `POST /api/mesh/pairing/{id}/folders` e `GET /api/mesh/pairing/{id}/folder/{share}`, as
+duas assinadas. Ver [folders.md](folders.md).
+
 ## Painel
 
 - Página Servidores: caixa de pedidos recebidos (rever e aceitar, recusar)
