@@ -20,6 +20,42 @@ Postgres aplicado por um job Node.js/Prisma (`services/bindnet-migration`).
 Não é um projeto de aplicação isolado — ações aqui podem tirar a
 máquina do usuário da rede Wi-Fi ou da internet.
 
+## Os dois maiores desafios do projeto — valem para toda alteração
+
+Decisão do dono do projeto (2026-12-27): estes dois pontos vêm antes de qualquer função nova,
+comodidade ou prazo, e **nunca se dão por concluídos**.
+
+1. **Latência e qualidade.** Imagem, som, rato e teclado têm de chegar com o menor atraso
+   possível, nítidos e sem falhas, **em qualquer sentido** (quem controla e quem é
+   controlado, computador ou celular) e em qualquer canal.
+   - Nenhuma alteração pode piorar a latência nem a qualidade. No caminho da imagem, do som
+     ou do controle, meça **antes e depois** (mediana e p95, na mesma máquina e com carga
+     parecida) e registe os números na entrega. Se piorar, não se instala.
+   - Ganhar latência à custa da nitidez ou do som não é um ganho.
+   - Trocar de biblioteca, de tecnologia ou escrever a nossa é aceite quando a medição o
+     justificar.
+   - Diga com franqueza o que é limite físico (ecrã a 60 Hz, rádio, descodificador do
+     aparelho) e o que é nosso.
+2. **Segurança.** O Bindnet dá acesso ao ecrã, ao teclado, aos ficheiros e à rede de uma
+   pessoa: cada função nova é também uma porta nova.
+   - Antes de entregar, responda: quem pode chamar isto, a partir de onde, o que consegue
+     se não for quem diz ser, e o que acontece depois de revogado.
+   - Sem acordo válido não há ligação, e cada sessão dá só o que o acordo diz.
+   - Uma falha conhecida corrige-se antes de se acrescentar funções no mesmo sítio.
+   - Detalhes em [docs/SoT/security.md](docs/SoT/security.md).
+
+**Nenhum dos dois se compra à custa do outro.** Procura-se o ponto em que ambos ficam no seu
+melhor:
+
+- a segurança não se retira nem se enfraquece para ganhar tempo, e uma proteção não se aceita
+  se atrasar a imagem, o som ou o controle quando há outra igualmente segura e mais leve;
+- a verificação cara faz-se uma só vez, ao abrir o canal; o que corre a cada imagem ou
+  movimento fica leve, sem alocar nem bloquear;
+- reescrever bibliotecas é permitido dos dois lados, menos a criptografia: essa vem sempre de
+  uma biblioteca auditada. Código nosso que leia dados da rede leva testes com entradas
+  partidas e malformadas;
+- quem propõe uma mudança num dos pontos diz o efeito dela no outro.
+
 ## Regras de segurança e cautela — leia antes de agir
 
 - **Nunca chame `POST /api/hotspot/start` ou `/stop` do painel (nem os

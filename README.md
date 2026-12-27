@@ -14,6 +14,19 @@ de arquivos em disco (volume Docker).
 > Diretrizes para ferramentas de IA trabalhando neste repo:
 > veja [AGENTS.md](AGENTS.md).
 
+## Os dois maiores desafios do projeto
+
+Tudo o que se faz aqui é medido por estes dois pontos, antes de qualquer função nova:
+
+1. **Latência e qualidade**: imagem, som, rato e teclado com o menor atraso possível e a
+   maior nitidez, em qualquer sentido e em qualquer canal. O atraso é o que mais incomoda
+   nas soluções que já existem; aqui nenhuma alteração o pode piorar.
+2. **Segurança**: o Bindnet abre o ecrã, o teclado, os ficheiros e a rede de uma pessoa.
+   Sem acordo válido não há ligação, e cada sessão dá só o que foi combinado.
+
+São desafios permanentes, nunca dados por concluídos. As regras que daí resultam estão em
+[AGENTS.md](AGENTS.md).
+
 ## Arquitetura
 
 ```
