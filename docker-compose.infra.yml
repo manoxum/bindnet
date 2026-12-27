@@ -2,6 +2,10 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # Base pequena de um so no: menos memoria partilhada (o padrao sao 128 MB),
+    # sem compilacao JIT (picos de memoria em consultas curtas) e um so
+    # trabalhador de limpeza.
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "jit=off", "-c", "autovacuum_max_workers=1", "-c", "max_worker_processes=4"]
     environment:
       TZ: ${TZ:-UTC}
       POSTGRES_USER: ${POSTGRES_USER:-bindnet}
