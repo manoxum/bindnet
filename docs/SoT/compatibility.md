@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-27: painel, app Android e janela do Linux redesenhados; rotas novas só de
+  leitura para o painel (históricos) e migração `20261227230000_panel_history`.
+  Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - v1.0.1.0 (primeiro registo): `version` e `minCompatible` anunciados em
   `/discover/info`; o canal direto do emparelhamento passou a entrar pelo
   nginx (`http://IP:80/_bindnet/pairing`, `Host` `mesh-direct.bindnet.internal`)

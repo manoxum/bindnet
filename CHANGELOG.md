@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+### Chat a46cc9bc-7c39-41af-b625-69da1b561fe8 (2026-12-27)
+
+- **Painel web redesenhado**: navegação por espaços (Visão geral, Rede, DNS, Sites, Nós, Ficheiros, Sistema), procura com Ctrl K, Centro (interruptores, pedidos, tarefas e novidades), **Visão geral** com o mapa vivo e todas as funcionalidades em ícones, e todas as páginas, a entrada, o assistente e o portal dos convidados com o mesmo desenho.
+- Os acessos e senhas deste computador passam de Nós › Ligados para **Ecrãs**.
+- Passam a pedir confirmação, entre outras: ligar ou desligar a VPN, escolher o país de saída, parar um túnel, remover a rede interna, revogar um certificado, limpar ou desligar o registo de pedidos, remover um horário ou um alvo do monitor e apagar um ficheiro guardado.
+- **Históricos para os gráficos**: consumo por hora da semana, consultas DNS (só com o registo ligado), monitor e cópias de segurança. Migração `20261227230000_panel_history`; correr a `migration` antes de trocar o `backend`.
+- App Android e janela nativa do Linux com o desenho novo.
+- Compatibilidade: sem impacto no protocolo entre nós (rotas novas só de leitura para o painel); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Chat 8cdc391c-6889-4c8c-80b8-b66537b84057 (2026-12-27)
 
 - **Internet direta (`p2p`)**: meio novo, aceite por omissão nas três sessões, novas e existentes, e que se desliga em cada nó; o Pangolin passa a chamar-se «Internet (Pangolin)». Liga os nós sem intermediário (QUIC), com o gateway só a apresentá-los, e volta ao gateway se falhar, onde ele é aceite. Migração `20261228000000_mesh_media_p2p`. Muda a regra de o rato e o ecrã não passarem pela internet sem escolha.
