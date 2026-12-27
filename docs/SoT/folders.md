@@ -11,7 +11,7 @@ dos serviços, do controle e do ecrã.
 | Linux | sim | sim, por FUSE, em `~/Bindnet-pastas/<nó>/<pasta>` | ensaios com duas pastas na mesma máquina |
 | Windows | sim | sim, com o [WinFsp](#windows-winfsp) instalado pela pessoa | só compilado; a tradução dos pedidos tem ensaios |
 | macOS | sim | sim, por [NFSv3 num socket local](#macos-nfsv3-num-socket-local) | só compilado; o servidor NFS tem ensaios pelo protocolo |
-| Android | não: só recebe | sim, na app Ficheiros e no seletor de documentos; rede local, internet direta ou gateway (ver [o celular](#7-o-celular)) | ensaios do cliente, não num aparelho |
+| Android | sim, para o computador emparelhado, pelo seletor de pastas do Android | sim, na app Ficheiros e no seletor de documentos; rede local, internet direta ou gateway (ver [o celular](#7-o-celular)) | ensaios dos dois lados contra o programa de computador, não num aparelho |
 
 A **pasta sincronizada** (a mesma pasta nos dois lados, também com um deles desligado) não está feita e não
 aparece em lado nenhum. O programa do dono já responde a `tree` e `blocks`, pensados para ela.
@@ -64,7 +64,8 @@ cerca de 1 s depois da última escrita, e uma falha é avisada pelo programa (co
 
 ## Acordo (`services/bindnet-backend/internal/folders`, tabela `mesh_folders`)
 
-1. O dono escolhe a pasta **no computador** (janela do Bindnet), o nó, só ver ou alterar, e até quando.
+1. O dono escolhe a pasta **no aparelho onde ela está** (janela do Bindnet ou app do celular), o nó, só ver ou
+   alterar, e até quando.
 2. O outro lado aceita. Só então a pasta passa a existir para ele.
 3. Qualquer dos dois termina quando quiser; o aviso repete-se até chegar. Quem recebe pode também só
    «Desligar»: a pasta sai do computador e o acordo fica.
@@ -247,14 +248,14 @@ falsos ou zero.
 
 ### 7. O celular
 
-O celular emparelha com um Bindnet, não é um, e não recebe ligações. Só há um sentido: **computador → celular**.
-O acordo usa as rotas entre nós, com os pedidos assinados dele:
+O celular emparelha com um Bindnet, não é um, e **não recebe ligações**: nos dois sentidos é ele que liga ao
+computador. O acordo usa as rotas entre nós, com os pedidos assinados dele:
 
 - `GET /api/mesh/pairing/{id}/folders` (só para um celular; um nó recebe 404): resposta assinada
-  `{"folders":[{"id","name","write","gateway","state":"pending"|"active","expiresAt"}]}`. O que acabou deixa de
-  vir. Ao celular nada se envia: ele pergunta.
-- `POST /api/mesh/pairing/{id}/folders` com `accept` ou `end` (recusar ou deixar de usar). `offer` vindo de um
-  celular responde 403.
+  `{"folders":[{"id","name","write","gateway","state":"pending"|"active","expiresAt"}],"mine":[...]}`: em `folders`
+  as pastas do computador, em `mine` as do celular, com os mesmos campos. O que acabou deixa de vir. Ao celular nada se envia: ele pergunta.
+- `POST /api/mesh/pairing/{id}/folders` com `accept`, `end` (recusar, deixar de usar ou parar a
+  partilha) ou `offer` (uma pasta do celular).
 - Os bytes: `GET /_bindnet/pairing/{id}/folder/{shareId}` assinado, com `Upgrade: bindnet-folder`. A chave da
   prova deriva-a o celular da chave do emparelhamento. Os pontos 3 a 6 valem sem mudanças.
 
@@ -294,11 +295,23 @@ outras; (2) assinar o pedido como nos outros caminhos, sem dizer o meio; (3) pas
 tarde; (4) com o gateway fechado na partilha, não aceitar segmentos por ele. O
 dono impõe a mesma regra do gateway sem depender do app.
 
-Por fazer:
+**As pastas do celular** (`core/folders/owner`, `folders/own`). A pasta escolhe-se em Ferramentas → Pastas, no
+seletor do Android: o app só chega ao que está dentro dela, e a permissão devolve-se quando a partilha acaba. No
+computador aparece como as outras, em `~/Bindnet-pastas/<celular>/<pasta>`.
 
-- **O celular partilhar pastas suas**: seria preciso o celular fazer de dono (pasta escolhida pelo seletor do
-  Android, servidor HTTP/2 e TLS, as regras do ponto 5), ir buscar os pedidos por uma ligação sua, como o
-  programa faz em `agent`, e um serviço em primeiro plano; e o backend aceitar `offer` de um celular.
+- `GET /api/mesh/pairing/{id}/folders/calls` (assinado, só para um celular): espera até 10 s que o computador
+  queira abrir uma pasta e responde `{"calls":["<shareId>"]}`. O app só pergunta enquanto tiver uma partilha
+  aceite.
+- O celular abre então a mesma rota dos bytes, `GET /_bindnet/pairing/{id}/folder/{shareId}`, e é ele o servidor TLS
+  e HTTP/2 (pontos 3 a 5). `409` quer dizer que já ninguém está à espera; `421` e `410` como no outro sentido.
+- Diferenças do ponto 5: não há `tree`, `blocks` nem lixo (respondem com erro); a hora e as permissões não se
+  mudam; até 256 ficheiros abertos; uma pasta com conteúdo nunca se apaga de uma vez, porque o Android levava tudo.
+- Uma pasta do celular só se abre com o app a correr. O Android pode pará-lo; com a ligação do Bindnet ligada, o
+  serviço dela mantém-no. Sem resposta em poucos segundos o computador mostra que o celular não respondeu.
+- O Android não deixa escolher a raiz do armazenamento, `Transferências` nem `Android/data`.
+
+O app pergunta de minuto a minuto se há pastas oferecidas pelo computador (com a ligação do Bindnet ligada) e avisa
+com uma notificação.
 
 ## Ensaios
 
@@ -311,4 +324,6 @@ monta.
 Para ensaiar outro cliente contra o dono verdadeiro (serve, TLS e prova), sem o resto do Bindnet:
 `go run ./internal/folders/serve/testowner -dir D -key HEX -share ID -listen 127.0.0.1:0 [-write]`. Escreve
 `READY <porta>`; depois de ligar por TCP começa logo o TLS da pasta. Uma linha `restart` na entrada recomeça o
-dono (responde `RESTARTED`); o fim da entrada termina-o.
+dono (responde `RESTARTED`); o fim da entrada termina-o. No sentido contrário, `internal/folders/link/testuser
+-connect 127.0.0.1:PORTA -key HEX` usa a pasta de outro dono com o cliente verdadeiro; `PhoneOwnerTest`, no app,
+corre-o se `BINDNET_TEST_USER` apontar para ele.

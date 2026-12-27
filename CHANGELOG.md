@@ -87,6 +87,9 @@
 - Placas e avisos do celular: molduras 90 a 95, rotas e campos novos, todos opcionais e sem efeito num Bindnet antigo.
 - **Câmara no app Android ([SoT/mobile.md](docs/SoT/mobile.md))**: em «Captar», foto, vídeo curto, leitor de códigos que mostra antes de abrir e documentos em PDF, para um ou vários nós, como ficheiro ou pronto a colar. Pede câmara e microfone só no uso.
 - **App Android com navegação nova**: barra Início · Ferramentas · Captar · Ficheiros · Nós, temas claro e escuro, mapa dos nós, lançador de funções em ícones e favoritos. O orbe liga e desliga (saiu o botão «Ligar») e os canais testam-se ao abrir o nó. Só interface.
+- **O celular partilha pastas ([SoT/folders.md](docs/SoT/folders.md))**: em Ferramentas → Pastas escolhe-se uma pasta do celular, que o computador aceita no painel ou na janela e abre como se fosse local. As pastas oferecidas pelo computador passam a avisar com uma notificação.
+- **O código de emparelhar aparece sozinho** logo que o pedido é aceite, em qualquer página do painel web e nas janelas de Linux, Windows e web, que antes não o mostravam. Fechado sem responder, fica nos pedidos.
+- Janela do Linux: uma página já não fica em branco ao trocar de separador com uma barra presa.
 - **Senha para entrar no celular** ([SoT/remote-control.md](SoT/remote-control.md)): em Nós, no app, define-se a senha com que o computador o controla, projeta nele e usa a câmara e o microfone sem confirmação no celular. O painel e as janelas de Linux, Windows e web pedem-na em cada pedido.
 - **A senha abre também o ecrã externo**, entre computadores e com o celular.
 - Exige reconstruir `backend` e `frontend`, reinstalar o programa de computador e o app; sem migração. Compatibilidade: campos `passwordProof` e `askId` opcionais; um lado antigo ignora-os e continua a pedir confirmação. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
