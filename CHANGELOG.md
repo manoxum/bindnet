@@ -23,7 +23,7 @@
 - **Regras de estrutura**: máximo de 150 linhas por ficheiro e 10 ficheiros por pasta, com subdomínios; `make check-structure` lista o que falta.
 - **Reorganização por domínios**, sem mudar comportamento: backend (exceto `remotecontrol`) e Android divididos em subpacotes; worker, DNS, VPN e hotspot entraram no commit anterior.
 - **Repositórios por serviço**: `manoxum/bindnet-<serviço>`, ainda não ligados como submódulos.
-- **Documentação**: `SoT/` passou para `docs/SoT/`, com as referências atualizadas, e o `GEMINI.md` foi removido.
+- **Documentação**: `SoT/` passou para `docs/SoT/`, com as referências atualizadas, e o `GEMINI.md` foi removido; o `RULE.md` passou para `docs/`, e na raiz ficam só README, AGENTS, CLAUDE e CHANGELOG.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 

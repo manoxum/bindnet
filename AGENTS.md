@@ -189,6 +189,8 @@ máquina do usuário da rede Wi-Fi ou da internet.
     ficar na raiz de um serviço (`package.json`, `Dockerfile`, etc.).
   - `make check-structure` lista o que está fora destas duas regras; rode-o
     antes de concluir. Nenhuma alteração pode acrescentar itens à lista.
+- **Na raiz do repositório ficam só estes `.md`**: `README.md`, `AGENTS.md`,
+  `CLAUDE.md` e `CHANGELOG.md`. Os restantes documentos vão para `docs/`.
 - **Separação de responsabilidade é prioridade**: cada arquivo/função/
   componente deve ter um propósito único e claro. Os três serviços Go
   seguem o layout `cmd/<serviço>/main.go` (só o wiring) + pacotes

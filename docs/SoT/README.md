@@ -38,5 +38,5 @@ correspondente na mesma alteração.
 | [security.md](security.md) | segredos, privilégios, volumes e dados persistentes |
 | [bin/](../../bin/SoT/README.md) | contrato operacional reutilizável do submódulo `bin` |
 
-`RULE.md` na raiz é somente um ponteiro de compatibilidade; não adicione regras
+`docs/RULE.md` é somente um ponteiro de compatibilidade; não adicione regras
 novas nele. Escolha o documento temático acima ao alterar comportamento.
