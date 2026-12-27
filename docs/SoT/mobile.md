@@ -133,6 +133,8 @@ emparelhar. Sem rede não conclui nada.
 - O contrário, controlar o celular, faz-se por adb a partir do computador e não
   passa pelo app. O app não usa Bluetooth para o controle.
 - Os atalhos (Ctrl+C e semelhantes) assumem um teclado QWERTY no computador.
+- **Sessões** (Início): o que este celular fez com o computador e «Encerrar tudo», que funciona sem rede e se
+  entrega depois; regras em [remote-control.md](remote-control.md). O registo fica só no celular.
 
 ## Ficheiros, QR e visibilidade
 

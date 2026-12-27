@@ -417,3 +417,36 @@ aplicação, e desaparece ao fechar a projeção. **Nunca toma o lugar da saída
 - Na fila de saída o som passa à frente da imagem e atrás do controle; guarda no máximo 100 ms
   e deita fora o mais antigo.
 - No Windows ainda não existe.
+
+## Histórico de sessões
+
+Cada nó guarda o seu registo de quem controlou ou viu o ecrã de quem, dos dois lados. Nada passa entre nós.
+
+- **O que fica**: nó, tipo (controle ou ecrã externo), sentido, início, fim, usos (controle, imagem, som, ficheiros) e os canais pela
+  ordem em que mudaram (até 40). **Nunca** texto, teclas, nomes de janelas ou de ficheiros, nem imagens.
+- **Caminho**: o agente junta `sessions` ao estado que já contava uma vez por segundo (`src/hub/usage.rs`); o programa envia-o por
+  `PUT /agent/status`, e o backend (`internal/remotecontrol/history`) observa em memória e escreve à parte, de 5 em 5 s. No caminho da
+  imagem e do controle só se marca uma variável por gesto.
+- **O que é uma sessão**: uso efetivo; um acordo ativo e parado não conta. Uma falta até **5 min** (Wi-Fi, pausa) continua a mesma
+  linha e mudar de canal fica nela. Um agente calado mais de 15 s, ou um backend que caiu, deixa a sessão terminada na última hora
+  conhecida, com `approximate` (gravada de 15 em 15 s).
+- **Retenção**: 90 dias e 2000 linhas (`mesh_session_history`). «Limpar» apaga só as terminadas e deixa um evento na auditoria
+  (`remote_history_cleared`). A tabela não tem ligação ao emparelhamento, para sobreviver ao fim dele, e não entra nas cópias.
+- **Rotas**, só com sessão do painel: `GET` e `DELETE /api/remote-control/history`.
+- **Celular**: guarda à parte o que ele próprio fez (`filesDir/sessions.json`, 90 dias e 200 linhas), com as mesmas regras.
+
+## Encerrar tudo
+
+`POST /api/remote-control/end-all` (botão no painel, nas três janelas e, para o que é seu, no app):
+
+1. desliga dos nós as senhas de acesso, para nenhum pedido novo ser aceite sozinho. As senhas centrais continuam na lista e voltam a
+   ligar-se; uma senha criada só para um nó tem de ser criada outra vez;
+2. encerra todos os acordos e pedidos de controle e de ecrã externo, nos dois sentidos, pelo mesmo `End` de cada sessão: valem logo
+   neste nó, e o aviso ao outro repete-se até ser entregue. Um «aceito» que chegue depois é recusado;
+3. fecha as sessões no histórico e escreve `remote_control_end_all` na auditoria.
+
+O fim chega ao agente pela configuração de sempre: o monitor extra sai uma só vez, por `keep_monitors`, sem mexer na disposição dos
+ecrãs (`rearrange`). O programa não corta nada antes de o Bindnet confirmar, porque uma falha tirava e recriava o monitor; se ele não
+responder, a janela diz que pode ter ficado alguma sessão por encerrar. No celular, os canais fecham já, a senha guardada é esquecida e o fim por entregar fica em disco: até o
+computador o confirmar, nenhum acordo antigo volta a valer nesse celular e um pedido novo entrega primeiro o fim. Emparelhamento,
+serviços, VPN e ficheiros não mudam.

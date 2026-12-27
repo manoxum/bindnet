@@ -63,3 +63,5 @@ painel (1 h, 8 h ou enquanto durar o emparelhamento).
 Se o programa fechar (por exemplo numa reinstalação), a janela antiga fecha-se ao fim
 de 4 s: o programa novo atende noutra porta.
 
+Em uso, as sessões aparecem no topo dos **Ecrãs** com «Encerrar tudo»; por baixo da grelha, fechado, está o histórico.
+Os textos saem de `internal/bindnet/history`, iguais nas três janelas; regras em [remote-control.md](remote-control.md).

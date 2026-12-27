@@ -100,6 +100,10 @@ _(reserved — no entries yet)_
   - Ligações paradas pelo gateway já não bloqueiam o agente, e um celular já não lhe enche a memória.
 - Exige correr a `migration`, reconstruir `backend`, `frontend` e `gateway`, reinstalar o programa de computador e atualizar o app.
 - Compatibilidade: campos opcionais e uma rota nova; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Histórico de sessões**: quem controlou ou viu o ecrã, quando, quanto tempo, em que sentido, com que usos e por que canais, no painel, nas três janelas do computador e, para o que o celular fez, no app. Sem conteúdo; guarda 90 dias e pode limpar-se. Migração `20261227090000_mesh_session_history`.
+- **Encerrar tudo**: acaba todas as sessões nos dois sentidos, revoga os acordos e desliga as senhas de acesso dos nós, mesmo com o outro lado sem ligação. As sessões em curso aparecem no topo dos Ecrãs.
+- Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador (com o agente) e o app.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 
