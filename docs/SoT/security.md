@@ -27,7 +27,7 @@ teclado e, se acordado, o ecrã. Exige um acordo próprio, com chave própria e 
 próprio, além do emparelhamento. O agente atende na porta 8533 com chave efémera
 e recusa quem não prove o acordo; corre com os direitos da pessoa, nunca como root.
 
-Somente `services/worker` tem capacidades equivalentes a root no host. Novas
+Somente `services/bindnet-worker` tem capacidades equivalentes a root no host. Novas
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
 nunca disponibilize execução arbitrária por API.
 

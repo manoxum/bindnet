@@ -1,0 +1,48 @@
+[submodule "services/bindnet-android"]
+	path = services/bindnet-android
+	url = https://github.com/manoxum/bindnet-android.git
+	branch = main
+[submodule "services/bindnet-backend"]
+	path = services/bindnet-backend
+	url = https://github.com/manoxum/bindnet-backend.git
+	branch = main
+[submodule "services/bindnet-desktop"]
+	path = services/bindnet-desktop
+	url = https://github.com/manoxum/bindnet-desktop.git
+	branch = main
+[submodule "services/bindnet-docker-host-config"]
+	path = services/bindnet-docker-host-config
+	url = https://github.com/manoxum/bindnet-docker-host-config.git
+	branch = main
+[submodule "services/bindnet-frontend"]
+	path = services/bindnet-frontend
+	url = https://github.com/manoxum/bindnet-frontend.git
+	branch = main
+[submodule "services/bindnet-gateway"]
+	path = services/bindnet-gateway
+	url = https://github.com/manoxum/bindnet-gateway.git
+	branch = main
+[submodule "services/bindnet-migration"]
+	path = services/bindnet-migration
+	url = https://github.com/manoxum/bindnet-migration.git
+	branch = main
+[submodule "services/bindnet-nginx"]
+	path = services/bindnet-nginx
+	url = https://github.com/manoxum/bindnet-nginx.git
+	branch = main
+[submodule "services/bindnet-remote"]
+	path = services/bindnet-remote
+	url = https://github.com/manoxum/bindnet-remote.git
+	branch = main
+[submodule "services/bindnet-vpn-egress"]
+	path = services/bindnet-vpn-egress
+	url = https://github.com/manoxum/bindnet-vpn-egress.git
+	branch = main
+[submodule "services/bindnet-vpn-snx"]
+	path = services/bindnet-vpn-snx
+	url = https://github.com/manoxum/bindnet-vpn-snx.git
+	branch = main
+[submodule "services/bindnet-worker"]
+	path = services/bindnet-worker
+	url = https://github.com/manoxum/bindnet-worker.git
+	branch = main

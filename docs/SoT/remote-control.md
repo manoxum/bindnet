@@ -9,9 +9,9 @@ outro numa janela, com som, e controlá-lo ali.
 - **`backend`** (`internal/remotecontrol`, tabela `mesh_remote_control`): o
   emparelhamento de controle, a borda e o interruptor de cada nó. Não vê nem
   encaminha teclas, movimentos ou imagem.
-- **Agente** (`services/remote`, Rust, `bindnet-remote`): corre na sessão gráfica,
+- **Agente** (`services/bindnet-remote`, Rust, `bindnet-remote`): corre na sessão gráfica,
   captura, injeta, mostra o ecrã e fala **diretamente** com o agente do outro nó.
-- **Programa de computador** (`services/desktop/internal/remote`): traz o agente
+- **Programa de computador** (`services/bindnet-desktop/internal/remote`): traz o agente
   dentro de si, lança-o só enquanto houver acordos e fala com ele por linhas JSON
   (`src/ipc.rs`). Sem o programa aberto e com sessão iniciada não há controle.
 - **App Android**: rato, teclado e ecrã do computador. O celular é controlado e
@@ -167,7 +167,7 @@ HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
 Escolhido por medição entre tecnologias, pela latência, pelo peso e por não ter
 gestão de memória manual num programa que atende a rede. Para compilar basta o
 Docker: `make remote-agent` gera Linux amd64/arm64 e Windows amd64 em
-`services/desktop/internal/remote/bin/`, fora do git, e `make install` já o faz.
+`services/bindnet-desktop/internal/remote/bin/`, fora do git, e `make install` já o faz.
 
 ## Senha de acesso
 

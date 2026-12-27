@@ -25,7 +25,7 @@ DESKTOP_PLATFORMS ?= linux-amd64,linux-arm64,windows-amd64,darwin-amd64,darwin-a
 
 # Agente de controle remoto (Rust), que vai dentro do programa de PC.
 remote-agent:
-	@docker build --output services/desktop/internal/remote/bin services/remote
+	@docker build --output services/bindnet-desktop/internal/remote/bin services/bindnet-remote
 
 install: remote-agent
 	@python3 ./scripts/desktop/deploy.py

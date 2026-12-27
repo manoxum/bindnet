@@ -1,7 +1,7 @@
 # Bindnet sem Docker
 
 Para Linux com systemd e NetworkManager, em `amd64`. O programa `bindnet-native`
-(`services/desktop/cmd/bindnet-native`) traz todos os serviços dentro e instala-os
+(`services/bindnet-desktop/cmd/bindnet-native`) traz todos os serviços dentro e instala-os
 como unidades systemd. O Docker só é preciso na máquina que gera o instalador.
 
 ## Como funciona

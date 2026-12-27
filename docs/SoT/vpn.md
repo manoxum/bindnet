@@ -1,6 +1,6 @@
-# VPN do hotspot (`services/vpn-egress`)
+# VPN do hotspot (`services/bindnet-vpn-egress`)
 
-Porte do gateway VPN do tomato-apk (`services/vpn-egress`), adaptado ao Bindnet:
+Porte do gateway VPN do tomato-apk (`services/bindnet-vpn-egress`), adaptado ao Bindnet:
 em vez de servir pedidos HTTP de extensões, **encaminha o tráfego dos
 dispositivos do hotspot** por túneis OpenVPN, e também serve a API HTTP de saída
 (`/vpn/request`, `/vpn/resource`, `CONNECT /vpn/connect`) para serviços do stack.
@@ -25,7 +25,7 @@ dispositivos do hotspot** por túneis OpenVPN, e também serve a API HTTP de sa�
   dentro do contentor, `ip rule from <ip> lookup <tabela do slot>` mais
   `from <ip> prohibit` (sem túnel não há saída direta). `nft` com `policy drop`
   no forward, só `eth*→tun*` e NAT apenas por `tun*`.
-- **Worker** (`services/worker/controller/internal/vpnsteer`,
+- **Worker** (`services/bindnet-worker/controller/internal/vpnsteer`,
   `POST /vpn/steer/apply`): no host, por cliente, `ip rule` em faixa própria
   (prioridades 16990–17100): `prohibit` (sem túnel não há saída direta),
   `lookup main suppress_prefixlength 0` (rotas específicas — LAN, docker, AP —
@@ -179,7 +179,7 @@ dispositivo continuam pendentes de validação no ambiente do operador.
 
 ## Novos provedores automáticos: RiseupVPN e CoopVPN
 
-O registo em `services/vpn-egress/internal/providers/registry.go` reúne as fontes
+O registo em `services/bindnet-vpn-egress/internal/providers/registry.go` reúne as fontes
 suportadas e alimenta descoberta, nomes, preferências e filtros. VPN Gate e
 VPNBook mantêm os padrões existentes. **RiseupVPN (`riseup`) e CoopVPN
 (`coopvpn`, beta) começam desativados**, incluindo instalações com um
@@ -226,7 +226,7 @@ servidor elegível por provedor, depois completa os lugares pela classificação
 A indicação de saúde do provedor nunca substitui o teste HTTPS do Bindnet.
 
 Validação sem túnel: `BINDNET_TEST_LIVE_PROVIDERS=1 go test ./internal/providers
--run TestLiveLEAPDiscovery -count=1 -v` no módulo `services/vpn-egress` consulta
+-run TestLiveLEAPDiscovery -count=1 -v` no módulo `services/bindnet-vpn-egress` consulta
 as APIs e valida os perfis reais. A suíte normal usa respostas simuladas e não
 contacta estas fontes. Não foi validado tráfego real por estes provedores; esse
 teste exige a operação de rede autorizada descrita em «Validação pendente».
@@ -243,8 +243,8 @@ Leva as redes internas de um gateway Check Point aos dispositivos escolhidos.
 Painel: Rede local → VPN → **Rede interna (SNX)**. Só essas redes passam por lá;
 o resto da internet segue como estava, mesmo para quem usa a VPN do hotspot.
 
-- `services/vpn-snx` liga, vigia e volta a ligar o cliente
-  ([README](../../services/vpn-snx/README.md)). Uma palavra-passe errada pára logo,
+- `services/bindnet-vpn-snx` liga, vigia e volta a ligar o cliente
+  ([README](../../services/bindnet-vpn-snx/README.md)). Uma palavra-passe errada pára logo,
   para não bloquear a conta.
 - O backend (`internal/snx`, ciclo próprio de 10 s) manda ao worker
   (`POST /vpn/snx/apply`) as redes anunciadas e quem tem acesso. Sem ligação, o

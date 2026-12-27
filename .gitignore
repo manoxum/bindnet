@@ -8,17 +8,17 @@
 # artefatos de build do frontend/backend/worker
 node_modules/
 __pycache__/
-services/frontend/dist/
-services/backend/backend
-services/worker/controller/worker
-services/worker/dns/dns-provider
-services/migration/dist/
-services/migration/prisma/generated/
+services/bindnet-frontend/dist/
+services/bindnet-backend/backend
+services/bindnet-worker/controller/worker
+services/bindnet-worker/dns/dns-provider
+services/bindnet-migration/dist/
+services/bindnet-migration/prisma/generated/
 /.promote/
 /dist/
-services/desktop/cmd/bindnet-native/payload/bindnet.tar.zst*
-services/desktop/internal/remote/bin/*/bindnet-remote-*
-services/remote/target/
+services/bindnet-desktop/cmd/bindnet-native/payload/bindnet.tar.zst*
+services/bindnet-desktop/internal/remote/bin/*/bindnet-remote-*
+services/bindnet-remote/target/
 /.harness/
 
 # Docker credentials of kxf (kaxf). Never commit.

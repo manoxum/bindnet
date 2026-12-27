@@ -40,7 +40,7 @@
 
 ## Aplicações compatíveis (Integrações → Aplicações)
 
-- Catálogo fechado em `services/backend/internal/apps/catalog.go`; o
+- Catálogo fechado em `services/bindnet-backend/internal/apps/catalog.go`; o
   primeiro é o **KaxaFirme**.
 - O `worker` (`GET /edge/apps`) lista os containers da rede `wnet` com a
   etiqueta `io.bindnet.app` — e, por compatibilidade, o frontend de um
@@ -93,7 +93,7 @@
 
 ## Migração do nginx (`nginx-migrate`)
 
-Job one-shot com a imagem do nginx (`services/nginx/bindnet-nginx-migrate.sh`),
+Job one-shot com a imagem do nginx (`services/bindnet-nginx/bindnet-nginx-migrate.sh`),
 que corre em cada `up` antes do `nginx` (`depends_on:
 service_completed_successfully`). Resolve o que impede o deploy desta versão
 em qualquer Bindnet que venha do `nginx-ui`:

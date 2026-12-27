@@ -3,7 +3,7 @@
 Stack Docker Compose de infraestrutura de rede local: hotspot Wi-Fi
 compartilhado, DNS split-horizon para domínios locais, uma UI para
 administrar sites (nginx de borda, gerido pelo painel em `nginx.local.com`), e um painel web próprio
-(`services/frontend` + `services/backend` + `services/worker`) para
+(`services/bindnet-frontend` + `services/bindnet-backend` + `services/bindnet-worker`) para
 gerenciar hotspot/DNS e emitir/gerenciar certificados TLS assinados por
 uma CA local, sem precisar mexer em shell/`.env` manualmente. O painel
 também é a porta de entrada para o banco de dados principal
@@ -50,10 +50,10 @@ de arquivos em disco (volume Docker).
                      nginx de borda publica portas (80/443)
 ```
 
-- **hotspot** (`services/worker/hotspot/`) — cria o ponto de acesso
+- **hotspot** (`services/bindnet-worker/hotspot/`) — cria o ponto de acesso
   Wi-Fi (via `create_ap`), compartilhando a internet de
   `INTERNET_INTERFACE`.
-- **dns-provider** (`services/worker/dns/`) — servidor DNS Go próprio
+- **dns-provider** (`services/bindnet-worker/dns/`) — servidor DNS Go próprio
   (não usa CoreDNS): resolve TLDs locais (`DNS_LOCAL_TLDS`) de forma
   diferente conforme quem pergunta (host/container/hotspot, ver
   [docs/SoT/edge-and-ca-page.md](docs/SoT/edge-and-ca-page.md)), usa `server_name` declarados no nginx de borda como
@@ -63,7 +63,7 @@ de arquivos em disco (volume Docker).
   Bindnet vizinhos cadastrados no Postgres pelo painel: domínio local resolve
   normalmente, domínio remoto conhecido é encaminhado (proxy real) para
   o próximo salto, e o resto é encaminhado para DNS público.
-- **nginx** (`services/nginx/`) — nginx de borda (imagem oficial
+- **nginx** (`services/bindnet-nginx/`) — nginx de borda (imagem oficial
   Debian), **único serviço com portas publicadas (80/443)**. Substituiu o
   antigo `nginx-ui`: usa o mesmo volume `nginx_config`; os sites são
   geridos pela página **Nginx** do painel (`https://nginx.local.com`:
@@ -75,15 +75,15 @@ de arquivos em disco (volume Docker).
   80/443), passa `proxy_pass` com nomes fixos a resolução por pedido e põe em
   quarentena sites que impeçam o `nginx -t`. Ver
   [docs/SoT/edge-nginx-and-apps.md](docs/SoT/edge-nginx-and-apps.md).
-- **worker** (`services/worker/controller/`) — único serviço com
+- **worker** (`services/bindnet-worker/controller/`) — único serviço com
   acesso privilegiado ao host (`docker.sock`, NetworkManager,
   `network_mode: host`); orquestra hotspot/dns-provider e expõe uma
   API interna restrita via socket Unix, usada só pelo `backend`.
-- **backend** (`services/backend/`) — API pública do painel de gestão
+- **backend** (`services/bindnet-backend/`) — API pública do painel de gestão
   (login, regras de negócio, agrega status, emite/gerencia
   certificados assinados por uma CA local armazenada no Postgres);
   nunca toca o host diretamente, delega tudo privilegiado ao `worker`.
-- **frontend** (`services/frontend/`) — interface web (React) do
+- **frontend** (`services/bindnet-frontend/`) — interface web (React) do
   painel de gestão, consumida pelo navegador.
 - **postgres** — banco de dados principal do stack (dados de
   certificados, ver [docs/SoT/certificates.md](docs/SoT/certificates.md)); imagem oficial, sem pasta
@@ -92,7 +92,7 @@ de arquivos em disco (volume Docker).
 - **redis** — cache do `dns-provider` (hostname → IP de loopback),
   hidratado a partir do Postgres na inicialização; imagem oficial, sem
   pasta própria em `services/`.
-- **migration** (`services/migration/`) — job Node.js/Prisma que roda
+- **migration** (`services/bindnet-migration/`) — job Node.js/Prisma que roda
   `prisma migrate deploy` no Postgres e encerra; `backend` só sobe
   depois dele terminar com sucesso.
 
@@ -287,7 +287,7 @@ opcionalmente, `io.bindnet.app.pair`.
 ## Confiando na CA local (HTTPS sem avisos)
 
 A gestão de certificados agora é feita pelo painel de gestão web
-(`services/backend`), não mais por um proxy público anônimo — o nginx de
+(`services/bindnet-backend`), não mais por um proxy público anônimo — o nginx de
 borda termina HTTPS nas portas 80/443. Para baixar a CA:
 
 1. Acesse o painel (`https://admin.bindnet.local.com`, ou
@@ -410,10 +410,10 @@ docker-compose*.yml     # camadas Compose (infra/services/assets/deploy)
 .env.main               # ambiente principal usado por promote.yml/current_stage
 scripts/                # utilitarios especificos do Bindnet
 services/
-  frontend/               # React (Vite) - UI do painel de gestão, container próprio
-  backend/                # Go - API pública do painel (auth, hotspot/DNS, certificados)
-  remote/                 # Rust - agente de controle remoto, embutido no programa de computador
-  migration/              # Node/TS + Prisma - roda "prisma migrate deploy" no Postgres e encerra
+  bindnet-frontend/       # React (Vite) - UI do painel de gestão, container próprio
+  bindnet-backend/        # Go - API pública do painel (auth, hotspot/DNS, certificados)
+  bindnet-remote/         # Rust - agente de controle remoto, embutido no programa de computador
+  bindnet-migration/      # Node/TS + Prisma - roda "prisma migrate deploy" no Postgres e encerra
   worker/
     controller/             # Go - único serviço com docker.sock/NetworkManager/host network
     hotspot/                # Dockerfile + entrypoint.sh do serviço "hotspot" (create_ap)

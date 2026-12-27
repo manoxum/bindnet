@@ -26,7 +26,7 @@ dev:
         retries: 1
         start_period: 0s
       volumes:
-        - ./services/migration:/app
+        - ./services/bindnet-migration:/app
         - develop_migration_node_modules:/app/node_modules
         - develop_migration_dist:/app/dist
 
@@ -41,7 +41,7 @@ dev:
         GOCACHE: /go/cache
         GOMODCACHE: /go/pkg/mod
       volumes:
-        - ./services/worker/dns:/src
+        - ./services/bindnet-worker/dns:/src
         - develop_dns_go_cache:/go/cache
         - develop_dns_go_mod:/go/pkg/mod
 
@@ -56,7 +56,7 @@ dev:
         GOCACHE: /go/cache
         GOMODCACHE: /go/pkg/mod
       volumes:
-        - ./services/worker/controller:/src
+        - ./services/bindnet-worker/controller:/src
         - develop_worker_go_cache:/go/cache
         - develop_worker_go_mod:/go/pkg/mod
 
@@ -71,7 +71,7 @@ dev:
         GOCACHE: /go/cache
         GOMODCACHE: /go/pkg/mod
       volumes:
-        - ./services/backend:/src
+        - ./services/bindnet-backend:/src
         - develop_backend_go_cache:/go/cache
         - develop_backend_go_mod:/go/pkg/mod
 
@@ -88,7 +88,7 @@ dev:
         CHOKIDAR_INTERVAL: "300"
         VITE_DEV_API_TARGET: http://10.91.0.1:8090
       volumes:
-        - ./services/frontend:/app
+        - ./services/bindnet-frontend:/app
         - develop_frontend_node_modules:/app/node_modules
 
   volumes:
@@ -105,51 +105,51 @@ dev:
   watch:
     migration:
       actions:
-        - path: ./services/migration/package.json
+        - path: ./services/bindnet-migration/package.json
           action: exec+restart
           exec:
             - npm install
-        - path: ./services/migration/package-lock.json
+        - path: ./services/bindnet-migration/package-lock.json
           action: exec+restart
           exec:
             - npm install
-        - path: ./services/migration/prisma
+        - path: ./services/bindnet-migration/prisma
           action: recreate
-        - path: ./services/migration/dev.dockerfile
+        - path: ./services/bindnet-migration/dev.dockerfile
           action: rebuild
 
     dns-provider:
       actions:
-        - path: ./services/worker/dns
+        - path: ./services/bindnet-worker/dns
           action: recreate
-        - path: ./services/worker/dns/dev.dockerfile
+        - path: ./services/bindnet-worker/dns/dev.dockerfile
           action: rebuild
 
     worker:
       actions:
-        - path: ./services/worker/controller
+        - path: ./services/bindnet-worker/controller
           action: recreate
-        - path: ./services/worker/controller/dev.dockerfile
+        - path: ./services/bindnet-worker/controller/dev.dockerfile
           action: rebuild
 
     backend:
       actions:
-        - path: ./services/backend
+        - path: ./services/bindnet-backend
           action: recreate
-        - path: ./services/backend/dev.dockerfile
+        - path: ./services/bindnet-backend/dev.dockerfile
           action: rebuild
 
     frontend:
       actions:
-        - path: ./services/frontend/package.json
+        - path: ./services/bindnet-frontend/package.json
           action: exec
           exec:
             - npm install
-        - path: ./services/frontend/package-lock.json
+        - path: ./services/bindnet-frontend/package-lock.json
           action: exec
           exec:
             - npm install
-        - path: ./services/frontend/dev.dockerfile
+        - path: ./services/bindnet-frontend/dev.dockerfile
           action: rebuild
 
 secrets:
@@ -179,7 +179,7 @@ bin:
   targets:
     # Programa de computador: bandeja, pedidos, ficheiros e controlo do serviço.
     desktop:
-      dir: services/desktop
+      dir: services/bindnet-desktop
       main: ./cmd/bindnet-desktop
       platforms:
       - linux-amd64
@@ -189,7 +189,7 @@ bin:
       - darwin-arm64
       ldflags: -s -w -X main.version={version}
       title: Bindnet
-      icon: services/desktop/branding/bindnet.png
+      icon: services/bindnet-desktop/branding/bindnet.png
       gui: true
       os_tags:
         darwin:
@@ -199,19 +199,19 @@ bin:
         flexible: false
     # Bindnet completo sem Docker. Antes de compilar: make native-payload.
     native:
-      dir: services/desktop
+      dir: services/bindnet-desktop
       main: ./cmd/bindnet-native
       platforms:
       - linux-amd64
       ldflags: -s -w -X main.version={version}
       title: Bindnet (servidor sem Docker)
-      icon: services/desktop/branding/bindnet.png
+      icon: services/bindnet-desktop/branding/bindnet.png
       gui: true
       installer:
         mode: application
         flexible: false
     backend:
-      dir: services/backend
+      dir: services/bindnet-backend
       main: ./cmd/backend
       platforms:
       - linux-amd64
@@ -221,7 +221,7 @@ bin:
         mode: service
         flexible: true
     dns-provider:
-      dir: services/worker/dns
+      dir: services/bindnet-worker/dns
       main: ./cmd/dns-provider
       platforms:
       - linux-amd64
@@ -231,7 +231,7 @@ bin:
         mode: service
         flexible: true
     controller:
-      dir: services/worker/controller
+      dir: services/bindnet-worker/controller
       main: ./cmd/controller
       platforms:
       - linux-amd64
@@ -241,13 +241,13 @@ bin:
         mode: service
         flexible: true
   services:
-    services/frontend:
+    services/bindnet-frontend:
       kind: node-or-web
       native: false
       reason: requires-native-packaging
       build_scripts:
       - build
-    services/migration:
+    services/bindnet-migration:
       kind: node-or-web
       native: false
       reason: requires-native-packaging

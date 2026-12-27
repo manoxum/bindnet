@@ -17,7 +17,7 @@ DOMAINS = [DOMAIN, '*.narto.local.com']
 def configuration(stage):
     if not re.fullmatch('[a-z0-9-]{1,40}', stage):
         raise ValueError('[narto] Estágio inválido')
-    path = Path(__file__).resolve().parents[2] / 'services/gateway/narto-nginx-ui-site.conf'
+    path = Path(__file__).resolve().parents[2] / 'services/bindnet-gateway/narto-nginx-ui-site.conf'
     return path.read_text().replace('main.frontend.narto.wnet', f'{stage}.frontend.narto.wnet')
 
 

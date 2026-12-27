@@ -19,7 +19,7 @@ class InstallTest(unittest.TestCase):
             base = Path(directory)
             root = base / ("repo ' " + chr(34) + chr(92) + " $() ` %")
             home = base / ("home ' " + chr(34) + chr(92) + " $() ` %")
-            icon = root / "services/frontend/public/bindnet-logo.svg"
+            icon = root / "services/bindnet-frontend/public/bindnet-logo.svg"
             icon.parent.mkdir(parents=True)
             icon.write_text("<svg/>")
             entrypoint = root / "scripts/desktop/launcher.py"

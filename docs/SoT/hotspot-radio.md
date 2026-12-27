@@ -1,4 +1,4 @@
-# Serviço `hotspot` (`services/worker/hotspot/entrypoint.sh`)
+# Serviço `hotspot` (`services/bindnet-worker/hotspot/entrypoint.sh`)
 
 Regras:
 
@@ -17,7 +17,7 @@ Regras:
   nesse estado (não é apagada ao ligar o modo livre) - só deixa de ser
   obrigatória e de ser repassada ao `create_ap`, para que voltar
   `WIFI_OPEN` para `false` não exija digitar a senha de novo. A UI
-  (`services/frontend/src/components/hotspot/HotspotWifiTab.tsx`)
+  (`services/bindnet-frontend/src/components/hotspot/HotspotWifiTab.tsx`)
   desabilita o campo de senha enquanto o modo livre está marcado, e o QR
   de conexão (`HotspotWifiQr.tsx`) usa o formato `WIFI:T:nopass;...`
   (sem campo de senha) em vez de `WIFI:T:WPA;...`.
@@ -86,7 +86,7 @@ Regras:
     padrão são `1 6 11` (2.4GHz) ou `36 40 44 48 149 153 157 161`
     (5GHz).
   - **Histórico persistente** (`hotspot_channel_history` no Postgres,
-    `services/worker/hotspot/history.sh`) influencia a ordem dos
+    `services/bindnet-worker/hotspot/history.sh`) influencia a ordem dos
     candidatos muito mais que a pontuação de interferência ao vivo:
     cada tentativa de `create_ap` num banda/canal grava sucesso (o log
     mostrou `AP-ENABLED`, mesmo que o AP caia depois por outro motivo)
@@ -148,7 +148,7 @@ Regras:
   sempre pela fonte selecionada, independente da rota preferida do
   host. Na troca, as entradas de conntrack dos clientes são derrubadas
   (`conntrack -D`, best-effort) para os fluxos reconectarem já pela
-  fonte nova. Um monitor de uplink (`services/worker/hotspot/
+  fonte nova. Um monitor de uplink (`services/bindnet-worker/hotspot/
   uplink_monitor.sh`) roda **sempre**: lê `INTERNET_INTERFACE` direto
   do banco e, quando o painel troca a fonte (quick-switch do card de
   resumo → `POST /api/hotspot/uplink`, que só grava a chave), alterna

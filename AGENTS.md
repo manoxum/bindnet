@@ -10,13 +10,13 @@ Diretrizes para qualquer agente trabalhando neste repositório. Leia também
 real**, controlando hardware de verdade: cria um hotspot Wi-Fi
 (`hotspot`), assume a placa Wi-Fi do host tirando-a do NetworkManager,
 serve DNS split-horizon (`dns-provider`), termina HTTPS no nginx de borda
-(`nginx`, única porta publicada: 80/443 — substituiu o `nginx-ui`), e tem um painel de gestão web próprio (`services/frontend`
-+ `services/backend` + `services/worker`) para operar tudo isso sem
+(`nginx`, única porta publicada: 80/443 — substituiu o `nginx-ui`), e tem um painel de gestão web próprio (`services/bindnet-frontend`
++ `services/bindnet-backend` + `services/bindnet-worker`) para operar tudo isso sem
 shell — incluindo emitir/gerenciar certificados TLS assinados por uma
 CA local própria, armazenada no PostgreSQL. O stack também inclui
 uma CloverDB embutida no `backend` (trilha de auditoria do painel),
 Redis (cache do `dns-provider`) e um volume de ficheiros (`blob_data`), com o schema do
-Postgres aplicado por um job Node.js/Prisma (`services/migration`).
+Postgres aplicado por um job Node.js/Prisma (`services/bindnet-migration`).
 Não é um projeto de aplicação isolado — ações aqui podem tirar a
 máquina do usuário da rede Wi-Fi ou da internet.
 
@@ -34,7 +34,7 @@ máquina do usuário da rede Wi-Fi ou da internet.
 - **Nunca rode `docker compose up/down/restart` neste repo sem
   confirmar antes**, especialmente para `hotspot` e `dns-provider`
   (e para os endpoints do painel que fazem a mesma coisa via
-  `services/worker` — iniciar/parar/aplicar hotspot/DNS pelo painel tem
+  `services/bindnet-worker` — iniciar/parar/aplicar hotspot/DNS pelo painel tem
   o mesmo risco que rodar os comandos direto): isso pode derrubar a
   conexão de rede que outras pessoas/dispositivos estão usando agora.
   `nginx`, `worker`, `backend`, `frontend`, `postgres`
@@ -48,7 +48,7 @@ máquina do usuário da rede Wi-Fi ou da internet.
   Compose cria os volumes reais escopados ao projeto.
   **`postgres_data` é o mais crítico**: guarda a chave privada
   da CA local de gestão de certificados (tabela `ca`, coluna
-  `chave_pem`, em `services/backend/certificates.go`) — apagar/recriar
+  `chave_pem`, em `services/bindnet-backend/certificates.go`) — apagar/recriar
   esse volume invalida a CA e todos os certificados já emitidos e
   confiados nos dispositivos do usuário, exatamente como apagar
   `cert_proxy_data` fazia com o antigo `cert-proxy` (removido).
@@ -59,11 +59,11 @@ máquina do usuário da rede Wi-Fi ou da internet.
   outros dados específicos da máquina). Se precisar documentar uma
   variável nova, edite `.env.example`, nunca `.env`.
 - Se uma tarefa pedir para "testar" mudanças em
-  `services/worker/hotspot/entrypoint.sh` ou nos scripts de rede,
+  `services/bindnet-worker/hotspot/entrypoint.sh` ou nos scripts de rede,
   prefira validação estática (`bash -n`, leitura cuidadosa da lógica) a
   rodar de verdade — rodar de verdade exige acesso à placa Wi-Fi real e
   derruba a rede do usuário durante o teste.
-- **`services/worker` é o único serviço com acesso root-equivalente ao
+- **`services/bindnet-worker` é o único serviço com acesso root-equivalente ao
   host** (`/var/run/docker.sock`, `network_mode: host`,
   NetworkManager). Nunca proponha montar `docker.sock` em `backend` ou
   `frontend`, nem adicionar um endpoint de "exec arbitrário" na API
@@ -73,13 +73,13 @@ máquina do usuário da rede Wi-Fi ou da internet.
 ## Convenções do projeto
 
 - Scripts shell começam com `set -euo pipefail` (bash) ou `set -eu`
-  (`sh`/`services/worker/dns/docker-entrypoint.sh`), falham alto com
+  (`sh`/`services/bindnet-worker/dns/docker-entrypoint.sh`), falham alto com
   mensagem clara e `exit 1` em vez de continuar em estado
   inconsistente.
 - Logs e comentários são em **português**, no padrão
   `[nome-do-servico] mensagem` (veja `log()` em cada entrypoint).
   Siga esse padrão em código novo/alterado neste repo, inclusive nos
-  logs Go de `services/backend` e `services/worker/controller`.
+  logs Go de `services/bindnet-backend` e `services/bindnet-worker/controller`.
 - **Configuração operacional (o que o operador ajusta) vai para o
   Postgres, não para o `.env`**: tabelas chave/valor `hotspot_config`,
   `dns_config` e `panel_config`, editadas pelo painel e lidas direto do
@@ -93,15 +93,15 @@ máquina do usuário da rede Wi-Fi ou da internet.
   `.env.example` (com comentário explicando obrigatoriedade e efeito)
   e, se alterarem comportamento de negócio, descritas no documento temático
   correspondente em `docs/SoT/`.
-- Go em `services/worker/controller` não tem dependências externas
+- Go em `services/bindnet-worker/controller` não tem dependências externas
   (`go.mod` sem `require`) — mantenha assim a menos que haja motivo forte
   para introduzir uma dependência (por isso a autenticação do backend usa
   HMAC-SHA256 da biblioteca padrão em vez de bcrypt/JWT de terceiros).
-  `services/backend`
-  e `services/worker/dns` são a exceção deliberada: `backend` tem
+  `services/bindnet-backend`
+  e `services/bindnet-worker/dns` são a exceção deliberada: `backend` tem
   `github.com/jackc/pgx/v5` (Postgres), `github.com/ostafen/clover`
   (CloverDB, embutida) e `golang.org/x/crypto` (`ssh` e `scrypt`: gateway SSH do
-  emparelhamento, sem alternativa na stdlib); `services/worker/dns` (dns-provider) tem `github.com/jackc/pgx/v5`
+  emparelhamento, sem alternativa na stdlib); `services/bindnet-worker/dns` (dns-provider) tem `github.com/jackc/pgx/v5`
   (Postgres), `github.com/redis/go-redis/v9` (Redis) e `github.com/miekg/dns`
   (protocolo DNS — a mesma biblioteca em que o CoreDNS é construído).
   Justificativa em todos os casos: não há alternativa razoável de
@@ -118,13 +118,13 @@ máquina do usuário da rede Wi-Fi ou da internet.
   erro, UI do frontend) continua em português. Ao criar/editar
   qualquer arquivo, siga esse padrão em vez de misturar os dois
   idiomas nos nomes.
-- `services/frontend` segue o mesmo boilerplate `vite_react_shadcn_ts`
+- `services/bindnet-frontend` segue o mesmo boilerplate `vite_react_shadcn_ts`
   usado nos outros projetos do usuário: Vite + React + TypeScript +
   Tailwind + shadcn/ui (estilo `default`, cor base `slate`) +
   TanStack Query + react-hook-form + zod. Mantenha esse padrão em
   telas novas em vez de introduzir outra biblioteca de UI/data
   fetching.
-- **Toda alteração de UI em `services/frontend` deve considerar
+- **Toda alteração de UI em `services/bindnet-frontend` deve considerar
   responsividade (mobile/tablet/desktop), não só desktop.** O painel é
   operado tanto do computador quanto do celular (ex.: operador
   ajustando o hotspot pelo Wi-Fi do próprio celular). Breakpoints são
@@ -159,7 +159,7 @@ máquina do usuário da rede Wi-Fi ou da internet.
 - Não introduza abstrações, flags ou configuração especulativa para
   cenários que este stack não tem hoje (é uma instalação única, não um
   produto multi-tenant).
-- Migrations SQL (`services/migration/prisma/migrations/*/migration.sql`)
+- Migrations SQL (`services/bindnet-migration/prisma/migrations/*/migration.sql`)
   são sempre **idempotentes**: `CREATE TABLE IF NOT EXISTS nome_tabela ()`
   sem declarar nenhuma coluna ali (nem `id`), seguido de
   `ALTER TABLE nome_tabela ADD COLUMN IF NOT EXISTS nome_coluna ...`
@@ -168,7 +168,7 @@ máquina do usuário da rede Wi-Fi ou da internet.
   `IF NOT EXISTS` nativamente no Postgres (ex.: `PRIMARY KEY`,
   `UNIQUE`) vão inline na própria cláusula `ADD COLUMN` (que já é
   protegida por `IF NOT EXISTS`), nunca como `ALTER TABLE ADD CONSTRAINT`
-  solto. Veja `services/migration/prisma/migrations/20260702000000_init_certificates/migration.sql`
+  solto. Veja `services/bindnet-migration/prisma/migrations/20260702000000_init_certificates/migration.sql`
   como referência.
 - **Nenhum arquivo de implementação pode passar de 150 linhas** (código,
   testes e scripts). É obrigatório, não uma orientação: ao criar ou editar um
@@ -194,10 +194,10 @@ máquina do usuário da rede Wi-Fi ou da internet.
 - **Separação de responsabilidade é prioridade**: cada arquivo/função/
   componente deve ter um propósito único e claro. Os três serviços Go
   seguem o layout `cmd/<serviço>/main.go` (só o wiring) + pacotes
-  `internal/` por domínio — `services/backend/internal/{auth,audit,
+  `internal/` por domínio — `services/bindnet-backend/internal/{auth,audit,
   workerapi,dns,cert,hotspot,setup,platform/{config,db}}`,
-  `services/worker/controller/internal/{compose,network,shaping,peer,
-  hotspot,trust}`, `services/worker/dns/internal/{core,config,store,cache,
+  `services/bindnet-worker/controller/internal/{compose,network,shaping,peer,
+  hotspot,trust}`, `services/bindnet-worker/dns/internal/{core,config,store,cache,
   zones,discover,dnsserver,nginx,netdetect}` — e no frontend um
   componente/página por tela. Esse é o modelo a seguir para código novo.
   **Em Go um diretório é um pacote**: símbolos usados por outro pacote
@@ -208,7 +208,7 @@ máquina do usuário da rede Wi-Fi ou da internet.
   algo novo, procure se já existe uma função/componente/hook
   equivalente no repo (ex.: `requireSession` para proteger rotas,
   `api.get/post/patch/del` no frontend, os componentes em
-  `services/frontend/src/components/ui/`) e reuse-o em vez de
+  `services/bindnet-frontend/src/components/ui/`) e reuse-o em vez de
   reimplementar.
 
 ## Compatibilidade entre versões de Bindnets — obrigatório em toda alteração
@@ -247,30 +247,30 @@ protocolo entre nós e a regra da busca na rede: `docs/SoT/compatibility.md`.
 - Estrutura (150 linhas, 10 arquivos por pasta): `make check-structure`.
 - Shell scripts: `bash -n <arquivo>` (sintaxe) no mínimo; para
   mudanças de lógica, releia manualmente o fluxo de
-  `services/worker/hotspot/entrypoint.sh` — não há suíte de testes
-  automatizada neste repo. `services/worker/dns` não é mais shell
+  `services/bindnet-worker/hotspot/entrypoint.sh` — não há suíte de testes
+  automatizada neste repo. `services/bindnet-worker/dns` não é mais shell
   script (ver abaixo).
 - Go: `go build ./... && go vet ./...` dentro de cada módulo
-  (`services/worker/controller`, `services/backend`,
-  `services/worker/dns`). Para `services/backend` e
-  `services/worker/dns`, rode `go mod tidy && go mod download` antes —
+  (`services/bindnet-worker/controller`, `services/bindnet-backend`,
+  `services/bindnet-worker/dns`). Para `services/bindnet-backend` e
+  `services/bindnet-worker/dns`, rode `go mod tidy && go mod download` antes —
   ambos têm dependências reais (pgx e outras, ver "Convenções do
   projeto" acima).
-- Frontend: `cd services/frontend && npm run build` (roda `tsc -b` +
+- Frontend: `cd services/bindnet-frontend && npm run build` (roda `tsc -b` +
   `vite build`).
-- Android: `cd services/android && ./gradlew :core:test :app:lintDebug
+- Android: `cd services/bindnet-android && ./gradlew :core:test :app:lintDebug
   :app:assembleDebug` (JDK 17, SDK em `ANDROID_HOME`; ver `docs/SoT/mobile.md`).
-- Agente de controle remoto: `cd services/remote && cargo fmt --check && cargo
+- Agente de controle remoto: `cd services/bindnet-remote && cargo fmt --check && cargo
   clippy --all-targets && cargo test`; sem Rust instalado, `make remote-agent`
   compila em Docker. Os testes não tocam no rato nem na área de transferência.
   Não corra o agente com acordos `send` ligados ou `receive` na sessão da pessoa
   sem avisar: o sistema abre pedidos de permissão (ver `docs/SoT/remote-control.md`).
-- Migration: `cd services/migration && npm install && npx prisma validate`
+- Migration: `cd services/bindnet-migration && npm install && npx prisma validate`
   valida `prisma/schema.prisma` sem precisar de um Postgres vivo.
 - Compose: `docker compose config` para validar sintaxe/interpolação de
   variáveis sem subir nada.
 - Antes de considerar uma tarefa em
-  `services/worker/hotspot/entrypoint.sh` concluída, confirme que as
+  `services/bindnet-worker/hotspot/entrypoint.sh` concluída, confirme que as
   regras de `docs/SoT/hotspot-radio.md` (seleção de canal, banda, variáveis obrigatórias)
   continuam válidas — é fácil quebrar a lógica de fallback
   silenciosamente.
@@ -282,11 +282,11 @@ docker-compose.yml    # orquestra todos os serviços
 .env.example           # template documentado de variáveis (versionado)
 .env                    # valores reais da máquina (git-ignored)
 services/
-  frontend/               # React (Vite/shadcn) - UI do painel de gestão
-  backend/                # Go - API do painel; cmd/backend + internal/{auth,audit,workerapi,dns,cert,hotspot,setup,platform}
-  desktop/                # Go - programa de PC (cmd/bindnet-desktop) e Bindnet sem Docker (cmd/bindnet-native, internal/native)
-  remote/                 # Rust - agente de controle remoto (rato, teclado, ecrã, som), embutido no desktop
-  migration/              # Node/TS + Prisma - aplica o schema do Postgres e encerra
+  bindnet-frontend/       # React (Vite/shadcn) - UI do painel de gestão
+  bindnet-backend/        # Go - API do painel; cmd/backend + internal/{auth,audit,workerapi,dns,cert,hotspot,setup,platform}
+  bindnet-desktop/        # Go - programa de PC (cmd/bindnet-desktop) e Bindnet sem Docker (cmd/bindnet-native, internal/native)
+  bindnet-remote/         # Rust - agente de controle remoto (rato, teclado, ecrã, som), embutido no desktop
+  bindnet-migration/      # Node/TS + Prisma - aplica o schema do Postgres e encerra
   worker/
     controller/             # Go - único com docker.sock/NetworkManager/host; cmd/controller + internal/{compose,network,shaping,peer,hotspot,trust}
     hotspot/                # cria o AP Wi-Fi (create_ap) - shell, não Go
@@ -297,7 +297,19 @@ Cada serviço Go compila o binário a partir de `cmd/<serviço>` (ver
 neste documento e nos documentos de `docs/SoT/` citam o nome do arquivo (ex.:
 `certificates.go`, `hotspot_config_store.go`); o caminho completo agora
 inclui o pacote `internal/` correspondente (ex.:
-`services/backend/internal/cert/certificates.go`).
+`services/bindnet-backend/internal/cert/certificates.go`).
 `postgres` e `redis` são imagens oficiais
 configuradas só no `docker-compose.yml`/`.env`, sem pasta própria em
 `services/`.
+
+## Submódulos
+
+Cada `services/bindnet-<serviço>` é um submódulo com o repositório público
+`manoxum/bindnet-<serviço>`, o seu `AGENTS.md` e o seu `README.md`.
+
+- Clonar com `git clone --recurse-submodules`; num clone existente,
+  `git submodule update --init`.
+- Uma alteração num serviço tem duas partes: commit e push dentro do submódulo e
+  depois commit do ponteiro no repositório principal. O ponteiro nunca aponta
+  para um commit que não foi enviado.
+- O nome da pasta é sempre igual ao nome do repositório.

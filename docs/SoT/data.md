@@ -1,9 +1,9 @@
 # Banco de dados e armazenamento (`postgres`, CloverDB embutida, volume de ficheiros, `redis`, `migration`)
 
 - **Postgres é o banco de dados principal** do stack. Hoje guarda a CA
-  local e os certificados emitidos (`services/backend/certificates.go`)
+  local e os certificados emitidos (`services/bindnet-backend/certificates.go`)
   e o mapeamento hostname → IP de loopback do `dns-provider`
-  (`services/worker/dns/db.go`); disponível para uso por futuras
+  (`services/bindnet-worker/dns/db.go`); disponível para uso por futuras
   funcionalidades. Tanto `backend` quanto `dns-provider` acessam via
   `database/sql` + driver `pgx` puro — nunca via Prisma Client (que é
   Node-only). `postgres` e `redis` têm **IP fixo** na rede `proxy`
@@ -11,7 +11,7 @@
   em `network_mode: host` e não enxerga a DNS interna do Docker para
   resolvê-los pelo nome do serviço.
 - O schema do Postgres é criado/atualizado só pelo serviço
-  `migration` (`services/migration/`, Node.js + Prisma), que roda
+  `migration` (`services/bindnet-migration/`, Node.js + Prisma), que roda
   `prisma migrate deploy` uma vez no boot e encerra (`restart: "no"`).
   O `backend` só sobe depois dele terminar com sucesso
   (`depends_on: migration: condition: service_completed_successfully`
@@ -25,7 +25,7 @@
   `worker.streamLogs`). Falha ao gravar auditoria nunca derruba a ação
   principal do usuário (só loga o erro). A CloverDB também guarda o **trace
   bruto de consumo do hotspot** (coleção `hotspot_credit_debits`,
-  `services/backend/hotspot_credit_trace.go`) — uma linha por ciclo de
+  `services/bindnet-backend/hotspot_credit_trace.go`) — uma linha por ciclo de
   reconciliação (a cada 15s) com o tráfego do dispositivo naquele
   ciclo, gravada pra **todo dispositivo conectado**, com ou sem crédito
   habilitado (só quando habilitado é que o mesmo valor também desconta
@@ -36,7 +36,7 @@
   sozinho via índice TTL em `createdAt`, com a retenção controlada por
   `HOTSPOT_CREDIT_TRACE_RETENTION_DAYS` (padrão 180 dias/6 meses).
 - **Postgres consolida o consumo por sessão de conexão**
-  (`hotspot_device_sessions`, `services/backend/hotspot_sessions.go`)
+  (`hotspot_device_sessions`, `services/bindnet-backend/hotspot_sessions.go`)
   em vez de guardar um trace por ciclo de reconciliação: uma sessão
   nasce quando o MAC aparece na lista de clientes ao vivo do hotspot e
   fecha (`ended_at`) quando some dela (ou quando o hotspot para). A
@@ -50,7 +50,7 @@
   CloverDB, servindo de conferência posterior.
 - **A conta corrente de crédito é uma única lista, toda em Postgres**
   (`GET /api/hotspot/devices/{mac}/credit/history`,
-  `services/backend/hotspot_credit_history.go`; aba "Movimentações" no
+  `services/bindnet-backend/hotspot_credit_history.go`; aba "Movimentações" no
   detalhe do dispositivo): mescla recarga manual/automática/resgate de
   voucher (`hotspot_device_credit_history`, sem TTL — eventos raros,
   ligados a ação humana ou dinheiro) com **toda sessão** de conexão

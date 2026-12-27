@@ -14,9 +14,21 @@ log() { echo "[check-structure] $*"; }
 cd "$(git rev-parse --show-toplevel)"
 [ "$#" -gt 0 ] || set -- services scripts
 
+# Ficheiros do repositorio e de cada submodulo, com o caminho a partir da raiz.
+listed() {
+  git ls-files -co --exclude-standard
+  git ls-files --stage | awk '$1 == "160000" { print $4 }' | while IFS= read -r module; do
+    if [ -e "$module/.git" ]; then
+      git -C "$module" ls-files -co --exclude-standard | sed "s|^|$module/|"
+    fi
+  done
+}
+
 # Inclui os ficheiros novos e ignora os apagados que ainda estao no indice.
 sources() {
-  git ls-files -co --exclude-standard -- "$@" | sort -u | grep -E "$CODE" |
+  local prefix
+  prefix=$(printf '%s|' "${@%/}")
+  listed | sort -u | grep -E "^(${prefix%|})(/|$)" | grep -E "$CODE" |
     grep -vE "$EXCLUDED" | while IFS= read -r file; do
       if [ -f "$file" ]; then printf '%s\n' "$file"; fi
     done

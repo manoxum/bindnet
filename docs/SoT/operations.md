@@ -65,7 +65,7 @@ esses contratos com dependências simuladas, sem operar hardware.
 
 ## Monitor e notificações
 
-- **Serviços → Monitor** (`services/backend/internal/monitor`): alvos HTTP(S)
+- **Serviços → Monitor** (`services/bindnet-backend/internal/monitor`): alvos HTTP(S)
   ou TCP (`host:porta`) verificados a cada 30–3600 s (ciclo de 15 s). Em
   HTTP, qualquer resposta abaixo de 500 conta como «no ar» (um 401/404
   ainda prova que o serviço responde); redirecionamentos não são seguidos.
@@ -74,7 +74,7 @@ esses contratos com dependências simuladas, sem operar hardware.
   Só as mudanças de estado ficam em `monitor_events` e são notificadas;
   a passagem inicial de «a verificar» para «no ar» não gera aviso.
   Migração `20261222196000_monitor_notify`.
-- **Notificações** (`services/backend/internal/notify`, `notify_config`):
+- **Notificações** (`services/bindnet-backend/internal/notify`, `notify_config`):
   tópico ntfy (URL) e/ou bot do Telegram (token + chat ID), com botão de
   teste. Também enviam:
   - **dispositivo novo**: um MAC nunca visto entra no inventário da rede
@@ -104,7 +104,7 @@ esses contratos com dependências simuladas, sem operar hardware.
 - Push com o painel fechado (Web Push/VAPID) continua por fazer: precisa de um
   serviço push na internet.
 
-## Cópias de segurança da configuração (`services/backend/internal/backup`)
+## Cópias de segurança da configuração (`services/bindnet-backend/internal/backup`)
 
 - **Sistema → Cópias de segurança.** Uma cópia é o conteúdo das tabelas de
   configuração, segredos e saldos (lista explícita em `backup/tables.go`,

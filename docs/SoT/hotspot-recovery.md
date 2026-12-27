@@ -6,9 +6,9 @@
 - O container precisa rodar `privileged: true` e `network_mode: host`
   porque manipula diretamente a interface Wi-Fi física do host.
 - **Detecção de falha de beacon e auto-recuperação em duas camadas**
-  (`services/worker/hotspot/watchdog.sh` + laço de retry no fim de
+  (`services/bindnet-worker/hotspot/watchdog.sh` + laço de retry no fim de
   `entrypoint.sh` + `reconcileHotspotOnce` em
-  `services/backend/hotspot_reconcile.go`): alguns drivers/kernels
+  `services/bindnet-backend/hotspot_reconcile.go`): alguns drivers/kernels
   reproduzem uma regressão conhecida do hostapd 2.11 (802.11be/MLO —
   ver comentário no `Dockerfile`, que por isso fixa `hostapd=2.10-r6`)
   onde, após um cliente Wi-Fi associar/reassociar com o AP já de pé, o

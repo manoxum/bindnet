@@ -1,6 +1,6 @@
 # Programa de computador (bandeja)
 
-`services/desktop` (`cmd/bindnet-desktop`) é um programa Go para Linux, Windows e
+`services/bindnet-desktop` (`cmd/bindnet-desktop`) é um programa Go para Linux, Windows e
 macOS: um ícone na bandeja e uma janela pequena para o que se faz depressa. O
 painel web continua a ser o sítio de toda a administração.
 
@@ -38,7 +38,7 @@ programa termina quando a janela fecha.
 
 ## Instalar e gerar
 
-- O agente (`services/remote`) é compilado em Docker por `make remote-agent`, antes
+- O agente (`services/bindnet-remote`) é compilado em Docker por `make remote-agent`, antes
   do programa. Sem ele o programa compila na mesma, mas sem controle remoto.
 - `make install`: implanta o Bindnet em Docker neste computador e instala o
   programa no menu do sistema. Gera o `.env.main` se não houver nenhum e nunca

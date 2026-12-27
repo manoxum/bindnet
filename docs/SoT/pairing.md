@@ -1,4 +1,4 @@
-# Emparelhamento entre Bindnets (`services/backend/internal/pairing`)
+# Emparelhamento entre Bindnets (`services/bindnet-backend/internal/pairing`)
 
 Nenhum Bindnet entra na malha de outro só por ser configurado ou encontrado
 na busca: os dois têm de se emparelhar. Não há modo legado: peers sem

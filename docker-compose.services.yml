@@ -210,7 +210,7 @@ services:
     # pelo docker-proxy (userland proxy), que reabre a conexao a partir
     # do gateway da bridge e descarta o IP de origem - isso quebra a
     # identificacao do dispositivo por IP em GET /api/hotspot/portal/me
-    # (ver resolvePortalMAC em services/backend/hotspot_portal.go).
+    # (ver resolvePortalMAC em services/bindnet-backend/hotspot_portal.go).
     network_mode: host
     environment:
       FRONTEND_PORT: ${FRONTEND_PORT:-9090}
@@ -222,7 +222,7 @@ services:
       - backend
 
   # Migracao one-shot do nginx de borda, antes do nginx em cada "up"
-  # (services/nginx/bindnet-nginx-migrate.sh): retira pelo worker o
+  # (services/bindnet-nginx/bindnet-nginx-migrate.sh): retira pelo worker o
   # container orfao do antigo nginx-ui (que ainda ocupa 80/443), passa os
   # proxy_pass com nomes fixos a resolucao por pedido e poe em quarentena
   # um site que ainda impeca o "nginx -t" - um site partido nunca derruba
@@ -230,7 +230,7 @@ services:
   nginx-migrate:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-nginx-${STAGE:-main}-${VERSION:-latest}
     build:
-      context: ./services/nginx
+      context: ./services/bindnet-nginx
       dockerfile: Dockerfile
     restart: "no"
     entrypoint: ["/usr/local/bin/bindnet-nginx-migrate"]
@@ -251,7 +251,7 @@ services:
   nginx:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-nginx-${STAGE:-main}-${VERSION:-latest}
     build:
-      context: ./services/nginx
+      context: ./services/bindnet-nginx
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:
@@ -282,7 +282,7 @@ services:
   vpn-egress:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-vpn-egress-${STAGE:-main}-${VERSION:-latest}
     build:
-      context: ./services/vpn-egress
+      context: ./services/bindnet-vpn-egress
       dockerfile: Dockerfile
     restart: unless-stopped
     init: true
@@ -322,12 +322,12 @@ services:
       options: { max-size: "10m", max-file: "3" }
 
   # vpn-snx: liga o cliente SNX (Check Point) a rede interna de uma organizacao
-  # e leva-a aos dispositivos escolhidos (ver services/vpn-snx/README.md). Sem
+  # e leva-a aos dispositivos escolhidos (ver services/bindnet-vpn-snx/README.md). Sem
   # --privileged; nao e read_only porque o cliente reescreve o resolv.conf.
   vpn-snx:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-vpn-snx-${STAGE:-main}-${VERSION:-latest}
     build:
-      context: ./services/vpn-snx
+      context: ./services/bindnet-vpn-snx
       dockerfile: Dockerfile
     platform: linux/amd64 # o cliente da Check Point e um binario x86
     restart: unless-stopped
@@ -366,7 +366,7 @@ services:
   # O nginx de borda termina o TLS e repassa bindnet.local.com,
   # admin.bindnet.local.com e nginx.local.com para ca pela rede wnet; daqui
   # o roteamento por Host escolhe entre portal cativo e painel de
-  # administracao. Ver services/gateway/nginx.conf.template.
+  # administracao. Ver services/bindnet-gateway/nginx.conf.template.
   #
   # Fica nas DUAS redes de proposito: "wnet" e por onde o nginx o
   # alcanca por nome, e "proxy" e por onde ele alcanca o host
@@ -378,7 +378,7 @@ services:
   gateway:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-gateway-${STAGE:-main}-${VERSION:-latest}
     build:
-      context: ./services/gateway
+      context: ./services/bindnet-gateway
       dockerfile: Dockerfile
     restart: unless-stopped
     environment:

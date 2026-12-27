@@ -278,9 +278,9 @@ Repositório / Repository: `project`. VERSION atual / Current VERSION: `v1.0.1`.
 
 | Target | dir | main | Plataformas / Platforms | Instalação / Installation |
 | --- | --- | --- | --- | --- |
-| `backend` | `services/backend` | `./cmd/backend` | `linux-amd64`, `linux-arm64` | service; flexible=true |
-| `dns-provider` | `services/worker/dns` | `./cmd/dns-provider` | `linux-amd64`, `linux-arm64` | service; flexible=true |
-| `controller` | `services/worker/controller` | `./cmd/controller` | `linux-amd64`, `linux-arm64` | service; flexible=true |
+| `backend` | `services/bindnet-backend` | `./cmd/backend` | `linux-amd64`, `linux-arm64` | service; flexible=true |
+| `dns-provider` | `services/bindnet-worker/dns` | `./cmd/dns-provider` | `linux-amd64`, `linux-arm64` | service; flexible=true |
+| `controller` | `services/bindnet-worker/controller` | `./cmd/controller` | `linux-amd64`, `linux-arm64` | service; flexible=true |
 
 ## Promoção preservada / Preserved promotion
 
@@ -418,8 +418,8 @@ secrets.REDIS_PASSWORD.length
 
 | Serviço / Service | Tipo / Kind | Nativo no inventário / Native | Motivo / Reason |
 | --- | --- | --- | --- |
-| `services/frontend` | node-or-web | false | requires-native-packaging |
-| `services/migration` | node-or-web | false | requires-native-packaging |
+| `services/bindnet-frontend` | node-or-web | false | requires-native-packaging |
+| `services/bindnet-migration` | node-or-web | false | requires-native-packaging |
 | `migration` | container | false | container-service |
 | `docker-host-config` | container | false | container-service |
 | `dns-provider` | container | false | container-service |

@@ -1,4 +1,4 @@
-# Isolamento de clientes (`services/backend/internal/hotspot/hotspot_isolation*.go`, `services/worker/controller/internal/shaping/isolation*.go`)
+# Isolamento de clientes (`services/bindnet-backend/internal/hotspot/hotspot_isolation*.go`, `services/bindnet-worker/controller/internal/shaping/isolation*.go`)
 
 - **Interruptor geral**: chave `CLIENT_ISOLATION` em `hotspot_config`
   (default `false`), editável pela aba Isolamento do painel
@@ -47,7 +47,7 @@
   resto cai no DROP; "bloquear UDP + permitir tudo" bloqueia só UDP.
   Regras retrocompatíveis: sem zona = `clients`, sem protocolo = `any`.
 - **Zonas wan e local** (`hotspot_firewall_policy.go`,
-  `services/worker/controller/internal/shaping/firewall_{zones,wan,local}.go`):
+  `services/bindnet-worker/controller/internal/shaping/firewall_{zones,wan,local}.go`):
   ao contrário da zona clients, **não** dependem de `ap_isolate` nem de
   reiniciar o hotspot — são puro iptables aplicado ao vivo enquanto o
   hotspot roda (reconciliação, reaplicação pós-start e teardown no stop,
@@ -108,7 +108,7 @@
   com o perfil (mesma transação de `DeleteProfile`); os dispositivos
   dele voltam ao perfil Padrão.
 
-## Planos de bloqueio/permissão de conteúdo (`services/backend/internal/hotspot/hotspot_content*.go`, `services/worker/dns/internal/blocklist`, `services/worker/controller/internal/shaping/dns_enforce.go`)
+## Planos de bloqueio/permissão de conteúdo (`services/bindnet-backend/internal/hotspot/hotspot_content*.go`, `services/bindnet-worker/dns/internal/blocklist`, `services/bindnet-worker/controller/internal/shaping/dns_enforce.go`)
 
 Controle de conteúdo (parental control / firewall de serviços) na aba
 **Conteúdo** do painel. Um **plano** (`hotspot_content_plans`) é um
@@ -163,7 +163,7 @@ precedência device→perfil, igual aos limites — ver
   (garantido pelo reforço de DNS acima).
 
 
-## Filtro DNS global: anúncios e rastreadores (`services/backend/internal/dnsfilter`, `services/worker/dns/internal/blocklist/global.go`)
+## Filtro DNS global: anúncios e rastreadores (`services/bindnet-backend/internal/dnsfilter`, `services/bindnet-worker/dns/internal/blocklist/global.go`)
 
 Página **DNS e conteúdo → Filtros**. Ao contrário dos planos acima (que
 só valem para clientes do hotspot com plano vinculado), o filtro global
@@ -192,7 +192,7 @@ domínio público.
   peer/LAN). O próprio host só envia ao `dns-provider` os domínios
   locais, por isso a sua navegação pública não é filtrada.
 
-## Controlo parental por horário (`services/backend/internal/hotspot/hotspot_content_schedule*.go`)
+## Controlo parental por horário (`services/bindnet-backend/internal/hotspot/hotspot_content_schedule*.go`)
 
 - Um **horário** (`hotspot_content_schedules`, migração
   `20261222193000_content_schedules`) diz: nos dias escolhidos, entre

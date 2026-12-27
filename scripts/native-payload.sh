@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Junta os servicos do Bindnet no ficheiro que o instalador sem Docker leva
-# dentro (services/desktop/cmd/bindnet-native). O Docker so e preciso aqui, na
+# dentro (services/bindnet-desktop/cmd/bindnet-native). O Docker so e preciso aqui, na
 # maquina que compila. As imagens tem etiqueta propria ("bindnet-native/..."):
 # nada do stack em uso e reconstruido, reiniciado ou substituido, e os valores
 # vem do .env.example, nunca do ambiente real.
@@ -24,6 +24,6 @@ done
 config="$(mktemp)"
 trap 'rm -f "${config}"' EXIT
 compose config --no-interpolate --format json > "${config}"
-cd services/desktop
+cd services/bindnet-desktop
 go run ./cmd/native-payload -compose "${config}" -output cmd/bindnet-native/payload/bindnet.tar.zst
 log "pronto: $(du -h cmd/bindnet-native/payload/bindnet.tar.zst | cut -f1)"

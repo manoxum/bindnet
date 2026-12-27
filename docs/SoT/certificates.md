@@ -1,6 +1,6 @@
-# Gestão de certificados (`services/backend/certificates.go`)
+# Gestão de certificados (`services/bindnet-backend/certificates.go`)
 
-Substitui o antigo `services/worker/cert-proxy` (removido). A emissão
+Substitui o antigo `services/bindnet-worker/cert-proxy` (removido). A emissão
 de certificados normalmente é uma ação explícita, disparada por
 request HTTP autenticado no painel. Não existe emissão automática por SNI;
 o Nginx UI termina TLS nas portas 80/443.
@@ -75,7 +75,7 @@ Regras:
   `GET /api/mesh/ca` devolve o mesmo PEM da CA (só o certificado
   público, nunca a chave privada) **sem sessão**, com
   `Access-Control-Allow-Origin: *` — usada pela tela "Servidores
-  Bindnet" do painel (`services/frontend/src/components/bindnets/`)
+  Bindnet" do painel (`services/bindnet-frontend/src/components/bindnets/`)
   para buscar a CA de outros nós da malha direto do navegador, sem
   autenticação entre backends. É seguro porque uma CA raiz é feita
   para ser distribuída publicamente (mesmo papel do antigo
@@ -100,7 +100,7 @@ Regras:
   a mesma regra (`Bindnet Local CA` / `Bindnet CA <impressão>`) — e executa a
   ação fixa `update-ca-certificates` (mais a importação nas stores
   NSS do Chrome/Chromium e Firefox de cada usuário do host, ver
-  `services/worker/controller/browser_trust.go`). Essa rota não aceita
+  `services/bindnet-worker/controller/browser_trust.go`). Essa rota não aceita
   caminho nem comando vindo do frontend/backend, só o conteúdo do
   certificado.
 - A chave privada da CA (`private_key_pem` na tabela `ca`) fica no

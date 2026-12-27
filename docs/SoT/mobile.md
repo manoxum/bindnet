@@ -1,4 +1,4 @@
-# Celular Android (`services/android`)
+# Celular Android (`services/bindnet-android`)
 
 App Android que usa os serviços e a VPN de **um único** computador Bindnet, em
 qualquer rede, sem estar no hotspot dele. É só cliente: não expõe serviços, não
@@ -13,7 +13,7 @@ encaminha para terceiros e não entra na busca de servidores da malha. O emparel
   caminho, em HTTP) e **Wi-Fi do Bindnet** (`bindnet.local.com`).
 - A descarga não pede sessão: o APK não tem segredos. Pelo IP o nginx só serve
   este ficheiro; o resto responde 404.
-- `services/android/release.sh` gera o APK (R8) em `services/backend/mobileapp`,
+- `services/bindnet-android/release.sh` gera o APK (R8) em `services/bindnet-backend/mobileapp`,
   que se versiona com o código para todos os Bindnets entregarem o mesmo.
   **A chave de assinatura tem de ser sempre a mesma**: o Android recusa atualizar
   um app assinado com outra. Sem `BINDNET_KEYSTORE`, usa-se a chave de
@@ -113,7 +113,7 @@ encaminha para terceiros e não entra na busca de servidores da malha. O emparel
 - **Canais**: o app testa todos ao mesmo tempo (estado assinado pelo computador
   e, na rede local, também o TLS dos serviços) e mostra quais funcionam, o
   tempo de resposta, o motivo da falha e qual está em uso.
-- Compilar: `cd services/android && ./gradlew :core:test :app:lintDebug
+- Compilar: `cd services/bindnet-android && ./gradlew :core:test :app:lintDebug
   :app:assembleDebug` (JDK 17 e Android SDK em `ANDROID_HOME`). Não faz parte do
   Compose nem das imagens Docker.
 

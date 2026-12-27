@@ -1,4 +1,4 @@
-# Serviço `nginx` (nginx de borda, `services/nginx/`)
+# Serviço `nginx` (nginx de borda, `services/bindnet-nginx/`)
 
 - Nginx oficial (Debian, mesma base do antigo `nginx-ui`, que ele
   substitui). É o **único serviço com portas publicadas: 80 e 443**.
@@ -17,7 +17,7 @@
   existente o `nginx.conf` deixado pelo `nginx-ui` é preservado (é o
   mesmo nginx oficial).
 
-## Serviço `gateway` (`services/gateway/`)
+## Serviço `gateway` (`services/bindnet-gateway/`)
 
 Nginx puro (sem aplicação) que decide **qual serviço interno atende cada
 domínio** do Bindnet. Não é exposto ao host nem à rede do hotspot: a
@@ -64,7 +64,7 @@ domínio** do Bindnet. Não é exposto ao host nem à rede do hotspot: a
   O pathname `/portal` não seleciona mais a aplicação e só permanece no
   gateway como redirect de compatibilidade para a raiz.
 - **`X-Forwarded-For` é obrigatório em todo salto**
-  (`services/gateway/bindnet-proxy.conf`, incluído em cada `location`):
+  (`services/bindnet-gateway/bindnet-proxy.conf`, incluído em cada `location`):
   o backend descobre o MAC do dispositivo do hotspot a partir do IP de
   origem (`resolvePortalMAC`). `$proxy_add_x_forwarded_for` **acrescenta**
   o IP do salto anterior à cadeia em vez de substituir — perder isso
@@ -75,10 +75,10 @@ domínio** do Bindnet. Não é exposto ao host nem à rede do hotspot: a
   Docker).
 - O site `@` (herdado do `nginx-ui`) vive no volume `bindnet_nginx_config`, fora
   deste repositório; há uma cópia versionada em
-  `services/gateway/nginx-ui-site.conf` como referência. A página Nginx
+  `services/bindnet-gateway/nginx-ui-site.conf` como referência. A página Nginx
   do painel pode editá-la.
 - **Cache do `index.html` é `no-cache`; os assets são `immutable`**
-  (`services/frontend/nginx.conf.template`). O `index.html` é o único
+  (`services/bindnet-frontend/nginx.conf.template`). O `index.html` é o único
   arquivo com nome fixo e é ele que aponta para o bundle atual —
   servido sem `Cache-Control` (como estava), o browser aplica cache
   heurístico a partir do `Last-Modified` e pode **nem revalidar**,
@@ -158,7 +158,7 @@ Os destinos usam os nomes privados `gateway:80` (painel, portal e
 O site `nginx.local.com` gerado por versões antigas (destino `127.0.0.1:9000`,
 a UI do `nginx-ui`) é reescrito no arranque se o conteúdo ainda for
 exatamente o gerado; um site editado pelo operador é preservado.
-`services/gateway/*nginx-ui-site.conf` continuam como referências manuais;
+`services/bindnet-gateway/*nginx-ui-site.conf` continuam como referências manuais;
 a geração usada no arranque está em `internal/localservices/sites.go`.
 HTTP redireciona para HTTPS em `nginx.local.com`; o portal conserva HTTP para
 bootstrap e download da CA. WebSockets e a cadeia X-Forwarded-For são mantidos.
@@ -173,7 +173,7 @@ e `~nginx.local.com` são mantidas no resolved a cada aplicação.
 Clientes precisam usar o DNS Bindnet e confiar na CA da instalação; o download
 público está em `http://bindnet.local.com/ca`. Os serviços mantêm seus logins.
 
-## Inspetor de pedidos HTTP (`services/backend/internal/httplog`)
+## Inspetor de pedidos HTTP (`services/bindnet-backend/internal/httplog`)
 
 - **Onde fica e porquê:** no Bindnet, porque é o nginx de borda
   (`bindnet-nginx`) que serve o tráfego de todos os domínios locais,

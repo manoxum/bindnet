@@ -1,4 +1,4 @@
-# Painel de gestão (`services/frontend` + `services/backend` + `services/worker/controller`)
+# Painel de gestão (`services/bindnet-frontend` + `services/bindnet-backend` + `services/bindnet-worker/controller`)
 
 Regras:
 
@@ -74,10 +74,10 @@ Regras:
   da raiz pública ao painel quando o acesso vem do próprio host, conforme
   [edge-and-ca-page.md](edge-and-ca-page.md). Não concede uma sessão nem
   altera as regras de autenticação.
-- Go em `services/worker/controller` segue a convenção original: sem
+- Go em `services/bindnet-worker/controller` segue a convenção original: sem
   dependências externas no `go.mod` (inclusive autenticação usa
   HMAC-SHA256 da biblioteca padrão em vez de bcrypt/JWT de terceiros).
-  `services/backend` é a exceção deliberada: tem `github.com/jackc/pgx/v5`
+  `services/bindnet-backend` é a exceção deliberada: tem `github.com/jackc/pgx/v5`
   (Postgres) e `github.com/ostafen/clover` (CloverDB embutida) como
   dependências, porque não há alternativa razoável de biblioteca
   padrão para os protocolos de rede desses bancos — diferente do caso

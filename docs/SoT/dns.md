@@ -1,4 +1,4 @@
-# Serviço `dns-provider` (servidor DNS split-horizon próprio — `services/worker/dns/`)
+# Serviço `dns-provider` (servidor DNS split-horizon próprio — `services/bindnet-worker/dns/`)
 
 Não usa mais CoreDNS/Corefile — é um binário Go próprio (`miekg/dns`),
 pelo mesmo motivo que a gestão de certificados saiu do cert-proxy: o
@@ -118,7 +118,7 @@ Regras:
   painel acrescenta os IPs que faltam a um servidor já vinculado
   ("Adicionar canais") e mostra o "Canal em uso" na visão geral do nó.
 - **Exposição de serviços na malha** (`mesh_exposures`, pacote
-  `services/backend/internal/exposure`): na aba Serviços do nó local, o
+  `services/bindnet-backend/internal/exposure`): na aba Serviços do nó local, o
   operador escolhe um serviço do nginx-ui e um nome; o serviço passa a
   responder como `<nome>.<zona da malha>` (zona = entrada de `DOMAINS`
   com ponto, ex.: `tomatos.xcosta.bnet.com`). Não há mudança de DNS: a
@@ -148,7 +148,7 @@ Regras:
   reconcilia ao ligar/desligar e a cada minuto quando os sites, `DOMAINS`
   ou os TLDs mudam; desligar remove só as exposições automáticas. Painel,
   nginx-ui nunca são expostos automaticamente.
-- **Túnel local para os Bindnets remotos** (`services/backend/internal/meshtunnel`):
+- **Túnel local para os Bindnets remotos** (`services/bindnet-backend/internal/meshtunnel`):
   os nomes de outro nó (`flowcore.ahmed.bnet.com`) não resolvem para o
   IP do servidor remoto, mas para um IP deste nó — loopback
   `127.x.y.z` na view host, o gateway na view container/hotspot, o IP da
@@ -357,7 +357,7 @@ Regras:
   encaminha ao resolver do host e a consulta chega pela view host,
   `127.x.y.z`, inalcançável de dentro do container). O deploy faz isso
   sozinho: o serviço one-shot `docker-host-config`
-  (`services/docker-host-config/`, `docker-compose.services.yml`; roda
+  (`services/bindnet-docker-host-config/`, `docker-compose.services.yml`; roda
   `privileged` + `pid: host`):
   1. grava `"dns": ["10.91.0.1", "1.1.1.1"]` em `/etc/docker/daemon.json`
      (gateway fixo da rede `proxy`; `1.1.1.1` é fallback se o
@@ -384,7 +384,7 @@ Regras:
   **todo container novo de qualquer projeto** confie na CA sem alterar
   nenhum compose, o job baixa a CA do backend (`GET /api/mesh/ca`, pública),
   instala em `/usr/local/lib/bindnet` (`ca.crt` + wrapper `bindnet-runc`,
-  fonte em `services/docker-host-config/bindnet-runc`) e registra o wrapper
+  fonte em `services/bindnet-docker-host-config/bindnet-runc`) e registra o wrapper
   em `daemon.json` como `runtimes.bindnet-runc` + `default-runtime`. No
   `create` de cada container o wrapper ajusta o `config.json` OCI antes de
   chamar o `runc` real: monta a CA em `/etc/bindnet/ca.crt`, monta por cima
@@ -403,7 +403,7 @@ Regras:
   em 90s, o `daemon.json` anterior (backup) é restaurado.
 
 
-## Registo de consultas DNS (`services/worker/dns/internal/querylog`, `services/backend/internal/dnslog`)
+## Registo de consultas DNS (`services/bindnet-worker/dns/internal/querylog`, `services/bindnet-backend/internal/dnslog`)
 
 - Página **DNS e conteúdo → Consultas DNS**. **Desligado por omissão**
   (`dns_query_log_config.enabled`, migração `20261222192000_dns_query_log`),

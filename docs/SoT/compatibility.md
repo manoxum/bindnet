@@ -26,7 +26,7 @@ por isso versões antigas de 3 segmentos continuam comparáveis. Escreva sempre
 - A busca («Bindnets encontrados») só lista um Bindnet se **cada lado alcança
   o mínimo do outro**: `versão do outro >= o meu MIN_COMPATIBLE` e
   `a minha versão >= o MIN_COMPATIBLE do outro`. Vale para versões mais novas
-  e mais antigas (`services/backend/internal/dns/peer_version.go`).
+  e mais antigas (`services/bindnet-backend/internal/dns/peer_version.go`).
 - Sem `version` anunciada (Bindnet anterior a este controlo) não é listado;
   sem `minCompatible` conta como o mínimo ser a própria versão. Se este nó não
   tem versão numerada (`latest`, `dev`), não há filtro.

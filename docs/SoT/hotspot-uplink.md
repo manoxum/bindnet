@@ -77,7 +77,7 @@
   (a combinação normalmente vem com `#channels <= 1` — os dois modos
   têm que estar na mesma frequência; isso é decisão do próprio
   `create_ap`, não da seleção de canal do hotspot). A imagem
-  `services/worker/hotspot/Dockerfile` instala o pacote `grep` (GNU
+  `services/bindnet-worker/hotspot/Dockerfile` instala o pacote `grep` (GNU
   grep) especificamente para essa detecção funcionar: o `grep` do
   BusyBox (padrão do Alpine) não processa a regex que o `create_ap`
   usa contra a saída de `iw phy info` (`{` sem bound válido) e sempre

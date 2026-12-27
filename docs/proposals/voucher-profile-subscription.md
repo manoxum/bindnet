@@ -2,8 +2,8 @@
 
 - **Status**: proposta (aguardando aprovação)
 - **Data**: 2026-07-16
-- **Áreas afetadas**: `services/backend` (vouchers, perfis, portal,
-  reconciliação), `services/migration` (schema), `services/frontend`
+- **Áreas afetadas**: `services/bindnet-backend` (vouchers, perfis, portal,
+  reconciliação), `services/bindnet-migration` (schema), `services/bindnet-frontend`
   (emissão de vouchers, portal de autoatendimento), `RULE.md`
 
 ## 1. Contexto — como funciona hoje
@@ -252,7 +252,7 @@ tela do admin deve avisar quando houver subscrição ativa.
 
 ## 4. Mudanças por serviço
 
-### `services/backend`
+### `services/bindnet-backend`
 
 | Arquivo | Mudança |
 |---|---|
@@ -265,14 +265,14 @@ tela do admin deve avisar quando houver subscrição ativa.
 | `hotspot_profiles.go` | `PATCH .../profile` cancela subscrição ativa; `DELETE` de perfil rejeitado se houver voucher `active` ou subscrição ativa apontando pra ele |
 | auditoria | `voucher_issued` ganha `profileId`; novos: `subscription_started`, `subscription_replaced`, `subscription_expired`, `subscription_cancelled` |
 
-### `services/migration`
+### `services/bindnet-migration`
 
 - Migration nova `2026xxxxxxxxxx_hotspot_voucher_profile_subscription`
   (SQL do §3.2, seguindo a referência de
   `20260702000000_init_certificates`), + models
   `HotspotDeviceSubscription` e colunas novas no `schema.prisma`.
 
-### `services/frontend`
+### `services/bindnet-frontend`
 
 - `HotspotVoucherIssueForm`: select de perfil (obrigatório), campo de
   valor visível só para perfil `credit`, validade de ativação (dias) e

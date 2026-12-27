@@ -10,7 +10,7 @@ Todas as operações privilegiadas passam por rotas específicas e validadas do
 > `20261222194000_device_impairments`) fica por apagar numa migração futura; o
 > worker ainda retira qualquer `netem` antiga da classe de um dispositivo com limite.
 
-## Estatísticas de consumo (`services/backend/internal/hotspot/hotspot_daily_usage*.go`)
+## Estatísticas de consumo (`services/bindnet-backend/internal/hotspot/hotspot_daily_usage*.go`)
 
 - A amostragem de 1 s por dispositivo do hotspot passa a somar os deltas
   de download/upload num acumulador em memória, gravado a cada minuto em
@@ -24,7 +24,7 @@ Todas as operações privilegiadas passam por rotas específicas e validadas do
 - Os alertas de consumo vêm do monitor de notificações (ver
   [operations.md](operations.md#monitor-e-notificações)).
 
-## Partilha de ficheiros (`services/backend/internal/files`)
+## Partilha de ficheiros (`services/bindnet-backend/internal/files`)
 
 Substitui o LocalSend para o uso comum, sem instalar nada nos
 dispositivos:

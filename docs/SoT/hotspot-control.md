@@ -2,8 +2,8 @@
 
 Não existem mais scripts de shell separados (`scripts/hotspot-on.sh` /
 `hotspot-off.sh`, removidos) — ligar/desligar o hotspot é feito
-inteiramente pelo painel de gestão, via `services/backend/hotspot.go`
-delegando ao `services/worker/controller` (único serviço com acesso a
+inteiramente pelo painel de gestão, via `services/bindnet-backend/hotspot.go`
+delegando ao `services/bindnet-worker/controller` (único serviço com acesso a
 NetworkManager/`docker.sock`). O comportamento é o mesmo que os
 scripts tinham, só que dentro do container privilegiado em vez de
 `sudo` no host:
@@ -16,7 +16,7 @@ scripts tinham, só que dentro do container privilegiado em vez de
      recria se o `.env` mudou, não apenas `docker start`, sem acionar o
      job `migration` nem o `docker-compose.yml` agregador.
   2. O `worker`, bem em cima do `docker exec ... start`
-     (`unmanageWifiInterfaceIfIdle`, `services/worker/controller/compose.go`),
+     (`unmanageWifiInterfaceIfIdle`, `services/bindnet-worker/controller/compose.go`),
      decide quem fica dono de `WIFI_INTERFACE` no NetworkManager:
      - `WIFI_INTERFACE == INTERNET_INTERFACE` (Wi-Fi para Wi-Fi):
        a placa fica gerenciada **incondicionalmente**, sem checar se
@@ -90,7 +90,7 @@ scripts tinham, só que dentro do container privilegiado em vez de
      reforço de DNS.
   - **Os passos 1–3 são best-effort e nenhum deles aborta os
     seguintes** (`stopHotspotAndTeardown` em
-    `services/backend/internal/hotspot/hotspot_network.go`): as falhas
+    `services/bindnet-backend/internal/hotspot/hotspot_network.go`): as falhas
     são acumuladas e a resposta é `502` listando todas, mas o teardown
     corre inteiro. Antes, um erro no passo 1 fazia `return` imediato e a
     placa Wi-Fi nunca era devolvida ao NetworkManager — ela sumia do
@@ -144,7 +144,7 @@ scripts tinham, só que dentro do container privilegiado em vez de
 
 - Interruptor **explícito** no painel ("Iniciar automaticamente no
   arranque", aba **Serviço** de "Alterar configuração" —
-  `services/frontend/src/components/hotspot/HotspotServiceTab.tsx`),
+  `services/bindnet-frontend/src/components/hotspot/HotspotServiceTab.tsx`),
   gravado na chave interna `_AUTOSTART` de `hotspot_config` — também
   fora da allowlist de `GET`/`PATCH /api/hotspot/config`, e por isso em
   **rota própria**.

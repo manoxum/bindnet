@@ -1,4 +1,4 @@
-# Clientes do hotspot: identificação e bloqueio por MAC (`services/backend/hotspot_devices.go`)
+# Clientes do hotspot: identificação e bloqueio por MAC (`services/bindnet-backend/hotspot_devices.go`)
 
 - `GET /api/hotspot/clients` continua vindo de `create_ap --list-clients`
   (via `worker`), mas agora cada cliente é enriquecido com dados
@@ -10,7 +10,7 @@
   1. Busca o fingerprint DHCP do dispositivo (opções pedidas + vendor
      class) via `worker`: `GET /hotspot/fingerprint` — lê
      `/var/log/bindnet-dnsmasq-dhcp.log`, caminho fixo que
-     `services/worker/hotspot/patch-create-ap.sh` força no
+     `services/bindnet-worker/hotspot/patch-create-ap.sh` força no
      `dnsmasq.conf` gerado pelo `create_ap` (`log-dhcp` +
      `log-facility`), já que o `CONFDIR` original tem sufixo aleatório
      por execução. **`/var/log` e não `/tmp`**: com
@@ -36,7 +36,7 @@
   4. Resultado fica em cache (`hotspot_device_info`, por MAC) até o
      operador pedir de novo.
 - `PATCH /api/hotspot/devices/{mac}/identity`
-  (`services/backend/hotspot_device_identity.go`) grava edição manual
+  (`services/bindnet-backend/hotspot_device_identity.go`) grava edição manual
   de `alias`/`vendor`/`deviceName`/`osName` na mesma tabela
   `hotspot_device_info` — campo ausente no corpo do PATCH preserva o
   valor atual (permite editar só o alias na aba de visão geral, ou os
@@ -50,7 +50,7 @@
   /api/hotspot/blocklist/{mac}` gerenciam a tabela
   `hotspot_blocked_devices`. Bloquear/desbloquear tem efeito imediato
   via `hostapd_cli deny_acl ADD_MAC`/`DEL_MAC` (+ `deauthenticate` no
-  bloqueio) no `worker` (`services/worker/controller/hotspot_acl.go`)
+  bloqueio) no `worker` (`services/bindnet-worker/controller/hotspot_acl.go`)
   — não precisa reiniciar o hotspot. Essa ACL só existe na memória do
   `hostapd`: some a cada restart do container, por isso `POST
   /api/hotspot/start` e `POST /api/hotspot/apply` sempre reaplicam a
@@ -67,7 +67,7 @@
   de bloqueados e dispositivos conhecidos. Desbloquear não remove limites
   automáticos por crédito/cota; esses continuam geridos pelas suas abas.
 
-## Perfis de dispositivo, vouchers de recarga e portal cativo (`services/backend/hotspot_profiles*.go`, `hotspot_vouchers.go`, `hotspot_portal.go`)
+## Perfis de dispositivo, vouchers de recarga e portal cativo (`services/bindnet-backend/hotspot_profiles*.go`, `hotspot_vouchers.go`, `hotspot_portal.go`)
 
 - **Perfil** (`hotspot_profiles`) é um bundle nomeado e reutilizável de
   limites de tráfego (mesmo shape de `hotspot_device_limits`) + política
@@ -192,7 +192,7 @@
   sondagem de conectividade que o próprio SO do dispositivo já dispara
   ao entrar numa rede Wi-Fi (HTTP simples, nunca HTTPS) é interceptada
   por uma regra `iptables -t nat -I PREROUTING ... REDIRECT` por MAC
-  (`services/worker/controller/captive_portal.go`), avaliada antes do
+  (`services/bindnet-worker/controller/captive_portal.go`), avaliada antes do
   `filter/FORWARD` onde vive o DROP de `traffic_block.go` — o
   dispositivo continua associado ao Wi-Fi, só a porta 80 é desviada
   para um responder HTTP mínimo que sempre devolve um redirect para
@@ -202,7 +202,7 @@
   propósito. HTTPS não é interceptado (limitação universal de qualquer
   portal cativo).
 
-## Avisos aos dispositivos (`services/backend/internal/hotspot/hotspot_messages*.go`, `hotspot_portal_messages.go`)
+## Avisos aos dispositivos (`services/bindnet-backend/internal/hotspot/hotspot_messages*.go`, `hotspot_portal_messages.go`)
 
 - **O que é**: o operador envia mensagens de texto aos dispositivos
   conectados pelo painel (aba **Avisos** da tela de hotspot, ou botão
