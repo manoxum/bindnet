@@ -32,6 +32,20 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
+### Onde parámos (2026-12-27, 20 h)
+
+- **O código está no `main`, mas a versão junta não foi instalada em nenhum computador.** O que corre no computador
+  de desenvolvimento é a versão anterior, só com as melhorias de consumo. Nunca correu com dados reais.
+- **Primeiro passo:** instalar nesse computador, antes dos outros: cópia da base (`pg_dump`), depois `migration`,
+  `worker`, `backend` e `frontend`, um de cada vez e a vigiar (ver «Como trabalhar»), e por fim o programa. A migração só
+  acrescenta tabelas e colunas. Não recriar o hotspot sem pedir.
+- **App:** o APK que o painel oferece por QR (`services/bindnet-backend/mobileapp`) pode ser o antigo. Tem de ser feito do
+  `main` do android, com a `libbindnet_p2p.so` do `main` do remote (`make phone-direct`, depois `release.sh`), e o
+  backend reconstruído. Outra sessão ficou de juntar ecrãs novos do app e «tipo de conteúdo em cada canal»: ver o
+  histórico do android e do remote antes de começar.
+- Testes desta versão: app 346 passam; agente 213 passam e 1 falha (abaixo); backend, programa e worker passam; o
+  painel compila; o programa compila em Linux, Windows e macOS.
+
 ### Instalado e no `main`
 
 | Melhoria | Antes | Depois |
