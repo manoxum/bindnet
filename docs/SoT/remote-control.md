@@ -481,19 +481,33 @@ direta e gateway. O caminho que não responde dá a vez ao seguinte sem ninguém
   agente leva bytes cifrados: não vê o conteúdo nem dá acesso novo. Do outro lado só se chega a
   `127.0.0.1:443`, com o nome do canal dos emparelhados.
 - **Entrada local do agente.** É a porta 8533 pela ponte do Docker (`10.91.0.1`), sem pastas
-  montadas nem portas novas. Cada ligação começa por `BNGW` e `2` (abrir) ou `3` (perguntar) e
+  montadas nem portas novas. Cada ligação começa por `BNGW` e `2` (abrir), `3` (perguntar se esse nó
+  nos está a usar) ou `4` (perguntar por que meio chegam as ligações dele) e
   prova, nos dois sentidos, a posse de uma chave derivada do emparelhamento
   (`HMAC-SHA256` de `bindnet-tunnel-v1:entrance`) sobre números novos: outro programa ou outra
   pessoa da máquina não a usa, nem repete uma ligação que tenha visto.
 - **Acesso.** Um pedido que chega por `127.0.0.1` ao canal só conta como `p2p` se o agente
   responder, com a mesma prova, que esse nó tem agora ligações abertas por lá. Nada do que vem no
-  pedido conta. Guarda-se só o «sim», e por 1 s.
+  pedido conta. Guarda-se só o «sim», e por 1 s. O meio decide-se ao abrir a ligação: se ela mudar de canal a
+  meio, continua com o meio que tinha. Só se pergunta ao agente por quem trouxe um token válido. Um pedido
+  sem endereço que se perceba, ou por uma entrada desconhecida, conta como gateway, o meio mais aberto; um
+  endereço público conta como rede local, porque os endereços IPv6 de uma rede local também o são.
+- **Endereços das pontes.** O nginx vê com o endereço de uma ponte do Docker o que o agente lhe entrega, mas
+  também outras ligações, como as IPv6. O agente conta ao painel esses endereços (`bridges`), e um pedido
+  visto assim só é `p2p` se o agente o confirmar.
+- **Malha desligada.** Desligar a malha não fecha o canal `p2p` entre os agentes: os pedidos por ele é que são
+  recusados no destino.
 - **Apresentação.** Se ainda não há canal, abre-se com o primeiro uso por `GET
   /api/mesh/pairing/{id}/services` (`Upgrade: bindnet-agent`), pelo gateway; é preciso que pelo
   menos um dos lados o tenha. Um nó antigo responde 404 e fica-se pelos caminhos de antes.
 - **Quedas.** Um canal mudo perde-se ao fim de cerca de 8 a 10 s. O que se pode repetir (`GET`,
   `PUT`…) segue pelo caminho seguinte; `POST`, `PATCH` e `LOCK` que já possam ter chegado dão um
-  502 e não se repetem. Um endereço da rede local que não abre fica de fora 30 s.
+  502 e não se repetem. Num envio de ficheiro, o mesmo: só segue por outro caminho se não saiu inteiro.
+- **Rede local.** Os endereços do outro nó tentam-se ao mesmo tempo, 1,3 s no total, e o pedido vai só ao
+  primeiro que abrir. O que não abre fica 30 s para o fim da lista; sem mais nada, volta a tentar-se. No nginx
+  os endereços vão um a um, com o mesmo 1,3 s no total (3 s se não houver outro caminho).
+- **Memória.** As ligações de um nó guardam no agente cerca de 32 MiB em cada sentido; acima disso cada uma
+  fica com pouco, e com mais de 64 MiB por ler acaba a que mais guarda.
 - **Prioridade.** Os serviços vão atrás do rato, da imagem e do som, também quando só há som.
 - **Sem agente** (ninguém com sessão iniciada), ou onde o backend não lhe chega (Docker Desktop),
   valem a rede local e o gateway, como antes. Um computador com serviços e `p2p` aceite passa a

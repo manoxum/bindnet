@@ -7,6 +7,12 @@
 - Um pedido que muda dados e fica a meio dá erro em vez de se repetir por outro caminho; antes podia repetir-se pelo gateway.
 - Fora de casa, um endereço da rede local que não responde fica de fora 30 s, em vez de atrasar 3 s cada pedido.
 - fix(segurança): um pedido já não consegue dizer por que entrada chegou; o nginx reescreve sempre `X-Bindnet-Entrance`, `X-Bindnet-Via-Gateway` e `X-Bindnet-Channel`.
+- Os endereços da rede local tentam-se ao mesmo tempo (1,3 s no total) antes da internet direta; antes eram até 5 s cada um, e uma pasta desistia sem lá chegar.
+- fix: um ficheiro enviado a outro nó já não aparece duas vezes quando a resposta se perde.
+- fix(segurança): restaurar uma cópia já não reativa pastas partilhadas entretanto revogadas; depois de um restauro voltam a oferecer-se.
+- fix(segurança): um pedido por uma entrada desconhecida conta como gateway, e um nó não consegue encher a memória do agente.
+- As pastas oferecidas a um celular passam também pela internet direta; o gateway continua a depender do dono da pasta, e é o computador que o impõe.
+- As cópias de pastas podem abrandar também quando só chega som.
 - Os serviços dão a vez ao som também sem imagem nem gestos; ficam mais lentos enquanto toca.
 - Um computador com serviços e «Internet direta» aceites passa a ter o agente a correr mesmo sem acordo de controle.
 - Exige reconstruir o `backend` e reinstalar o programa de computador nos dois lados. Por confirmar atrás de NAT.

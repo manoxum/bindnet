@@ -60,6 +60,11 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-27: caminhos entre nós e pastas do celular. Aditivo: cabeçalho de resposta `X-Bindnet-Final` (uma
+  recusa que vale por qualquer caminho; sem ele tenta-se o caminho seguinte) e `421` numa pasta recusada só
+  pelo meio. Dentro do computador: pergunta `4` na entrada do agente, `asks` na configuração dele e `hearing` e
+  `bridges` no estado; com um agente antigo a pasta de um celular é recusada por ali e o resto fica como
+  estava. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: pastas do computador no app Android. Rota nova, só para celulares
   (`GET /api/mesh/pairing/{id}/folders`); o resto usa o acordo e o protocolo das
   pastas sem mudar campos. Um computador sem ela responde e o app pede para o

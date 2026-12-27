@@ -258,12 +258,14 @@ deixa cópia: a notificação pede para gravar de novo.
 | Ao nginx, pela rede | o do endereço visto pelo nginx (rede, USB ou Bluetooth) |
 | Ao nginx, pelo gateway | gateway: só com a partilha aberta ao gateway |
 | Pela sessão com o agente | o que o agente disser ao painel, numa resposta autenticada: o meio por onde chegam agora as ligações desse celular, e o mais aberto se forem vários (gateway, internet direta, rede local, Bluetooth, USB) |
-| Pela sessão com o agente, sem essa resposta (agente antigo ou fechado) | nenhum: `403` |
+| Pela sessão com o agente, sem essa resposta (agente antigo ou fechado) | nenhum: recusado |
+
+Uma recusa só por causa do meio é um `421`: por outro caminho ainda pode valer.
 
 O app tem de: (1) abrir a ligação na sessão de serviços com o nome `mesh-direct.bindnet.internal`, como as
 outras; (2) assinar o pedido como nos outros caminhos, sem dizer o meio; (3) passar ao caminho seguinte com um
-`403` sem `X-Bindnet-Final`, e parar logo se esse cabeçalho trouxer o identificador do emparelhamento (a
-recusa vale por qualquer caminho); (4) com o gateway fechado na partilha, não aceitar segmentos por ele. O
+`421`, e parar logo com `403`, `410` e `429`, que valem por qualquer caminho (vêm com `X-Bindnet-Final` igual
+ao identificador do emparelhamento); (4) com o gateway fechado na partilha, não aceitar segmentos por ele. O
 dono impõe a mesma regra do gateway sem depender do app.
 
 Por fazer:
