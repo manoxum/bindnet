@@ -104,6 +104,7 @@ _(reserved — no entries yet)_
 - **Retirado o texto «Wake-on-LAN»** e «inventário» da descrição da área Rede local: a função já tinha sido removida.
 - Compatibilidade: parâmetro `clip` e rota `DELETE .../files/shared/{id}` opcionais; um nó antigo recebe um ficheiro normal. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - **Projetar o som: placa «Bindnet»** ([SoT/remote-control.md](SoT/remote-control.md)): o Bindnet aparece nas saídas de som do computador (Linux) como mais uma placa. O menu novo **Som** (painel, bandeja e janelas) escolhe para que nós projeta e em que saídas daqui toca ao mesmo tempo; sem escolha, toca em todos os nós ligados. Cada nó aparece também como «<nome> (Bindnet)». No celular liga-se «Tocar aqui o som do computador», em Ecrã externo, e continua com o app fechado. O nó precisa da sessão de ecrã externo.
+- **Som no celular com Bluetooth ligado**: quando o computador era também a coluna Bluetooth do celular, o som projetado voltava para ele e não se ouvia. Agora sai no altifalante ou nos auscultadores. Compatibilidade: sem mudança (`MIN_COMPATIBLE` continua `v0.1.0.0`).
 - Exige reconstruir `backend` e `frontend`, reinstalar o programa de computador (com o agente) e o app. Compatibilidade: moldura `SPEAKER` (47) só para quem a anuncia; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
