@@ -49,6 +49,11 @@ emparelhar. Sem rede não conclui nada.
 **Acesso ao emparelhar**: ver «Acesso ao emparelhar, e a senha depois» em
 [remote-control.md](remote-control.md).
 
+**Endereço P2P:** o ecrã de emparelhar e as Definições mostram o endereço e a porta por onde a internet vê o
+celular, perguntados ao servidor STUN só enquanto o ecrã está aberto (antes de emparelhar, o da Cloudflare;
+depois, o do computador, e nada se este o desligou). A porta muda a cada abertura e a cada rede. Só informa:
+o emparelhamento por este endereço ainda não existe; à distância usa-se o endereço do gateway do computador.
+
 **Vizinhos próximos:** quem emparelhou com o computador mas não com este celular não aparece nos nós, nos
 ficheiros nem nos destinos de envio. O atalho «Vizinhos próximos» lista-os; escolher um só serve para trocar
 ficheiros através do computador, e não cria nenhum emparelhamento.

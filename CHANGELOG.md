@@ -94,6 +94,7 @@
 - Corrigido: **o que o computador pedia ao aceitar um celular perdia-se** enquanto se comparava o código. Agora espera e aparece no celular para confirmar.
 - O pedido do celular já vem na janela de aceitar do computador e não volta a aparecer depois. Pedidos em sentidos contrários juntam-se em vez de um apagar o outro.
 - **O celular só mostra quem emparelhou com ele**: os outros computadores e celulares do seu computador ficam atrás do atalho «Vizinhos próximos».
+- **Endereço P2P à vista em todas as plataformas**: no celular (emparelhar e Definições), no painel (Bindnets e Configurações) e nas definições do programa de Linux e Windows; copia-se com um toque. Por enquanto só informa: ainda não se emparelha por ele.
 - **O que se decide ao emparelhar não volta como pedido**: um pedido de controle ou de ecrã só aparece se alguém o fizer de propósito, e a senha certa entra mesmo com um pedido por responder.
 - **A procura ao emparelhar só mostra o que está à mão**: a mesma rede, o cabo USB ou uma rede por Bluetooth. Os resultados de outra rede ou de uma busca antiga deixam de aparecer.
 - **Senha de cada nó à vista** na página dele, em todas as plataformas, e oferecida nos dois lados logo a seguir ao emparelhamento.
