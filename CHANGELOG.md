@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+### Segurança e atraso entre computadores (2026-12-27)
+
+- **Tudo o que vai de um computador a outro segue cifrado de ponta a ponta em todos os meios**, também pelo Pangolin, que deixa de poder ler serviços, ficheiros e pastas entre os dois ([o que ainda vê](docs/SoT/security.md#o-que-o-servidor-do-pangolin-consegue-ver)).
+- **Com um Bindnet por atualizar do outro lado, os serviços e ficheiros deixam de ir pelo Pangolin**; na rede local continuam. Atualize os dois.
+- O token do emparelhamento fica preso à ligação: copiado, não serve. Sem o certificado do outro nó não há túnel. TLS 1.3 obrigatório entre nós; um Android 8 ou 9 pode perder o acesso pela rede local.
+- fix: um servidor errado num endereço antigo já não bloqueia avisos e envios; uma recusa só é definitiva se vier assinada pelo outro nó.
+- **Internet direta**: fica com o caminho de menor atraso e muda sem cortar; a imagem, os ficheiros e os serviços deixam de fazer fila no router à frente do rato.
+- Mudar a qualidade da imagem já não a para.
+- O agente guarda até 4 MiB em cada sentido para os serviços de todos os nós, em vez de 32 a 64 MiB por nó.
+- Exige reconstruir o `backend` e reinstalar o programa de computador; os sites do nginx refazem-se sozinhos. Por medir em aparelhos.
+- Compatibilidade: ver [SoT/compatibility.md](docs/SoT/compatibility.md); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Serviços entre computadores pela internet direta (2026-12-27)
 
 - **Serviços web, ficheiros e pastas entre dois computadores** passam a poder ir pela internet direta: rede local, internet direta e gateway, por esta ordem e sem ninguém fazer nada. Só com «Internet direta» aceite pelos dois nos serviços e com o agente a correr nos dois.

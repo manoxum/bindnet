@@ -467,19 +467,35 @@ quem emitiu o emparelhamento. Quando falha, fica o Pangolin, se o gateway for ac
    com `reason` `no_udp`, `nat`, `refused`, `no_stun`, `old_peer` ou `timeout`; o canal de pé
    aparece como `links[].kind = "p2p"`. Sem endereços nem dados pessoais.
 
+5. **Caminho mais rápido.** Tentam-se ao mesmo tempo os endereços IPv6 e IPv4, e fica o de menor atraso
+   medido, não o primeiro que abriu. Se outro for melhor várias medidas seguidas, ou se este se calar,
+   muda-se sem cortar a ligação. Dois nós no mesmo país não dão a volta por fora: os dados vão de um ao outro.
+   O STUN só se usa ao preparar o encontro (cerca de 47 ms, até mais 150 ms) e nunca leva dados. Atrás do mesmo
+   NAT da operadora (CGNAT) que não devolva pacotes a si próprio, só o IPv6 atravessa; senão, gateway.
+6. **Filas.** O compasso de envio mede a fila que ele próprio faz no router e recua antes de os gestos
+   esperarem. Um gesto perdido repete-se ao fim de uma ida e volta e meia, entre 2 e 10 ms.
+7. **Mudar de qualidade** não para a imagem: a captura antiga continua até a nova ter a primeira imagem.
+   Antes parava cerca de 1,5 s, o que explica (por análise do código, ainda sem medida) a imagem mais velha
+   numa rede de 6 Mbit/s.
+
 Não há portas abertas no router (UPnP desligado). O par emparelhado passa a ver o IP público
 deste computador. **Por confirmar em aparelho real e em redes com NAT.**
+
+### Limites de atraso
+
+Ida e volta de uma moldura de controle, p95, em repouso e com carga: USB 0,5 ms; hotspot 1 ms; rede local e
+Bluetooth 15 ms; internet direta 25 ms. Ao programa cabem 100 µs, dos dois lados. Entre países a distância
+sozinha pode passar os 25 ms (medido daqui à saída do país: cerca de 47 ms), e isso o programa não encurta.
 
 ## Serviços entre computadores
 
 Os serviços web, os ficheiros e as pastas de outro computador vão por: rede local, internet
 direta e gateway. O caminho que não responde dá a vez ao seguinte sem ninguém fazer nada.
 
-- **Caminho de um pedido.** O nginx de quem pede tenta a rede local; se falha, entrega o pedido ao
-  backend (`/_bindnet_direct/<emparelhamento>`, com o token do emparelhamento), que abre uma
-  ligação TLS até ao nginx do outro nó (`mesh-direct.bindnet.internal`) através do agente. O
-  agente leva bytes cifrados: não vê o conteúdo nem dá acesso novo. Do outro lado só se chega a
-  `127.0.0.1:443`, com o nome do canal dos emparelhados.
+- **Caminho de um pedido.** O nginx entrega-o ao backend, que abre TLS até ao nginx do outro nó pelo primeiro
+  meio que responder (ver [Transporte entre computadores](pairing.md#transporte-entre-computadores)). Pela
+  internet direta quem leva é o agente, e só bytes cifrados: não vê o conteúdo nem dá acesso novo. Do outro
+  lado só se chega a `127.0.0.1:443`, com o nome do canal dos emparelhados.
 - **Entrada local do agente.** É a porta 8533 pela ponte do Docker (`10.91.0.1`), sem pastas
   montadas nem portas novas. Cada ligação começa por `BNGW` e `2` (abrir), `3` (perguntar se esse nó
   nos está a usar) ou `4` (perguntar por que meio chegam as ligações dele) e
@@ -504,13 +520,13 @@ direta e gateway. O caminho que não responde dá a vez ao seguinte sem ninguém
   `PUT`…) segue pelo caminho seguinte; `POST`, `PATCH` e `LOCK` que já possam ter chegado dão um
   502 e não se repetem. Num envio de ficheiro, o mesmo: só segue por outro caminho se não saiu inteiro.
 - **Rede local.** Os endereços do outro nó tentam-se ao mesmo tempo, 1,3 s no total, e o pedido vai só ao
-  primeiro que abrir. O que não abre fica 30 s para o fim da lista; sem mais nada, volta a tentar-se. No nginx
-  os endereços vão um a um, com o mesmo 1,3 s no total (3 s se não houver outro caminho).
-- **Memória.** As ligações de um nó guardam no agente cerca de 32 MiB em cada sentido; acima disso cada uma
-  fica com pouco, e com mais de 64 MiB por ler acaba a que mais guarda.
-- **Prioridade.** Os serviços vão atrás do rato, da imagem e do som, também quando só há som.
+  primeiro que abrir. O que não abre fica 30 s para o fim da lista; sem mais nada, volta a tentar-se.
+- **Memória.** As ligações de todos os nós juntos guardam no agente até 4 MiB em cada sentido, e cada uma até
+  2 MiB (nunca menos de 16 KiB); com mais de 8 MiB por ler acaba a que mais guarda. 4 MiB em viagem dão
+  200 Mbit/s com 160 ms de ida e volta.
+- **Prioridade.** O rato e o teclado passam à frente de tudo. Os serviços vão atrás do rato, da imagem e do som, também quando só há som.
 - **Sem agente** (ninguém com sessão iniciada), ou onde o backend não lhe chega (Docker Desktop),
-  valem a rede local e o gateway, como antes. Um computador com serviços e `p2p` aceite passa a
+  valem a rede local e o gateway. Um computador com serviços e `p2p` aceite passa a
   ter o agente a correr mesmo sem acordo de controle.
 - **No backend** o ponto de entrada é `pairing.Service.DialAny` (rede local, internet direta,
   gateway); quem recebe sabe o meio por `RequestMedium`. Código em `internal/agentlink` (a

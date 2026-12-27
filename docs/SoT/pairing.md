@@ -245,8 +245,44 @@ trânsito: a um par, cada nó só anuncia os seus próprios nomes oferecidos. O 
 - Código de verificação de 6 dígitos derivado das duas chaves públicas: é o
   mesmo nos dois painéis. O pedido inicial não é autenticado; comparar o
   código (por outro meio) é a forma de confirmar que não houve intermediário.
-- Token HTTP por emparelhamento: `X-Bindnet-Pairing: <id>.<mac>`, enviado
-  só sobre TLS pelos túneis.
+- **Token preso à ligação** (`X-Bindnet-Bound`, entre computadores): `<id>.<HMAC-SHA256(chave,
+  "bound-token-v1\n<id>\n<sha256 do certificado de quem liga, em DER>")>`. Quem liga mostra no TLS um
+  certificado seu, feito a cada arranque; copiado para outra ligação, o token dá 401.
+- **Token fixo** (`X-Bindnet-Pairing: <id>.<mac>`): só para os celulares, até mostrarem uma vez que sabem
+  usar o outro, e para computadores antigos na rede local. Um computador novo nunca o aceita de outro
+  novo, nem de nenhum computador pelo gateway.
+
+## Transporte entre computadores
+
+Depois de emparelhados, tudo o que vai de um computador a outro (serviços, ficheiros, avisos, pastas, SSH)
+segue em **TLS 1.3 de ponta a ponta**, conferido com a CA que o par entregou, em qualquer meio. Em claro só
+fica o que vem antes das chaves: o pedido inicial, a identidade e a recusa.
+
+- **Caminho.** O nginx deste computador entrega ao backend (`/_bindnet_direct/<id>`, com `X-Bindnet-Edge`,
+  que só vale aqui dentro); o backend escolhe o meio (rede local, internet direta, gateway), reaproveita a
+  ligação se já a tiver e fala com o canal direto do par (`mesh-direct.bindnet.internal`). Sem a CA do par
+  não há túnel. Código em `internal/pairing/ways` e `internal/pairing/sealed`.
+- **Pelo gateway.** `GET /_bindnet/pairing/<id>/sealed` (assinado, `Upgrade: bindnet-sealed`) passa a ser um
+  fio de bytes, e o TLS dos dois nós vai por dentro. Quem recebe regista a porta de onde o fio chega ao seu
+  nginx: esses pedidos contam sempre como `gateway`, digam o que disserem. Até 64 fios por nó; revogar corta-os.
+- **Saber se o par é novo.** `GET /_bindnet/sealed` responde 204, por dentro do TLS já conferido. Provado uma
+  vez, nada mais fraco se volta a aceitar até o backend recomeçar.
+- **Par antigo.** Na rede local funciona como antes, com o TLS conferido. Pelo gateway os serviços, os
+  ficheiros, as pastas e o SSH **não seguem**, e diz-se porquê: o servidor do Pangolin leria tudo. Só os avisos
+  assinados do emparelhamento continuam por lá. Um par antigo que peça pelo gateway a um novo é recusado.
+- **Sem sessões retomadas nem 0-RTT**: nada do que se gravou se pode repetir. O aperto de mão paga-se ao
+  abrir a ligação, não em cada pedido.
+
+### Recusa assinada (`X-Bindnet-Final`)
+
+Uma recusa que não vale a pena repetir por outro caminho traz
+`v1.<instante unix>.<HMAC-SHA256(chave, partes unidas por "\n")>`, com as partes `final-refusal-v1`, código HTTP,
+id do emparelhamento, instante, `X-Bindnet-Challenge` do pedido e `X-Bindnet-Signature` do pedido (vazia se
+não houver). O desafio são 16 bytes ao acaso, em hexadecimal, novos em cada pedido.
+
+Quem pede confere a prova e que o instante está a menos de 5 minutos; se falhar, a recusa conta como erro
+passageiro. A quem não manda desafio (app Android atual, nó antigo) responde-se como antes, só com o id. O
+app passa ao formato novo enviando o desafio e trocando a comparação com o id por esta conta.
 
 ## Aplicação
 
@@ -256,9 +292,9 @@ trânsito: a um par, cada nó só anuncia os seus próprios nomes oferecidos. O 
   rotas de distância 0 cujo dono é o próprio par e cobertas pela oferta
   dele. Canal com fingerprint diferente do emparelhado é rejeitado.
 - **Túnel local** (`meshtunnel`): só há túnel para donos com emparelhamento
-  ativo que me oferecem serviços, e só para os nomes oferecidos. O salto
-  é HTTPS verificado com a CA recebida no emparelhamento
-  (`/etc/nginx/ssl/bindnet-peer-<id>/ca.crt`) e leva o token.
+  ativo que me oferecem serviços, e só para os nomes oferecidos. O nginx
+  entrega ao backend, que leva o pedido (ver
+  [Transporte entre computadores](#transporte-entre-computadores)).
 - **Sites expostos e gateway**: cada site `bindnet-expose-*` e o gateway
   Pangolin passam por `auth_request` em
   `GET /api/mesh/pairing/authorize`, que só deixa passar um token válido e
