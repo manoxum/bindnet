@@ -79,6 +79,10 @@ _(reserved — no entries yet)_
 
 ### Chat a46cc9bc-7c39-41af-b625-69da1b561fe8 (2026-12-27)
 
+- **PIN ou senha no celular nunca pedem confirmação**: ou entram logo, ou o computador diz porque não (não definido, errado, longe, bloqueado), e o acordo que havia mantém-se.
+- **Emparelhar pelo celular nos dois sentidos**: nova opção «Deixar o computador controlar este celular». Aceite no computador, nenhum dos lados volta a perguntar.
+- **Canais no celular**: USB e Bluetooth aparecem sempre, com o estado e o tempo medido, em vez de só durante o uso.
+- **Painel**: um separador aberto antes de uma atualização avisa que há versão nova.
 - **PIN ou senha para entrar**, à escolha ou os dois: o PIN (4 a 12 algarismos) abre só a quem está perto, por rede local, cabo ou Bluetooth; a senha abre também de fora. Um acordo aberto com PIN não passa pela internet.
 - **«Ajustar acordo» acabou**: em todas as plataformas escolhe-se só como entrar (PIN, senha, ou pedir e esperar). O sentido e a duração são os combinados ao emparelhar. Aceitar um pedido passa a ter «Aceitar» e «Só desta vez».
 - **Ecrã externo no celular**: deixa de dizer que o celular não controla o computador quando já tem esse acesso.

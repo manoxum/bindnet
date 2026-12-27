@@ -324,8 +324,9 @@ confirmar lá.
 - O celular não recebe ligações: o computador junta a prova ao pedido (`passwordProof` em `GET /control`, `/display` e
   `/devices`) e ele confere-a quando pergunta, no máximo 10 s depois. A prova só existe em memória no
   computador; se ele reiniciar, confirma-se à mão.
-- O celular guarda só a chave derivada, cifrada com o resto do estado (`access/EntryPassword.kt`). Com a senha errada
-  aparece o pedido de sempre; 5 pedidos errados deixam-na sem efeito 15 minutos.
+- O celular guarda só a chave derivada, cifrada com o resto do estado (`access/EntryPassword.kt`). **Um pedido
+  com PIN ou senha nunca abre uma pergunta no celular**: ou entra, ou é recusado com o motivo (`reason`: `none`, `wrong`,
+  `far`, `locked`, `partial`), que aparece a quem o escreveu; o acordo que havia volta a valer. 5 pedidos errados deixam-na sem efeito 15 minutos.
 - Ecrã e som, e câmara e microfone, são duas opções da senha. Guardá-la liga «Deixar controlar» e, com a primeira,
   «Deixar ver».
 - Uma entrada com senha avisa sempre numa notificação. «Encerrar tudo» no celular retira a senha.
@@ -405,8 +406,8 @@ O que falhar avisa à parte e não desfaz o emparelhamento.
 
 **O que cada lado pede não se perde nem se repete:**
 
-- O celular diz no próprio pedido de emparelhar o que quer (`wish`: controlar, ser ecrã externo,
-  duração). A janela de aceitar no computador mostra-o já ligado: aceitar ali chega, e o pedido
+- O celular diz no próprio pedido de emparelhar o que quer e o que deixa (`wish`: controlar, ser ecrã
+  externo, `allow` = o computador também o controla, duração). A janela de aceitar no computador mostra-o já ligado: aceitar ali chega, e o pedido
   não volta a aparecer depois. Desligado ali, aparece ainda como pedido normal.
 - O que o computador escolhe ao aceitar fica **planeado** enquanto se compara o código e segue
   para o celular assim que o emparelhamento vale. A pessoa confirma-o lá.
