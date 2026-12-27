@@ -9,7 +9,8 @@ painel web continua a ser o sítio de toda a administração.
 - **Pedidos**: mostra, aceita e rejeita pedidos de emparelhamento, SSH e VPN, com
   aviso do sistema quando chega um novo.
 - **Ficheiros**: envia para outro computador, um celular ou por link, e recebe
-  para `Downloads/Bindnet`.
+  para `Downloads/Bindnet`. Também entrega na área de transferência do destino e copia
+  o que chega para aqui, com «Copiar» no aviso ([lan-tools.md](lan-tools.md)).
 - **Serviço**: inicia, reinicia e para o Bindnet deste computador. Parar e
   reiniciar pedem confirmação, porque cortam a rede do hotspot e o DNS.
 - **Controle remoto**: lança o agente que partilha rato, teclado e ecrã com os

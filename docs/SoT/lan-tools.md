@@ -163,4 +163,26 @@ dispositivos:
     omissão). O remetente fica em `phone_files_out.from_*`, com os mesmos limites
     por remetente (20 ficheiros e 1 GiB por receber).
   - Migração `20261225160000_phone_mesh_files`.
+- **Para a área de transferência**: quem partilha escolhe entre entregar um ficheiro e
+  deixá-lo pronto a colar no destino, em qualquer sentido (celular, computador, outros
+  nós e celulares deles). Segue pelo mesmo caminho dos ficheiros.
+  - *Marca*: `clip=<prova>` no `PUT .../inbox`. A prova é um HMAC com a chave do
+    emparelhamento sobre o que a assinatura do envio já cobre; errada, dá 401. Vai à
+    parte para um nó antigo a ignorar e receber um ficheiro normal. No painel é
+    `POST /api/files/peers/{pid}/upload?clipboard=1`. Coluna `clipboard` em
+    `peer_files_in` e `phone_files_out` (migração `20261227070000_file_clipboard`).
+  - *Nada se copia sem a pessoa saber*: o destino mostra «Copiar» na lista e no aviso
+    do sistema. «Copiar sozinho» é escolha de cada aparelho, desligada por omissão; no
+    celular só abrange o que vem do seu computador. No computador abrange todos os nós
+    emparelhados.
+  - *O que se cola*: `.txt` até 1 MB como texto (400 KB no Android); PNG e JPEG até
+    16 MB como imagem; o resto fica na pasta de descargas e cola-se como ficheiro. Vários
+    ficheiros do mesmo nó copiados com menos de 10 s entre si colam-se juntos. O painel
+    no navegador só copia texto e imagens.
+  - *Não fica guardado*: o computador lê com `GET /api/files/inbox/{id}/content` e apaga;
+    o celular confirma com `DELETE .../files/shared/{id}`. O que ninguém copia apaga-se ao
+    fim de 24 horas (limpeza de hora a hora). Nunca aparece na lista de ficheiros nem o
+    conteúdo nos registos.
+  - No Linux usa `xclip` ou `wl-clipboard`; no Windows, o PowerShell (compilado, não
+    experimentado); no macOS só texto.
 - Não testado com dois Bindnets reais.

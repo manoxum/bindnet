@@ -100,6 +100,9 @@ _(reserved — no entries yet)_
   - Ligações paradas pelo gateway já não bloqueiam o agente, e um celular já não lhe enche a memória.
 - Exige correr a `migration`, reconstruir `backend`, `frontend` e `gateway`, reinstalar o programa de computador e atualizar o app.
 - Compatibilidade: campos opcionais e uma rota nova; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Partilhar para a área de transferência** ([SoT/lan-tools.md](SoT/lan-tools.md)): ao partilhar entre celular, computador e outros nós escolhe-se «Como ficheiro» ou «Área de transferência», com texto, imagens ou ficheiros. Do outro lado toca-se em «Copiar» (também no aviso do sistema) e fica pronto a colar; quem quiser liga «Copiar sozinho». «Partilhar» do Android passa a perguntar o destino. «O que copiei» envia o que está copiado neste aparelho. O conteúdo apaga-se do Bindnet depois de copiado, ou ao fim de 24 horas. Migração `20261227070000_file_clipboard`.
+- **Retirado o texto «Wake-on-LAN»** e «inventário» da descrição da área Rede local: a função já tinha sido removida.
+- Compatibilidade: parâmetro `clip` e rota `DELETE .../files/shared/{id}` opcionais; um nó antigo recebe um ficheiro normal. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

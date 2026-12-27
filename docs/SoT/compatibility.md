@@ -194,6 +194,7 @@ alteração parece alheia à rede:
 - 2026-12-27 — meios por sessão (`offerMedia` no `status`, `control_media`/`display_media` no `HELLO`), agente pelo gateway (rota nova `/api/mesh/pairing/{id}/agent`; um Bindnet antigo responde 404 e fica-se pelos canais diretos) e som no monitor extra (a mesma moldura de som): campos opcionais, e quem não os anuncia conta como aceitando todos os meios. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — correções de segurança (sessão do painel, origem dos pedidos no gateway, pedido recebido que não apaga o enviado, área de transferência e limites do agente): sem mudança no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — sessão do sistema mantida durante falhas curtas da rede e aviso de permissão em falta (o campo `error` que a informação da imagem já tinha): sem mudança no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — partilha para a área de transferência: parâmetro opcional `clip` em `PUT /files/inbox`, campo `clipboard` nas listas e rota `DELETE /files/shared/{id}`. Um nó antigo ignora a marca e recebe um ficheiro; um app antigo mostra-o como ficheiro. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

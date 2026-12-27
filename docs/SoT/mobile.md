@@ -139,6 +139,10 @@ emparelhar. Sem rede não conclui nada.
 - **Ficheiros** (`files/`, `ui/File*.kt`, `core/Files.kt`): envia ficheiros, fotos e
   vídeos, texto ou links (seguem como `.txt`), escolhidos no app ou por
   «Partilhar» do Android; guarda em Transferências/Bindnet.
+  - **Para copiar**: «Partilhar» abre a escolha do nó e entre «Área de transferência» e
+    «Como ficheiro» (`ShareSheet`). No ecrã Ficheiros a escolha é «Para copiar», e
+    «Copiado» envia o que está copiado no celular. O que chega para copiar traz «Copiar»
+    na notificação (`Clips`). Regras em [lan-tools.md](lan-tools.md).
   - `TransferQueue`: um envio de cada vez (limite do computador), e as descargas
     numa fila própria. Mostra velocidade e tempo que falta, cancela e repete.
     Continua com o app fora do ecrã enquanto o Android não o fechar.
@@ -151,7 +155,8 @@ emparelhar. Sem rede não conclui nada.
   uma para o pedido de um computador, com «Aceitar» (pede o ecrã desbloqueado no
   Android 12+) e «Recusar»; respondem sem abrir o app (`NoticeReceiver`). Não há
   serviço de push externo: sem a ligação ligada e com o app fechado nada chega.
-  «Recusar» um ficheiro só o esquece no celular; o computador não é avisado. O
+  «Recusar» um ficheiro só o esquece no celular; o computador não é avisado (o que
+  era para copiar é apagado lá). O
   pedido de emparelhamento continua a só chegar com o app aberto.
   - **Outros nós da malha** (`NodePicker`): no topo escolhe-se com quem trocar, o
     computador emparelhado ou outro nó a que ele chega (computadores, os outros
