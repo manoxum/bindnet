@@ -392,8 +392,19 @@ plataforma. Pedir e aceitar deixam só escolher as sessões a pedir, os meios e 
 rato** no outro nó (`PUT /api/remote-control/nodes/{id}/pointer-speed`, que não exige acordo).
 O que falhar avisa à parte e não desfaz o emparelhamento.
 
-Depois de os dois lados aceitarem, logo a seguir ou mais tarde, cada um define a sua senha em
-«Senha para entrar aqui», nos detalhes do nó (no app, em Nós), e partilha-a com o outro:
+**O que cada lado pede não se perde nem se repete:**
+
+- O celular diz no próprio pedido de emparelhar o que quer (`wish`: controlar, ser ecrã externo,
+  duração). A janela de aceitar no computador mostra-o já ligado: aceitar ali chega, e o pedido
+  não volta a aparecer depois. Desligado ali, aparece ainda como pedido normal.
+- O que o computador escolhe ao aceitar fica **planeado** enquanto se compara o código e segue
+  para o celular assim que o emparelhamento vale. A pessoa confirma-o lá.
+- Se os dois querem sentidos contrários, juntam-se num acordo «nos dois sentidos» (`crossed`):
+  cada pessoa só confirma a parte que ainda não aceitou. Recusar a do outro mantém a própria.
+
+Assim que o emparelhamento vale, cada lado oferece criar a sua senha (pode dizer «Agora não»).
+Fica sempre em «Senha para entrar aqui», na página de cada nó (no app, em Nós e no ecrã do
+computador). Pode ser a mesma nos dois lados, ou cada um a sua:
 
 - **Nova**: cria uma senha central já ligada a esse nó.
 - **Já criada**: liga o nó a uma senha central existente. No celular escolhe-se uma das últimas

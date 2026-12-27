@@ -49,6 +49,11 @@ emparelhar. Sem rede não conclui nada.
 **Acesso ao emparelhar**: ver «Acesso ao emparelhar, e a senha depois» em
 [remote-control.md](remote-control.md).
 
+**Quem aparece na procura:** só o que está à mão. O telefone e o computador varrem a rede local,
+o cabo USB (partilha de internet por USB) e uma rede por Bluetooth, se houver; túneis e VPN ficam
+de fora. Ao mudar de rede, a lista esvazia-se e a procura recomeça. Por Bluetooth sem essa rede
+ainda não se encontra nem se emparelha: os canais Bluetooth do Bindnet exigem um acordo já feito.
+
 ## Como um nome chega ao computador
 
 1. O app abre uma VPN local (`VpnService`, rede `198.18.0.0/16`) que só leva o

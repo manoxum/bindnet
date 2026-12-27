@@ -91,6 +91,10 @@
 - Corrigido: o celular não abria a pasta do computador na rede local («Não foi possível ler a pasta»). O agente instalado era antigo, porque deixara de compilar para macOS, e o Docker esconde o endereço do celular. **Precisa do agente novo**: reinstalar o programa de computador.
 - **Partilhar uma pasta com vários nós ao mesmo tempo**, cada um com as suas permissões, o seu gateway e o seu prazo (janelas de Linux, Windows e web).
 - Corrigido: a janela do Linux ficava em branco quando não havia pedidos à espera. Uma página que falhe mostra agora o erro com «Tentar de novo», e a causa fica no registo do programa.
+- Corrigido: **o que o computador pedia ao aceitar um celular perdia-se** enquanto se comparava o código. Agora espera e aparece no celular para confirmar.
+- O pedido do celular já vem na janela de aceitar do computador e não volta a aparecer depois. Pedidos em sentidos contrários juntam-se em vez de um apagar o outro.
+- **A procura ao emparelhar só mostra o que está à mão**: a mesma rede, o cabo USB ou uma rede por Bluetooth. Os resultados de outra rede ou de uma busca antiga deixam de aparecer.
+- **Senha de cada nó à vista** na página dele, em todas as plataformas, e oferecida nos dois lados logo a seguir ao emparelhamento.
 - **Capturas de ecrã do celular ([SoT/mobile.md](docs/SoT/mobile.md#capturas-de-ecrã))**: um aviso logo a seguir à captura envia-a ao computador ou copia-a lá, sem «Partilhar». Liga-se em Definições → «Oferecer capturas» e pede a permissão de ver imagens.
 - **Ajustar acordos ([SoT/remote-control.md](docs/SoT/remote-control.md))**, em todas as plataformas: tirar parte do acesso vale logo e sem perguntar; acrescentar precisa da confirmação do outro lado. «Ver ecrã», «Controlar» e «Estender» sem acordo abrem esse ajuste em vez de mostrar um erro.
 - **O primeiro emparelhamento deixa de ter campos de senha.** Depois de aceite, cada lado define a sua nos detalhes do nó: nova, ou uma já criada.
