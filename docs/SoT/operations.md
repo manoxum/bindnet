@@ -189,6 +189,15 @@ browsers inscritos.
     tem de estar publicada («In production»): em «Testing» os refresh
     tokens expiram em 7 dias. O scope `drive.file` não exige verificação
     do Google.
+- **Cópias pelo KaxaFirme** (`backup/handover`, `apps/copies`): com a permissão dada em **Integrações** (ligada ao integrar, e
+  desligável), o KaxaFirme cria sozinho uma regra diária e pede cada cópia ao Bindnet, que a cifra antes de a entregar.
+  - As automáticas do Bindnet só ficam em espera depois de o KaxaFirme confirmar uma cópia guardada. Sem outra em 48 h (ou 24 h
+    depois da próxima anunciada, no máximo 35 dias), voltam a contar e há aviso. Se estiverem desligadas, o aviso diz que
+    ninguém as faz.
+  - Sem frase-passe guardada, o Bindnet gera uma. O painel mostra-a até a pessoa confirmar que a guardou; sem ela não há restauro.
+  - «Voltar atrás» lista também as cópias do KaxaFirme. O restauro começa sempre no painel do Bindnet.
+  - Depois de um restauro, os tokens voltam aos da cópia: se o KaxaFirme deixar de responder, reintegre-o.
+  - Uma integração feita antes desta versão fica sem a permissão até a ligar no cartão da aplicação.
 - **Armazenamento local:** as cópias «neste servidor» e a cópia de segurança antes do restauro ficam em disco, no volume Docker `blob_data` (montado em `/blobs` no `backend`, pasta `bindnet-backups`). Não dependem de nenhum serviço externo.
 - Uma falha num destino não impede os outros, fica em `last_error` e é
   notificada (ver «Monitor e notificações»). Migração

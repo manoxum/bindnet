@@ -93,7 +93,6 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 |---|---|---|---|
 | `wip/rede` | remote | saída de um caminho morto em ~1 s, cortes de fluxo no nó mais pesado | `a_dead_way_is_left_in_about_a_second` bloqueia e `a_passing_error_does_not_end_batching` falha; correr com `timeout` |
 | `wip/tunel-gateway` | android | túnel cifrado do app pelo gateway (`/sealed`) | `GatewaySealTest`: `internal_error` no TLS interior, causa por apurar |
-| `wip/kxf-backup` | raiz, backend, migration | cópias de segurança entregues ao KaxaFirme | nunca compilado; painel por fazer; no KaxaFirme, tudo. Contrato em `docs/reports/kxf-backup.md` do ramo |
 | `wip/base-embutida` | raiz, backend | SQLite no lugar do PostgreSQL, desligado por omissão | repetir tempos de escrita com carga baixa, passar os domínios para ficheiro, migrar área a área. Relatório em `docs/reports/2026-12-27-base-embutida.md` do ramo |
 | `wip/janela-leve` | desktop | janela Python com menos ~9 MB | confirmar que o desenho e as animações não mudam |
 
@@ -133,8 +132,8 @@ App Android aberto: 450 MB e 80 a 90 % de um núcleo; em segundo plano: 162 MB (
 3. **Segurança:** terminar `wip/tunel-gateway`; nova passagem do revisor sobre tudo o que foi junto.
 4. **Consumo:** terminar `wip/base-embutida` (poupa ~35 MB, estimado); três `newt` num só; um processo à parte no
    app para o segundo plano (estimado 20 a 35 MB; 10 MB não parece alcançável).
-5. **Cópias pelo KaxaFirme:** terminar `wip/kxf-backup`. Push para o `main` do KaxaFirme e atualização local estão
-   autorizados para isto, depois de testado; outra pessoa trabalha lá: juntar antes o que ela enviou.
+5. **Cópias pelo KaxaFirme:** no `main` dos dois projetos, por instalar. Depois de instalar os dois, ligar «Guardar aqui
+   as cópias do Bindnet» em Integrações e guardar a frase-passe. O que falta ver está em `docs/reports/kxf-backup.md`.
 
 **Decisões do utilizador por tomar**
 

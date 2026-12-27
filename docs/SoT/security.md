@@ -197,5 +197,8 @@ decorrer vai até ao fim.
   devolve: só informa que estão definidos, e um campo vazio mantém o
   valor. Assim, as cópias automáticas protegem contra fugas no destino,
   **não** contra quem tenha a base de dados (que já tem a CA em claro).
+- Pedir cópias pela API de integração exige uma permissão própria do token, separada da de certificados e sites; os tokens
+  antigos não a têm. Quem a usa recebe só o ficheiro cifrado, até 6 por hora, e tudo fica na auditoria. A frase-passe gerada
+  pelo Bindnet só sai do servidor com sessão do painel e até ser confirmada; vê-la também fica registado.
 - O Google Drive usa o scope `drive.file`: o Bindnet só vê os ficheiros
   que ele próprio criou, nunca o resto do Drive.

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Cópias de segurança pelo KaxaFirme (2026-12-27)
+
+- **O KaxaFirme pode guardar as cópias do Bindnet**: ao integrá-lo, cria sozinho uma regra diária. As cópias saem já cifradas e ele não as consegue abrir. As automáticas do Bindnet esperam enquanto ele cumpre e voltam, com aviso, se falhar.
+- **Guarde a frase-passe**: se não houver nenhuma, o Bindnet cria-a e o painel mostra-a até confirmar que a guardou.
+- «Voltar atrás» restaura também a partir das cópias do KaxaFirme.
+- Quem já tinha o KaxaFirme integrado tem de ligar «Guardar aqui as cópias do Bindnet» em Integrações.
+- Exige `migration`, `backend` e `frontend` novos, e um KaxaFirme com a mesma função.
+- Compatibilidade: `MIN_COMPATIBLE` mantido em `v0.1.0.0`; ver [SoT/compatibility.md](docs/SoT/compatibility.md).
+
 ### Emparelhamento por código, canais do controle e VPN a pedido (2026-12-27)
 
 - **Versão para ensaio com vários computadores: atualize todos os computadores e o app.** Por medir em aparelhos; ver [RETOMAR.md](RETOMAR.md).
