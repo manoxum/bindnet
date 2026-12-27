@@ -91,6 +91,7 @@
 - Corrigido: o celular não abria a pasta do computador na rede local («Não foi possível ler a pasta»). O agente instalado era antigo, porque deixara de compilar para macOS, e o Docker esconde o endereço do celular. **Precisa do agente novo**: reinstalar o programa de computador.
 - **Partilhar uma pasta com vários nós ao mesmo tempo**, cada um com as suas permissões, o seu gateway e o seu prazo (janelas de Linux, Windows e web).
 - Corrigido: a janela do Linux ficava em branco quando não havia pedidos à espera. Uma página que falhe mostra agora o erro com «Tentar de novo», e a causa fica no registo do programa.
+- **Capturas de ecrã do celular ([SoT/mobile.md](docs/SoT/mobile.md#capturas-de-ecrã))**: um aviso logo a seguir à captura envia-a ao computador ou copia-a lá, sem «Partilhar». Liga-se em Definições → «Oferecer capturas» e pede a permissão de ver imagens.
 - **Ajustar acordos ([SoT/remote-control.md](docs/SoT/remote-control.md))**, em todas as plataformas: tirar parte do acesso vale logo e sem perguntar; acrescentar precisa da confirmação do outro lado. «Ver ecrã», «Controlar» e «Estender» sem acordo abrem esse ajuste em vez de mostrar um erro.
 - **O primeiro emparelhamento deixa de ter campos de senha.** Depois de aceite, cada lado define a sua nos detalhes do nó: nova, ou uma já criada.
 - Tirar «ver o ecrã» de um acordo acaba também a imagem que já estiver a ser vista. **Precisa do agente novo**: reinstalar o programa de computador.

@@ -227,6 +227,17 @@ instalação por fora da loja o Android 13 ou posterior pode pedir que se permit
   chega em cerca de 10 s.
 - Desligar os avisos, tirar o acesso, desligar a ligação ou desemparelhar apaga-os no computador.
 
+## Capturas de ecrã
+
+Com «Oferecer capturas» ligado (Definições, desligado por omissão), cada captura de ecrã faz
+aparecer um aviso do Bindnet por cima da app aberta: **Enviar** ou **Copiar no computador**,
+sem passar por «Partilhar». Tocar no aviso abre a escolha do destino. O aviso sai ao fim de um minuto.
+
+- O cartão de captura é do Android e não aceita botões de outras apps: por isso é um aviso à parte.
+- Pede a permissão de ver imagens, só ao ligar o interruptor. O app olha apenas para o nome, a
+  pasta e a hora da imagem mais recente; o conteúdo só é lido ao tocar em «Enviar» ou «Copiar».
+- Funciona enquanto o app está vivo, o que a ligação ao computador garante.
+
 ## Ficheiros, QR e visibilidade
 
 - **Ficheiros** (`files/`, `ui/File*.kt`, `core/Files.kt`): envia ficheiros, fotos e
