@@ -34,14 +34,18 @@ func (f *fakePeers) List(context.Context) ([]pairing.Public, error) {
 	return []pairing.Public{f.pairing().Public(time.Now())}, nil
 }
 
-func (f *fakePeers) CallPeer(ctx context.Context, p pairing.Pairing, _, _ string, body, out any) error {
+func (f *fakePeers) CallPeer(ctx context.Context, p pairing.Pairing, _, suffix string, body, out any) error {
 	if f.offline.Load() {
 		return context.DeadlineExceeded
 	}
 	raw, _ := json.Marshal(body)
 	var m message
 	_ = json.Unmarshal(raw, &m)
-	given, err := f.other.receive(ctx, p, m)
+	target := f.other
+	if strings.HasSuffix(suffix, "/display") {
+		target = target.Displays()
+	}
+	given, err := target.receive(ctx, p, m)
 	if answer, ok := out.(*accepted); ok && err == nil {
 		*answer = given
 	}
@@ -73,6 +77,12 @@ func pair(t *testing.T) (a, b *Service, pa, pb *fakePeers) {
 	pa = &fakePeers{db: open(t, "BINDNET_TEST_DATABASE_URL_A"), state: pairing.StateActive}
 	pb = &fakePeers{db: open(t, "BINDNET_TEST_DATABASE_URL_B"), state: pairing.StateActive}
 	a, b = NewService(pa.db, pa), NewService(pb.db, pb)
+	if _, err := pa.db.Exec(`DELETE FROM mesh_access_password`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pb.db.Exec(`DELETE FROM mesh_access_password`); err != nil {
+		t.Fatal(err)
+	}
 	pa.other, pb.other = b, a
 	return a, b, pa, pb
 }
@@ -167,7 +177,7 @@ func TestAgentWakes(t *testing.T) {
 		_, _ = a.SetLayout(ctx, pairID, Layout{Enabled: false, Side: "left"})
 	}()
 	start := time.Now()
-	if _, err := a.WaitAgentNodes(ctx, tagOf(nodes)); err != nil || time.Since(start) > time.Second {
+	if _, err := a.WaitAgentNodes(ctx, tagOf(nodes, nil)); err != nil || time.Since(start) > time.Second {
 		t.Fatal(err, time.Since(start))
 	}
 }
@@ -221,4 +231,3 @@ func TestPasswordGivesControlWithoutAsking(t *testing.T) {
 		t.Fatal("devia estar bloqueada")
 	}
 }
-

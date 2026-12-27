@@ -44,6 +44,8 @@ type command struct {
 	Peer                       bindnet.Peer
 	File                       bindnet.File
 	Layout                     bindnet.ControlLayout
+	Screens                    bindnet.Screens
+	Secret                     bindnet.PasswordInput
 }
 
 func (s *Server) routes(mux *http.ServeMux) {
@@ -57,6 +59,7 @@ func (s *Server) routes(mux *http.ServeMux) {
 		files, err := s.App.Client().Shared(r.Context(), r.URL.Query().Get("peer"))
 		reply(w, files, err)
 	})
+	s.sessionRoutes(mux)
 	actions := map[string]func(context.Context, command) error{
 		"login":     func(ctx context.Context, c command) error { return s.App.SignIn(ctx, c.Server, c.Username, c.Password) },
 		"logout":    func(context.Context, command) error { s.App.SignOut(); return nil },
@@ -76,16 +79,12 @@ func (s *Server) routes(mux *http.ServeMux) {
 			defer s.App.Refresh()
 			return s.App.Client().SetControlLayout(ctx, c.ID, c.Layout)
 		},
-		"control-password": func(ctx context.Context, c command) error {
-			defer s.App.Refresh()
-			return s.App.Client().SetControlPassword(ctx, c.ID, c.Password, c.Enabled)
-		},
 		"control": func(ctx context.Context, c command) error {
 			// Não passa pelo servidor: vai direto ao agente deste computador.
-			// Com termos, falta o acordo: a um celular vale logo, e o clique é do dono.
+			// Com termos, falta a sessão de ecrã externo: a um celular vale logo.
 			if c.Action == "monitor" {
 				if len(c.Terms) > 0 {
-					if err := s.App.Client().ControlAction(ctx, c.ID, "request", c.Terms); err != nil {
+					if err := s.App.Client().DisplayAction(ctx, c.ID, "request", c.Terms); err != nil {
 						return err
 					}
 					s.App.Refresh()
@@ -97,6 +96,9 @@ func (s *Server) routes(mux *http.ServeMux) {
 		},
 		"panel": func(context.Context, command) error { return s.App.OpenPanel() },
 		"quit":  func(context.Context, command) error { s.App.Quit(); return nil },
+	}
+	for name, action := range s.sessionActions() {
+		actions[name] = action
 	}
 	mux.HandleFunc("POST /api/do/{action}", func(w http.ResponseWriter, r *http.Request) {
 		action, found := actions[r.PathValue("action")]

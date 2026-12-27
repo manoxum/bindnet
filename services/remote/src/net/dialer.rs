@@ -25,6 +25,8 @@ pub struct Places {
 /// Mantém um canal por cada caminho possível até ao nó. Acaba quando a tarefa é largada.
 pub async fn keep(secret: Secret, places: Arc<Mutex<Places>>, links: Arc<Set>, connected: impl Fn(Connected) + Clone + Send + 'static) {
     let mut pause = FIRST_PAUSE;
+    // À parte: ligar por Bluetooth demora segundos e não pode atrasar a volta à rede.
+    let mut radio = tokio::task::JoinSet::new();
     loop {
         let before = links.links().len();
         let (hosts, bluetooth) = {
@@ -44,9 +46,10 @@ pub async fn keep(secret: Secret, places: Arc<Mutex<Places>>, links: Arc<Set>, c
                 });
             }
         }
-        if !bluetooth.is_empty() && !links.links().iter().any(|link| link.medium.kind == "bluetooth") {
+        while radio.try_join_next().is_some() {}
+        if radio.is_empty() && !bluetooth.is_empty() && !links.links().iter().any(|link| link.medium.kind == "bluetooth") {
             let (secret, connected) = (secret.clone(), connected.clone());
-            attempts.spawn(async move {
+            radio.spawn(async move {
                 if let Ok(link) = dial_bluetooth(bluetooth, &secret).await {
                     connected(link);
                 }

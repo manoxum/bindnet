@@ -3,7 +3,7 @@ import { SelectNative } from "@/components/ui/select-native";
 import { Switch } from "@/components/ui/switch";
 import { MobileServicesFields } from "@/components/bindnets/MobileServicesFields";
 import { useMeshExposures } from "@/lib/exposures";
-import { validityOptions } from "@/lib/pairing";
+import { offerValidityOptions, validityOptions } from "@/lib/pairing";
 
 export interface TermsState {
   offerEnabled: boolean;
@@ -12,6 +12,8 @@ export interface TermsState {
   offerAll?: boolean;
   consume: boolean;
   validityHours: number;
+  /** Validade só dos serviços oferecidos; 0 = a do emparelhamento. */
+  offerHours?: number;
 }
 
 interface PairingTermsFieldsProps {
@@ -83,6 +85,18 @@ export function PairingTermsFields({ value, onChange, peerName, offerLocked, con
             ))}
           </div>
         )}
+        {value.offerEnabled && (
+          <div className="space-y-2 pt-1">
+            <Label htmlFor="pairing-offer-validity">Os serviços valem por</Label>
+            <SelectNative id="pairing-offer-validity" value={value.offerHours ?? 0} onChange={(event) => set({ offerHours: Number(event.target.value) })}>
+              {offerValidityOptions.map(([hours, label]) => (
+                <option key={hours} value={hours}>
+                  {label}
+                </option>
+              ))}
+            </SelectNative>
+          </div>
+        )}
       </div>
       {!mobile && <div className="space-y-2 rounded-md border p-3">
         <div className="flex items-center justify-between gap-3">
@@ -97,7 +111,7 @@ export function PairingTermsFields({ value, onChange, peerName, offerLocked, con
         {consumeLocked && <p className="text-xs text-muted-foreground">{peerName} não oferece serviços neste pedido.</p>}
       </div>}
       <div className="space-y-2">
-        <Label htmlFor="pairing-validity">Válido por</Label>
+        <Label htmlFor="pairing-validity">Emparelhamento válido por</Label>
         <SelectNative
           id="pairing-validity"
           value={value.validityHours}

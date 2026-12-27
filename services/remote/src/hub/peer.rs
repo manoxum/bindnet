@@ -105,6 +105,13 @@ impl Peer {
     }
 
     pub fn update(&mut self, node: Node) {
+        // A sessão de ecrã externo acabou: o monitor acaba com ela.
+        if self.node.shows_mine() && !node.shows_mine() {
+            self.offered = false;
+            if std::mem::take(&mut self.monitor) {
+                self.showing = None;
+            }
+        }
         self.node = node;
         self.find();
     }

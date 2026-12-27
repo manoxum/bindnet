@@ -1,6 +1,7 @@
 package tunnel
 
 import (
+	"bindnet/vpn-egress/internal/tunnel/probe"
 	"bindnet/vpn-egress/internal/vpngate"
 	"context"
 	"net/http"
@@ -78,7 +79,7 @@ func (m *Manager) Run(ctx context.Context) {
 	direct := &http.Client{Timeout: 15 * time.Second, Transport: &http.Transport{Proxy: nil},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	defer direct.CloseIdleConnections()
-	baseline, baselineError := externalIP(ctx, direct)
+	baseline, baselineError := probe.ExternalIP(ctx, direct)
 	for baselineError != nil {
 		m.mu.Lock()
 		m.lastError = "baseline IP probe failed; target access remains disabled"
@@ -88,7 +89,7 @@ func (m *Manager) Run(ctx context.Context) {
 			return
 		case <-time.After(30 * time.Second):
 		}
-		baseline, baselineError = externalIP(ctx, direct)
+		baseline, baselineError = probe.ExternalIP(ctx, direct)
 	}
 	for ctx.Err() == nil {
 		m.reloadLocal()

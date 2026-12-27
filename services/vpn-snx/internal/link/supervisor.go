@@ -12,30 +12,6 @@ import (
 	"bindnet/vpn-snx/internal/client"
 )
 
-// Estados, como o painel os le.
-const (
-	StateUnset      = "unset"      // sem gateway nem credenciais
-	StateOff        = "off"        // desligado pela pessoa
-	StateConnecting = "connecting" // a tentar agora
-	StateWaiting    = "waiting"    // falhou; volta a tentar sozinho
-	StateTrust      = "trust"      // a espera de que confirmem o certificado
-	StateFailed     = "failed"     // parou: repetir sozinho seria pior
-	StateConnected  = "connected"
-)
-
-// Status nunca leva a senha.
-type Status struct {
-	State       string         `json:"state"`
-	Server      string         `json:"server,omitempty"`
-	Username    string         `json:"username,omitempty"`
-	Error       string         `json:"error,omitempty"`
-	Fingerprint string         `json:"fingerprint,omitempty"` // a confirmar, ou a que esta confirmada
-	Session     client.Session `json:"session"`
-	Networks    []string       `json:"networks"`
-	Skipped     []string       `json:"skipped,omitempty"`
-	Since       *time.Time     `json:"since,omitempty"`
-}
-
 // Dialer liga e desliga; nos testes nao ha SNX.
 type Dialer interface {
 	Connect(context.Context, client.Target) (client.Session, error)
@@ -86,83 +62,6 @@ func reach(ctx context.Context, config Config) error {
 		return errors.New("o gateway nao responde; confirme o endereco e a internet")
 	}
 	return connection.Close()
-}
-
-// resting e o estado sem ligacao nem tentativa.
-func (s *Supervisor) resting() Status {
-	state := StateOff
-	if !s.config.ready() {
-		state = StateUnset
-	}
-	return Status{State: state, Server: address(s.config), Username: s.config.Username, Fingerprint: s.config.Trusted, Networks: []string{}}
-}
-
-func address(config Config) string {
-	if config.Port == 0 {
-		return config.Server
-	}
-	return net.JoinHostPort(config.Server, strconv.Itoa(config.Port))
-}
-
-func (s *Supervisor) Status() Status {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.status
-}
-
-// change grava e recomeca do zero com a configuracao nova.
-func (s *Supervisor) change(edit func(Config) (Config, error)) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	next, err := edit(s.config)
-	if err == nil {
-		err = s.store.save(next)
-	}
-	if err != nil {
-		return err
-	}
-	s.config = next
-	if s.attempt != nil {
-		s.attempt()
-	}
-	select {
-	case s.wake <- struct{}{}:
-	default:
-	}
-	return nil
-}
-
-func (s *Supervisor) Configure(address, username, password string) error {
-	return s.change(func(c Config) (Config, error) { return c.change(address, username, password) })
-}
-
-func (s *Supervisor) Forget() error {
-	return s.change(func(Config) (Config, error) { return Config{}, nil })
-}
-
-func (s *Supervisor) Enable(on bool) error {
-	return s.change(func(c Config) (Config, error) {
-		if on && !c.ready() {
-			return c, errors.New("configure primeiro o gateway, o utilizador e a senha")
-		}
-		c.Enabled = on
-		return c, nil
-	})
-}
-
-// Trust confirma a impressao digital que o painel mostrou; tem de ser a que esta a espera.
-func (s *Supervisor) Trust(fingerprint string) error {
-	waiting := s.Status()
-	if waiting.State != StateTrust || fingerprint == "" || waiting.Fingerprint != fingerprint {
-		return errors.New("nao ha nenhum certificado com essa impressao digital a espera")
-	}
-	return s.change(func(c Config) (Config, error) {
-		if address(c) != waiting.Server {
-			return c, errors.New("o gateway mudou entretanto")
-		}
-		c.Trusted = fingerprint
-		return c, nil
-	})
 }
 
 // Run mantem a ligacao ate ctx acabar.
@@ -234,57 +133,5 @@ func (s *Supervisor) keep(ctx context.Context, config Config) {
 		case <-ctx.Done():
 		case <-time.After(s.pause(failures)):
 		}
-	}
-}
-
-// arrival e quanto o tunel pode demorar a aparecer depois de o SNX dizer que ligou.
-const arrival = 10
-
-// follow vigia o tunel. So volta sem erro se ctx acabar.
-func (s *Supervisor) follow(ctx context.Context, session client.Session) error {
-	since, missing := time.Now(), 0
-	for seen := false; ; {
-		tunnel := s.tunnel(ctx)
-		if ctx.Err() != nil {
-			return nil
-		}
-		switch {
-		case tunnel != nil:
-			seen, missing = true, 0
-			s.set(ctx, func(status *Status) {
-				status.State, status.Error, status.Session, status.Since = StateConnected, "", session, &since
-				status.Networks, status.Skipped = append([]string{}, tunnel.Networks...), tunnel.Skipped
-			})
-		case seen:
-			return errors.New("o tunel caiu")
-		default:
-			if missing++; missing > arrival {
-				return errors.New("o SNX ligou, mas nao abriu o tunel")
-			}
-		}
-		select {
-		case <-ctx.Done():
-			return nil
-		case <-time.After(s.watch):
-		}
-	}
-}
-
-func (s *Supervisor) stop(ctx context.Context, state string, err error, fingerprint string) {
-	s.set(ctx, func(status *Status) {
-		*status = s.resting()
-		status.State, status.Error = state, err.Error()
-		if fingerprint != "" {
-			status.Fingerprint = fingerprint
-		}
-	})
-}
-
-// set so escreve se a tentativa ainda for a atual.
-func (s *Supervisor) set(ctx context.Context, edit func(*Status)) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if ctx.Err() == nil {
-		edit(&s.status)
 	}
 }

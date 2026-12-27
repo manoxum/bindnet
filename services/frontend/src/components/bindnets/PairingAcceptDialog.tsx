@@ -12,6 +12,8 @@ export function PairingAcceptDialog({ pairing, onClose }: { pairing: Pairing; on
   const { accept } = usePairingMutations();
   const { request: requestControl } = useRemoteControlMutations();
   const [control, setControl] = useState<ControlTerms | null>(null);
+  const { request: requestDisplay } = useRemoteControlMutations("display");
+  const [display, setDisplay] = useState<ControlTerms | null>(null);
   const name = pairing.peerName || "O outro Bindnet";
   const [error, setError] = useState("");
   const [terms, setTerms] = useState<TermsState>({
@@ -23,7 +25,6 @@ export function PairingAcceptDialog({ pairing, onClose }: { pairing: Pairing; on
   });
 
   const submit = () => {
-    if (!terms.offerEnabled && !terms.consume) return setError("Escolha pelo menos uma direção ou recuse o pedido.");
     if (terms.offerEnabled && !terms.offerAll && terms.offerServices.length === 0) return setError("Escolha os serviços que oferece.");
     setError("");
     accept.mutate(
@@ -35,11 +36,13 @@ export function PairingAcceptDialog({ pairing, onClose }: { pairing: Pairing; on
           offerAll: terms.offerEnabled && terms.offerAll,
           consume: terms.consume,
           expiresAt: expiryFromHours(terms.validityHours),
+        offerExpiresAt: terms.offerEnabled ? expiryFromHours(terms.offerHours ?? 0) : undefined,
         },
       },
       {
         // Se só o controle falhar, o emparelhamento fica aceite na mesma: avisa à parte.
         onSuccess: () => {
+          if (display) requestDisplay.mutate({ id: pairing.id, terms: display });
           if (control) requestControl.mutate({ id: pairing.id, terms: control });
           onClose();
         },
@@ -79,7 +82,8 @@ export function PairingAcceptDialog({ pairing, onClose }: { pairing: Pairing; on
           offerLocked={!pairing.offerEnabled}
           consumeLocked={!pairing.peerOfferEnabled}
         />
-        <div className="mt-4">
+        <div className="mt-4 space-y-3">
+          <ControlRequestSection kind="display" value={display} onChange={setDisplay} peerName={name} mobile={pairing.mobile} />
           <ControlRequestSection value={control} onChange={setControl} peerName={name} mobile={pairing.mobile} />
         </div>
         {error && <p className="mt-3 text-sm text-destructive">{error}</p>}

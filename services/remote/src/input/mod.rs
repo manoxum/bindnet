@@ -1,6 +1,7 @@
 //! Rato e teclado deste computador: capturar os que saem, injetar os que chegam. As teclas
 //! e botões usam sempre os códigos evdev do Linux.
 pub mod edge;
+pub mod grid;
 pub mod held;
 pub mod keys;
 #[cfg(target_os = "linux")]
@@ -13,7 +14,7 @@ mod system;
 #[path = "unsupported.rs"]
 mod system;
 
-pub use system::{Extension, Host, capture, screen_size};
+pub use system::{Extension, Host, apply_layout, capture, monitors, screen_size};
 
 use std::sync::Arc;
 
@@ -61,6 +62,8 @@ pub enum Grab {
 pub enum Act {
     /// Põe o cursor junto a uma borda, na posição 0 a 1.
     Enter(Side, f64),
+    /// O mesmo, num dos monitores anunciados.
+    EnterScreen(u8, Side, f64),
     Motion(f32, f32),
     /// Posição no ecrã visto, de 0 a 1.
     Point(f64, f64),

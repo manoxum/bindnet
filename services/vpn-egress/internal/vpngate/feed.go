@@ -1,3 +1,4 @@
+// Package vpngate accepts the official HTTPS public relay feed as data only.
 package vpngate
 
 import (

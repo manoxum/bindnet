@@ -22,6 +22,8 @@ data class Pairing(
     val ended: String = "",
     /** Foi este celular que fez o pedido; null num emparelhamento guardado antes de isto se registar. */
     val issuer: Boolean? = null,
+    /** Senha de acesso deste computador, se a pessoa pediu para a guardar (o estado é cifrado). */
+    val accessPassword: String = "",
 ) {
     val active: Boolean get() = sharedKey.isNotEmpty()
 

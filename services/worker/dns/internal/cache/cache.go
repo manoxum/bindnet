@@ -13,7 +13,7 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"bindnet/dns-provider/internal/config"
-	"bindnet/dns-provider/internal/store"
+	"bindnet/dns-provider/internal/store/records"
 )
 
 const redisHashKey = "local_dns_records"
@@ -34,7 +34,7 @@ func Open(ctx context.Context) (*redis.Client, error) {
 // quente, sem esperar cada hostname ser consultado de novo para reaparecer
 // no Redis apos um restart.
 func Hydrate(ctx context.Context, db *sql.DB, cache *redis.Client) error {
-	records, err := store.LoadAllRecords(ctx, db)
+	records, err := records.LoadAllRecords(ctx, db)
 	if err != nil {
 		return err
 	}

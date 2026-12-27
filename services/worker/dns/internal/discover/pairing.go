@@ -4,11 +4,10 @@ import (
 	"context"
 	"log"
 	"net/http"
-	"strconv"
 	"time"
 
 	"bindnet/dns-provider/internal/core"
-	"bindnet/dns-provider/internal/store"
+	"bindnet/dns-provider/internal/store/mesh"
 )
 
 // A descoberta so corre entre Bindnets emparelhados (mesh_pairings, escrita
@@ -24,7 +23,7 @@ func pairedPeers(cfg *core.Config) ([]string, map[string]core.Pairing) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	pairings, err := store.LoadPairings(ctx, cfg.DB)
+	pairings, err := mesh.LoadPairings(ctx, cfg.DB)
 	if err != nil {
 		log.Printf("[dns-provider] aviso: falha ao carregar os emparelhamentos: %v", err)
 		return nil, byAddress
@@ -45,20 +44,6 @@ func pairedPeers(cfg *core.Config) ([]string, map[string]core.Pairing) {
 	return addresses, byAddress
 }
 
-// signedRequest monta o GET assinado de um endpoint de descoberta. O
-// caminho assinado e sempre o canonico (/discover/...), tambem pelo gateway.
-func signedRequest(peer, path string, p core.Pairing) (*http.Request, error) {
-	req, err := http.NewRequest(http.MethodGet, discoverURL(peer, path, ""), nil)
-	if err != nil {
-		return nil, err
-	}
-	timestamp := time.Now().Unix()
-	req.Header.Set(core.HeaderPairingID, p.ID)
-	req.Header.Set(core.HeaderTimestamp, strconv.FormatInt(timestamp, 10))
-	req.Header.Set(core.HeaderSignature, core.SignRequest(p.SharedKey, http.MethodGet, path, timestamp, nil))
-	return req, nil
-}
-
 // requestPairing identifica o emparelhamento de um pedido recebido pela
 // assinatura (o IP nao conta: pelo gateway e sempre o do proxy).
 func requestPairing(cfg *core.Config, r *http.Request) (core.Pairing, bool) {
@@ -68,7 +53,7 @@ func requestPairing(cfg *core.Config, r *http.Request) (core.Pairing, bool) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
-	pairings, err := store.LoadPairings(ctx, cfg.DB)
+	pairings, err := mesh.LoadPairings(ctx, cfg.DB)
 	if err != nil {
 		return core.Pairing{}, false
 	}
@@ -80,17 +65,4 @@ func requestPairing(cfg *core.Config, r *http.Request) (core.Pairing, bool) {
 		return p, err == nil
 	}
 	return core.Pairing{}, false
-}
-
-// offeredByPeer filtra as rotas anunciadas pelo outro no: so as do proprio
-// dono (distancia 0, mesmo fingerprint) e dentro do que ele oferece.
-func offeredByPeer(p core.Pairing, advertised []advertisedRoute) []advertisedRoute {
-	var accepted []advertisedRoute
-	for _, route := range advertised {
-		if route.Distance != 0 || route.OwnerFingerprint != p.PeerFingerprint || !core.CoveredBy(route.Domain, p.PeerOfferServices) {
-			continue
-		}
-		accepted = append(accepted, route)
-	}
-	return accepted
 }

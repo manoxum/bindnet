@@ -71,8 +71,12 @@ RUN curl -fsSL https://raw.githubusercontent.com/oblique/create_ap/master/create
 	    && rm /tmp/patch-create-ap.sh \
 	    && chmod +x /usr/local/bin/create_ap
 
-COPY entrypoint.sh channel.sh sta_link.sh radio_caps.sh anchor.sh interfaces.sh uplink.sh uplink_monitor.sh regulatory.sh watchdog.sh history.sh /usr/local/bin/
-RUN mv /usr/local/bin/entrypoint.sh /usr/local/bin/hotspot-entrypoint.sh \
-    && chmod +x /usr/local/bin/hotspot-entrypoint.sh /usr/local/bin/channel.sh /usr/local/bin/sta_link.sh /usr/local/bin/radio_caps.sh /usr/local/bin/anchor.sh /usr/local/bin/interfaces.sh /usr/local/bin/uplink.sh /usr/local/bin/uplink_monitor.sh /usr/local/bin/regulatory.sh /usr/local/bin/watchdog.sh /usr/local/bin/history.sh
+# Copia as pastas inteiras: o entrypoint.sh faz source de ficheiros de todas.
+COPY entrypoint.sh /usr/local/bin/hotspot-entrypoint.sh
+COPY service/ /usr/local/bin/service/
+COPY radio/ /usr/local/bin/radio/
+COPY uplink/ /usr/local/bin/uplink/
+COPY ap/ /usr/local/bin/ap/
+RUN chmod +x /usr/local/bin/hotspot-entrypoint.sh /usr/local/bin/service/*.sh /usr/local/bin/radio/*.sh /usr/local/bin/uplink/*.sh /usr/local/bin/ap/*.sh
 
 ENTRYPOINT ["/usr/local/bin/hotspot-entrypoint.sh"]

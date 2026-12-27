@@ -91,6 +91,7 @@ function PhoneTerms({ phone, onBack, onSent }: { phone: FoundPhone; onBack: () =
           offerAll: terms.offerAll,
           consume: false,
           expiresAt: expiryFromHours(terms.validityHours),
+          offerExpiresAt: expiryFromHours(terms.offerHours ?? 0),
         },
       },
       { onSuccess: onSent },

@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { MobileShareDialog } from "@/components/bindnets/MobileShareDialog";
 import { ShareServicesDialog } from "@/components/bindnets/ShareServicesDialog";
 import { useMobileServices } from "@/lib/mobileInvite";
-import type { Pairing } from "@/lib/pairing";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { formatExpiry, usePairingMutations, type Pairing } from "@/lib/pairing";
 
 function openUrl(name: string) {
   return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(name) ? `https://${name}/` : null;
@@ -38,6 +39,8 @@ function ServiceList({ names, empty, open, reshare = [] }: { names: string[]; em
 // meus que partilho com ele, com a opção de partilhar mais.
 export function PairingServicesPanel({ pairing }: { pairing: Pairing }) {
   const [sharing, setSharing] = useState(false);
+  const [ending, setEnding] = useState(false);
+  const { updateOffer } = usePairingMutations();
   const name = pairing.peerName || "o outro Bindnet";
   const received = pairing.peerOfferEnabled ? pairing.peerOfferServices : [];
   const catalog = useMobileServices(!!pairing.offerAll);
@@ -60,6 +63,7 @@ export function PairingServicesPanel({ pairing }: { pairing: Pairing }) {
           <div className="min-w-0 space-y-1">
             <CardTitle>A partilhar ({shared.length})</CardTitle>
             <CardDescription>{pairing.offerAll ? `${name} usa tudo o que este computador resolve, incluindo o que aparecer depois.` : `Serviços meus que ${name} pode usar.`}</CardDescription>
+            {pairing.offerEnabled && pairing.offerExpiresAt && <p className="text-xs text-muted-foreground">Acaba em {formatExpiry(pairing.offerExpiresAt)}.</p>}
           </div>
           <Button size="sm" className="shrink-0" aria-label={pairing.mobile ? "Escolher serviços" : "Adicionar serviços"} onClick={() => setSharing(true)}>
             <Plus className="h-4 w-4" />
@@ -68,6 +72,21 @@ export function PairingServicesPanel({ pairing }: { pairing: Pairing }) {
         </CardHeader>
         <CardContent>
           <ServiceList names={shared} reshare={pairing.offerReshare} empty={`Não estou a partilhar serviços com ${name}.`} />
+          {pairing.offerEnabled && (
+            <Button size="sm" variant="outline" className="mt-3 text-destructive hover:text-destructive" onClick={() => setEnding(true)}>
+              Terminar a sessão de serviços
+            </Button>
+          )}
+          <ConfirmDialog
+            open={ending}
+            onOpenChange={setEnding}
+            title="Terminar a sessão de serviços"
+            description={`${name} deixa de usar os meus serviços. O emparelhamento, o ecrã externo e o controle remoto mantêm-se.`}
+            confirmLabel="Terminar"
+            variant="destructive"
+            pending={updateOffer.isPending}
+            onConfirm={() => updateOffer.mutate({ id: pairing.id, services: [], reshare: [], all: false }, { onSuccess: () => setEnding(false) })}
+          />
         </CardContent>
       </Card>
       {sharing && !pairing.mobile && <ShareServicesDialog pairing={pairing} onClose={() => setSharing(false)} />}

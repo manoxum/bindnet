@@ -11,7 +11,10 @@ import (
 // oferta (e as permissoes de repartilha, subconjunto dela) no proximo ciclo de
 // sincronizacao (status assinado). Lista vazia deixa de oferecer qualquer
 // servico; all (so celulares) oferece tudo o que este computador resolve.
-func (s *Service) UpdateOffer(ctx context.Context, id string, services, reshare []string, all bool) (Pairing, error) {
+func (s *Service) UpdateOffer(ctx context.Context, id string, services, reshare []string, all bool, expiresAt *time.Time) (Pairing, error) {
+	if expiresAt != nil && !expiresAt.After(time.Now()) {
+		return Pairing{}, errors.New("a validade dos serviços tem de ficar no futuro")
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	p, err := getPairing(ctx, s.db, id)
@@ -41,7 +44,7 @@ func (s *Service) UpdateOffer(ctx context.Context, id string, services, reshare 
 	if err != nil {
 		return p, err
 	}
-	p.OfferAll = all
+	p.OfferAll, p.OfferExpiresAt = all, expiresAt
 	p.OfferEnabled, p.OfferServices, p.OfferReshare = all || len(cleaned) > 0, cleaned, kept
 	if err := savePairing(ctx, s.db, p); err != nil {
 		return p, err

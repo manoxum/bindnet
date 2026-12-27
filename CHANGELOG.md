@@ -9,7 +9,13 @@
 
 ### Chat 368bce4c-2ce2-43c8-b620-fefdfc63f0f4 (2026-12-26)
 
-_(reserved — no entries yet)_
+- **Ecrãs em grelha**: este computador ao centro; clicar numa célula escolhe o nó e a modalidade (controle remoto ou ecrã virtual), arrastar move ou troca.
+- **Cadeias de ecrãs**: o cursor passa de nó em nó na horizontal, na vertical e, pelos cantos, em diagonal, saltando os desligados. Dois nós que dividiam uma borda passam a estar em fila.
+- **Cada ecrã na sua célula**: os monitores de um nó, e os deste computador, posicionam-se um a um. Migração `20261227000000_mesh_screen_cells`.
+- **A mesma grelha na janela do computador**, que deixou de repetir o nome e o logótipo por baixo da barra de título.
+- **Ecrã virtual do lado escolhido** (GNOME; ainda por experimentar numa sessão real).
+- Exige correr a `migration` (`20261226230000_mesh_grid_cells`), reconstruir `backend` e `frontend` e reinstalar o programa de computador.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
 ### Chat ed169779-68ff-4cac-9b4b-0597eb407180 (2026-12-26)
@@ -42,6 +48,10 @@ _(reserved — no entries yet)_
 - **Senhas de acesso centrais**: criam-se à parte e ligam-se a um ou vários nós.
 - Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador e o app.
 - Compatibilidade: rota nova e opcional (`/api/mesh/pairing/{id}/display`); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- Monitor extra: o ponteiro passa a ver-se sem clicar e a captura usa a placa gráfica (DMABuf), para o GNOME a gravar no próprio desenho também durante um arrasto (arrasto por confirmar num aparelho). Compatibilidade: v0.1.0.0 (sem alteração de protocolo).
+- Velocidade do ponteiro por nó (painel, bandeja e touchpad do Android); num telefone o movimento passa a ir a 200 % por defeito. Canal Bluetooth: tentativa à parte e endereço anunciado mesmo com o rádio desligado. Compatibilidade: v0.1.0.0 (coluna nova com valor por defeito).
+
+
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

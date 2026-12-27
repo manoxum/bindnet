@@ -1,8 +1,10 @@
 package vpn
 
 import (
+	"bindnet/vpn-egress/internal/catalog"
 	"bindnet/vpn-egress/internal/profiles"
 	"bindnet/vpn-egress/internal/selection"
+	"bindnet/vpn-egress/internal/vpngate"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -10,8 +12,10 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 type transport func(*http.Request) (*http.Response, error)
@@ -85,5 +89,35 @@ func TestGatewayPreservesSourceProtocolWithoutInterpretingIt(t *testing.T) {
 	w := call(New(g, nil), "POST", "/vpn/request", input{Method: "GET", URL: "https://independent-source.example/catalog", ExtensionKey: "unrelated-extension", Policy: selection.Policy{Mode: "automatic"}, Headers: map[string]string{"Request-Time": "source-owned", "Accept-Encoding": "gzip, deflate"}})
 	if w.Code != 200 || w.Body.String() != string(encoded) || w.Header().Get("Content-Encoding") != "gzip" || w.Header().Get("X-VPN-Generation") != "7" {
 		t.Fatal("VPN transport decoded or changed provider bytes", w.Code, w.Header())
+	}
+}
+
+// catalogGate e um dono dos tuneis que so conhece os servidores do catalogo.
+type catalogGate struct {
+	gate
+	store *catalog.Store
+}
+
+func (g *catalogGate) ServerExists(id string) bool { return g.store.ServerExists(id, g.Status()) }
+
+func TestExplicitServerPolicyRequiresAvailableCatalogCandidate(t *testing.T) {
+	root := t.TempDir()
+	pool := vpngate.Pool{UpdatedAt: time.Now(), Records: []vpngate.Record{{Server: vpngate.Server{ID: "relay", IP: "8.8.8.8"}}}}
+	if err := pool.Save(filepath.Join(root, "pool.json")); err != nil {
+		t.Fatal(err)
+	}
+	g := &catalogGate{store: catalog.New(root)}
+	h := New(g, nil)
+	if _, err := h.policy(selection.Policy{Mode: "server", ServerID: "relay"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.policy(selection.Policy{Mode: "server", ServerID: "unknown"}); err == nil {
+		t.Fatal("unknown explicit server accepted")
+	}
+	if _, err := g.store.SetProvider("vpngate", false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.policy(selection.Policy{Mode: "server", ServerID: "relay"}); err == nil {
+		t.Fatal("disabled provider accepted for new selection")
 	}
 }

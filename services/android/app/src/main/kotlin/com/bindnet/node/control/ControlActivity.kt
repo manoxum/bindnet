@@ -33,6 +33,7 @@ class ControlActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (savedInstanceState == null) model.startMonitor = intent.getBooleanExtra(EXTRA_MONITOR, false)
         model.onGrab = { window.decorView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
         var ready by mutableStateOf(false)
         setContent { BindnetTheme { if (ready) ControlScreen(model, ::finish, ::viewing) else SplashScreen() } }
@@ -43,6 +44,11 @@ class ControlActivity : ComponentActivity() {
             ready = true
             repeatOnLifecycle(Lifecycle.State.STARTED) { model.run(size.widthPixels, size.heightPixels) }
         }
+    }
+
+    companion object {
+        /** Abre já como monitor do computador. */
+        const val EXTRA_MONITOR = "monitor"
     }
 
     private fun viewing(on: Boolean, monitor: Boolean) {

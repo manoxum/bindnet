@@ -2,8 +2,8 @@
 // privilegiado ao host (docker.sock, NetworkManager, network_mode: host).
 // Ele expoe uma API interna restrita, acessivel apenas via socket Unix
 // compartilhado com o service/backend - nunca por rede TCP. A logica fica
-// nos pacotes internal/{compose,network,peer,shaping,hotspot,trust}; este
-// main so faz o wiring das rotas.
+// nos pacotes internal/{compose,edge,hotspot,network,peer,shaping,trust,
+// tunnel,vpnsteer}; este main so faz o wiring das rotas.
 package main
 
 import (
@@ -17,6 +17,7 @@ import (
 	"bindnet/worker/internal/edge"
 	"bindnet/worker/internal/hotspot"
 	"bindnet/worker/internal/network"
+	"bindnet/worker/internal/network/networkmanager"
 	"bindnet/worker/internal/peer"
 	"bindnet/worker/internal/shaping"
 	"bindnet/worker/internal/trust"
@@ -29,7 +30,7 @@ const socketPath = "/run/bindnet-admin/worker.sock"
 func main() {
 	log.SetFlags(log.LstdFlags)
 	log.Println("[worker] iniciando agente privilegiado")
-	if err := network.EnsureDockerVirtualDevicesUnmanaged(); err != nil {
+	if err := networkmanager.EnsureDockerVirtualDevicesUnmanaged(); err != nil {
 		log.Fatalf("[worker] erro ao proteger interfaces virtuais do Docker no NetworkManager: %v", err)
 	}
 	log.Println("[worker] interfaces virtuais do Docker protegidas do NetworkManager")
@@ -58,14 +59,8 @@ func main() {
 	network.RegisterRoutes(mux)
 	peer.RegisterRoutes(mux)
 	trust.RegisterRoutes(mux)
-	shaping.RegisterShapingRoutes(mux)
-	shaping.RegisterTrafficBlockRoutes(mux)
-	shaping.RegisterIsolationRoutes(mux)
+	shaping.RegisterRoutes(mux)
 	vpnsteer.RegisterRoutes(mux, shaping.ResolveAPInterface)
-	vpnsteer.RegisterSnxRoutes(mux, shaping.ResolveAPInterface)
-	shaping.RegisterFirewallRoutes(mux)
-	shaping.RegisterCaptivePortalRoutes(mux)
-	shaping.RegisterDNSEnforceRoutes(mux)
 	shaping.StartCaptivePortalResponder()
 
 	log.Println("[worker] API interna pronta em", socketPath)

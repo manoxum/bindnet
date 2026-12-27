@@ -23,6 +23,8 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
   const { request } = usePairingMutations();
   const { request: requestControl } = useRemoteControlMutations();
   const [control, setControl] = useState<ControlTerms | null>(null);
+  const { request: requestDisplay } = useRemoteControlMutations("display");
+  const [display, setDisplay] = useState<ControlTerms | null>(null);
   const [address, setAddress] = useState(initialAddress);
   const [error, setError] = useState("");
   // Vindo da busca, o endereço é o que o outro Bindnet anunciou: não se edita.
@@ -31,7 +33,7 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
 
   const submit = () => {
     if (!isValidPeerAddress(address)) return setError("Use host:porta (rede) ou o endereço do gateway Pangolin (https://dominio).");
-    if (!terms.offerEnabled && !terms.consume) return setError("Escolha uma direção: oferecer, usar, ou ambos.");
+    if (!terms.offerEnabled && !terms.consume && !display && !control) return setError("Escolha pelo menos uma sessão: serviços, ecrã externo ou controle remoto.");
     if (terms.offerEnabled && terms.offerServices.length === 0) return setError("Escolha os serviços que oferece.");
     setError("");
     request.mutate(
@@ -42,10 +44,12 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
         offerServices: terms.offerEnabled ? terms.offerServices : [],
         consume: terms.consume,
         expiresAt: expiryFromHours(terms.validityHours),
+        offerExpiresAt: terms.offerEnabled ? expiryFromHours(terms.offerHours ?? 0) : undefined,
       },
       {
         // Se só o controle falhar, o emparelhamento fica pedido na mesma: avisa à parte.
         onSuccess: (pairing) => {
+          if (display) requestDisplay.mutate({ id: pairing.id, terms: display });
           if (control) requestControl.mutate({ id: pairing.id, terms: control });
           onClose();
         },
@@ -90,6 +94,7 @@ export function PairingRequestDialog({ initialAddress, channels, peerName, onClo
             )}
           </div>
           <PairingTermsFields value={terms} onChange={setTerms} peerName={peerName || "O outro Bindnet"} />
+          <ControlRequestSection kind="display" value={display} onChange={setDisplay} peerName={peerName || "O outro Bindnet"} />
           <ControlRequestSection value={control} onChange={setControl} peerName={peerName || "O outro Bindnet"} />
           {error && <p className="text-sm text-destructive">{error}</p>}
         </div>

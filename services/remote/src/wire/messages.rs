@@ -12,6 +12,21 @@ pub struct Greeting {
     pub accepts: bool,
     pub addresses: Vec<String>,
     pub bluetooth: String,
+    /// Os monitores, quando são mais do que um: cada um pode ter a sua célula.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub screens: Vec<Monitor>,
+}
+
+/// Um monitor, físico ou virtual, em píxeis lógicos do ambiente de trabalho.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Monitor {
+    pub name: String,
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+    pub primary: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]

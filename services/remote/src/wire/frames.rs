@@ -1,5 +1,7 @@
 //! Tipos de moldura e conteúdos binários. Inteiros em big-endian.
 
+pub use super::side::{Side, enter, read_enter};
+
 pub const HELLO: u8 = 1;
 pub const PING: u8 = 2;
 pub const PONG: u8 = 3;
@@ -30,54 +32,6 @@ pub const SHOW_MONITOR: u8 = 46;
 /// Maior moldura cifrada aceite.
 pub const MAX_FRAME: usize = 4 << 20;
 pub const MAX_CLIPBOARD: usize = 1 << 20;
-
-/// Borda do ecrã, com o número que segue em ENTER.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Side {
-    Left = 0,
-    Right = 1,
-    Top = 2,
-    Bottom = 3,
-}
-
-impl Side {
-    pub fn from_name(name: &str) -> Option<Side> {
-        Some(match name {
-            "left" => Side::Left,
-            "right" => Side::Right,
-            "top" => Side::Top,
-            "bottom" => Side::Bottom,
-            _ => return None,
-        })
-    }
-
-    fn from_byte(byte: u8) -> Option<Side> {
-        [Side::Left, Side::Right, Side::Top, Side::Bottom].get(byte as usize).copied()
-    }
-
-    pub fn opposite(self) -> Side {
-        match self {
-            Side::Left => Side::Right,
-            Side::Right => Side::Left,
-            Side::Top => Side::Bottom,
-            Side::Bottom => Side::Top,
-        }
-    }
-
-    pub fn vertical(self) -> bool {
-        matches!(self, Side::Left | Side::Right)
-    }
-}
-
-pub fn enter(side: Side, position: u16) -> Vec<u8> {
-    let [a, b] = position.to_be_bytes();
-    vec![side as u8, a, b]
-}
-
-pub fn read_enter(data: &[u8]) -> Option<(Side, u16)> {
-    let &[side, a, b] = data else { return None };
-    Some((Side::from_byte(side)?, u16::from_be_bytes([a, b])))
-}
 
 pub fn motion(dx: f32, dy: f32) -> Vec<u8> {
     [dx.to_be_bytes(), dy.to_be_bytes()].concat()

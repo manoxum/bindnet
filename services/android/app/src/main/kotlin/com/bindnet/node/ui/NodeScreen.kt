@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bindnet.node.NodeViewModel
 import com.bindnet.node.R
+import com.bindnet.node.core.control.Session
 
 /** O que os ecrãs pedem à atividade (permissões e ecrãs do sistema). */
 class NodeActions(
@@ -67,6 +68,7 @@ enum class Tab(val label: String, val icon: ImageVector, val inBar: Boolean = tr
     /** Abre-se do Início: a barra só tem lugar para cinco. */
     FILES("Ficheiros", Icons.File, inBar = false),
     CONTROL("Controlar", Icons.Mouse, inBar = false),
+    DISPLAY("Ecrã externo", Icons.Monitor, inBar = false),
 }
 
 private enum class Stage { PAIR, PENDING, PAIRED }
@@ -129,8 +131,9 @@ fun NodeScreen(model: NodeViewModel, actions: NodeActions) {
                     page == Tab.VPN -> VpnScreen(model, state, pairing, ui)
                     page == Tab.PORTAL -> PortalScreen(model, pairing, ui, actions)
                     page == Tab.FILES -> FilesScreen(model, pairing, actions) { tab = Tab.HOME }
-                    page == Tab.CONTROL -> AgreementScreen(model.control, pairing) { tab = Tab.HOME }
-                    else -> ComputerScreen(model, pairing, ui, actions) { tab = Tab.CONTROL }
+                    page == Tab.CONTROL -> AgreementScreen(model.control, pairing, Session.CONTROL) { tab = Tab.HOME }
+                    page == Tab.DISPLAY -> AgreementScreen(model.control, pairing, Session.DISPLAY) { tab = Tab.HOME }
+                    else -> ComputerScreen(model, pairing, ui, actions) { tab = it }
                 }
             }
             if (ui.busy) LinearProgressIndicator(Modifier.fillMaxWidth())

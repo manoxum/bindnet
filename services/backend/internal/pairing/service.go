@@ -137,6 +137,8 @@ type Terms struct {
 	OfferReshare []string   `json:"offerReshare"`
 	Consume      bool       `json:"consume"`
 	ExpiresAt    *time.Time `json:"expiresAt,omitempty"`
+	// OfferExpiresAt: validade so dos servicos oferecidos.
+	OfferExpiresAt *time.Time `json:"offerExpiresAt,omitempty"`
 }
 
 func (t *Terms) validate() error {
@@ -157,8 +159,13 @@ func (t *Terms) validate() error {
 	if t.OfferEnabled && !t.OfferAll && len(services) == 0 {
 		return errors.New("escolha pelo menos um serviço exposto para oferecer")
 	}
-	if !t.OfferEnabled && !t.Consume {
-		return errors.New("escolha uma direção: oferecer serviços, usar os do outro Bindnet, ou ambos")
+	// Sem servicos em nenhum sentido, o emparelhamento serve so para as sessoes
+	// de controle e de ecra externo.
+	if !t.OfferEnabled {
+		t.OfferExpiresAt = nil
+	}
+	if t.OfferExpiresAt != nil && !t.OfferExpiresAt.After(time.Now()) {
+		return errors.New("a validade dos serviços tem de ficar no futuro")
 	}
 	if t.ExpiresAt != nil && !t.ExpiresAt.After(time.Now()) {
 		return errors.New("a validade tem de ficar no futuro")

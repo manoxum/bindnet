@@ -41,12 +41,38 @@ validade e fim separados: encerrá-lo não toca nos serviços nem nos ficheiros.
   expiresAt}` (assinado, `mode` visto do celular, `expiresAt` em segundos).
 - **API do painel** (sessão): `GET /api/remote-control`;
   `POST /api/remote-control/nodes/{id}/{request|accept|end|view}`;
-  `PUT /api/remote-control/nodes/{id}` (borda, posição, interruptor).
+  `PUT /api/{remote-control|external-display}/nodes/{id}` (célula `x`/`y`, interruptor).
 - No Linux o sistema pergunta uma vez para deixar injetar e partilhar o ecrã
   (guardado) e, a cada arranque do agente, para capturar (o portal *InputCapture*
   v1 não guarda a escolha). Só pergunta o que o sentido acordado precisa, uma
   janela de cada vez. Partilhar o ecrã sem «Permitir interação remota» não chega
   para controlar, e o painel diz isso.
+
+## Grelha de ecrãs
+
+O painel mostra uma grelha com este computador em `(0, 0)`; cada nó ocupa uma
+célula (`x`, `y`; colunas `cell_x`, `cell_y`), numa só modalidade: **controle
+remoto** ou **ecrã virtual**. Clicar numa célula escolhe o nó e a modalidade, e
+pede a sessão se ainda não existir; arrastar move ou troca.
+
+- O agente navega de célula em célula (`input/grid.rs`), por exemplo
+  `A ↔ B ↔ este ↔ C ↔ D`: pela borda vai à célula seguinte nessa direção, na
+  mesma fila primeiro. Buracos e nós desligados são saltados.
+- **Diagonal**: sair junto a um canto (5 % da borda) leva ao nó em diagonal, que
+  se atravessa pelo canto oposto. Sem nó na diagonal, segue-se direito.
+- `side` e `position` continuam a ser gravados, derivados da célula, para
+  programas antigos. Quem só tem borda recebe uma célula livre nessa direção; por
+  isso dois nós na mesma borda passam a estar em fila, e já não a dividem.
+- No GNOME o ecrã virtual é colocado do lado da célula (`portal/place.rs`,
+  configuração temporária). Só o lado conta, não a distância.
+- **Cada monitor na sua célula**: um computador com vários monitores pode separá-los
+  (`screens`: nome do monitor → célula; coluna `screen_cells`). O agente anuncia-os
+  no `HELLO` (`screens`) e o `ENTER` leva um 4.º byte opcional com o índice do
+  monitor, só enviado a quem os anunciou. No Windows o conjunto conta como um só.
+- **Monitores deste computador**: o principal fica em `(0, 0)` e os outros
+  arrastam-se (`PUT /remote-control/screens`); no GNOME a disposição é aplicada ao
+  sistema de forma temporária.
+- A mesma grelha existe no painel web e na janela do computador (`panel/static/grid`).
 
 ## Ligação entre agentes
 
@@ -190,3 +216,41 @@ validade escolhida e sem «ver o ecrã».
 - Uma falha de rede recomeça a imagem e o sistema pode recriar o monitor,
   devolvendo por instantes as janelas ao ecrã principal.
 
+## Três sessões por emparelhamento
+
+O emparelhamento é a relação de confiança (chaves e validade geral). Por cima
+dele há três sessões, cada uma com pedido, validade e fim próprios; acabar com
+uma não mexe nas outras, e pode pedir-se de novo mais tarde.
+
+| Sessão | O que dá | Onde fica | Rota entre nós |
+| --- | --- | --- | --- |
+| Serviços | usar os serviços oferecidos | `mesh_pairings` (`offer_expires_at`) | a do emparelhamento |
+| Ecrã externo | um nó mostra uma extensão do ecrã do outro, sem o controlar | `mesh_external_display` | `/api/mesh/pairing/{id}/display` |
+| Controle remoto | rato, teclado e, se acordado, ver o ecrã | `mesh_remote_control` | `/api/mesh/pairing/{id}/control` |
+
+- Ecrã externo: `mode` `send` = o outro é um monitor meu; `receive` = sou um
+  monitor do outro. Segue o mesmo ciclo do controle (`internal/remotecontrol`,
+  `Kind`). O painel usa `/api/external-display`; «view» é «Projetar».
+- Um nó só com esta sessão é «apenas para projetar»: o agente recebe-o sem
+  sentido de controle e nada do que ele mande mexe neste computador.
+- A validade dos serviços retira só a oferta: o emparelhamento e as outras
+  sessões continuam. Um emparelhamento pode nascer sem serviços.
+
+## Senhas de acesso centrais
+
+Criam-se à parte (nome, senha, ecrã sim/não) e ligam-se a um ou vários nós
+(`/api/remote-control/passwords`). Cada ligação grava em `mesh_remote_password`
+a chave derivada daquele nó, a mesma conta de sempre: quem pede não muda. Um nó
+tem uma senha de cada vez. Para se poderem ligar mais nós depois, a senha fica
+guardada em `mesh_access_password` (como a do WebDAV, em claro na base de dados);
+a API nunca a devolve. As senhas por nó criadas antes continuam a valer.
+
+## Monitor extra no GNOME: captura
+
+- O monitor virtual é criado pelo portal e mantido vivo por uma captura descartada.
+- A imagem enviada vem de `org.gnome.Mutter.ScreenCast.RecordMonitor` sobre esse monitor: a captura do próprio monitor virtual não entrega imagem quando só o ponteiro se mexe.
+- O pipeline passa por `glupload` (DMABuf). Com buffers em memória o mutter só grava em `g_idle_add`, e durante um arrasto o telefone deixava de receber imagem.
+
+## Velocidade do ponteiro
+
+`pointerSpeed` (25 a 400 %, 0 = automática) é uma escolha de quem controla, por nó. O agente multiplica o movimento antes de o enviar; automática é 200 % num celular e 100 % num computador. O touchpad do app Android tem a sua própria, guardada por computador (150 % por defeito). O monitor extra usa o ponteiro do próprio computador e não é afetado.

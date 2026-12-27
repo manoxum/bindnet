@@ -52,6 +52,8 @@ pub struct Hid {
     buttons: u8,
     /// Restos de roda abaixo de um passo.
     wheel: (i32, i32),
+    /// Restos de movimento abaixo de um ponto (velocidades baixas).
+    rest: (f64, f64),
     /// Último ponto mostrado na janela: enquanto existir, o botão esquerdo é um dedo.
     finger: Option<(f64, f64)>,
     touching: bool,
@@ -83,9 +85,11 @@ impl Hid {
             Act::Motion(dx, dy) => {
                 self.lift(&mut out);
                 self.finger = None;
-                self.mouse(&mut out, dx.round() as i32, dy.round() as i32, 0, 0);
+                let (x, y) = (self.rest.0 + f64::from(dx), self.rest.1 + f64::from(dy));
+                self.rest = (x.fract(), y.fract());
+                self.mouse(&mut out, x.trunc() as i32, y.trunc() as i32, 0, 0);
             }
-            Act::Enter(side, at) => {
+            Act::Enter(side, at) | Act::EnterScreen(_, side, at) => {
                 self.finger = None;
                 self.enter(&mut out, side, at);
             }

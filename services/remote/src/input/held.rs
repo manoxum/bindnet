@@ -38,7 +38,10 @@ impl Held {
 
     pub fn read(&mut self, kind: u8, data: &[u8]) -> Vec<Act> {
         let one = match kind {
-            ENTER => frames::read_enter(data).map(|(side, at)| Act::Enter(side, f64::from(at) / 65535.0)),
+            ENTER => frames::read_enter(data).map(|(side, at, screen)| {
+                let at = f64::from(at) / 65535.0;
+                screen.map_or(Act::Enter(side, at), |index| Act::EnterScreen(index, side, at))
+            }),
             MOTION => frames::read_motion(data).map(|(dx, dy)| Act::Motion(dx, dy)),
             POINTER => frames::read_pointer(data).map(|(x, y)| Act::Point(f64::from(x) / 65535.0, f64::from(y) / 65535.0)),
             SCROLL => frames::read_scroll(data).map(|(dx, dy)| Act::Scroll(dx.clamp(-12000, 12000), dy.clamp(-12000, 12000))),

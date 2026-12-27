@@ -79,4 +79,12 @@ class ControlChoiceTest {
         assertFalse(agreement.copy(mode = ControlAgreement.RECEIVE).controls(now = 1))
         assertTrue(agreement.copy(expiresAt = 0).controls())
     }
+
+    @Test fun theDisplayGrantOnlyConnectsWithoutControl() {
+        val control = ControlAgreement(state = ControlAgreement.ACTIVE, grantId = "c", mode = ControlAgreement.SEND)
+        val display = ControlAgreement(state = ControlAgreement.ACTIVE, grantId = "d", mode = ControlAgreement.RECEIVE)
+        assertTrue(connectionGrant(control, display) == control)
+        assertTrue(connectionGrant(ControlAgreement(), display) == display)
+        assertNull(connectionGrant(null, display.copy(expiresAt = 10), now = 11))
+    }
 }

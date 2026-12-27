@@ -7,7 +7,7 @@ use tokio::time::{Instant, sleep};
 use super::{Media, record, share, viewer};
 use crate::input::Host;
 use crate::link::Set;
-use crate::wire::frames::{self, AUDIO, VIDEO, VIEW_INFO};
+use crate::wire::frames::{self, AUDIO, Side, VIDEO, VIEW_INFO};
 use crate::wire::messages::{ViewInfo, ViewRequest, encode};
 
 /// Débitos em kbit/s, do melhor para o que passa em redes fracas. Texto a deslizar em
@@ -23,13 +23,13 @@ const DRAIN: Duration = Duration::from_millis(150);
 
 /// Mostra este computador a um nó. Se a rede não acompanha, recomeça por uma imagem completa,
 /// com menos qualidade se voltar a falhar, em vez de acumular atraso.
-pub async fn stream(host: Arc<Host>, request: ViewRequest, links: Arc<Set>) {
+pub async fn stream(host: Arc<Host>, request: ViewRequest, side: Option<Side>, links: Arc<Set>) {
     let mut quality = Quality::default();
     // O monitor extra vive tanto como este pedido: mudar de qualidade não o recria.
     let extension = match request.extend {
         false => None,
         true => match host.extension().await {
-            Ok(extension) => Some(extension),
+            Ok(extension) => Some(extension.beside(side)),
             Err(problem) => {
                 links.send(VIEW_INFO, info(Media::Problem(format!("{problem:#}"))));
                 return;

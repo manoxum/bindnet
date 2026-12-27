@@ -1,5 +1,5 @@
 // Textos e estados do controle remoto, comuns à página Ecrãs e aos detalhes do nó.
-import type { AgentStatus, ControlMode, ControlNode, ControlTerms, Edge } from "@/lib/remoteControl";
+import type { AgentStatus, ControlMode, ControlNode, ControlTerms, Edge, SessionKind } from "@/lib/remoteControl";
 
 export const edgeLabels: Record<Edge, string> = {
   left: "Esquerda",
@@ -18,7 +18,12 @@ const durations: Array<[number, string]> = [
   [0, "Enquanto durar o emparelhamento"],
 ];
 
-export function modeLabel(mode: ControlMode, name: string) {
+export function modeLabel(mode: ControlMode, name: string, kind: SessionKind = "control") {
+  if (kind === "display") {
+    if (mode === "send") return `Projeto em ${name}`;
+    if (mode === "receive") return `${name} projeta aqui`;
+    return "Nos dois sentidos";
+  }
   if (mode === "send") return `Eu controlo ${name}`;
   if (mode === "receive") return `${name} controla-me`;
   return "Nos dois sentidos";

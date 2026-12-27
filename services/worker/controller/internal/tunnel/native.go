@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"bindnet/worker/internal/compose"
+	"bindnet/worker/internal/compose/systemd"
 )
 
 // Sem Docker cada tunel e uma instancia da unidade "bindnet-newt@", instalada
@@ -26,14 +26,14 @@ func nativeStart(ctx context.Context, name string, c credentials) error {
 			return err
 		}
 	}
-	return compose.TunnelControl(ctx, name, "enable", "--now")
+	return systemd.TunnelControl(ctx, name, "enable", "--now")
 }
 
 func nativeDelete(ctx context.Context, name string) error {
 	if _, err := os.Stat(nativeEnvPath(name)); os.IsNotExist(err) {
 		return nil
 	}
-	if err := compose.TunnelControl(ctx, name, "disable", "--now"); err != nil {
+	if err := systemd.TunnelControl(ctx, name, "disable", "--now"); err != nil {
 		return err
 	}
 	return os.Remove(nativeEnvPath(name))
@@ -45,7 +45,7 @@ func nativeStatus(ctx context.Context, name string) (map[string]any, error) {
 	if _, err := os.Stat(nativeEnvPath(name)); os.IsNotExist(err) {
 		return status, nil
 	}
-	running, state, err := compose.TunnelState(ctx, name)
+	running, state, err := systemd.TunnelState(ctx, name)
 	if err != nil {
 		return nil, err
 	}

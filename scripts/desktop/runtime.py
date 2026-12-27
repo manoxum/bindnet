@@ -4,31 +4,16 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, build_opener
 
+from prerequisites import check_tools
+
 
 ROOT = Path(__file__).resolve().parents[2]
 ADMIN_URL = "https://admin.bindnet.local.com"
-
-
-def check_tools():
-    if os.uname().sysname != "Linux":
-        raise RuntimeError("O launcher requer Linux com sessão gráfica.")
-    if os.geteuid() == 0:
-        raise RuntimeError("Execute como utilizador normal, sem sudo.")
-    for tool in ("docker", "xdg-open"):
-        if not shutil.which(tool):
-            raise RuntimeError(f"Instale {tool} antes de continuar.")
-    result = subprocess.run(
-        ["docker", "compose", "version"], capture_output=True, check=False,
-        timeout=15,
-    )
-    if result.returncode:
-        raise RuntimeError("Instale o plugin Docker Compose v2.")
 
 
 class Runtime:

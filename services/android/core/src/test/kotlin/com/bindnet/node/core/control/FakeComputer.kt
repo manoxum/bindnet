@@ -36,7 +36,7 @@ class FakeComputer(private val key: ByteArray, private val issuer: Boolean, priv
         thread(isDaemon = true) { while (!server.isClosed) runCatching { server.accept() }.getOrNull()?.let { thread(isDaemon = true) { runCatching { serve(it) }; it.close() } } }
     }
 
-    inner class Client(val socket: Socket, private val sending: ByteArray, private val receiving: ByteArray) {
+    inner class Client(val socket: Socket, val medium: Int, private val sending: ByteArray, private val receiving: ByteArray) {
         private var sent = 0L
         private var received = 0L
 
@@ -69,7 +69,7 @@ class FakeComputer(private val key: ByteArray, private val issuer: Boolean, priv
         val extracted = hmac(key, shared)
         val first = hmac(extracted, info + 1)
         val second = hmac(extracted, first + info + 2)
-        val client = Client(socket, sending = second, receiving = first)
+        val client = Client(socket, request[5].toInt(), sending = second, receiving = first)
         client.send(if (hello) Frame(Frame.HELLO, ProtocolJson.encodeToString(Greeting("PC", "linux", 1920, 1080, true, addresses, bluetooth)).toByteArray()) else Frame.motion(1f, 1f))
         clients += client
         while (true) {

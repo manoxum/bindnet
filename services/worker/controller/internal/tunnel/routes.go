@@ -10,10 +10,11 @@ import (
 	"strings"
 	"sync"
 
-	"bindnet/worker/internal/compose"
+	"bindnet/worker/internal/compose/systemd"
 )
 
 var lifecycle sync.Mutex
+
 var accountPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 
 type credentials struct {
@@ -69,7 +70,7 @@ func handler(d *dockerClient, action string) http.HandlerFunc {
 		}
 		lifecycle.Lock()
 		defer lifecycle.Unlock()
-		if compose.Native {
+		if systemd.Native {
 			handleNative(w, r, action, name, c)
 			return
 		}
@@ -115,7 +116,7 @@ func handleNative(w http.ResponseWriter, r *http.Request, action, name string, c
 	case "start":
 		err = nativeStart(r.Context(), name, c)
 	case "stop":
-		err = compose.TunnelControl(r.Context(), name, "disable", "--now")
+		err = systemd.TunnelControl(r.Context(), name, "disable", "--now")
 	case "delete":
 		err = nativeDelete(r.Context(), name)
 	case "status":

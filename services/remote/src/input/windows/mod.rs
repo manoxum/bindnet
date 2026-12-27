@@ -22,12 +22,24 @@ pub async fn screen_size() -> Option<(u32, u32)> {
     Some((area.width as u32, area.height as u32))
 }
 
+/// Cada monitor em separado só existe no Linux; aqui o conjunto conta como um.
+pub async fn monitors() -> Vec<crate::wire::messages::Monitor> {
+    vec![]
+}
+
+pub async fn apply_layout(_: crate::ipc::Cells) -> anyhow::Result<()> {
+    Ok(())
+}
+
 /// Só o Linux cria monitores virtuais.
 pub struct Extension;
 
 impl Extension {
     pub async fn open(_: &std::path::Path) -> anyhow::Result<Extension> {
         anyhow::bail!("o monitor extra só existe quando o computador principal é Linux")
+    }
+    pub fn beside(self, _: Option<crate::wire::frames::Side>) -> Extension {
+        self
     }
     pub async fn source(&self, _: u32, _: u32) -> anyhow::Result<crate::input::Source> {
         anyhow::bail!("sem monitor extra")

@@ -20,6 +20,7 @@ impl Hub {
             height: self.size.1,
             problem: problems.into_iter().filter(|text| !text.is_empty()).cloned().collect::<Vec<_>>().join(" "),
             adb_devices: self.devices.clone(),
+            screens: self.monitors.clone(),
             nodes: self.peers.iter().map(|(id, peer)| (id.clone(), status_of(peer, target.as_ref() == Some(id)))).collect(),
         };
         if always || status != self.told || self.told_at.elapsed() > AT_LEAST {
@@ -63,5 +64,6 @@ fn status_of(peer: &Peer, driving: bool) -> NodeStatus {
         height: height as u32,
         problem: if refused { "O outro computador ainda não deu a permissão do sistema para ser controlado.".into() } else { String::new() },
         links,
+        screens: peer.greeting.as_ref().map(|greeting| greeting.screens.clone()).unwrap_or_default(),
     }
 }

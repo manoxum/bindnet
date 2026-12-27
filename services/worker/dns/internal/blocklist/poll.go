@@ -6,7 +6,7 @@ import (
 	"log"
 	"time"
 
-	"bindnet/dns-provider/internal/store"
+	"bindnet/dns-provider/internal/store/content"
 )
 
 // dohBypassCategory e a categoria (semeada pela migration) com os
@@ -36,7 +36,7 @@ func (s *Store) pollOnce(db *sql.DB, lastSig *string, categories *map[string]map
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	sig, err := store.LoadContentSignature(ctx, db)
+	sig, err := content.LoadContentSignature(ctx, db)
 	if err != nil {
 		return err
 	}
@@ -49,7 +49,7 @@ func (s *Store) pollOnce(db *sql.DB, lastSig *string, categories *map[string]map
 		if err != nil {
 			return err
 		}
-		newCategories, err := store.LoadCategoryDomains(ctx, db, append(neededSlugs, globalSlugs...))
+		newCategories, err := content.LoadCategoryDomains(ctx, db, append(neededSlugs, globalSlugs...))
 		if err != nil {
 			return err
 		}
@@ -64,7 +64,7 @@ func (s *Store) pollOnce(db *sql.DB, lastSig *string, categories *map[string]map
 		log.Printf("[dns-provider] conteudo recarregado: %d planos, %d categorias, %d dominios de categoria", len(newPlans), len(newCategories), totalDomains)
 	}
 
-	bindings, err := store.LoadContentBindings(ctx, db)
+	bindings, err := content.LoadContentBindings(ctx, db)
 	if err != nil {
 		return err
 	}
@@ -77,7 +77,7 @@ func (s *Store) pollOnce(db *sql.DB, lastSig *string, categories *map[string]map
 // de categoria referenciados por alguma regra - so esses precisam ter os
 // dominios carregados em memoria (ver LoadCategoryDomains).
 func buildPlans(ctx context.Context, db *sql.DB) (map[string]*plan, []string, error) {
-	rows, err := store.LoadContentPlans(ctx, db)
+	rows, err := content.LoadContentPlans(ctx, db)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -90,7 +90,7 @@ func buildPlans(ctx context.Context, db *sql.DB) (map[string]*plan, []string, er
 		}
 	}
 
-	rules, err := store.LoadContentRules(ctx, db)
+	rules, err := content.LoadContentRules(ctx, db)
 	if err != nil {
 		return nil, nil, err
 	}

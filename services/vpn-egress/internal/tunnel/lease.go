@@ -3,11 +3,14 @@ package tunnel
 import (
 	"bindnet/vpn-egress/internal/profiles"
 	"bindnet/vpn-egress/internal/selection"
+	"bindnet/vpn-egress/internal/tunnel/egress"
 	"context"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -95,3 +98,43 @@ type generationError struct {
 
 func (e generationError) Unwrap() error         { return e.error }
 func (e generationError) VPNGeneration() uint64 { return e.generation }
+
+type selectedConn struct {
+	net.Conn
+	release func()
+	once    sync.Once
+}
+
+func (c *selectedConn) Close() error {
+	defer c.once.Do(c.release)
+	return c.Conn.Close()
+}
+
+func (m *Manager) DialFor(ctx context.Context, policy selection.Policy, target string) (net.Conn, error) {
+	if m.selection == nil {
+		return nil, fmt.Errorf("VPN selection unavailable")
+	}
+	release, err := m.selection.Acquire(ctx, policy)
+	if err != nil {
+		return nil, err
+	}
+	m.mu.Lock()
+	if !m.ready || m.lease == nil || time.Since(m.verifiedAt) >= time.Minute {
+		m.mu.Unlock()
+		release()
+		return nil, fmt.Errorf("VPN is not verified")
+	}
+	connection, cancel := context.WithCancel(ctx)
+	stopGeneration := context.AfterFunc(m.lease, cancel)
+	generation := m.generation
+	m.mu.Unlock()
+	conn, err := egress.DialerFor(m.routing)(connection, "tcp4", target)
+	if err != nil {
+		stopGeneration()
+		cancel()
+		release()
+		return nil, generationError{err, generation}
+	}
+	stopConnection := context.AfterFunc(connection, func() { _ = conn.Close() })
+	return &selectedConn{Conn: conn, release: func() { stopConnection(); stopGeneration(); cancel(); release() }}, nil
+}

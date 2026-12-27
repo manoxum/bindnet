@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"bindnet/worker/internal/compose"
+	"bindnet/worker/internal/compose/systemd"
 )
 
 // App e um container da rede wnet com as etiquetas io.bindnet.app*, que
@@ -60,7 +60,7 @@ func handleApps(w http.ResponseWriter, r *http.Request) {
 func scanApps(ctx context.Context) ([]App, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	if compose.Native {
+	if systemd.Native {
 		return []App{}, nil // sem Docker nao ha containers na wnet
 	}
 	// Inclui os frontends do KaxaFirme anteriores as etiquetas

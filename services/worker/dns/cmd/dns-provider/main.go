@@ -10,20 +10,17 @@ package main
 import (
 	"context"
 	"log"
-	"os"
-	"strings"
 	"time"
 
 	"bindnet/dns-provider/internal/blocklist"
-	"bindnet/dns-provider/internal/querylog"
 	"bindnet/dns-provider/internal/cache"
 	"bindnet/dns-provider/internal/config"
 	"bindnet/dns-provider/internal/core"
 	"bindnet/dns-provider/internal/discover"
 	"bindnet/dns-provider/internal/dnsserver"
-	"bindnet/dns-provider/internal/netdetect"
-	"bindnet/dns-provider/internal/nginx"
+	"bindnet/dns-provider/internal/querylog"
 	"bindnet/dns-provider/internal/store"
+	"bindnet/dns-provider/internal/store/mesh"
 )
 
 func main() {
@@ -36,81 +33,10 @@ func main() {
 	}
 	defer db.Close()
 
-	// A configuracao de DNS vem do painel (tabela dns_config), nao mais do
-	// .env. O import abaixo traz uma unica vez o que ainda estiver no
-	// ambiente, para a instalacao existente nao cair nos defaults na
-	// primeira subida depois da migracao.
-	dnsCfgCtx, dnsCfgCancel := context.WithTimeout(context.Background(), 10*time.Second)
-	if err := store.ImportDNSConfigFromEnv(dnsCfgCtx, db); err != nil {
-		log.Printf("[dns-provider] aviso: falha ao importar dns_config do ambiente: %v", err)
-	}
-	dnsCfg, err := store.LoadDNSConfig(dnsCfgCtx, db)
-	dnsCfgCancel()
-	if err != nil {
-		log.Fatalf("[dns-provider] erro ao ler dns_config do Postgres: %v", err)
-	}
-
-	tlds, err := config.ParseTLDs(store.Setting(dnsCfg, store.KeyLocalTLDs, "local.com,local,test,example"))
-	if err != nil {
-		log.Fatalf("[dns-provider] %v", err)
-	}
-	log.Printf("[dns-provider] TLDs locais resolvidos: %v", config.ZoneNames(tlds))
-	tldAddressCtx, tldAddressCancel := context.WithTimeout(context.Background(), 10*time.Second)
-	tldAddresses, err := store.LoadLocalTLDAddresses(tldAddressCtx, db)
-	tldAddressCancel()
-	if err != nil {
-		log.Fatalf("[dns-provider] erro ao ler IPs estaticos dos TLDs: %v", err)
-	}
-
-	domainZones, err := config.ParseOptionalDomains(store.Setting(dnsCfg, store.KeyDomains, ""), "DOMAINS")
-	if err != nil {
-		log.Fatalf("[dns-provider] %v", err)
-	}
-	if len(domainZones) > 0 {
-		log.Printf("[dns-provider] zonas declaradas em DOMAINS: %v", config.ZoneNames(domainZones))
-	}
-	nginxNames := nginx.LoadNames(config.Getenv("NGINX_CONFIG_PATH", "/nginx-config"))
-	if len(nginxNames.Hosts) > 0 || len(nginxNames.Zones) > 0 {
-		log.Printf("[dns-provider] server_name do nginx descobertos: hosts=%v zonas=%v", config.ZoneNames(nginxNames.Hosts), config.ZoneNames(nginxNames.Zones))
-	}
-
-	gatewayCtx, gatewayCancel := context.WithTimeout(context.Background(), 10*time.Second)
-	hotspotGateway, err := store.LoadHotspotGateway(gatewayCtx, db, "192.168.12.1")
-	gatewayCancel()
-	if err != nil {
-		log.Fatalf("[dns-provider] erro ao ler HOTSPOT_GATEWAY de hotspot_config: %v", err)
-	}
-	log.Printf("[dns-provider] gateway do hotspot carregado do banco: %s", hotspotGateway)
-
-	hostSourceIPs, err := netdetect.DiscoverHostSourceIPs(os.Getenv("HOST_SOURCE_CIDR"), "127.0.0.1", hotspotGateway)
-	if err != nil {
-		log.Fatalf("[dns-provider] erro ao interpretar HOST_SOURCE_CIDR: %v", err)
-	}
-	if len(hostSourceIPs) > 0 {
-		if strings.TrimSpace(os.Getenv("HOST_SOURCE_CIDR")) == "" {
-			log.Printf("[dns-provider] IPs LAN/peer detectados automaticamente: %v", hostSourceIPs)
-		} else {
-			log.Printf("[dns-provider] IPs LAN/peer detectados via HOST_SOURCE_CIDR: %v", hostSourceIPs)
-		}
-	}
-
-	dockerExcludes := append([]string{hotspotGateway}, hostSourceIPs...)
-	dockerGateways, err := netdetect.DiscoverDockerGateways(dockerExcludes...)
-	if err != nil {
-		log.Fatalf("[dns-provider] erro ao descobrir gateways Docker locais: %v", err)
-	}
-	if len(dockerGateways) == 0 {
-		log.Printf("[dns-provider] aviso: nenhum gateway Docker local detectado; a view container nao sera aberta")
-	} else {
-		log.Printf("[dns-provider] gateways Docker detectados para a view container: %v", dockerGateways)
-	}
-
-	timeout := 90 * time.Second
-	if raw := os.Getenv("COREDNS_WAIT_TIMEOUT"); raw != "" {
-		if seconds, err := time.ParseDuration(raw + "s"); err == nil {
-			timeout = seconds
-		}
-	}
+	dnsCfg := loadDNSConfig(db)
+	local := loadLocalZones(db, dnsCfg)
+	addresses := discoverListenAddresses(db)
+	timeout := addressWaitTimeout()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	redisCache, err := cache.Open(ctx)
@@ -127,7 +53,7 @@ func main() {
 
 	nodeName := store.Setting(dnsCfg, store.KeyNodeName, hostname())
 	identityCtx, identityCancel := context.WithTimeout(context.Background(), 10*time.Second)
-	fingerprint, err := store.EnsureNodeFingerprint(identityCtx, db)
+	fingerprint, err := mesh.EnsureNodeFingerprint(identityCtx, db)
 	identityCancel()
 	if err != nil {
 		log.Fatalf("[dns-provider] erro ao garantir fingerprint local: %v", err)
@@ -137,7 +63,7 @@ func main() {
 
 	routes := core.NewTable()
 	routesCtx, routesCancel := context.WithTimeout(context.Background(), 10*time.Second)
-	if loaded, err := store.LoadAllRoutes(routesCtx, db); err != nil {
+	if loaded, err := mesh.LoadAllRoutes(routesCtx, db); err != nil {
 		log.Printf("[dns-provider] aviso: falha ao carregar tabela de descoberta do Postgres: %v", err)
 	} else {
 		routes.Replace(loaded)
@@ -145,11 +71,11 @@ func main() {
 	routesCancel()
 
 	cfg := &core.Config{
-		TLDs:         tlds,
-		TLDAddresses: tldAddresses,
-		DomainZones:  domainZones,
-		NginxHosts:   nginxNames.Hosts,
-		NginxZones:   nginxNames.Zones,
+		TLDs:         local.tlds,
+		TLDAddresses: local.tldAddresses,
+		DomainZones:  local.domains,
+		NginxHosts:   local.nginxNames.Hosts,
+		NginxZones:   local.nginxNames.Zones,
 		DB:           db,
 		Cache:        redisCache,
 		Routes:       routes,
@@ -176,15 +102,15 @@ func main() {
 	go discover.StartServer(cfg, discoverPort, db)
 	go discover.PollPeers(cfg)
 
-	for _, gateway := range dockerGateways {
+	for _, gateway := range addresses.dockerGateways {
 		gateway := gateway
 		go serveWhenIPAvailable(gateway, "gateway Docker", timeout, queries.Wrap("container", dnsserver.NewHandler(cfg, core.ViewContainer, gateway, blocks)))
 	}
-	for _, hostIP := range hostSourceIPs {
+	for _, hostIP := range addresses.hostSourceIPs {
 		hostIP := hostIP
 		go serveWhenIPAvailable(hostIP, "peer/LAN (HOST_SOURCE_CIDR)", timeout, queries.Wrap("lan", dnsserver.NewHandler(cfg, core.ViewContainer, hostIP, blocks)))
 	}
-	go serveWhenIPAvailable(hotspotGateway, "hotspot", timeout, queries.Wrap("hotspot", dnsserver.NewHandler(cfg, core.ViewHotspot, hotspotGateway, blocks)))
+	go serveWhenIPAvailable(addresses.hotspotGateway, "hotspot", timeout, queries.Wrap("hotspot", dnsserver.NewHandler(cfg, core.ViewHotspot, addresses.hotspotGateway, blocks)))
 
 	log.Fatalf("[dns-provider] erro no servidor: %v", dnsserver.Serve("127.0.0.1:53", queries.Wrap("host", dnsserver.NewHandler(cfg, core.ViewHost, "", blocks))))
 }

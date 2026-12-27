@@ -872,6 +872,7 @@ model MeshPairing {
   peerOfferEnabled  Boolean   @default(false) @map("peer_offer_enabled")
   peerOfferServices String[]  @default([]) @map("peer_offer_services")
   expiresAt         DateTime? @map("expires_at") @db.Timestamptz
+  offerExpiresAt DateTime? @map("offer_expires_at") @db.Timestamptz
   peerExpiresAt     DateTime? @map("peer_expires_at") @db.Timestamptz
   lastContactAt     DateTime? @map("last_contact_at") @db.Timestamptz
   lastError         String    @default("") @map("last_error")
@@ -885,6 +886,7 @@ model MeshPairing {
 
   @@index([peerFingerprint])
   remotePassword MeshRemotePassword?
+  externalDisplay MeshExternalDisplay?
   @@map("mesh_pairings")
 }
 
@@ -940,6 +942,18 @@ model MeshMobileVpn {
   @@map("mesh_mobile_vpn")
 }
 
+// Senhas centrais, ligadas a nos por mesh_remote_password.
+model MeshAccessPassword {
+  id        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String               @default("")
+  secret    String               @default("")
+  screen    Boolean              @default(false)
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  nodes     MeshRemotePassword[]
+
+  @@map("mesh_access_password")
+}
+
 // Senha de acesso remoto por no (ver internal/remotecontrol/password.go).
 model MeshRemotePassword {
  pairingId String @id @map("pairing_id") @db.Uuid
@@ -948,11 +962,38 @@ model MeshRemotePassword {
  failures Int @default(0)
  lockedUntil DateTime? @map("locked_until") @db.Timestamptz
  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+ passwordId String? @map("password_id") @db.Uuid
+ password MeshAccessPassword? @relation(fields: [passwordId], references: [id], onDelete: Cascade)
  pairing MeshPairing @relation(fields: [pairingId], references: [id], onDelete: Cascade)
  @@map("mesh_remote_password")
 }
 
 // Emparelhamento de controle (rato e teclado), separado do dos servicos.
+// Sessao de ecra externo, com a mesma forma da de controle.
+model MeshExternalDisplay {
+  pairingId String      @id @map("pairing_id") @db.Uuid
+  grantId   String      @default("") @map("grant_id")
+  state     String      @default("none")
+  mode      String      @default("")
+  minutes   Int         @default(0)
+  screen    Boolean     @default(false)
+  expiresAt DateTime?   @map("expires_at") @db.Timestamptz
+  notice    Boolean     @default(false)
+  enabled   Boolean     @default(false)
+  side      String      @default("")
+  position  Int         @default(0)
+  cellX     Int         @default(0) @map("cell_x")
+  cellY     Int         @default(0) @map("cell_y")
+  clipboard Boolean     @default(true)
+  adbSerial String      @default("") @map("adb_serial")
+  pointerSpeed Int       @default(0) @map("pointer_speed")
+  screenCells String     @default("") @map("screen_cells")
+  updatedAt DateTime    @default(now()) @map("updated_at") @db.Timestamptz
+  pairing   MeshPairing @relation(fields: [pairingId], references: [id], onDelete: Cascade)
+
+  @@map("mesh_external_display")
+}
+
 model MeshRemoteControl {
   pairingId String      @id @map("pairing_id") @db.Uuid
   grantId   String      @default("") @map("grant_id")
@@ -965,8 +1006,12 @@ model MeshRemoteControl {
   enabled   Boolean     @default(false)
   side      String      @default("")
   position  Int         @default(0)
+  cellX     Int         @default(0) @map("cell_x")
+  cellY     Int         @default(0) @map("cell_y")
   clipboard Boolean     @default(true)
   adbSerial String      @default("") @map("adb_serial")
+  pointerSpeed Int       @default(0) @map("pointer_speed")
+  screenCells String     @default("") @map("screen_cells")
   updatedAt DateTime    @default(now()) @map("updated_at") @db.Timestamptz
   pairing   MeshPairing @relation(fields: [pairingId], references: [id], onDelete: Cascade)
 

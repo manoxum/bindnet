@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OfferValidityField, offerExpiry } from "@/components/bindnets/OfferValidityField";
 import { useMeshExposures } from "@/lib/exposures";
 import { usePairingMutations, type Pairing } from "@/lib/pairing";
 
@@ -12,6 +13,7 @@ export function ShareServicesDialog({ pairing, onClose }: { pairing: Pairing; on
   const services = exposures.data?.exposures ?? [];
   const [selected, setSelected] = useState<string[]>(pairing.offerEnabled ? pairing.offerServices : []);
   const [reshare, setReshare] = useState<string[]>(pairing.offerReshare ?? []);
+  const [hours, setHours] = useState<number | null>(pairing.offerExpiresAt ? null : 0);
   const name = pairing.peerName || "o outro Bindnet";
   const allSelected = services.length > 0 && services.every((service) => selected.includes(service.fqdn));
   const toggle = (fqdn: string) =>
@@ -60,11 +62,12 @@ export function ShareServicesDialog({ pairing, onClose }: { pairing: Pairing; on
             ))}
           </div>
         )}
+        <OfferValidityField value={hours} onChange={setHours} current={pairing.offerExpiresAt} />
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button disabled={updateOffer.isPending} onClick={() => updateOffer.mutate({ id: pairing.id, services: selected, reshare }, { onSuccess: onClose })}>
+          <Button disabled={updateOffer.isPending} onClick={() => updateOffer.mutate({ id: pairing.id, services: selected, reshare, offerExpiresAt: offerExpiry(hours, pairing.offerExpiresAt) }, { onSuccess: onClose })}>
             {updateOffer.isPending ? "A guardar..." : "Guardar"}
           </Button>
         </div>

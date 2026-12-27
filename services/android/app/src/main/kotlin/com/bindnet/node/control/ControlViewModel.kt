@@ -13,6 +13,7 @@ import com.bindnet.node.core.control.Keys
 import com.bindnet.node.core.control.LinkInfo
 import com.bindnet.node.core.control.PadOutput
 import com.bindnet.node.core.control.RemoteKeyboard
+import com.bindnet.node.core.control.connectionGrant
 import com.bindnet.node.net.AwakeWifi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +49,7 @@ class ControlViewModel(application: Application) : AndroidViewModel(application)
     val state: StateFlow<RemoteState> = mutable.asStateFlow()
     private val keyboard = RemoteKeyboard { send(it) }
     val clipboard = RemoteClipboard(application) { send(it) }
+    val pointerSpeed = PointerSpeed(application)
     private val viewer = RemoteViewer({ send(it) }) { change -> mutable.update { it.copy(view = change(it.view)) } }
     /** Em poupança de energia o Wi-Fi junta os pacotes e o rato anda aos saltos. */
     private val wifi = AwakeWifi(application)
@@ -78,17 +80,27 @@ class ControlViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Abre, mantém ou fecha a sessão conforme o acordo que o computador disse. */
+    /** Aberto para ser monitor: pede a imagem logo que haja acordo. */
+    var startMonitor = false
+
+    /** Abre, mantém ou fecha a sessão conforme os acordos que o computador disse. */
     private fun follow(width: Int, height: Int) {
-        val agreement = center.state.value.agreement ?: return
-        val valid = agreement.active()
-        val controls = agreement.controls()
-        val screen = controls && agreement.screen
+        val known = center.state.value
+        if (known.agreement == null && known.display == null) return
+        val agreement = connectionGrant(known.agreement, known.display)
+        val valid = agreement != null
+        // Só o acordo de controle dá o rato e o teclado; o de ecrã externo só mostra.
+        val controls = known.agreement?.controls() == true
+        val screen = controls && known.agreement?.screen == true
         // O monitor extra é autorizado no computador, sem precisar de «ver o ecrã» no acordo.
         mutable.update { it.copy(over = !valid, controls = controls, screen = screen, viewing = it.viewing && valid && (screen || it.view.monitor)) }
-        if (valid && session != null && grant == agreement.grantId) return
+        if (valid && startMonitor) {
+            startMonitor = false
+            showMonitor()
+        }
+        if (agreement != null && session != null && grant == agreement.grantId) return
         close()
-        if (!valid) return
+        if (agreement == null) return
         grant = agreement.grantId
         val listener = Arrivals().also { arrivals = it }
         session = center.open(width, height, listener)
@@ -114,7 +126,10 @@ class ControlViewModel(application: Application) : AndroidViewModel(application)
             if (before.isEmpty() && links.isNotEmpty()) viewer.resume()
         }
 
-        override fun onGreeting(greeting: Greeting) = mutable.update { it.copy(computer = greeting) }
+        override fun onGreeting(greeting: Greeting) {
+            pointerSpeed.use(greeting.name)
+            mutable.update { it.copy(computer = greeting) }
+        }
 
         override fun onFrame(frame: Frame) {
             when (frame.kind) {
@@ -128,7 +143,7 @@ class ControlViewModel(application: Application) : AndroidViewModel(application)
     private fun send(frame: Frame): Boolean = session?.send(frame) == true
 
     override fun move(dx: Float, dy: Float) {
-        send(Frame.motion(dx, dy))
+        send(Frame.motion(dx * pointerSpeed.factor, dy * pointerSpeed.factor))
     }
 
     override fun scroll(dx: Int, dy: Int) {

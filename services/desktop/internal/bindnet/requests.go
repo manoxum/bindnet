@@ -85,8 +85,12 @@ func (c *Client) Requests(ctx context.Context) ([]Request, error) {
 			}
 		}
 	}
-	control, err := c.controlRequests(ctx)
-	return append(found, control...), err
+	control, err := c.pending(ctx, "control", controlAPI, " pede controle remoto", ControlTerms.describe)
+	if err != nil {
+		return found, err
+	}
+	display, err := c.pending(ctx, "display", displayAPI, " pede ecrã externo", ControlTerms.describeDisplay)
+	return append(append(found, control...), display...), err
 }
 
 func wishes(p Pairing) string {
@@ -113,7 +117,9 @@ func (c *Client) Decide(ctx context.Context, kind, id string, approve bool, term
 	case "ssh":
 		return c.Call(ctx, http.MethodPost, "/mesh/ssh/requests/"+id+"/decision", map[string]bool{"approve": approve}, nil)
 	case "control":
-		return c.decideControl(ctx, id, approve)
+		return c.decideAgreement(ctx, controlAPI, id, approve)
+	case "display":
+		return c.decideAgreement(ctx, displayAPI, id, approve)
 	case "vpn":
 		// Sem política: vale o país que o celular escolher.
 		return c.Call(ctx, http.MethodPut, "/mesh/pairings/"+id+"/vpn", map[string]any{"allow": approve, "policy": nil}, nil)

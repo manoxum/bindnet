@@ -5,7 +5,7 @@ impl Hub {
     /// Liga cada celular emparelhado ao seu aparelho adb. Com um só de cada, não é preciso
     /// escolher no painel.
     pub fn attach_phones(&mut self) {
-        let wanted = |peer: &super::Peer| peer.node.mobile && peer.node.is_mine_to_control();
+        let wanted = |peer: &super::Peer| peer.node.mobile && (peer.node.is_mine_to_control() || peer.node.shows_mine());
         let alone = self.peers.values().filter(|peer| wanted(peer)).count() == 1;
         for peer in self.peers.values_mut() {
             let chosen = match (wanted(peer), &peer.node.adb_serial) {

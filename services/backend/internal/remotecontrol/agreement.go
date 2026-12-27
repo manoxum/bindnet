@@ -27,14 +27,14 @@ type accepted struct {
 	Terms
 }
 
-var errTooOld = errors.New("o outro Bindnet ainda não tem controle remoto; atualize-o")
+var errTooOld = errors.New("o outro Bindnet ainda não tem esta sessão; atualize-o")
 
 func (s *Service) send(ctx context.Context, p pairing.Pairing, m message, out ...*accepted) error {
 	var reply any
 	if len(out) > 0 {
 		reply = out[0]
 	}
-	err := s.peers.CallPeer(ctx, p, http.MethodPost, "/"+p.ID+"/control", m, reply)
+	err := s.peers.CallPeer(ctx, p, http.MethodPost, "/"+p.ID+"/"+s.kind.peer, m, reply)
 	if pairing.PeerStatus(err) == http.StatusNotFound {
 		return errTooOld
 	}
@@ -51,6 +51,7 @@ func newGrantID() string {
 // planeado; a um celular vale logo, porque so o dono deste computador decide.
 // Com a senha certa do outro computador fica ativo sem ninguem aceitar.
 func (s *Service) Request(ctx context.Context, id string, terms Terms, password ...string) (Node, error) {
+	terms = s.kind.adjust(terms)
 	if err := terms.validate(); err != nil {
 		return Node{}, err
 	}
@@ -61,13 +62,13 @@ func (s *Service) Request(ctx context.Context, id string, terms Terms, password 
 	now := time.Now()
 	switch state := newNode(e.pairing, e.grant, now).State; {
 	case state == StateActive:
-		return Node{}, errors.New("já há um emparelhamento de controle ativo; encerre-o primeiro")
+		return Node{}, errors.New("já há uma sessão ativa de " + s.kind.label + "; encerre-a primeiro")
 	case state == StatePendingIn:
-		return Node{}, errors.New("este nó já lhe pediu o controle: responda a esse pedido")
+		return Node{}, errors.New("este nó já pediu esta sessão: responda a esse pedido")
 	}
 	grantID, next := newGrantID(), StatePendingOut
 	secret := ""
-	if len(password) > 0 && !e.pairing.Mobile {
+	if len(password) > 0 && !e.pairing.Mobile && s.kind == Control {
 		secret = password[0]
 	}
 	switch {
@@ -94,7 +95,7 @@ func (s *Service) Request(ctx context.Context, id string, terms Terms, password 
 		}
 		if answer.Accepted {
 			// O outro pode ter dado menos (sem ecra).
-			if given := answer.Terms.reversed(); given.validate() == nil && given.within(terms) {
+			if given := s.kind.adjust(answer.Terms.reversed()); given.validate() == nil && given.within(terms) {
 				terms, next = given, StateActive
 			}
 		}
@@ -112,6 +113,7 @@ func (s *Service) Request(ctx context.Context, id string, terms Terms, password 
 
 // Accept aceita o pedido recebido; os termos so podem estreita-lo.
 func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Node, error) {
+	terms = s.kind.adjust(terms)
 	e, err := s.find(ctx, id)
 	if err != nil {
 		return Node{}, err
@@ -210,7 +212,7 @@ func (s *Service) settle(ctx context.Context) {
 		case e.grant.State == StatePlanned:
 			if _, err := s.Request(callCtx, e.pairing.ID, e.grant.Terms); errors.Is(err, errTooOld) {
 				_, _ = s.End(callCtx, e.pairing.ID)
-				s.peers.Notify("Controle remoto não pedido", e.pairing.PeerName+": "+err.Error()+".", false)
+				s.peers.Notify("Sessão não pedida: "+s.kind.label, e.pairing.PeerName+": "+err.Error()+".", false)
 			}
 		case e.grant.Notice:
 			s.sendEnd(callCtx, e.pairing, message{Action: "end", GrantID: e.grant.ID})

@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"bindnet/worker/internal/compose"
-	"bindnet/worker/internal/network"
+	"bindnet/worker/internal/network/hostdns"
 )
 
 func RegisterRoutes(mux *http.ServeMux) {
@@ -89,5 +89,5 @@ func activate(ctx context.Context, config map[string]string) error {
 			return fmt.Errorf("falha ao ativar HTTPS local: %s: %w", output, err)
 		}
 	}
-	return network.SyncHostDNSRoutes(config)
+	return hostdns.SyncHostDNSRoutes(config)
 }

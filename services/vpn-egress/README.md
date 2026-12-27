@@ -44,5 +44,5 @@ certificados anónimos automaticamente, sem conta ou CAPTCHA. Consulte
 O teste externo opcional de descoberta não liga túneis:
 
 ```sh
-BINDNET_TEST_LIVE_PROVIDERS=1 go test ./internal/providers -run TestLiveLEAPDiscovery -count=1 -v
+BINDNET_TEST_LIVE_PROVIDERS=1 go test ./internal/providers/leap -run TestLiveLEAPDiscovery -count=1 -v
 ```

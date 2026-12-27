@@ -95,7 +95,7 @@ func (s *Service) IssueToPhone(ctx context.Context, address, fingerprint string,
 		return Pairing{}, err
 	}
 	p := Pairing{ID: newID(), Role: RoleIssuer, State: StatePendingOut, PrivateKey: private, PublicKey: public, Mobile: true,
-		OfferEnabled: true, OfferAll: terms.OfferAll, OfferServices: terms.OfferServices, PeerOfferServices: []string{}, ExpiresAt: terms.ExpiresAt, Channels: []string{}}
+		OfferEnabled: true, OfferAll: terms.OfferAll, OfferServices: terms.OfferServices, PeerOfferServices: []string{}, ExpiresAt: terms.ExpiresAt, OfferExpiresAt: terms.OfferExpiresAt, Channels: []string{}}
 	offered, err := s.offerable(ctx, p, terms.OfferAll, terms.OfferServices)
 	if err != nil {
 		return Pairing{}, err

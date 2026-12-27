@@ -9,6 +9,8 @@ use crate::phone::{Device, Screen};
 use crate::screen::viewer;
 
 pub enum Event {
+    /// Os monitores deste computador, lidos de novo.
+    Monitors(Vec<crate::wire::messages::Monitor>),
     Ask(Ask),
     Connected(Box<Connected>),
     /// O primeiro canal, ou o último, mudou alguma coisa.
@@ -94,6 +96,11 @@ impl Hub {
                 }
                 self.arrange();
             }
+            Event::Monitors(found) => {
+                self.monitors = found;
+                self.lay_out();
+                self.arrange();
+            }
             Event::Viewer(event) => self.window(event),
             Event::Copied { node, text } => self.offer_clipboard(&node, text),
         }
@@ -105,6 +112,7 @@ impl Hub {
             Input::Screen(area) => {
                 self.size = (area.width as u32, area.height as u32);
                 self.pilot.area = Some(area);
+                self.refresh_monitors();
             }
             input => {
                 let before = self.pilot.target();

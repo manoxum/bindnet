@@ -1,6 +1,7 @@
 package vpn
 
 import (
+	"bindnet/vpn-egress/internal/broker/respond"
 	"bindnet/vpn-egress/internal/selection"
 	"encoding/json"
 	"net/http"
@@ -39,5 +40,5 @@ func (h *Handler) rotate(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "VPN rotation unavailable", 503)
 		return
 	}
-	reply(w, 200, map[string]bool{"rotated": gate.RotateGeneration(policy, input.Generation, input.Reason)})
+	respond.JSON(w, 200, map[string]bool{"rotated": gate.RotateGeneration(policy, input.Generation, input.Reason)})
 }

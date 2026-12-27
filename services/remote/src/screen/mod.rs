@@ -6,6 +6,8 @@ mod recorder;
 mod stream;
 pub mod viewer;
 
+#[cfg(target_os = "linux")]
+pub use pipeline::launch;
 pub use stream::{show_phone, stream};
 
 use pipeline::share;

@@ -111,6 +111,7 @@ export function BindnetDetailPage() {
         <TabsContent value="overview">
           <div className="space-y-4">
             {node.pairing && <PairingDetailsCard pairing={node.pairing} />}
+            {node.pairing?.status === "active" && <RemoteControlCard pairingId={node.pairing.id} kind="display" />}
             {node.pairing?.status === "active" && <RemoteControlCard pairingId={node.pairing.id} />}
             {node.pairing?.mobile && node.pairing.status === "active" && <MobileVpnCard pairing={node.pairing} />}
             <BindnetOverviewTab node={node} metrics={metrics} routes={data?.routes} />

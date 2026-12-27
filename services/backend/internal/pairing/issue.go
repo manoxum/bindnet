@@ -37,7 +37,7 @@ func (s *Service) Issue(ctx context.Context, address string, extra []string, ter
 		return Pairing{}, err
 	}
 	p := Pairing{ID: newID(), Role: RoleIssuer, State: StatePendingOut, PrivateKey: private, PublicKey: public,
-		OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, OfferReshare: terms.OfferReshare, PeerOfferEnabled: terms.Consume,
+		OfferEnabled: terms.OfferEnabled, OfferServices: terms.OfferServices, OfferReshare: terms.OfferReshare, PeerOfferEnabled: terms.Consume, OfferExpiresAt: terms.OfferExpiresAt,
 		PeerOfferServices: []string{}, ExpiresAt: terms.ExpiresAt, Channels: []string{}}
 	for _, item := range append([]string{channel}, extra...) {
 		item = normalizeChannel(item)

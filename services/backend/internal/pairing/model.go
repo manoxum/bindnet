@@ -44,14 +44,17 @@ type Pairing struct {
 	PeerOfferServices []string `json:"peerOfferServices"`
 	// OfferReshare: servicos da oferta que o outro pode repartilhar a terceiros;
 	// PeerOfferReshare: o que o outro me deixa repartilhar.
-	OfferReshare     []string   `json:"offerReshare"`
-	PeerOfferReshare []string   `json:"peerOfferReshare"`
-	ExpiresAt        *time.Time `json:"expiresAt,omitempty"`
-	PeerExpiresAt    *time.Time `json:"peerExpiresAt,omitempty"`
-	LastContactAt    *time.Time `json:"lastContactAt,omitempty"`
-	LastError        string     `json:"lastError,omitempty"`
-	CreatedAt        time.Time  `json:"createdAt"`
-	UpdatedAt        time.Time  `json:"updatedAt"`
+	OfferReshare     []string `json:"offerReshare"`
+	PeerOfferReshare []string `json:"peerOfferReshare"`
+	// OfferExpiresAt e a validade propria do que este no oferece (sessao de
+	// servicos); nil = enquanto durar o emparelhamento.
+	OfferExpiresAt *time.Time `json:"offerExpiresAt,omitempty"`
+	ExpiresAt      *time.Time `json:"expiresAt,omitempty"`
+	PeerExpiresAt  *time.Time `json:"peerExpiresAt,omitempty"`
+	LastContactAt  *time.Time `json:"lastContactAt,omitempty"`
+	LastError      string     `json:"lastError,omitempty"`
+	CreatedAt      time.Time  `json:"createdAt"`
+	UpdatedAt      time.Time  `json:"updatedAt"`
 	// Mobile marca um no Android (app movel): so consome servicos, nao recebe
 	// ligacoes, por isso a aceitacao nao lhe e enviada - fica em MobileAccept
 	// (JSON da aceitacao) ate ele a ler em GET /{id}/accept.
@@ -86,6 +89,15 @@ func (p Pairing) Status(now time.Time) string {
 		return "expired"
 	}
 	return p.State
+}
+
+// expireOffer retira a oferta cuja validade passou, sem tocar no resto do
+// emparelhamento.
+func (p *Pairing) expireOffer(now time.Time) {
+	if p.State != StateActive || p.OfferExpiresAt == nil || now.Before(*p.OfferExpiresAt) {
+		return
+	}
+	p.OfferEnabled, p.OfferAll, p.OfferServices, p.OfferReshare = false, false, []string{}, []string{}
 }
 
 // Offers informa se este no oferece name ao outro (nome exposto ou dentro

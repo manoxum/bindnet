@@ -8,11 +8,11 @@ use tokio::sync::Mutex;
 
 use super::Extension;
 use super::capture::explain;
-use super::screen_size;
+use super::entrance;
 use super::session::{Desktop, saved_token};
+use super::{monitors, screen_size};
 use crate::clipboard::linux;
 use crate::input::{Act, Source, keys};
-use crate::wire::frames::Side;
 
 /// Este computador visto por quem o controla: uma sessão do sistema, aberta só enquanto há
 /// quem a possa usar.
@@ -25,10 +25,6 @@ fn state(down: bool) -> KeyState {
     if down { KeyState::Pressed } else { KeyState::Released }
 }
 
-/// Um passo grande só vai até ao fim do ecrã onde o cursor está; o pequeno passa ao seguinte.
-const FAR: f64 = 30000.0;
-const NEXT: f64 = 8.0;
-const SCREENS: usize = 4;
 const PASTED: Duration = Duration::from_millis(150);
 
 impl Host {
@@ -113,27 +109,18 @@ impl Host {
             }
             Act::Enter(side, at) => {
                 let (width, height) = screen_size().await.unwrap_or((1920, 1080));
-                for (dx, dy) in entrance(side, at, width.into(), height.into()) {
+                for (dx, dy) in entrance::whole(side, at, width.into(), height.into()) {
+                    portal.notify_pointer_motion(session, dx, dy, Default::default()).await?;
+                }
+            }
+            Act::EnterScreen(index, side, at) => {
+                for (dx, dy) in entrance::screen(&monitors().await, index.into(), side, at) {
                     portal.notify_pointer_motion(session, dx, dy, Default::default()).await?;
                 }
             }
         }
         Ok(())
     }
-}
-
-/// O portal não aceita posições absolutas em todos os ecrãs: encosta-se o cursor a um canto e
-/// anda-se a partir daí. Nunca ao de cima à esquerda, que no GNOME abre a vista geral.
-fn entrance(side: Side, at: f64, width: f64, height: f64) -> Vec<(f64, f64)> {
-    let x = if side == Side::Left { -1.0 } else { 1.0 };
-    let y = if side == Side::Top { -1.0 } else { 1.0 };
-    let mut steps = vec![];
-    for _ in 0..SCREENS {
-        steps.extend([(x * FAR, 0.0), (x * NEXT, 0.0), (0.0, y * FAR), (0.0, y * NEXT)]);
-    }
-    // Fica a dois píxeis da borda, para o próximo movimento não a empurrar.
-    steps.push(if side.vertical() { (-x * 2.0, (at - 1.0) * height) } else { ((at - 1.0) * width, -y * 2.0) });
-    steps
 }
 
 /// O sistema só escreve os símbolos que o teclado escolhido tem; acentos e outros alfabetos

@@ -4,7 +4,7 @@
 # container e (b) confiem na CA local do Bindnet. Ver configure.sh.
 FROM alpine:3.20
 RUN apk add --no-cache jq curl openssl
-COPY configure.sh /usr/local/bin/configure.sh
+COPY configure.sh trust-ca.sh /usr/local/bin/
 COPY bindnet-runc /opt/bindnet-runc
-RUN chmod +x /usr/local/bin/configure.sh
+RUN chmod +x /usr/local/bin/configure.sh /usr/local/bin/trust-ca.sh
 ENTRYPOINT ["/usr/local/bin/configure.sh"]

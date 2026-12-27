@@ -49,7 +49,9 @@ HOTSPOT_START_REASON=manual bash "${hotspot_dir}/entrypoint.sh" start
 [[ -s "${HOTSPOT_CONTROL_DIR}/runner.pid" && "$(cat "${RADIO_STATE}")" == no ]]
 bash "${hotspot_dir}/entrypoint.sh" status | grep -q '"radioBlocked":false'
 
-source "${hotspot_dir}/uplink.sh"
+source "${hotspot_dir}/uplink/iptables.sh"
+source "${hotspot_dir}/uplink/routes.sh"
+source "${hotspot_dir}/uplink/uplink.sh"
 BINDNET_UPLINK_INTERFACE=bn-uplink
 REAL_INTERNET_INTERFACE=eth-test
 INTERNET_STRATEGY=auto

@@ -4,22 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 )
-
-type roundTripFunc func(*http.Request) (*http.Response, error)
-
-func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
-func fakeDocker(fn func(*http.Request) (int, string)) *dockerClient {
-	return &dockerClient{http: &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-		status, body := fn(r)
-		return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
-	})}}
-}
 
 func TestStartCreatesOnlyRestrictedPinnedConnector(t *testing.T) {
 	calls := []string{}
@@ -124,29 +113,5 @@ func TestPullRejectsErrorInDockerStream(t *testing.T) {
 	err := d.ensureImage(context.Background())
 	if err == nil || strings.Contains(err.Error(), "PRIVATE") {
 		t.Fatalf("erro de pull deve falhar sem vazar detalhes: %v", err)
-	}
-}
-
-func TestAccountContainerNamesNeverCollide(t *testing.T) {
-	if containerName("first", 7) == containerName("second", 7) {
-		t.Fatal("sites de contas diferentes não podem controlar o mesmo container")
-	}
-	if containerName("legacy", 7) != "bindnet-newt-7" {
-		t.Fatal("integração legada deve manter o container existente")
-	}
-	calls := 0
-	d := fakeDocker(func(r *http.Request) (int, string) { calls++; return 404, `{}` })
-	for _, account := range []string{"", "../docker", "A", "--privileged"} {
-		req := httptest.NewRequest("GET", "/", nil)
-		req.SetPathValue("id", "7")
-		req.SetPathValue("accountId", account)
-		w := httptest.NewRecorder()
-		handler(d, "status")(w, req)
-		if w.Code != 400 {
-			t.Errorf("conta inválida aceita: %q", account)
-		}
-	}
-	if calls != 0 {
-		t.Fatal("conta inválida não deve contactar o Docker")
 	}
 }

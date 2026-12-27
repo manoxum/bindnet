@@ -74,7 +74,7 @@ private fun AwaitMonitor(state: RemoteState, leave: () -> Unit) = Column(
     LinkPill(state.link)
     Text(
         if (state.link == null) "À procura do computador…\n\nEle precisa do programa Bindnet aberto e de estar na mesma rede ou ligado por cabo."
-        else "No computador: Bindnet da bandeja → Ecrãs → Monitor extra → Usar.",
+        else "No computador: Ecrãs → este celular → Projetar (ou Monitor extra → Usar, no Bindnet da bandeja).",
         textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     SecondaryButton("Voltar", onClick = leave)
@@ -97,6 +97,7 @@ private fun Pad(model: ControlViewModel, state: RemoteState, keyboard: SoftKeybo
             Text(hint(state), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
+    PointerSpeedRow(model.pointerSpeed)
     MouseButtons(model)
     KeyRow(model, state.modifiers)
     MediaRow(model)

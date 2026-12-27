@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"time"
 )
 
@@ -21,25 +20,64 @@ const (
 
 func (s *Service) wake() {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	close(s.changed)
 	s.changed = make(chan struct{})
+	s.mu.Unlock()
+	if s.onWake != nil {
+		s.onWake()
+	}
 }
 
-// AgentNodes lista so os nos com acordo valido agora.
+// AgentNodes lista so os nos com alguma sessao valida agora.
 func (s *Service) AgentNodes(ctx context.Context) ([]AgentNode, error) {
 	entries, err := s.load(ctx)
+	if err != nil {
+		return []AgentNode{}, err
+	}
+	displays, err := s.display.load(ctx)
 	nodes, now := []AgentNode{}, time.Now()
-	for _, e := range entries {
-		if node := newNode(e.pairing, e.grant, now); node.State == StateActive && e.pairing.SharedKey != "" {
-			nodes = append(nodes, newAgentNode(e.pairing, node, s.viewTurn(node.ID)))
+	for i, e := range entries {
+		if e.pairing.SharedKey == "" {
+			continue
+		}
+		var display entry
+		if i < len(displays) && displays[i].pairing.ID == e.pairing.ID {
+			display = displays[i]
+		}
+		if node, ok := agentNode(e, display, now); ok {
+			node.View, node.Project = s.viewTurn(node.ID), s.display.viewTurn(node.ID)
+			nodes = append(nodes, node)
 		}
 	}
+	fill(pointers(nodes, func(n *AgentNode) *Node { return &n.Node }))
 	return nodes, err
 }
 
-func tagOf(nodes []AgentNode) string {
-	raw, _ := json.Marshal(nodes)
+// agentNode junta o controle e o ecra externo de um no. So com ecra externo o
+// acordo de controle fica vazio: o no nao mexe em nada.
+func agentNode(control, display entry, now time.Time) (AgentNode, bool) {
+	p := control.pairing
+	node, shown := newNode(p, control.grant, now), newNode(p, display.grant, now)
+	mode := ""
+	if display.pairing.ID != "" && shown.State == StateActive {
+		mode = shown.Mode
+	}
+	if node.State != StateActive {
+		if mode == "" {
+			return AgentNode{}, false
+		}
+		node = Node{ID: p.ID, Name: p.PeerName, Mobile: p.Mobile, Grant: Grant{ID: shown.Grant.ID, State: StateActive, ExpiresAt: shown.ExpiresAt}}
+	}
+	out := newAgentNode(p, node, 0)
+	out.Display = mode
+	if mode != "" {
+		out.MonitorSide = display.grant.Side
+	}
+	return out, true
+}
+
+func tagOf(nodes []AgentNode, screens Screens) string {
+	raw, _ := json.Marshal([]any{nodes, screens})
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:8])
 }
@@ -56,8 +94,12 @@ func (s *Service) WaitAgentNodes(ctx context.Context, tag string) ([]byte, error
 		if err != nil {
 			return nil, err
 		}
-		if current := tagOf(nodes); current != tag || !time.Now().Before(deadline) {
-			return json.Marshal(map[string]any{"tag": current, "nodes": nodes})
+		screens, err := s.HomeScreens(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if current := tagOf(nodes, screens); current != tag || !time.Now().Before(deadline) {
+			return json.Marshal(map[string]any{"tag": current, "nodes": nodes, "screens": screens})
 		}
 		select {
 		case <-ctx.Done():
@@ -66,65 +108,4 @@ func (s *Service) WaitAgentNodes(ctx context.Context, tag string) ([]byte, error
 		case <-time.After(agentRecheck):
 		}
 	}
-}
-
-func (s *Service) viewTurn(id string) int {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.views[id]
-}
-
-// OpenView pede ao programa deste computador que mostre o ecra do outro no.
-func (s *Service) OpenView(ctx context.Context, id string) (Node, error) {
-	nodes, err := s.AgentNodes(ctx)
-	if err != nil {
-		return Node{}, err
-	}
-	for _, node := range nodes {
-		if node.ID != id || node.Mode == ModeReceive || !node.Screen {
-			continue
-		}
-		if s.Status() == nil {
-			return Node{}, errors.New("abra o programa Bindnet neste computador e entre na sessão")
-		}
-		s.mu.Lock()
-		s.views[id]++
-		s.mu.Unlock()
-		s.wake()
-		return node.Node, nil
-	}
-	return Node{}, errors.New("o acordo de controle com este nó não inclui ver o ecrã")
-}
-
-// SetStatus guarda o que o agente ve (canais, latencias, avisos) para o painel.
-func (s *Service) SetStatus(status json.RawMessage) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.status, s.seenAt = status, time.Now()
-}
-
-// Status devolve o ultimo estado do agente; nil se nao estiver aberto.
-func (s *Service) Status() json.RawMessage {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.status == nil || time.Since(s.seenAt) > agentGone {
-		return nil
-	}
-	return s.status
-}
-
-// phoneViewOf mostra o acordo do lado do celular.
-func phoneViewOf(e entry) phoneView {
-	node := newNode(e.pairing, e.grant, time.Now())
-	view := phoneView{State: node.State, GrantID: node.Grant.ID, Terms: node.Terms.reversed()}
-	switch node.State {
-	case StatePendingIn:
-		view.State = StatePendingOut
-	case StatePendingOut:
-		view.State = StatePendingIn
-	}
-	if node.ExpiresAt != nil {
-		view.ExpiresAt = node.ExpiresAt.Unix()
-	}
-	return view
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
@@ -88,12 +89,14 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 			Services []string `json:"services"`
 			Reshare  []string `json:"reshare"`
 			All      bool     `json:"all"`
+			// ExpiresAt: validade so dos servicos; vazio = sem prazo proprio.
+			ExpiresAt *time.Time `json:"offerExpiresAt"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&input); err != nil {
 			http.Error(w, "corpo inválido", http.StatusBadRequest)
 			return
 		}
-		p, err := s.UpdateOffer(r.Context(), r.PathValue("id"), input.Services, input.Reshare, input.All)
+		p, err := s.UpdateOffer(r.Context(), r.PathValue("id"), input.Services, input.Reshare, input.All, input.ExpiresAt)
 		if err != nil {
 			writeError(w, err)
 			return

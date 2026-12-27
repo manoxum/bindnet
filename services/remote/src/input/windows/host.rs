@@ -59,7 +59,7 @@ impl Host {
                 let (width, height) = main_screen();
                 place(x * (width - 1.0), y * (height - 1.0))
             }
-            Act::Enter(side, at) => match side {
+            Act::Enter(side, at) | Act::EnterScreen(_, side, at) => match side {
                 Side::Left => place(area.x + 2.0, area.y + at * area.height),
                 Side::Right => place(area.x + area.width - 3.0, area.y + at * area.height),
                 Side::Top => place(area.x + at * area.width, area.y + 2.0),

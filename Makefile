@@ -123,6 +123,11 @@ dist:
 check:
 	@kaxf promote check all
 
+.PHONY: check-structure
+
+check-structure:
+	@./scripts/check-structure.sh
+
 help:
 	@echo "Available targets:"
 	@echo "  up (padrão)     - Compilar e iniciar com docker compose --env-file .env.main up --build -d"
@@ -147,4 +152,5 @@ help:
 	@echo "  publish         - Publish images through bin/promote"
 	@echo "  republish       - Republish images through bin/promote"
 	@echo "  dist            - Flatten compose includes to deployment/"
+	@echo "  check-structure - Listar ficheiros > 150 linhas e pastas > 10 ficheiros"
 	@echo "  check           - Run promote prerequisite checks"

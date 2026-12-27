@@ -8,6 +8,7 @@ use crate::input::Host;
 use crate::link::Link;
 use crate::net::{Connected, interfaces};
 use crate::wire::frames::{ACK, ANSWER, CHUNK, END, HELLO, LEAVE, OFFER, SHOW_MONITOR};
+use crate::wire::messages::Monitor;
 use crate::wire::messages::{Greeting, encode};
 
 impl Hub {
@@ -18,7 +19,7 @@ impl Hub {
         if !peer.links.add(link.clone()) {
             return;
         }
-        let greeting = greeting(&self.name, self.size, &self.bluetooth, peer, self.ready);
+        let greeting = greeting(&self.name, self.size, &self.monitors, &self.bluetooth, peer, self.ready);
         link.send(HELLO, encode(&greeting));
         let (node, events) = (peer.node.id.clone(), self.events.clone());
         let (sender, receiver, of) = (peer.sender.clone(), peer.receiver.clone(), link.clone());
@@ -65,7 +66,7 @@ impl Hub {
     /// Conta aos outros o que mudou neste computador.
     pub fn greet(&mut self) {
         for peer in self.peers.values_mut().filter(|peer| peer.connected()) {
-            let hello = encode(&greeting(&self.name, self.size, &self.bluetooth, peer, self.ready));
+            let hello = encode(&greeting(&self.name, self.size, &self.monitors, &self.bluetooth, peer, self.ready));
             if hello != peer.greeted {
                 peer.links.send(HELLO, hello.clone());
                 peer.greeted = hello;
@@ -108,7 +109,7 @@ impl Hub {
     }
 }
 
-fn greeting(name: &str, size: (u32, u32), bluetooth: &str, peer: &Peer, ready: bool) -> Greeting {
+fn greeting(name: &str, size: (u32, u32), monitors: &[Monitor], bluetooth: &str, peer: &Peer, ready: bool) -> Greeting {
     Greeting {
         name: name.into(),
         os: std::env::consts::OS.into(),
@@ -117,6 +118,7 @@ fn greeting(name: &str, size: (u32, u32), bluetooth: &str, peer: &Peer, ready: b
         accepts: peer.node.controls_me() && ready,
         addresses: interfaces::addresses(),
         bluetooth: bluetooth.into(),
+        screens: if monitors.len() > 1 { monitors.to_vec() } else { vec![] },
     }
 }
 

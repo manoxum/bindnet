@@ -45,7 +45,8 @@ impl Hub {
         match event {
             Event::Opened { node, window, screen } => {
                 let Some(peer) = self.peers.get_mut(&node) else { return };
-                if peer.reachable().is_none() {
+                // Um monitor extra não controla o outro: basta estar ligado.
+                if peer.reachable().is_none() && (peer.node.is_mine_to_control() || !peer.connected()) {
                     let error = "O outro nó não está ligado agora. Feche esta janela e volte a tentar.".into();
                     return screen.send(VIEW_INFO, &encode(&ViewInfo { error, ..ViewInfo::default() }));
                 }

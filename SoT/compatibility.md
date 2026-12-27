@@ -176,6 +176,17 @@ alteração parece alheia à rede:
   entre nós. Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
 - v1.0.1.0 (ajustes de atraso): prioridades e opções do descodificador, sem mudança no
   protocolo. Sem quebra; MIN_COMPATIBLE: mantido em v0.1.0.0.
+- 2026-12-26 — três sessões por emparelhamento (serviços, ecrã externo,
+  controle) e senhas centrais: rota nova e opcional
+  `/api/mesh/pairing/{id}/display` (um Bindnet antigo responde 404). A validade
+  dos serviços só muda o que o `status` já anunciava. Um pedido sem serviços em
+  nenhum sentido (só sessões) é guardado por um Bindnet antigo, mas ele não o
+  deixa aceitar: é uma função nova, não parte nada do que já havia.
+  `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-26 — captura do monitor extra (só no computador que a faz; sem alteração de protocolo nem de dados): `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-26 — `pointerSpeed` nos acordos (coluna `pointer_speed` com valor por defeito; agentes antigos ignoram o campo, e sem ele o valor é 0 = automática) e ajustes do canal Bluetooth sem mudança de protocolo: `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — grelha de ecrãs (colunas `cell_x`/`cell_y`, campos `x`/`y`/`monitorSide` entre painel e agente local): a navegação usa as mesmas molduras ENTER/LEAVE, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — ecrãs por monitor (coluna `screen_cells`): `HELLO` ganha `screens` e `ENTER` um 4.º byte, ambos opcionais e só usados com quem os anuncia: sem quebra. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

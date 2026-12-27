@@ -104,16 +104,16 @@ func TestMobilePairingEndToEnd(t *testing.T) {
 	}
 	// Um nome local que nao esta exposto na malha tambem pode ser libertado; tudo
 	// inclui o que o computador passar a resolver depois.
-	if _, err := s.UpdateOffer(ctx, id, []string{"nao.existe.com"}, nil, false); err == nil {
+	if _, err := s.UpdateOffer(ctx, id, []string{"nao.existe.com"}, nil, false, nil); err == nil {
 		t.Fatal("aceitou um nome que o computador nao resolve")
 	}
-	if _, err := s.UpdateOffer(ctx, id, []string{"loja.local.com"}, nil, false); err != nil {
+	if _, err := s.UpdateOffer(ctx, id, []string{"loja.local.com"}, nil, false, nil); err != nil {
 		t.Fatal(err)
 	}
 	if token := Token(id, shared); !authorizeAs(s, token, "loja.local.com", "10.0.0.9") || authorizeAs(s, token, "novo.local.com", "10.0.0.9") {
 		t.Fatal("oferta parcial errada")
 	}
-	if p, err := s.UpdateOffer(ctx, id, nil, nil, true); err != nil || !p.OfferEnabled || !p.OfferAll {
+	if p, err := s.UpdateOffer(ctx, id, nil, nil, true, nil); err != nil || !p.OfferEnabled || !p.OfferAll {
 		t.Fatalf("libertar tudo = %+v, %v", p, err)
 	}
 	catalog = append(catalog, ResolvedName{Name: "novo.local.com", Kind: NameLocal, Subdomains: true})
@@ -126,6 +126,15 @@ func TestMobilePairingEndToEnd(t *testing.T) {
 	}
 	if s.syncOnce(ctx) {
 		t.Fatal("o ciclo nao devia tentar sincronizar um celular")
+	}
+	// A validade dos servicos acaba so com eles: o emparelhamento continua.
+	soon := time.Now().Add(300 * time.Millisecond)
+	if _, err := s.UpdateOffer(ctx, id, []string{"loja.local.com"}, nil, false, &soon); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(400 * time.Millisecond)
+	if p, err := getPairing(ctx, s.db, id); err != nil || p.OfferEnabled || p.State != StateActive || p.Offers("loja.local.com") {
+		t.Fatalf("a oferta devia ter acabado: %+v %v", p, err)
 	}
 	ended, err := s.End(ctx, id)
 	if err != nil || ended.State != StateRevokedLocal || ended.LastError != "" {

@@ -67,6 +67,21 @@ class ControlSessionTest {
         }
     }
 
+    /** Sem rede nem cabo o controle segue pelo Bluetooth. */
+    @Test fun failsOverToBluetooth(): Unit = FakeComputer(key, issuer = false, bluetooth = "aa:bb:cc:dd:ee:ff").use { computer ->
+        val seen = Seen()
+        val wire = { _: String -> SocketWire(Socket(), InetSocketAddress("127.0.0.1", computer.port), 2_000) }
+        ControlSession(ControlSecret(PAIRING, key), true, emptyList(), Greeting("Celular", "android"), LoopbackNetwork, seen, computer.port, wire).use { session ->
+            seen.waitFor("Bluetooth") { it.size == 2 }
+            val clients = List(2) { computer.clients.poll(5, TimeUnit.SECONDS)!! }
+            computer.close() // o cabo não volta a ligar-se
+            clients.single { it.medium == Medium.USB.code }.socket.close()
+            seen.waitFor("só Bluetooth") { links -> links.singleOrNull()?.let { it.medium == Medium.BLUETOOTH && it.active } == true }
+            assertTrue(session.send(Frame.motion(5f, 1f)))
+            assertEquals(Frame.motion(5f, 1f).data.hex(), computer.next(Frame.MOTION).data.hex())
+        }
+    }
+
     @Test fun refusesFilesHere(): Unit = FakeComputer(key, issuer = false).use { computer ->
         val seen = Seen()
         session(computer, seen, issuer = true).use {

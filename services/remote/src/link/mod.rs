@@ -1,4 +1,6 @@
 //! Canais até outro nó: prioridades de envio, medição e escolha.
+#[cfg(test)]
+mod bench;
 mod channel;
 mod queue;
 #[cfg(test)]

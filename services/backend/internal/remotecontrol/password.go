@@ -59,7 +59,7 @@ func (s *Service) SetPassword(ctx context.Context, id, password string, screen b
 		_, err = s.db.ExecContext(ctx, `
 			INSERT INTO mesh_remote_password (pairing_id, access_key, screen, failures, locked_until, updated_at)
 			VALUES ($1::uuid, $2, $3, 0, NULL, CURRENT_TIMESTAMP)
-			ON CONFLICT (pairing_id) DO UPDATE SET access_key = EXCLUDED.access_key, screen = EXCLUDED.screen,
+			ON CONFLICT (pairing_id) DO UPDATE SET access_key = EXCLUDED.access_key, screen = EXCLUDED.screen, password_id = NULL,
 				failures = 0, locked_until = NULL, updated_at = CURRENT_TIMESTAMP`,
 			id, hex.EncodeToString(accessKey(password, id)), screen)
 	}
@@ -72,21 +72,26 @@ func (s *Service) SetPassword(ctx context.Context, id, password string, screen b
 	return node, nil
 }
 
-// passwords devolve, por no com senha, se ela inclui o ecra.
-func passwords(ctx context.Context, db *sql.DB) (map[string]bool, error) {
-	rows, err := db.QueryContext(ctx, `SELECT pairing_id::text, screen FROM mesh_remote_password`)
+type nodePassword struct {
+	id     string
+	screen bool
+}
+
+// passwords devolve a senha de cada no que tem uma.
+func passwords(ctx context.Context, db *sql.DB) (map[string]nodePassword, error) {
+	rows, err := db.QueryContext(ctx, `SELECT pairing_id::text, screen, COALESCE(password_id::text, '') FROM mesh_remote_password`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	all := map[string]bool{}
+	all := map[string]nodePassword{}
 	for rows.Next() {
 		var id string
-		var screen bool
-		if err := rows.Scan(&id, &screen); err != nil {
+		var found nodePassword
+		if err := rows.Scan(&id, &found.screen, &found.id); err != nil {
 			return nil, err
 		}
-		all[id] = screen
+		all[id] = found
 	}
 	return all, rows.Err()
 }

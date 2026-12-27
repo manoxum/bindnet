@@ -26,11 +26,11 @@ func (s *Service) receive(ctx context.Context, p pairing.Pairing, m message) (ac
 	if !grantPattern.MatchString(m.GrantID) {
 		return given, refusal{http.StatusBadRequest, "pedido de controle inválido"}
 	}
-	terms := m.Terms.reversed()
+	terms := s.kind.adjust(m.Terms.reversed())
 	if m.Action != "end" && terms.validate() != nil {
 		return given, refusal{http.StatusBadRequest, "termos do controle inválidos"}
 	}
-	unlocked := m.Action == "request" && m.Proof != ""
+	unlocked := m.Action == "request" && m.Proof != "" && s.kind == Control
 	if unlocked {
 		if terms.Mode != ModeReceive {
 			return given, refusal{http.StatusBadRequest, "a senha só dá acesso para controlar este computador"}
@@ -59,7 +59,7 @@ func (s *Service) receive(ctx context.Context, p pairing.Pairing, m message) (ac
 				return refusal{http.StatusConflict, "há um pedido de controle no sentido contrário por responder"}
 			}
 			g.ID, g.State, g.Terms, g.ExpiresAt, g.Notice, g.Enabled = m.GrantID, StatePendingIn, terms, nil, false, false
-			title, text = "🖱️ Pedido de controle remoto", p.PeerName+" "+wish(terms.Mode)+"."
+			title, text = s.kind.title("Pedido de "), p.PeerName+" "+s.kind.wish(terms.Mode)+"."
 			if unlocked {
 				g.activate(terms, "left", time.Now())
 				given = accepted{true, g.Terms}
@@ -73,16 +73,16 @@ func (s *Service) receive(ctx context.Context, p pairing.Pairing, m message) (ac
 				return stale
 			}
 			g.activate(terms, "right", time.Now())
-			title, text = "🖱️ Controle remoto ativo", p.PeerName+" aceitou o controle remoto."
+			title, text = s.kind.title("Sessão ativa: "), p.PeerName+" aceitou o pedido."
 		case "end":
 			if g.ID != m.GrantID {
 				return stale
 			}
 			if g.State == StatePendingOut {
-				title, text = "🖱️ Controle remoto recusado", p.PeerName+" recusou o pedido."
+				title, text = s.kind.title("Recusado: "), p.PeerName+" recusou o pedido."
 				g.State = StateDeclined
 			} else if g.State == StatePendingIn || g.State == StateActive {
-				title, text = "🖱️ Controle remoto encerrado", p.PeerName+" encerrou o controle remoto."
+				title, text = s.kind.title("Encerrado: "), p.PeerName+" encerrou a sessão."
 				g.State = StateEnded
 			}
 			g.Enabled, g.Notice = false, false
@@ -95,16 +95,6 @@ func (s *Service) receive(ctx context.Context, p pairing.Pairing, m message) (ac
 		s.peers.Notify(title, text, m.Action == "request")
 	}
 	return given, err
-}
-
-func wish(mode string) string {
-	switch mode {
-	case ModeReceive:
-		return "quer controlar o rato e o teclado deste computador"
-	case ModeSend:
-		return "oferece-lhe o controle do rato e do teclado dele"
-	}
-	return "quer partilhar o rato e o teclado nos dois sentidos"
 }
 
 func statusOf(err error) int {

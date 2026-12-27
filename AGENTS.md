@@ -170,10 +170,25 @@ máquina do usuário da rede Wi-Fi ou da internet.
   protegida por `IF NOT EXISTS`), nunca como `ALTER TABLE ADD CONSTRAINT`
   solto. Veja `services/migration/prisma/migrations/20260702000000_init_certificates/migration.sql`
   como referência.
-- **Nenhum arquivo de implementação deve passar de ~200 linhas.** Ao
-  editar ou criar um arquivo, se ele ultrapassar esse limite, refatore
-  antes de considerar a tarefa concluída — extraia funções/componentes
-  para arquivos novos em vez de deixar crescer um único arquivo.
+- **Nenhum arquivo de implementação pode passar de 150 linhas** (código,
+  testes e scripts). É obrigatório, não uma orientação: ao criar ou editar um
+  arquivo que passe do limite, divida-o por responsabilidade antes de dar a
+  tarefa por concluída. Não vale comprimir linhas nem cortar comentários
+  úteis para caber.
+- **O código é organizado por domínios, e cada pasta tem no máximo 10
+  arquivos** (testes incluídos, subpastas não contam). Quando uma pasta
+  chega a 10, crie subdomínios (subpastas com nome de negócio, ex.:
+  `hotspot/vouchers/`, `files/relay/`) e distribua os arquivos por eles. Os
+  subdomínios podem ter subdomínios, em quantos níveis forem precisos, sempre
+  com a mesma regra. Nada de pastas genéricas (`utils`, `misc`, `part2`) só
+  para baixar a contagem.
+  - Em Go cada subdomínio é um pacote: dependências num só sentido, sem
+    ciclos. O pacote pai pode ficar como fachada (rotas e ligação).
+  - Exceções: código de terceiros ou gerado (ex.: `snx_install_linux30.sh`,
+    `gradlew`), migrations do Prisma e arquivos que a ferramenta obriga a
+    ficar na raiz de um serviço (`package.json`, `Dockerfile`, etc.).
+  - `make check-structure` lista o que está fora destas duas regras; rode-o
+    antes de concluir. Nenhuma alteração pode acrescentar itens à lista.
 - **Separação de responsabilidade é prioridade**: cada arquivo/função/
   componente deve ter um propósito único e claro. Os três serviços Go
   seguem o layout `cmd/<serviço>/main.go` (só o wiring) + pacotes
@@ -227,6 +242,7 @@ protocolo entre nós e a regra da busca na rede: `SoT/compatibility.md`.
 
 ## Como validar mudanças
 
+- Estrutura (150 linhas, 10 arquivos por pasta): `make check-structure`.
 - Shell scripts: `bash -n <arquivo>` (sintaxe) no mínimo; para
   mudanças de lógica, releia manualmente o fluxo de
   `services/worker/hotspot/entrypoint.sh` — não há suíte de testes

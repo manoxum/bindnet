@@ -1,12 +1,16 @@
 package compose
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
 	"os/exec"
 	"strconv"
 	"strings"
+	"time"
+
+	"bindnet/worker/internal/compose/systemd"
 )
 
 // allowedContainers e a lista fechada de containers que o worker aceita
@@ -35,8 +39,8 @@ func handleContainerAction(action string) http.HandlerFunc {
 			http.Error(w, "servico nao permitido", http.StatusForbidden)
 			return
 		}
-		if Native {
-			if err := nativeControl(r.Context(), action, service); err != nil {
+		if systemd.Native {
+			if err := systemd.Control(r.Context(), action, service); err != nil {
 				log.Printf("[worker] erro ao executar systemctl %s %s: %v", action, service, err)
 				http.Error(w, err.Error(), http.StatusBadGateway)
 				return
@@ -76,7 +80,7 @@ func handleContainerStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if Native {
+	if systemd.Native {
 		_ = json.NewEncoder(w).Encode(nativeStatus(r.Context(), service))
 		return
 	}
@@ -101,13 +105,6 @@ func handleContainerStatus(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(response)
 }
 
-// flushWriter repassa cada escrita imediatamente ao cliente, necessario
-// para transmitir "docker logs -f" em tempo real em vez de bufferizar.
-type flushWriter struct {
-	w       http.ResponseWriter
-	flusher http.Flusher
-}
-
 func (fw flushWriter) Write(p []byte) (int, error) {
 	n, err := fw.w.Write(p)
 	if fw.flusher != nil {
@@ -116,41 +113,16 @@ func (fw flushWriter) Write(p []byte) (int, error) {
 	return n, err
 }
 
-func handleContainerLogs(w http.ResponseWriter, r *http.Request) {
-	service := r.PathValue("name")
-	if !allowedContainers[service] {
-		http.Error(w, "servico nao permitido", http.StatusForbidden)
-		return
+// nativeStatus traduz o estado da unidade para o formato que o painel ja usa.
+func nativeStatus(ctx context.Context, service string) ContainerStatus {
+	status := ContainerStatus{Name: service, Status: "ausente"}
+	state, err := systemd.UnitState(ctx, systemd.UnitName(service))
+	if err != nil || state["LoadState"] != "loaded" {
+		return status
 	}
-
-	tail := r.URL.Query().Get("tail")
-	if tail == "" {
-		tail = "200"
+	status.Running, status.Status = state["ActiveState"] == "active", state["SubState"]
+	if started, err := time.Parse("Mon 2006-01-02 15:04:05 MST", state["ActiveEnterTimestamp"]); err == nil && status.Running {
+		status.StartedAt = started.UTC().Format(time.RFC3339)
 	}
-	since, follow := r.URL.Query().Get("since"), r.URL.Query().Get("follow") == "true"
-	args := composeArgs("logs", "--tail", tail)
-	if since != "" {
-		// --since filtra por timestamp (RFC3339) - usado pelo "Limpar
-		// logs" do painel (ver hotspot_logs.go em services/backend), sem
-		// efeito quando ausente (comportamento igual ao de antes para
-		// dns-provider e outros chamadores deste endpoint).
-		args = append(args, "--since", since)
-	}
-	if follow {
-		args = append(args, "-f")
-	}
-	args = append(args, service)
-
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	flusher, _ := w.(http.Flusher)
-
-	cmd := exec.CommandContext(r.Context(), "docker", args...)
-	if Native {
-		cmd = nativeLogsCommand(r.Context(), service, tail, since, follow)
-	}
-	cmd.Stdout = flushWriter{w, flusher}
-	cmd.Stderr = flushWriter{w, flusher}
-	if err := cmd.Run(); err != nil {
-		log.Printf("[worker] leitura dos logs de %s encerrou: %v", service, err)
-	}
+	return status
 }

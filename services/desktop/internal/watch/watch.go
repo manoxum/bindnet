@@ -34,6 +34,8 @@ type Snapshot struct {
 	Stack    stack.State       `json:"stack"`
 	// Control são os acordos de controle remoto e o estado dos canais.
 	Control bindnet.RemoteControl `json:"control"`
+	// Display são as sessões de ecrã externo, na mesma forma.
+	Display bindnet.RemoteControl `json:"display"`
 	Busy    string                `json:"busy,omitempty"` // ação do serviço em curso
 }
 
@@ -55,7 +57,7 @@ type Watcher struct {
 
 func New(client *bindnet.Client, local stack.Stack, changed func(Snapshot)) *Watcher {
 	return &Watcher{Client: client, Stack: local, Changed: changed, poke: make(chan struct{}, 1), current: Snapshot{Status: Loading,
-		Requests: []bindnet.Request{}, Inbox: []bindnet.File{}, Files: []bindnet.File{}, Peers: []bindnet.Peer{}, Control: bindnet.RemoteControl{Nodes: []bindnet.ControlNode{}}, Stack: stack.State{State: stack.Absent, Services: []stack.Service{}}}}
+		Requests: []bindnet.Request{}, Inbox: []bindnet.File{}, Files: []bindnet.File{}, Peers: []bindnet.Peer{}, Control: bindnet.RemoteControl{Nodes: []bindnet.ControlNode{}}, Display: bindnet.RemoteControl{Nodes: []bindnet.ControlNode{}}, Stack: stack.State{State: stack.Absent, Services: []stack.Service{}}}}
 }
 
 func (w *Watcher) Snapshot() Snapshot {
@@ -126,6 +128,7 @@ func (w *Watcher) load(ctx context.Context, token string) (Snapshot, error) {
 	if token == "" {
 		next.Requests, next.Inbox, next.Files, next.Peers = []bindnet.Request{}, []bindnet.File{}, []bindnet.File{}, []bindnet.Peer{}
 		next.Control = bindnet.RemoteControl{Nodes: []bindnet.ControlNode{}}
+		next.Display = bindnet.RemoteControl{Nodes: []bindnet.ControlNode{}}
 		return next, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
@@ -139,6 +142,9 @@ func (w *Watcher) load(ctx context.Context, token string) (Snapshot, error) {
 		return next, err
 	}
 	if next.Control, err = w.Client.RemoteControl(ctx); err != nil {
+		return next, err
+	}
+	if next.Display, err = w.Client.ExternalDisplay(ctx); err != nil {
 		return next, err
 	}
 	if w.Direct != nil {

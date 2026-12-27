@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"bindnet/worker/internal/compose"
+	"bindnet/worker/internal/compose/systemd"
 )
 
 // legacyEdgeService e o servico que o nginx de borda substituiu. Depois do
@@ -35,7 +36,7 @@ func handleRetireLegacy(w http.ResponseWriter, r *http.Request) {
 func retireLegacy(ctx context.Context) ([]string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
-	if compose.Native {
+	if systemd.Native {
 		return []string{}, nil // o nginx-ui so existiu como container
 	}
 	output, err := exec.CommandContext(ctx, "docker", "ps", "-aq", "--no-trunc",

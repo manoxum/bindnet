@@ -208,6 +208,9 @@ class NodeRepository(context: Context) {
         save(state.value.copy(favorites = if (name in favorites) favorites - name else favorites + name))
     }
 
+    /** Guarda (ou, vazia, esquece) a senha de acesso ao computador emparelhado. */
+    fun rememberPassword(id: String, password: String) = update(id) { it.copy(accessPassword = password) }
+
     /** Desliga-se do computador; devolve false se ele não pôde ser avisado. */
     fun unpair(): Boolean {
         val pairing = state.value.pairing ?: return true

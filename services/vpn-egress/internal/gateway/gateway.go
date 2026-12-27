@@ -3,94 +3,48 @@ package gateway
 
 import (
 	"bindnet/vpn-egress/internal/catalog"
+	"bindnet/vpn-egress/internal/gateway/checks"
+	"bindnet/vpn-egress/internal/gateway/slots"
 	"bindnet/vpn-egress/internal/profiles"
 	"bindnet/vpn-egress/internal/selection"
 	"bindnet/vpn-egress/internal/tunnel"
 	"context"
-	"crypto/rand"
-	"encoding/hex"
-	"errors"
-	"net"
-	"net/http"
 	"path/filepath"
-	"sync"
 )
 
-const MaxWorkers = 8
+const MaxWorkers = slots.MaxWorkers
 
-var ErrCapacity = errors.New("all VPN tunnel slots are in use")
-
-type worker interface {
-	Run(context.Context)
-	ClientFor(selection.Policy) *http.Client
-	DialFor(context.Context, selection.Policy, string) (net.Conn, error)
-	Status() map[string]any
-	RotateGeneration(uint64, string) bool
-}
-
-type factory func(string, string, string, uint32, selection.Policy) worker
-
-type entry struct {
-	id           string
-	worker       worker
-	policy       selection.Policy
-	slot, active int
-	used         uint64
-	closing      bool
-	cancel       context.CancelFunc
-	done         chan struct{}
-}
-
+// Pool junta os slots dos tuneis, o catalogo, os perfis importados e os testes.
 type Pool struct {
-	mu         sync.Mutex
-	ctx        context.Context
-	root       string
-	limit      int
-	clock      uint64
-	sequence   uint64
-	nonce      string
-	entries    map[string]*entry
-	slots      []*entry
-	makeWorker factory
-	profiles   *profiles.Store
-	changed    chan struct{}
-	catalog    *catalog.Store
-	tests      testQueue
+	*slots.Pool
+	ctx      context.Context
+	profiles *profiles.Store
+	catalog  *catalog.Store
+	tests    *checks.Queue
 }
 
 // New nao liga nenhum tunel: cada politica recebe o seu worker so quando algo o pede
 // (assim uma instalacao sem VPN nunca contacta relays publicos). A full pool only retires idle workers, after their processes terminate.
 func New(ctx context.Context, dataRoot string, maxWorkers int) *Pool {
-	p := newPool(ctx, dataRoot, maxWorkers, func(path, root, device string, mark uint32, policy selection.Policy) worker {
+	p := newPool(ctx, dataRoot, maxWorkers, func(path, root, device string, mark uint32, policy selection.Policy) slots.Worker {
 		return tunnel.NewWorker(path, root, device, mark, policy)
 	})
 	go p.reapExpiredProfiles()
 	return p
 }
 
-func newPool(ctx context.Context, root string, limit int, create factory) *Pool {
-	if limit < 1 || limit > MaxWorkers {
-		limit = MaxWorkers
-	}
-	p := &Pool{ctx: ctx, root: root, limit: limit, entries: map[string]*entry{}, slots: make([]*entry, limit),
-		makeWorker: create, profiles: profiles.New(filepath.Join(root, "uploads")), changed: make(chan struct{})}
+func newPool(ctx context.Context, root string, limit int, create slots.Factory) *Pool {
+	p := &Pool{Pool: slots.New(ctx, root, limit, create), ctx: ctx, profiles: profiles.New(filepath.Join(root, "uploads"))}
 	p.catalog = catalog.New(root)
-	p.catalog.OnDiscovered(p.scheduleDiscoveredTests)
-	var nonce [8]byte
-	_, _ = rand.Read(nonce[:])
-	p.nonce = hex.EncodeToString(nonce[:])
+	p.tests = checks.New(ctx, p.Pool, p.profiles, p.catalog)
+	p.catalog.OnDiscovered(p.tests.AddDiscovered)
 	return p
 }
 
 func (p *Pool) ProfileStore() *profiles.Store { return p.profiles }
 
-func (p *Pool) RotateGeneration(policy selection.Policy, generation uint64, reason string) bool {
-	policy, err := policy.Normalize()
-	if err != nil || generation == 0 {
-		return false
-	}
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	e := p.entries[policy.Key()]
-	return p.ctx.Err() == nil && e != nil && !e.closing && e.worker.RotateGeneration(generation, reason)
-}
+// QueueTests agenda testes de servidores e devolve quantos entraram na fila.
+func (p *Pool) QueueTests(ids []string) int { return p.tests.Add(ids) }
+
+// TestProgress devolve o estado do lote atual.
+func (p *Pool) TestProgress() catalog.TestProgress { return p.tests.Progress() }

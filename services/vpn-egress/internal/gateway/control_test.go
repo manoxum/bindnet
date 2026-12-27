@@ -1,70 +1,18 @@
 package gateway
 
 import (
+	"bindnet/vpn-egress/internal/gateway/slots"
+	"bindnet/vpn-egress/internal/gateway/slots/slotstest"
 	"bindnet/vpn-egress/internal/selection"
 	"context"
+	"sync/atomic"
 	"testing"
-	"time"
 )
 
-func TestWorkerManagementRejectsStaleIDsAndOnlyStopsSelectedWorker(t *testing.T) {
-	log := &factoryLog{}
-	p := testPool(t, 2, log)
-	other := selection.Policy{Mode: "countries", Countries: []string{"CA"}}
-	a := request(t, p, selection.Policy{})
-	defer a.Body.Close()
-	b := request(t, p, other)
-	defer b.Body.Close()
-	rows := p.Status()["workers"].([]map[string]any)
-	id := rows[0]["id"].(string)
-	gen := rows[0]["generation"].(uint64)
-	if p.ManageWorker(id, "rotate", gen+99) || p.ManageWorker("worker-old-1", "stop", gen) {
-		t.Fatal("stale action accepted")
-	}
-	if !p.ManageWorker(id, "rotate", gen) || log.workers()[1].rotated.Load() != 0 {
-		t.Fatal("rotation affected a different worker")
-	}
-	if !p.ManageWorker(id, "stop", gen) {
-		t.Fatal("stop rejected")
-	}
-	select {
-	case <-log.workers()[0].stopped:
-	case <-time.After(time.Second):
-		t.Fatal("selected worker did not stop")
-	}
-	select {
-	case <-log.workers()[1].stopped:
-		t.Fatal("other worker stopped")
-	default:
-	}
-	if p.ManageWorker(id, "stop", gen) {
-		t.Fatal("stopped incarnation accepted another action")
-	}
-	next := request(t, p, selection.Policy{})
-	defer next.Body.Close()
-	if p.ManageWorker(id, "stop", 0) {
-		t.Fatal("old ID reached slot replacement")
-	}
-}
-
-func TestWorkerIDsRemainDistinctAcrossPoolRestarts(t *testing.T) {
-	one := testPool(t, 1, &factoryLog{})
-	two := testPool(t, 1, &factoryLog{})
-	for _, pool := range []*Pool{one, two} {
-		res := request(t, pool, selection.Policy{})
-		res.Body.Close()
-	}
-	first := one.Status()["workers"].([]map[string]any)[0]["id"]
-	second := two.Status()["workers"].([]map[string]any)[0]["id"]
-	if first == second {
-		t.Fatal("restart reused worker control identity")
-	}
-}
-
 func TestProviderSettingsPersistWithoutInterruptingActiveWorkers(t *testing.T) {
-	log := &factoryLog{}
+	log := &slotstest.Fleet{}
 	p := testPool(t, 1, log)
-	res := request(t, p, selection.Policy{})
+	res := slotstest.Request(t, p, selection.Policy{})
 	defer res.Body.Close()
 	if _, err := p.SetProvider("vpngate", false); err != nil {
 		t.Fatal(err)
@@ -80,7 +28,7 @@ func TestProviderSettingsPersistWithoutInterruptingActiveWorkers(t *testing.T) {
 		t.Fatalf("overview compatibility: %v", err)
 	}
 	select {
-	case <-log.workers()[0].stopped:
+	case <-log.Workers()[0].Stopped:
 		t.Fatal("provider toggle interrupted active VPN")
 	default:
 	}
@@ -89,10 +37,31 @@ func TestProviderSettingsPersistWithoutInterruptingActiveWorkers(t *testing.T) {
 	}
 }
 
-func TestPoolStartsNoTunnelUntilAskedFor(t *testing.T) {
-	log := &factoryLog{}
-	p := testPool(t, 2, log)
-	if len(log.workers()) != 0 || len(p.Status()["workers"].([]map[string]any)) != 0 {
-		t.Fatal("o pool nao deve ligar tuneis sozinho")
+func testPool(t *testing.T, limit int, f *slotstest.Fleet) *Pool {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	return newPool(ctx, t.TempDir(), limit, func(path, root, device string, mark uint32, policy selection.Policy) slots.Worker {
+		return f.Create(path, root, device, mark, policy)
+	})
+}
+
+func TestRetryQueuesATestForKnownServersOnly(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	root := t.TempDir()
+	slotstest.SeedCatalog(t, root, "good-1")
+	log := &slotstest.Fleet{}
+	gauge, peak, stopped := &atomic.Int32{}, &atomic.Int32{}, &atomic.Int32{}
+	p := newPool(ctx, root, 4, func(path, root, device string, mark uint32, policy selection.Policy) slots.Worker {
+		return slotstest.VerdictWorker{FakeWorker: log.Create(path, root, device, mark, policy), Policy: policy,
+			Testing: func() int { return 0 }, Gauge: gauge, Peak: peak, Stopped: stopped}
+	})
+	if found, err := p.RetryServer("nope"); err != nil || found {
+		t.Fatalf("servidor desconhecido: found=%v err=%v", found, err)
 	}
+	if found, err := p.RetryServer("good-1"); err != nil || !found {
+		t.Fatalf("found=%v err=%v", found, err)
+	}
+	slotstest.WaitFor(t, "teste do Repetir", func() bool { progress := p.TestProgress(); return progress.Done == 1 && !progress.Running })
 }

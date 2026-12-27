@@ -4,28 +4,28 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectNative } from "@/components/ui/select-native";
-import { defaultControlTerms } from "@/components/displays/ControlRequestSection";
+import { defaultTerms } from "@/components/displays/ControlRequestSection";
 import { ControlTermsFields } from "@/components/displays/ControlTermsFields";
-import { useRemoteControlMutations, type ControlNode } from "@/lib/remoteControl";
+import { useRemoteControlMutations, type ControlNode, type SessionKind } from "@/lib/remoteControl";
 
 // Pedir o controle de (ou por) um nó já emparelhado que ainda não tem acordo.
-export function RequestControlDialog({ candidates, onClose }: { candidates: ControlNode[]; onClose: () => void }) {
-  const { request } = useRemoteControlMutations();
+export function RequestControlDialog({ candidates, onClose, kind = "control" }: { candidates: ControlNode[]; onClose: () => void; kind?: SessionKind }) {
+  const { request } = useRemoteControlMutations(kind);
   const [chosen, setChosen] = useState(candidates[0]?.id ?? "");
-  const [terms, setTerms] = useState(defaultControlTerms);
+  const [terms, setTerms] = useState(defaultTerms[kind]);
   const node = candidates.find((candidate) => candidate.id === chosen) ?? candidates[0];
   const [password, setPassword] = useState("");
   // A senha só abre o sentido «eu controlo» e não se usa com um celular.
-  const usePassword = Boolean(node) && !node.mobile && terms.mode === "send";
+  const usePassword = kind === "control" && Boolean(node) && !node.mobile && terms.mode === "send";
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Adicionar controle</DialogTitle>
+          <DialogTitle>{kind === "control" ? "Adicionar controle" : "Adicionar ecrã externo"}</DialogTitle>
           <DialogDescription>
             {!node
-              ? "Todos os nós emparelhados já têm controle remoto ou um pedido por responder."
+              ? "Todos os nós emparelhados já têm esta sessão ou um pedido por responder."
               : node.mobile
                 ? `Vale logo: ${node.name} não precisa de aceitar.`
                 : `${node.name} tem de aceitar o pedido no painel dele.`}
@@ -44,7 +44,7 @@ export function RequestControlDialog({ candidates, onClose }: { candidates: Cont
                 ))}
               </SelectNative>
             </div>
-            <ControlTermsFields value={terms} onChange={setTerms} peerName={node.name} />
+            <ControlTermsFields value={terms} onChange={setTerms} peerName={node.name} kind={kind} />
             {usePassword && (
               <div className="space-y-2">
                 <Label htmlFor="control-password">Senha de acesso (opcional)</Label>
@@ -60,7 +60,7 @@ export function RequestControlDialog({ candidates, onClose }: { candidates: Cont
           </Button>
           {node && (
             <Button disabled={request.isPending} onClick={() => request.mutate({ id: node.id, terms, password: usePassword ? password : undefined }, { onSuccess: onClose })}>
-              {request.isPending ? "A enviar..." : node.mobile ? "Ativar controle" : "Enviar pedido"}
+              {request.isPending ? "A enviar..." : node.mobile ? "Ativar" : "Enviar pedido"}
             </Button>
           )}
         </DialogFooter>

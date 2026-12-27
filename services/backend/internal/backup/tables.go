@@ -61,7 +61,9 @@ var tables = []table{
 	{name: "mesh_pairings"},
 	{name: "mesh_mobile_vpn"}, // refere mesh_pairings: tem de ser limpa com ela
 	{name: "mesh_remote_control"},
+	{name: "mesh_access_password"}, // antes de mesh_remote_password, que a refere
 	{name: "mesh_remote_password"},
+	{name: "mesh_external_display"},
 	{name: "phone_mesh_visibility"},
 	{name: "app_integrations"},
 	{name: "vpn_settings"},

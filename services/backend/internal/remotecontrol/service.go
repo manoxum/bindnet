@@ -20,6 +20,12 @@ type Peers interface {
 
 // Service junta os acordos de controle aos emparelhamentos.
 type Service struct {
+	kind Kind
+	// display sao os acordos de ecra externo, que o agente recebe com os de
+	// controle; onWake avisa quem os junta.
+	display *Service
+	onWake  func()
+
 	db    *sql.DB
 	peers Peers
 
@@ -33,9 +39,20 @@ type Service struct {
 	seenAt  time.Time
 }
 
-func NewService(db *sql.DB, peers Peers) *Service {
-	return &Service{db: db, peers: peers, changed: make(chan struct{}), views: map[string]int{}}
+func newKind(kind Kind, db *sql.DB, peers Peers) *Service {
+	return &Service{kind: kind, db: db, peers: peers, changed: make(chan struct{}), views: map[string]int{}}
 }
+
+// NewService monta o controle remoto, com o ecra externo por dentro.
+func NewService(db *sql.DB, peers Peers) *Service {
+	control := newKind(Control, db, peers)
+	control.display = newKind(Display, db, peers)
+	control.display.onWake = control.wake
+	return control
+}
+
+// Displays sao as sessoes de ecra externo.
+func (s *Service) Displays() *Service { return s.display }
 
 type entry struct {
 	pairing pairing.Pairing
@@ -47,7 +64,7 @@ func (s *Service) load(ctx context.Context) ([]entry, error) {
 	if err != nil {
 		return nil, err
 	}
-	grants, err := loadAll(ctx, s.db)
+	grants, err := loadAll(ctx, s.db, s.kind.table)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +107,7 @@ func (s *Service) update(ctx context.Context, id string, change func(p pairing.P
 	if err := change(e.pairing, &e.grant); err != nil {
 		return Node{}, err
 	}
-	if err := save(ctx, s.db, id, e.grant); err != nil {
+	if err := save(ctx, s.db, s.kind.table, id, e.grant); err != nil {
 		return Node{}, err
 	}
 	s.wake()
@@ -104,27 +121,18 @@ func (s *Service) Nodes(ctx context.Context) ([]Node, error) {
 	if err != nil {
 		return nodes, err
 	}
-	secrets, err := passwords(ctx, s.db)
+	secrets := map[string]nodePassword{}
+	if s.kind == Control {
+		secrets, err = passwords(ctx, s.db)
+	}
 	for now, i := time.Now(), 0; i < len(entries); i++ {
 		if entries[i].pairing.Live(now) {
 			node := newNode(entries[i].pairing, entries[i].grant, now)
-			node.PasswordScreen, node.Password = secrets[node.ID]
+			secret, found := secrets[node.ID]
+			node.Password, node.PasswordScreen, node.PasswordID = found, secret.screen, secret.id
 			nodes = append(nodes, node)
 		}
 	}
+	fill(pointers(nodes, func(n *Node) *Node { return n }))
 	return nodes, err
-}
-
-// SetLayout liga, desliga e posiciona: decide so quem controla.
-func (s *Service) SetLayout(ctx context.Context, id string, layout Layout) (Node, error) {
-	if err := layout.validate(); err != nil {
-		return Node{}, err
-	}
-	return s.update(ctx, id, func(p pairing.Pairing, g *Grant) error {
-		if layout.Enabled && (newNode(p, *g, time.Now()).State != StateActive || g.Mode == ModeReceive) {
-			return errors.New("não há emparelhamento de controle válido para controlar este nó")
-		}
-		g.Layout = layout
-		return nil
-	})
 }

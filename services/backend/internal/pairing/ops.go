@@ -98,6 +98,7 @@ func (s *Service) Accept(ctx context.Context, id string, terms Terms) (Pairing, 
 	now := time.Now()
 	p.State, p.PrivateKey, p.PublicKey, p.SharedKey = StateActive, private, public, shared
 	p.OfferAll = terms.OfferAll
+	p.OfferExpiresAt = terms.OfferExpiresAt
 	p.OfferEnabled, p.OfferServices, p.OfferReshare, p.ExpiresAt = terms.OfferEnabled, terms.OfferServices, terms.OfferReshare, terms.ExpiresAt
 	p.PeerOfferEnabled = p.PeerOfferEnabled && terms.Consume
 	p.LastContactAt, p.LastError = &now, ""

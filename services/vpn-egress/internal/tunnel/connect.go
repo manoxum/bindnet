@@ -1,12 +1,15 @@
 package tunnel
 
 import (
-	"bindnet/vpn-egress/internal/selection"
+	"bindnet/vpn-egress/internal/tunnel/openvpn"
+	"bindnet/vpn-egress/internal/tunnel/probe"
 	"bindnet/vpn-egress/internal/vpngate"
 	"context"
+	"crypto/rand"
+	"encoding/binary"
 	"fmt"
-	"net"
 	"net/netip"
+	"sync/atomic"
 	"time"
 )
 
@@ -14,16 +17,16 @@ func (m *Manager) connect(ctx context.Context, index int, server vpngate.Server,
 	m.mu.Lock()
 	m.blocked = false
 	m.mu.Unlock()
-	p, err := start(ctx, server, m.routing)
+	p, err := openvpn.Start(ctx, server, m.routing)
 	if err != nil {
 		return err
 	}
 	defer m.routing.Remove()
-	defer p.stop()
+	defer p.Stop()
 	defer m.invalidate()
 	defer m.client.CloseIdleConnections()
 	probeCtx, cancel := context.WithTimeout(ctx, 35*time.Second)
-	err = p.wait(probeCtx)
+	err = p.Wait(probeCtx)
 	if err == nil {
 		err = m.routing.Install(probeCtx)
 	}
@@ -42,8 +45,8 @@ func (m *Manager) connect(ctx context.Context, index int, server vpngate.Server,
 			return ctx.Err()
 		case reason := <-m.rotate:
 			return &rotation{reason}
-		case err := <-p.done:
-			p.done <- err
+		case err := <-p.Done:
+			p.Done <- err
 			return &rotation{"OpenVPN connection closed"}
 		case <-ticker.C:
 			if err := m.verify(ctx, index, baseline); err != nil {
@@ -57,31 +60,43 @@ type rotation struct{ reason string }
 
 func (e *rotation) Error() string { return e.reason }
 
-func (m *Manager) DialFor(ctx context.Context, policy selection.Policy, target string) (net.Conn, error) {
-	if m.selection == nil {
-		return nil, fmt.Errorf("VPN selection unavailable")
-	}
-	release, err := m.selection.Acquire(ctx, policy)
+func (m *Manager) verify(ctx context.Context, index int, baseline netip.Addr) error {
+	ip, err := probe.ExternalIP(ctx, m.client)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("VPN health probe failed: %w", err)
+	}
+	if baseline.IsValid() && ip == baseline {
+		return fmt.Errorf("VPN exit equals unprotected origin")
 	}
 	m.mu.Lock()
-	if !m.ready || m.lease == nil || time.Since(m.verifiedAt) >= time.Minute {
+	if m.blocked {
 		m.mu.Unlock()
-		release()
-		return nil, fmt.Errorf("VPN is not verified")
+		return fmt.Errorf("VPN exit is blocked")
 	}
-	connection, cancel := context.WithCancel(ctx)
-	stopGeneration := context.AfterFunc(m.lease, cancel)
-	generation := m.generation
+	if !m.ready {
+		m.generation = nextGeneration.Add(1)
+		m.connectedAt = time.Now()
+		m.lease, m.revoke = context.WithCancel(context.Background())
+	}
+	m.ready, m.current, m.exitIP, m.lastError = true, index, ip.String(), ""
+	m.verifiedAt = time.Now()
+	m.pool.Result(index, true, "", time.Now())
+	if m.selection != nil {
+		m.selection.Verified(m.pool.Records[index].Server)
+	}
+	_ = m.pool.Save(m.path)
 	m.mu.Unlock()
-	conn, err := vpnDialerFor(m.routing)(connection, "tcp4", target)
-	if err != nil {
-		stopGeneration()
-		cancel()
-		release()
-		return nil, generationError{err, generation}
+	return nil
+}
+
+var nextGeneration atomic.Uint64
+
+func init() {
+	var seed [4]byte
+	if _, err := rand.Read(seed[:]); err != nil {
+		panic("cannot create VPN generation identity")
 	}
-	stopConnection := context.AfterFunc(connection, func() { _ = conn.Close() })
-	return &selectedConn{Conn: conn, release: func() { stopConnection(); stopGeneration(); cancel(); release() }}, nil
+	// Random restart identity plus a monotonic process counter, kept below the
+	// JavaScript integer precision limit for the dashboard's generation tokens.
+	nextGeneration.Store((uint64(binary.BigEndian.Uint32(seed[:])) + 1) << 20)
 }

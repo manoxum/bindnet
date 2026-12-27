@@ -89,10 +89,15 @@ pub async fn serve(secrets: Secrets, connected: impl Fn(Connected) + Clone + Sen
     while let Some((fd, remote)) = incoming.recv().await {
         let (secrets, connected) = (secrets.clone(), connected.clone());
         tokio::spawn(async move {
+            eprintln!("Bluetooth: ligação recebida de {remote}");
             let Ok(stream) = stream(fd) else { return };
             let find = |id: &[u8; 16]| secrets.lock().unwrap().iter().find(|secret| secret.id == *id).cloned();
-            if let Ok((reader, writer, node, _)) = conn::accept(Box::new(stream), find).await {
-                connected(Connected { node, reader, writer, medium: medium(), path: "bluetooth".into(), remote, dialed: false });
+            match conn::accept(Box::new(stream), find).await {
+                Ok((reader, writer, node, _)) => {
+                    eprintln!("Bluetooth: canal aberto com {remote}");
+                    connected(Connected { node, reader, writer, medium: medium(), path: "bluetooth".into(), remote, dialed: false });
+                }
+                Err(problem) => eprintln!("Bluetooth: aperto de mão recusado a {remote}: {problem:#}"),
             }
         });
     }
@@ -114,13 +119,13 @@ fn listen(accepted: &tokio::sync::mpsc::Sender<(OwnedFd, String)>) -> Result<()>
     }
 }
 
-/// Endereço do adaptador ligado; vazio sem Bluetooth.
+/// Endereço do adaptador; vazio sem Bluetooth. Vale mesmo desligado: lê-se só no arranque
+/// e quem o ligar depois tem de poder usar o canal.
 pub async fn own_address() -> String {
     async fn read() -> ashpd::zbus::Result<String> {
         let bus = ashpd::zbus::Connection::system().await?;
         let adapter = ashpd::zbus::Proxy::new(&bus, "org.bluez", "/org/bluez/hci0", "org.bluez.Adapter1").await?;
-        let powered: bool = adapter.get_property("Powered").await?;
-        if powered { adapter.get_property("Address").await } else { Ok(String::new()) }
+        adapter.get_property("Address").await
     }
     read().await.unwrap_or_default()
 }

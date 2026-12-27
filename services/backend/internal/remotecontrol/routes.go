@@ -2,6 +2,7 @@ package remotecontrol
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 
@@ -40,22 +41,52 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, p
 		user, _ := auth.SessionUser(r, admin)
 		aud.Record(r.Context(), event, user, map[string]any{"section": "remote-control", "id": node.ID, "mode": node.Mode, "enabled": node.Enabled})
 	}
-	mux.HandleFunc("GET /api/remote-control", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		nodes, err := s.Nodes(r.Context())
+	mux.HandleFunc("GET /api/external-display", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		nodes, err := s.display.Nodes(r.Context())
 		reply(w, map[string]any{"nodes": nodes, "agent": s.Status()}, err)
 	}))
-	mux.HandleFunc("PUT /api/remote-control/nodes/{id}", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		var layout Layout
-		if !decode(w, r, &layout) {
+	registerActions(mux, admin, s, s.display, aud)
+	registerActions(mux, admin, s, s, aud)
+	mux.HandleFunc("GET /api/remote-control", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		nodes, err := s.Nodes(r.Context())
+		screens, screensErr := s.HomeScreens(r.Context())
+		reply(w, map[string]any{"nodes": nodes, "agent": s.Status(), "screens": screens}, errors.Join(err, screensErr))
+	}))
+	registerScreens(mux, admin, s, aud)
+	registerLayout(mux, admin, s, aud)
+	registerLayout(mux, admin, s.display, aud)
+	mux.HandleFunc("PUT /api/remote-control/nodes/{id}/password", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Password string `json:"password"`
+			Screen   bool   `json:"screen"`
+		}
+		if !decode(w, r, &body) {
 			return
 		}
-		node, err := s.SetLayout(r.Context(), r.PathValue("id"), layout)
+		node, err := s.SetPassword(r.Context(), r.PathValue("id"), body.Password, body.Screen)
 		if err == nil {
-			record(r, "remote_control_layout", node)
+			action := "remote_control_password_set"
+			if body.Password == "" {
+				action = "remote_control_password_removed"
+			}
+			record(r, action, node)
 		}
 		reply(w, node, err)
 	}))
-	mux.HandleFunc("POST /api/remote-control/nodes/{id}/{action}", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
+	registerVault(mux, admin, s, aud)
+	registerAgent(mux, admin, s)
+	registerPeer(mux, s, pairings)
+	registerPeer(mux, s.display, pairings)
+}
+
+// registerActions sao as acoes de um tipo de sessao: pedir, aceitar, encerrar e
+// mostrar no programa de computador.
+func registerActions(mux *http.ServeMux, admin *auth.Administrator, control, s *Service, aud *audit.Client) {
+	record := func(r *http.Request, event string, node Node) {
+		user, _ := auth.SessionUser(r, admin)
+		aud.Record(r.Context(), event, user, map[string]any{"section": s.kind.api, "id": node.ID, "mode": node.Mode})
+	}
+	mux.HandleFunc("POST /api/"+s.kind.api+"/nodes/{id}/{action}", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		id, action := r.PathValue("id"), r.PathValue("action")
 		var body struct {
 			Terms
@@ -75,36 +106,20 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, p
 		case "end":
 			node, err = s.End(r.Context(), id)
 		case "view":
-			node, err = s.OpenView(r.Context(), id)
+			if s.kind == Display {
+				node, err = control.Project(r.Context(), id)
+			} else {
+				node, err = s.OpenView(r.Context(), id)
+			}
 		default:
 			http.NotFound(w, r)
 			return
 		}
 		if err == nil {
-			record(r, "remote_control_"+action, node)
+			record(r, s.kind.table+"_"+action, node)
 		}
 		reply(w, node, err)
 	}))
-	mux.HandleFunc("PUT /api/remote-control/nodes/{id}/password", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		var body struct {
-			Password string `json:"password"`
-			Screen   bool   `json:"screen"`
-		}
-		if !decode(w, r, &body) {
-			return
-		}
-		node, err := s.SetPassword(r.Context(), r.PathValue("id"), body.Password, body.Screen)
-		if err == nil {
-			action := "remote_control_password_set"
-			if body.Password == "" {
-				action = "remote_control_password_removed"
-			}
-			record(r, action, node)
-		}
-		reply(w, node, err)
-	}))
-	registerAgent(mux, admin, s)
-	registerPeer(mux, s, pairings)
 }
 
 func registerAgent(mux *http.ServeMux, admin *auth.Administrator, s *Service) {
@@ -121,55 +136,4 @@ func registerAgent(mux *http.ServeMux, admin *auth.Administrator, s *Service) {
 		s.SetStatus(body)
 		w.WriteHeader(http.StatusNoContent)
 	}))
-}
-
-// phoneView e o acordo visto pelo celular, que nao recebe ligacoes: pergunta.
-type phoneView struct {
-	State   string `json:"state"`
-	GrantID string `json:"grantId"`
-	Terms
-	ExpiresAt int64 `json:"expiresAt"` // segundos; 0 = sem prazo
-}
-
-func registerPeer(mux *http.ServeMux, s *Service, pairings *pairing.Service) {
-	mux.HandleFunc("POST /api/mesh/pairing/{id}/control", func(w http.ResponseWriter, r *http.Request) {
-		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
-		if err != nil {
-			http.Error(w, "corpo inválido", http.StatusBadRequest)
-			return
-		}
-		p, err := pairings.SignedLive(r, r.PathValue("id"), body)
-		if err != nil {
-			http.Error(w, "pedido não autorizado", http.StatusUnauthorized)
-			return
-		}
-		var m message
-		if json.Unmarshal(body, &m) != nil {
-			http.Error(w, "corpo inválido", http.StatusBadRequest)
-			return
-		}
-		given, err := s.receive(r.Context(), p, m)
-		if err != nil {
-			http.Error(w, err.Error(), statusOf(err))
-			return
-		}
-		if given.Accepted {
-			pairing.WriteSigned(w, r, p, given)
-			return
-		}
-		w.WriteHeader(http.StatusNoContent)
-	})
-	mux.HandleFunc("GET /api/mesh/pairing/{id}/control", func(w http.ResponseWriter, r *http.Request) {
-		p, err := pairings.SignedMobile(r, r.PathValue("id"), nil)
-		if err != nil {
-			http.Error(w, "pedido não autorizado", http.StatusUnauthorized)
-			return
-		}
-		e, err := s.find(r.Context(), p.ID)
-		if err != nil {
-			http.Error(w, err.Error(), statusOf(err))
-			return
-		}
-		pairing.WriteSigned(w, r, p, phoneViewOf(e))
-	})
 }

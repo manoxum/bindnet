@@ -97,7 +97,7 @@ async fn listen(line: &str, output: &Output) -> Result<()> {
     }
 }
 
-fn launch(line: &str, keep: crate::input::Keep) -> Result<Child> {
+pub fn launch(line: &str, keep: crate::input::Keep) -> Result<Child> {
     let mut gst = command("gst-launch-1.0");
     gst.arg("-q").args(line.split_whitespace());
     #[cfg(target_os = "linux")]

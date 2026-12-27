@@ -7,6 +7,8 @@ import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.util.Timer
+import kotlin.concurrent.schedule
 import kotlin.concurrent.thread
 import kotlinx.serialization.encodeToString
 
@@ -141,6 +143,11 @@ class ControlSession(
 
     private fun dial(medium: Medium, host: String, issuer: Boolean): ControlLink {
         val wire = wireTo(medium, host)
+        // O Bluetooth não tem prazo de leitura: sem isto, um computador calado prendia a
+        // tentativa para sempre e o canal nunca mais era experimentado.
+        val patience = if (medium != Medium.BLUETOOTH) null else {
+            Timer("bindnet-control-patience", true).apply { schedule(HANDSHAKE_MS) { closeQuietly(wire) } }
+        }
         try {
             synchronized(lock) {
                 if (closed) throw IOException("sessão fechada")
@@ -157,6 +164,7 @@ class ControlSession(
             closeQuietly(wire)
             throw error
         } finally {
+            patience?.cancel()
             synchronized(lock) { dialing -= wire }
         }
     }
@@ -187,6 +195,7 @@ class ControlSession(
         private const val LOOPBACK = "127.0.0.1"
         private const val MAX_HOSTS = 18
         private val deviceAddress = Regex("^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
+        private const val HANDSHAKE_MS = 15_000L
         private const val CONNECT_TIMEOUT_MS = 2_500
         private const val QUICK_TRIES = 4
         private const val QUICK_RETRY_MS = 3_000L

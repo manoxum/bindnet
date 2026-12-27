@@ -47,6 +47,8 @@ export interface Pairing {
   mobile?: boolean;
   /** Celular com acesso a tudo o que este computador resolve (offerServices fica vazia). */
   offerAll?: boolean;
+  /** Validade própria dos serviços que ofereço; vazio = a do emparelhamento. */
+  offerExpiresAt?: string;
   createdAt: string;
 }
 
@@ -57,6 +59,8 @@ export interface PairingTerms {
   offerAll?: boolean;
   consume: boolean;
   expiresAt?: string;
+  /** Validade só dos serviços oferecidos. */
+  offerExpiresAt?: string;
 }
 
 const statusText: Record<PairingStatus, string> = {
@@ -117,6 +121,9 @@ export const validityOptions: Array<[number, string]> = [
   [24 * 365, "1 ano"],
   [0, "sem prazo"],
 ];
+
+/** Validades da sessão de serviços (0 = enquanto durar o emparelhamento). */
+export const offerValidityOptions: Array<[number, string]> = [[0, "Enquanto durar o emparelhamento"], ...validityOptions.filter(([hours]) => hours > 0)];
 
 export function expiryFromHours(hours: number) {
   return hours > 0 ? new Date(Date.now() + hours * 3600000).toISOString() : undefined;
@@ -185,8 +192,8 @@ export function usePairingMutations() {
     onError: (error) => toast.error(message(error, "Falha ao remover o registo")),
   });
   const updateOffer = useMutation({
-    mutationFn: ({ id, services, reshare, all }: { id: string; services: string[]; reshare: string[]; all?: boolean }) =>
-      api.put<Pairing>(`/mesh/pairings/${id}/offer`, { services, reshare, all }),
+    mutationFn: ({ id, ...offer }: { id: string; services: string[]; reshare: string[]; all?: boolean; offerExpiresAt?: string }) =>
+      api.put<Pairing>(`/mesh/pairings/${id}/offer`, offer),
     onSuccess: () => {
       toast.success("Serviços partilhados atualizados. O outro Bindnet vê a mudança na próxima sincronização.");
       refresh();

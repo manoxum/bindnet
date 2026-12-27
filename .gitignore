@@ -23,3 +23,7 @@ services/remote/target/
 
 # Docker credentials of kxf (kaxf). Never commit.
 /.kaxf/
+
+# Locais: tunel WireGuard (tem chave privada) e relatorio gerado pelo kaxf
+/tunnel.conf
+/promotion_report.log
