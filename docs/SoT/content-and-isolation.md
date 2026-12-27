@@ -135,8 +135,7 @@ precedência device→perfil, igual aos limites — ver
   listas são enormes (ex.: `malware` ~2,6M domínios).
 - **Bloqueio de domínio é feito no `dns-provider`** (pacote `blocklist`):
   o backend publica o mapa IP→plano dos clientes ao vivo em
-  `hotspot_content_client_bindings` (canal Postgres, pois o backend não
-  fala Redis); o `dns-provider` carrega planos/regras + os domínios
+  `hotspot_content_client_bindings` (canal Postgres); o `dns-provider` carrega planos/regras + os domínios
   **apenas das categorias referenciadas por algum plano** (não puxa
   listas gigantes que ninguém usa para a memória) + esse mapa, em memória
   por poll (só recarrega quando a assinatura de conteúdo muda) e, antes

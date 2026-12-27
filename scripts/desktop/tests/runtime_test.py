@@ -29,7 +29,6 @@ class RuntimeTest(unittest.TestCase):
             "backend": {"environment": {key: "configured" for key in (
                 "ADMIN_USERNAME", "ADMIN_PASSWORD", "POSTGRES_PASSWORD",
             )}},
-            "redis": {"environment": {"REDIS_PASSWORD": "configured"}},
             "frontend": {"environment": {"FRONTEND_PORT": "9191"}},
         }}
 

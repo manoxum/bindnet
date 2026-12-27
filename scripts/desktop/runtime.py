@@ -77,7 +77,6 @@ class Runtime:
         services = config["services"]
         for service, keys in {
             "backend": ("POSTGRES_PASSWORD",),
-            "redis": ("REDIS_PASSWORD",),
         }.items():
             values = services[service].get("environment", {})
             for key in keys:

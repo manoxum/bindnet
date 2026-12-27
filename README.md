@@ -52,13 +52,13 @@ São desafios permanentes, nunca dados por concluídos. As regras que daí resul
                     └───────────────┘   │
                                         │
       ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌───────────────────────────┐
-      │ frontend │──►│ backend  │──►│  worker  │   │ postgres/redis       │
+      │ frontend │──►│ backend  │──►│  worker  │   │ postgres             │
       │10.91.0.1 │   │10.91.0.1 │   │ (socket) │   │  (rede interna, sem porta)│
       └──────────┘   └────┬─────┘   └──────────┘   └───────────────────────────┘
                           │              ▲
                           └──────────────┘
                      backend fala com o postgres direto (rede "proxy");
-                     dns-provider fala com postgres/redis por IP fixo (nao
+                     dns-provider fala com o postgres por IP fixo (nao
                      enxerga a DNS do Docker em network_mode:host); so o
                      nginx de borda publica portas (80/443)
 ```
@@ -102,9 +102,6 @@ São desafios permanentes, nunca dados por concluídos. As regras que daí resul
   certificados, ver [docs/SoT/certificates.md](docs/SoT/certificates.md)); imagem oficial, sem pasta
   própria em `services/`.
 - **CloverDB** — banco de documentos embutido no `backend` (volume `clover_data`): trilha de auditoria do painel e trace de consumo de crédito. Sem container próprio.
-- **redis** — cache do `dns-provider` (hostname → IP de loopback),
-  hidratado a partir do Postgres na inicialização; imagem oficial, sem
-  pasta própria em `services/`.
 - **migration** (`services/bindnet-migration/`) — job Node.js/Prisma que roda
   `prisma migrate deploy` no Postgres e encerra; `backend` só sobe
   depois dele terminar com sucesso.
@@ -406,7 +403,7 @@ Docker simulados, sem iniciar containers ou tocar na rede física.
 
 O compose é dividido em camadas:
 
-- `docker-compose.infra.yml`: Postgres e Redis (o nginx de borda e o `nginx-migrate` estão em `docker-compose.services.yml`).
+- `docker-compose.infra.yml`: Postgres (o nginx de borda e o `nginx-migrate` estão em `docker-compose.services.yml`).
 - `docker-compose.services.yml`: migration, dns-provider, hotspot, worker, backend e frontend.
 - `docker-compose.assets.build.yml`: contextos de build dos serviços próprios.
 - `docker-compose.deploy.yml`: agregador de infra + services.
@@ -435,8 +432,8 @@ docs/SoT/                   # fonte de verdade e regras de negócio do projeto
 AGENTS.md                   # diretrizes para ferramentas de IA neste repo
 ```
 
-`postgres` e `redis` são imagens oficiais configuradas só no
-`docker-compose.infra.yml`/`.env.main` — não têm pasta própria em
+`postgres` é uma imagem oficial configurada só no
+`docker-compose.infra.yml`/`.env.main` — não tem pasta própria em
 `services/`.
 
 ## Troubleshooting
@@ -496,8 +493,8 @@ AGENTS.md                   # diretrizes para ferramentas de IA neste repo
   (nunca "exec arbitrário").
 - Zero exposição de portas: só o nginx de borda publica 80/443. O
   `backend` é publicado apenas em `10.91.0.1` (gateway da bridge
-  `proxy`) e o `frontend` escuta só nesse IP; Postgres e
-  Redis não publicam nada. Exceções inerentes ao `network_mode: host`:
+  `proxy`) e o `frontend` escuta só nesse IP; o Postgres
+  não publica nada. Exceções inerentes ao `network_mode: host`:
   DNS (53) e DHCP do `dns-provider`/`hotspot` e a porta de descoberta da
   malha (`DISCOVER_PORT`, 8531).
 - O painel (`admin.bindnet.local.com`, `nginx.local.com`) exige login e

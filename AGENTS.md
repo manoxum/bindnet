@@ -15,7 +15,7 @@ serve DNS split-horizon (`dns-provider`), termina HTTPS no nginx de borda
 shell — incluindo emitir/gerenciar certificados TLS assinados por uma
 CA local própria, armazenada no PostgreSQL. O stack também inclui
 uma CloverDB embutida no `backend` (trilha de auditoria do painel),
-Redis (cache do `dns-provider`) e um volume de ficheiros (`blob_data`), com o schema do
+um volume de ficheiros (`blob_data`), com o schema do
 Postgres aplicado por um job Node.js/Prisma (`services/bindnet-migration`).
 Não é um projeto de aplicação isolado — ações aqui podem tirar a
 máquina do usuário da rede Wi-Fi ou da internet.
@@ -141,7 +141,7 @@ melhor:
   emparelhamento, sem alternativa na stdlib) e `github.com/coder/websocket` (terminal no
   painel: a stdlib não tem WebSocket e o de `x/net` está abandonado; sem dependências
   próprias); `services/bindnet-worker/dns` (dns-provider) tem `github.com/jackc/pgx/v5`
-  (Postgres), `github.com/redis/go-redis/v9` (Redis) e `github.com/miekg/dns`
+  (Postgres) e `github.com/miekg/dns`
   (protocolo DNS — a mesma biblioteca em que o CoreDNS é construído).
   Justificativa em todos os casos: não há alternativa razoável de
   stdlib para esses protocolos de rede — não trate isso como
@@ -337,8 +337,8 @@ neste documento e nos documentos de `docs/SoT/` citam o nome do arquivo (ex.:
 `certificates.go`, `hotspot_config_store.go`); o caminho completo agora
 inclui o pacote `internal/` correspondente (ex.:
 `services/bindnet-backend/internal/cert/certificates.go`).
-`postgres` e `redis` são imagens oficiais
-configuradas só no `docker-compose.yml`/`.env`, sem pasta própria em
+`postgres` é uma imagem oficial
+configurada só no `docker-compose.yml`/`.env`, sem pasta própria em
 `services/`.
 
 ## Submódulos

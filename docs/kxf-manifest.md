@@ -409,9 +409,6 @@ secrets.ADMIN_PASSWORD.length
 secrets.POSTGRES_PASSWORD
 secrets.POSTGRES_PASSWORD.type
 secrets.POSTGRES_PASSWORD.length
-secrets.REDIS_PASSWORD
-secrets.REDIS_PASSWORD.type
-secrets.REDIS_PASSWORD.length
 ```
 
 ## Inventário e limitações / Inventory and readiness
@@ -429,7 +426,6 @@ secrets.REDIS_PASSWORD.length
 | `frontend` | container | false | container-service |
 | `nginx-ui` | container | false | container-service |
 | `postgres` | container | false | container-service |
-| `redis` | container | false | container-service |
 | `gateway` | container | false | container-service |
 
 Um serviço web/Node, uma imagem Docker externa, uma biblioteca Go sem main ou um
