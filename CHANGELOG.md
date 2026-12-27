@@ -100,6 +100,11 @@ _(reserved — no entries yet)_
   - Ligações paradas pelo gateway já não bloqueiam o agente, e um celular já não lhe enche a memória.
 - Exige correr a `migration`, reconstruir `backend`, `frontend` e `gateway`, reinstalar o programa de computador e atualizar o app.
 - Compatibilidade: campos opcionais e uma rota nova; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Segundo passo na entrada do painel**: código temporário do telefone ou chave de acesso (impressão digital, rosto, PIN), além da senha. Desligado até o ligar em Configurações, com dez códigos de recuperação de uso único.
+- O programa de computador pede o código quando for preciso; um programa antigo mostra um aviso para atualizar.
+- Quem perder tudo desliga o segundo passo no servidor: `docker compose --env-file .env.main exec backend backend second-step reset`.
+- Exige correr a `migration` (`20261227110000_admin_second_step`), reconstruir `backend` e `frontend` e reinstalar o programa de computador.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 

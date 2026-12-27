@@ -83,11 +83,79 @@ Regras:
 - Go em `services/bindnet-worker/controller` segue a convenção original: sem
   dependências externas no `go.mod` (inclusive autenticação usa
   HMAC-SHA256 da biblioteca padrão em vez de bcrypt/JWT de terceiros).
-  `services/bindnet-backend` é a exceção deliberada: tem `github.com/jackc/pgx/v5`
-  (Postgres) e `github.com/ostafen/clover` (CloverDB embutida) como
+  `services/bindnet-backend` é a exceção deliberada: tem `github.com/go-webauthn/webauthn`
+  (chaves de acesso), `github.com/jackc/pgx/v5` (Postgres) e `github.com/ostafen/clover` (CloverDB embutida) como
   dependências, porque não há alternativa razoável de biblioteca
   padrão para os protocolos de rede desses bancos — diferente do caso
   HMAC-SHA256, que a stdlib já resolve bem.
+
+## Segundo passo na entrada
+
+Desligado por omissão. Liga-se em Configurações → Segundo passo na entrada, com um
+dos dois meios ou ambos (`internal/auth/secondstep`):
+
+- **Código temporário** (TOTP, RFC 6238: 6 dígitos, 30 s, um passo de tolerância). Só
+  fica ligado depois de um código certo. Cada código serve uma vez, também com dois
+  pedidos ao mesmo tempo.
+- **Chave de acesso** (WebAuthn, biblioteca `go-webauthn`). O RP ID é
+  `admin.bindnet.local.com` e a única origem aceite `https://admin.bindnet.local.com`:
+  nem o portal nem outro site da rede a podem pedir. Por HTTP, por IP, em
+  `nginx.local.com` ou por um domínio público de túnel o painel diz porquê e pede o
+  código temporário. O browser também a recusa se não confiar na CA local.
+- **Códigos de recuperação**: dez, de uso único, dados ao ligar o primeiro meio. Só
+  aparecem nessa altura. Servem no mesmo campo do código temporário.
+
+Regras:
+
+- A senha vem sempre primeiro. Só quem a acerta sabe que há segundo passo e que meios há.
+- Ligar, trocar, desligar e criar códigos exigem outra vez a senha e, se já houver, o
+  segundo passo. Uma sessão aberta não chega.
+- As sessões já abertas continuam quando se liga o segundo passo, incluindo a do
+  programa de computador.
+- Limites próprios: ao 5.º código errado seguido espera-se 1 min, e depois o dobro por
+  cada erro, até 1 h. As chaves de acesso e os códigos de recuperação não param, para o
+  dono não ficar de fora. O limite de 10 senhas por minuto continua global e igual:
+  quem chegue ao painel pode ocupá-lo.
+- `login` leva o meio usado na auditoria; há também `second_step_added`,
+  `second_step_removed`, `second_step_refused`, `recovery_code_used` e
+  `recovery_codes_replaced`. As mudanças, os códigos de recuperação gastos e cinco códigos
+  errados seguidos aparecem também no sino e nos canais de aviso.
+- Mudar `ADMIN_USERNAME` ou `ADMIN_PASSWORD` no `.env` não desliga o segundo passo.
+- As tabelas `admin_second_step_*` ficam fora das cópias de segurança: restaurar noutro
+  computador não pode deixar ninguém de fora. Uma instalação restaurada entra só com a
+  senha até se voltar a ligar.
+
+Sem o cabeçalho e o corpo novos nada muda para outros clientes: a recusa é um `403` com
+texto para a pessoa e o cabeçalho `Bindnet-Second-Step` com os meios (`code`, `passkey`,
+`recovery`). Nunca é `401`, que os programas antigos mostram como senha errada.
+
+**O que fica fora do segundo passo**, por não usar a senha do painel:
+
+| Entrada | Porquê |
+|---|---|
+| Tokens de integração (`bnet_`) | São de máquinas, só emitem certificados e sites, e criá-los exige sessão. Revogam-se um a um. |
+| Malha: emparelhamento, gateway (`/_bindnet/*`), ficheiros, controle remoto | Cada pedido vai assinado com a chave do emparelhamento, que o dono aprovou. |
+| App Android | Não entra no painel: usa a chave do seu emparelhamento. |
+| SSH entre nós | Autenticação própria, por nó ([pairing.md](pairing.md)). |
+| Portal do hotspot e ligações de partilha | Públicos por desenho, sem administração. |
+
+### Saída de emergência
+
+Quem perdeu o telefone, as chaves e os códigos desliga o segundo passo no próprio
+servidor. Exige acesso ao Docker ou a root, que já dão controlo total. A senha e as
+sessões não mudam, e fica um aviso no sino do painel (não na auditoria, que o backend em
+execução tem aberta).
+
+```sh
+# Docker, na pasta do projeto
+docker compose --env-file .env.main exec backend backend second-step reset
+
+# Sem Docker
+sudo sh -c 'set -a; . /etc/bindnet/services/backend.env; POSTGRES_HOST=10.91.0.10 \
+  /var/lib/bindnet/rootfs/backend/usr/local/bin/backend second-step reset'
+```
+
+`status` em vez de `reset` só mostra o que está ligado. Não é preciso reiniciar nada.
 
 ## Áreas de trabalho e navegação
 

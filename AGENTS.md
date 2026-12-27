@@ -136,7 +136,8 @@ melhor:
   `services/bindnet-backend`
   e `services/bindnet-worker/dns` são a exceção deliberada: `backend` tem
   `github.com/jackc/pgx/v5` (Postgres), `github.com/ostafen/clover`
-  (CloverDB, embutida) e `golang.org/x/crypto` (`ssh` e `scrypt`: gateway SSH do
+  (CloverDB, embutida), `github.com/go-webauthn/webauthn` (chaves de acesso do painel) e
+  `golang.org/x/crypto` (`ssh` e `scrypt`: gateway SSH do
   emparelhamento, sem alternativa na stdlib); `services/bindnet-worker/dns` (dns-provider) tem `github.com/jackc/pgx/v5`
   (Postgres), `github.com/redis/go-redis/v9` (Redis) e `github.com/miekg/dns`
   (protocolo DNS — a mesma biblioteca em que o CoreDNS é construído).

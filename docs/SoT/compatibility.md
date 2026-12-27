@@ -201,3 +201,4 @@ alteração parece alheia à rede:
   impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: reorganização do backend e do Android em subpacotes, sem mudar rotas, campos nem mensagens. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: serviços convertidos em submódulos (`services/bindnet-<serviço>`), com documentos de entrada próprios; só caminhos e documentação. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-27 — segundo passo na entrada do painel (campos opcionais `code` e `passkey` em `/api/auth/login`, cabeçalho `Bindnet-Second-Step` na recusa): só entre o painel, o programa de computador e o seu backend. Um programa novo entra num backend antigo e um antigo entra num backend novo com o segundo passo desligado. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

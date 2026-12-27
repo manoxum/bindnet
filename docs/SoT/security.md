@@ -31,6 +31,24 @@ Somente `services/bindnet-worker` tem capacidades equivalentes a root no host. N
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
 nunca disponibilize execução arbitrária por API.
 
+## Segundo passo do painel
+
+O painel manda na rede, na CA e no acesso remoto, por isso a senha pode levar um segundo
+passo ([admin-panel.md](admin-panel.md#segundo-passo-na-entrada)). Onde fica cada coisa:
+
+- O segredo do código temporário vai para o Postgres cifrado (AES-256-GCM) com a chave de
+  `/data/second-step.key` (0600, volume `admin_data`). Quem leia só a base não gera códigos.
+  Sem esse ficheiro os códigos deixam de se confirmar e a entrada **não** volta a ser só a
+  senha: usam-se os códigos de recuperação ou o comando no servidor.
+- Das chaves de acesso guarda-se só a parte pública; dos códigos de recuperação (80 bits),
+  só o resumo SHA-256.
+- Desafios e segredos por confirmar vivem em memória 5 min, servem uma vez e só à sessão
+  (ou à entrada) que os pediu.
+- Quem consiga **escrever** na base desliga o segundo passo, tal como já lê a chave da CA.
+- Outro Bindnet também se chama `admin.bindnet.local.com` na rede dele. Um nó malicioso cuja
+  CA esteja instalada neste dispositivo pode fazer-se passar pelo painel e, na mesma rede,
+  repassar a entrada em direto, mesmo com chave de acesso.
+
 ## VPN (`vpn-egress`)
 
 - Contentor próprio com `NET_ADMIN`/`NET_RAW` e `/dev/net/tun` **só dentro
