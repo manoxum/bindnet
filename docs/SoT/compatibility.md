@@ -201,3 +201,4 @@ alteração parece alheia à rede:
   impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: reorganização do backend e do Android em subpacotes, sem mudar rotas, campos nem mensagens. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: serviços convertidos em submódulos (`services/bindnet-<serviço>`), com documentos de entrada próprios; só caminhos e documentação. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-27: publicar projetos em desenvolvimento (rotas novas `/api/projects`, só do painel e do programa de computador; tabela nova `dev_projects`). Um programa novo com um Bindnet antigo recebe 404 e pede para o atualizar; um programa antigo ignora a função. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

@@ -403,6 +403,9 @@ Regras:
   em 90s, o `daemon.json` anterior (backup) é restaurado.
 
 
+Publicar um projeto em desenvolvimento cria um registo local dinâmico com o nome; parar apaga-o
+([projects.md](projects.md)).
+
 ## Registo de consultas DNS (`services/bindnet-worker/dns/internal/querylog`, `services/bindnet-backend/internal/dnslog`)
 
 - Página **DNS e conteúdo → Consultas DNS**. **Desligado por omissão**

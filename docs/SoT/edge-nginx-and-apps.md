@@ -34,6 +34,8 @@
 - A primeira linha identifica quem gerou o site: `# Gerado pelo Bindnet`,
   `# kaxafirme-publication:<id>` (KaxaFirme) ou `# bindnet-app: <id>`
   (aplicação integrada).
+- Os sites `bindnet-project-<nome>` são dos projetos em desenvolvimento: refeitos e apagados pelo
+  backend, só para redes privadas ([projects.md](projects.md)).
 - O KaxaFirme também gere os sites deste nginx (publicações de domínios),
   encontrando o container pelo serviço Compose `nginx` (ou o legado
   `nginx-ui`) na rede `wnet`.

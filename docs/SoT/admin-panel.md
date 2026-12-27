@@ -99,6 +99,8 @@ Regras:
   trabalhar; o passo do hotspot só aparece se «Rede local» for escolhida.
   Em Configurações → Áreas de trabalho pode ativar ou desativar áreas a
   qualquer momento.
+- **Desenvolvimento → Projetos** (`/projects`) publica o que está a correr no computador
+  ([projects.md](projects.md)). A lista vem do programa de computador, que tem de estar aberto.
 - A escolha fica em `panel_config.PANEL_AREAS` (IDs `network`, `content`,
   `dev`, `mesh`, `services`, separados por vírgula; o backend recusa IDs
   desconhecidos). Vazio significa todas as áreas, para que instalações
