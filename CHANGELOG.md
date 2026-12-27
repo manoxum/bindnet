@@ -8,6 +8,7 @@
 - Passam a pedir confirmação, entre outras: ligar ou desligar a VPN, escolher o país de saída, parar um túnel, remover a rede interna, revogar um certificado, limpar ou desligar o registo de pedidos, remover um horário ou um alvo do monitor e apagar um ficheiro guardado.
 - **Históricos para os gráficos**: consumo por hora da semana, consultas DNS (só com o registo ligado), monitor e cópias de segurança. Migração `20261227230000_panel_history`; correr a `migration` antes de trocar o `backend`.
 - App Android e janela nativa do Linux com o desenho novo.
+- **Câmara no app Android ([SoT/mobile.md](docs/SoT/mobile.md))**: em «Captar», foto, vídeo curto, leitor de códigos que mostra antes de abrir e documentos em PDF, para um ou vários nós, como ficheiro ou pronto a colar. Pede câmara e microfone só no uso.
 - **App Android com navegação nova**: barra Início · Ferramentas · Captar · Ficheiros · Nós, temas claro e escuro, mapa dos nós, lançador de funções em ícones e favoritos. O orbe liga e desliga (saiu o botão «Ligar») e os canais testam-se ao abrir o nó. Só interface.
 - Compatibilidade: sem impacto no protocolo entre nós (rotas novas só de leitura para o painel); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 

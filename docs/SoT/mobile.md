@@ -121,7 +121,7 @@ outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
 
 - **Navegação:** barra Início · Ferramentas · **Captar** · Ficheiros · Nós. Serviços, Internet, Controlar, Ecrã externo e
   Sessões abrem-se do Início; o nó, do mapa em Nós ou da linha da ligação. O orbe do Início liga e desliga.
-- **Tema** claro, escuro ou do sistema, em Definições. «Captar» oferece fotos, ficheiros e o que estiver copiado.
+- **Tema** claro, escuro ou do sistema, em Definições. «Captar» abre a câmara ou envia da galeria, ficheiros e o que estiver copiado.
 - Kotlin e Compose: `core/` (protocolo, DNS, TCP, TLS; JVM pura, com testes) e
   `app/` (Android). Só em retrato, normal ou invertido.
 - Liga sozinho depois da aceitação e ao abrir, até a pessoa desligar. «Abrir no
@@ -154,6 +154,27 @@ outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
   plano recebe só o som, também com o app fechado. No computador escolhe-se este celular em «Som».
 - **Sessões** (Início): o que este celular fez com o computador e «Encerrar tudo», que funciona sem rede e se
   entrega depois; regras em [remote-control.md](remote-control.md). O registo fica só no celular.
+
+## Câmara
+
+Abre-se em «Captar» (Foto, Vídeo, Código, Documento) e em Ficheiros. `core/capture/` tem a lógica sem Android (estado, ficheiros temporários, destinos,
+códigos, folhas), `app/camera/` liga-a à câmara (`device/`: Camera2 e MediaRecorder) e `ui/camera/` só desenha.
+Sem dependências novas: a CameraX não está em cache; o leitor é o zxing-cpp que o app já traz.
+
+- **Foto e vídeo**: vídeo até 60 s ou 100 MB, H.264 720p a 6 Mbit/s com AAC. Revê-se, escolhem-se um ou vários nós e
+  «Guardar lá» ou «Pronto a colar»; o envio é o de Ficheiros (`Uploads`), com progresso, cancelar e repetir.
+- **Privacidade**: a fotografia sai sem EXIF (localização, aparelho, hora), só com a orientação (`JpegCleaner`). Os
+  ficheiros vivem na pasta privada `no_backup/captures` e são apagados quando o último envio acaba ou é cancelado,
+  ao desistir, e todos ao arrancar o app. Um envio falhado guarda o ficheiro até se repetir ou cancelar.
+- **Permissões**: câmara ao abrir o ecrã; microfone ao gravar (recusado, o vídeo fica sem som). A câmara só está
+  ligada enquanto a imagem se vê; sair do app para a gravação e fica com o que já havia.
+- **Códigos** (QR, Aztec, Data Matrix, PDF417, EAN, UPC, Code 128): o conteúdo é entrada não confiável, com limite de
+  tamanho e sem caracteres de controle (`ReadCode`). Primeiro mostra-se; nada abre sozinho. Só `http`/`https` sem
+  utilizador no endereço abre no navegador; um convite do Bindnet segue o emparelhamento de sempre, com confirmação;
+  voucher, rede Wi-Fi (Android 11+, o sistema pergunta), copiar e enviar o texto a outros nós.
+- **Documento**: até 20 folhas; encontra os cantos (ou arrastam-se), endireita, tira a sombra e junta num PDF.
+- **Tempos**: `adb logcat -s bindnet` mostra a abertura até à primeira imagem e o disparo até ao ficheiro.
+- O leitor do emparelhamento (`QrScannerActivity`, abaixo) continua à parte.
 
 ## Ficheiros, QR e visibilidade
 

@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-27: câmara no app Android. Usa o envio de ficheiros de sempre, sem mudar
+  rotas, campos nem mensagens; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: navegação e temas novos no app Android. Só interface, sem mudar rotas,
   campos nem mensagens; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: painel, app Android e janela do Linux redesenhados; rotas novas só de
