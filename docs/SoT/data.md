@@ -69,6 +69,8 @@
 - **Rede interna (SNX):** `snx_settings` e `snx_access` (quem tem acesso) vivem no
   Postgres. O gateway e as credenciais ficam no volume `vpn_snx_data`, fora das
   cópias de segurança.
+- **Avisos com o painel fechado:** `push_config` (chave VAPID) e `push_subscriptions` (browsers inscritos,
+  ligados a uma sessão do painel) vivem no Postgres e ficam fora das cópias de segurança.
 - **Redis é cache, nunca fonte de verdade** — hoje só o `dns-provider`
   usa (mapeamento hostname → offset de IP de loopback, hidratado do
   Postgres na inicialização; ver seção do `dns-provider` acima).
