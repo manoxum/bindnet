@@ -227,7 +227,8 @@ Cada lado diz também **por que meios** aceita cada sessão (rede local, USB, Bl
 internet direta, Pangolin): ver «Meios de cada sessão» em [remote-control.md](remote-control.md).
 O que aceita para os serviços vai no `status` (`offerMedia`); a internet direta só se anuncia
 a quem a conhece (cabeçalho `X-Bindnet-Media: p2p`, ou o app). A rota `GET
-/api/mesh/pairing/{id}/agent` apresenta os dois agentes para a internet direta.
+/api/mesh/pairing/{id}/agent` apresenta os dois agentes para a internet direta; `/services`, no mesmo endereço, faz o mesmo para
+os serviços entre computadores.
 
 A direção resulta das duas escolhas: só saída (o outro usa os meus), só
 entrada (eu uso os dele) ou bidirecional. Nas rotas (`/discover/routes`) não há

@@ -213,8 +213,9 @@ e a ligação continua, sem quem a usa dar por isso.
   de 1 s não há nenhum, segue pelo caminho direto. Os pedidos curtos (estado, acordos)
   vão primeiro pelo caminho direto, e o portal do hotspot só por ele, porque o
   computador reconhece o aparelho pelo endereço.
-- **Entre computadores** os serviços ainda vão por um só caminho; os ficheiros e o
-  controle do agente já usam todos.
+- **Entre computadores** os serviços vão por um caminho de cada vez: rede local, internet
+  direta, gateway (ver «Serviços entre computadores»). A partilha de ficheiros do agente e o
+  controle usam todos os canais.
 
 **Trocar de canal sem se notar**: um canal em uso mede-se a cada 200 ms (parado, 1 s;
 10 s nos dos serviços). Sem resposta há 0,5 s perde a vez para outro, mesmo com teclas
@@ -432,8 +433,9 @@ Escolhe-se ao emparelhar e muda-se depois, no painel, na janela do computador e 
   `offerMedia` para o app e para quem envia `X-Bindnet-Media: p2p` no pedido do `status`.
 - Cada lado aplica a sua escolha ao que recebe, mesmo que o outro a ignore. Nos serviços é o
   backend que decide (`access/authorize.go`), pelo meio que o nginx declara em
-  `X-Bindnet-Entrance` e nunca pelo que o cliente escreve. `p2p` nunca é meio de um pedido
-  HTTP: aceitá-lo não abre a rede local nem o gateway.
+  `X-Bindnet-Entrance` e nunca pelo que o cliente escreve. Um pedido só conta como `p2p` se o
+  agente deste computador o confirmar (ver «Serviços entre computadores»); aceitar só `p2p` não
+  abre a rede local nem o gateway.
 - Guarda-se em `mesh_session_media`. Rotas do painel: `GET` e `PUT
   /api/remote-control/nodes/{id}/media`.
 - **Gateway**: `GET /api/mesh/pairing/{id}/agent`, com a assinatura do emparelhamento, muda de
@@ -466,8 +468,39 @@ quem emitiu o emparelhamento. Quando falha, fica o Pangolin, se o gateway for ac
    aparece como `links[].kind = "p2p"`. Sem endereços nem dados pessoais.
 
 Não há portas abertas no router (UPnP desligado). O par emparelhado passa a ver o IP público
-deste computador. **Por confirmar em aparelho real e em redes com NAT.** Os serviços entre
-computadores (túneis do nginx) ainda não usam este meio.
+deste computador. **Por confirmar em aparelho real e em redes com NAT.**
+
+## Serviços entre computadores
+
+Os serviços web, os ficheiros e as pastas de outro computador vão por: rede local, internet
+direta e gateway. O caminho que não responde dá a vez ao seguinte sem ninguém fazer nada.
+
+- **Caminho de um pedido.** O nginx de quem pede tenta a rede local; se falha, entrega o pedido ao
+  backend (`/_bindnet_direct/<emparelhamento>`, com o token do emparelhamento), que abre uma
+  ligação TLS até ao nginx do outro nó (`mesh-direct.bindnet.internal`) através do agente. O
+  agente leva bytes cifrados: não vê o conteúdo nem dá acesso novo. Do outro lado só se chega a
+  `127.0.0.1:443`, com o nome do canal dos emparelhados.
+- **Entrada local do agente.** É a porta 8533 pela ponte do Docker (`10.91.0.1`), sem pastas
+  montadas nem portas novas. Cada ligação começa por `BNGW` e `2` (abrir) ou `3` (perguntar) e
+  prova, nos dois sentidos, a posse de uma chave derivada do emparelhamento
+  (`HMAC-SHA256` de `bindnet-tunnel-v1:entrance`) sobre números novos: outro programa ou outra
+  pessoa da máquina não a usa, nem repete uma ligação que tenha visto.
+- **Acesso.** Um pedido que chega por `127.0.0.1` ao canal só conta como `p2p` se o agente
+  responder, com a mesma prova, que esse nó tem agora ligações abertas por lá. Nada do que vem no
+  pedido conta. Guarda-se só o «sim», e por 1 s.
+- **Apresentação.** Se ainda não há canal, abre-se com o primeiro uso por `GET
+  /api/mesh/pairing/{id}/services` (`Upgrade: bindnet-agent`), pelo gateway; é preciso que pelo
+  menos um dos lados o tenha. Um nó antigo responde 404 e fica-se pelos caminhos de antes.
+- **Quedas.** Um canal mudo perde-se ao fim de cerca de 8 a 10 s. O que se pode repetir (`GET`,
+  `PUT`…) segue pelo caminho seguinte; `POST`, `PATCH` e `LOCK` que já possam ter chegado dão um
+  502 e não se repetem. Um endereço da rede local que não abre fica de fora 30 s.
+- **Prioridade.** Os serviços vão atrás do rato, da imagem e do som, também quando só há som.
+- **Sem agente** (ninguém com sessão iniciada), ou onde o backend não lhe chega (Docker Desktop),
+  valem a rede local e o gateway, como antes. Um computador com serviços e `p2p` aceite passa a
+  ter o agente a correr mesmo sem acordo de controle.
+- **No backend** o ponto de entrada é `pairing.Service.DialAny` (rede local, internet direta,
+  gateway); quem recebe sabe o meio por `RequestMedium`. Código em `internal/agentlink` (a
+  conversa com o agente) e `internal/meshdirect`; no agente, `src/tunnel/entrance`.
 
 ## Canais e velocidade
 
