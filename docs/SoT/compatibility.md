@@ -199,6 +199,7 @@ alteração parece alheia à rede:
 - 2026-12-27 — histórico de sessões e «Encerrar tudo»: `sessions` só vai no estado do agente para o seu próprio Bindnet (opcional; sem ele não há registo) e o fim dos acordos usa a mensagem `end` de sempre. Um Bindnet sem as rotas novas responde 404 e a janela pede que se atualize. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — avisos com o painel fechado (Web Push: rotas `/api/push*` só entre o navegador e o painel, tabelas próprias): sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - 2026-12-27 — vouchers com perfil e subscrição: `portal/redeem` do celular aceita `confirmSwitch` e a resposta ganha `conflict` e `subscriptionExpiresAt`, todos opcionais. Um app antigo resgata como antes e, se o voucher troca o perfil, recebe um texto a explicar (sem gastar o código); um computador antigo ignora `confirmSwitch`. Sem quebra. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
+- 2026-12-27 — fim da projeção avisado ao celular (`VIEW_STOP`, quadro já existente), célula que fica depois da sessão (só no painel e nas janelas), conteúdo entre computadores por TLS quando a CA do par é conhecida (sem ela segue como antes) e SHA-256 opcional no envio do celular: sem quebra. `MIN_COMPATIBLE` mantém-se `v0.1.0.0`.
 - (formato de cada entrada nova) `vX: o que mudou no protocolo entre nós;
   quebra com versões < vY / sem quebra / sem impacto; MIN_COMPATIBLE: mantido
   em vA | alterado de vA para vB.`

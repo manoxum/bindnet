@@ -96,6 +96,9 @@ pede a sessão se ainda não existir; arrastar move ou troca.
   `monitorY`, `monitorW`, `monitorH`); sem célula vale `monitorSide`. Só se aplica enquanto
   nenhum monitor extra tiver saído nesta sessão do GNOME (ver «Monitor extra no GNOME»).
 - O tamanho ajusta-se puxando as pegas nos lados do ladrilho.
+- **A célula é da pessoa, não da sessão**: quando a sessão acaba (daqui, do outro lado, por prazo ou com «Encerrar
+  tudo») o nó continua na sua célula, esbatido e com «Sem sessão», e um pedido novo volta a usá-la. Só sai com
+  «Retirar» ou quando outro nó é posto no seu lugar; isso limpa a célula das duas modalidades.
 - Clicar num nó mostra controlar, projetar e a velocidade do ponteiro. A página Ecrãs só
   tem a grelha; as senhas e quem usa este computador estão em Bindnets (na janela do
   computador, no separador Bindnet).
@@ -422,7 +425,7 @@ aplicação, e desaparece ao fechar a projeção. **Nunca toma o lugar da saída
 
 No computador (Linux com PipeWire) há sempre uma saída de som chamada **«Bindnet»**. O menu **Som** (painel,
 bandeja e janelas) escolhe para que nós projeta e em que saídas daqui toca também. Sem nada escolhido, toca em
-todos os nós ligados.
+todos os nós ligados; sem nenhum que possa tocar, sai neste computador (`sound/aside.rs`), para não se perder.
 
 - **Ligar:** «Projetar o som» no Bindnet, ou escolher «Bindnet» nas definições de som do sistema: é o mesmo, e o
   estado do agente diz qual está em uso (`soundOn`). Desligar volta à saída usada antes. Mudar só os destinos
@@ -450,6 +453,11 @@ todos os nós ligados.
 - Windows e macOS ainda não têm a placa. Um computador Windows deve conseguir tocar o som, mas não foi
   experimentado.
 - Ensaio isolado, sem hardware: `shares_with_every_target` em `sound/card.rs`.
+
+## Fim da projeção no celular
+
+O celular sai do ecrã de projeção quando ela acaba no computador: o agente envia `VIEW_STOP` ao fechar o monitor
+extra, e o app confirma também pelo acordo, se a mensagem se perder (`core/control/Projection.kt`).
 
 ## Histórico de sessões
 

@@ -131,6 +131,13 @@ _(reserved — no entries yet)_
 - **Correção**: um aviso de mudança que chegasse durante outra sincronização perdia-se e esperava pelo ciclo de 10 s.
 - Exige correr a `migration` e reconstruir `backend`, `dns-provider` e `frontend`.
 - Compatibilidade: campo e cabeçalhos opcionais; um Bindnet antigo não repassa nem é repassado. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- **Correção: o celular ficava no ecrã de projeção** depois de a sessão ser encerrada no computador. Agora sai logo e diz porquê.
+- **Ecrãs: o nó guarda a sua célula** depois de a sessão acabar, no painel e nas janelas do computador. Aparece «Sem sessão» e só sai se for retirado à mão.
+- **Som**: a placa «Bindnet» toca neste computador enquanto nenhum nó o puder fazer, e o celular fica à escuta sem ter de ligar nada.
+- **Projetos** passa a ter página própria na janela redesenhada do Linux; as sessões em curso e o histórico ficam em Ecrãs.
+- **Segurança**: «Copiar sozinho» só copia texto e imagem, com limite de tamanho e sem caracteres escondidos; ligar o segundo passo termina as outras sessões do painel; o conteúdo entre computadores segue por TLS com a CA do outro nó (149 MB/s em vez de 449 no mesmo computador); cada origem tem a sua própria fila antes de se identificar ao agente; e os serviços do celular só abrem com o nome do canal dos emparelhados.
+- Exige correr a `migration`, reconstruir `backend` e `frontend`, reinstalar o programa de computador (com o agente) e o app.
+- Compatibilidade: sem quebra com nós antigos; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Substituição de sites pela API de integração (2026-12-26)
 
