@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"bindnet/backend/internal/vpn/jantit/outcome"
 )
 
 func rejectedSession(t *testing.T) (*Session, *int) {
@@ -21,11 +23,12 @@ func rejectedSession(t *testing.T) (*Session, *int) {
 	})
 	return &Session{client: client, Username: "bindnet", Password: "password", Challenge: Challenge{URL: origin + "/create-free-account"}}, posts
 }
+
 func TestCaptchaRetriesNeedFreshTokensAndStopAtThree(t *testing.T) {
 	session, posts := rejectedSession(t)
 	for i, token := range []string{"first", "first", "second", "third", "fourth"} {
 		_, err := session.Complete(context.Background(), Completion{Token: token})
-		var failure *CreationError
+		var failure *outcome.CreationError
 		if !errors.As(err, &failure) {
 			t.Fatalf("expected classified failure, got %v", err)
 		}
@@ -40,6 +43,7 @@ func TestCaptchaRetriesNeedFreshTokensAndStopAtThree(t *testing.T) {
 		t.Fatalf("creation requests=%d, expected three", *posts)
 	}
 }
+
 func TestCaptchaRejectionRefreshesHiddenFields(t *testing.T) {
 	client := NewClient()
 	posts := 0
@@ -64,25 +68,5 @@ func TestCaptchaRejectionRefreshesHiddenFields(t *testing.T) {
 	}
 	if posts != 2 {
 		t.Fatalf("posts=%d", posts)
-	}
-}
-func TestProviderErrorsAreClassifiedWithoutReturningHTML(t *testing.T) {
-	for _, test := range []struct {
-		page, code string
-		retry      bool
-	}{
-		{captchaRejectionPage, "captcha_rejected", true},
-		{`<div role="alert">Username already exists</div>`, "username_unavailable", false},
-		{`<div role="alert">Maximum accounts reached, server full</div>`, "provider_limit", false},
-		{`<div role="alert">Enter username and password that you need.</div>`, "creation_unconfirmed", false},
-	} {
-		_, err := createdUsername(test.page, "bindnet")
-		var failure *CreationError
-		if !errors.As(err, &failure) || failure.Code != test.code || failure.Retryable != test.retry {
-			t.Fatalf("error=%+v expected=%+v", err, test)
-		}
-		if strings.Contains(failure.Message, "<") {
-			t.Fatal("HTML returned to operator")
-		}
 	}
 }

@@ -6,6 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"bindnet/backend/internal/exposure/registry"
+	"bindnet/backend/internal/exposure/sites"
 )
 
 // RefreshSites volta a gerar o site de cada exposicao e grava os que
@@ -14,26 +17,26 @@ import (
 func (s *Service) RefreshSites(ctx context.Context) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	items, err := listExposures(ctx, s.db)
+	items, err := registry.List(ctx, s.db)
 	if err != nil {
 		return err
 	}
 	previous := map[string]string{}
 	for _, item := range items {
-		_, originTLS, err := siteInfo(s.root, item.Service, item.Wildcard)
+		_, originTLS, err := sites.Info(s.root, item.Service, item.Wildcard)
 		if err != nil {
 			continue
 		}
-		path := filepath.Join(s.root, "sites-available", siteFileName(item.FQDN))
+		path := filepath.Join(s.root, "sites-available", sites.FileName(item.FQDN))
 		old, err := os.ReadFile(path)
 		if err != nil {
 			continue
 		}
-		site := render(item.FQDN, item.Service, originTLS, item.Wildcard)
+		site := sites.Render(item.FQDN, item.Service, originTLS, item.Wildcard)
 		if string(old) == site {
 			continue
 		}
-		if err := writeSite(s.root, item.FQDN, site); err != nil {
+		if err := sites.Write(s.root, item.FQDN, site); err != nil {
 			return err
 		}
 		previous[item.FQDN] = string(old)
@@ -47,7 +50,7 @@ func (s *Service) RefreshSites(ctx context.Context) error {
 	}
 	if err != nil {
 		for fqdn, old := range previous {
-			_ = writeSite(s.root, fqdn, old)
+			_ = sites.Write(s.root, fqdn, old)
 		}
 		return err
 	}

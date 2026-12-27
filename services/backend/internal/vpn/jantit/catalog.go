@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 
+	"bindnet/backend/internal/vpn/jantit/markup"
+
 	"golang.org/x/net/html"
 )
 
@@ -25,6 +27,7 @@ func (c *Client) Locations(ctx context.Context) ([]Option, error) {
 	}
 	return catalogLinks(string(data), false), nil
 }
+
 func (c *Client) Servers(ctx context.Context, location string) ([]Option, error) {
 	if !locationPattern.MatchString(location) || len(location) > 60 {
 		return nil, fmt.Errorf("localização inválida")
@@ -35,16 +38,17 @@ func (c *Client) Servers(ctx context.Context, location string) ([]Option, error)
 	}
 	return catalogLinks(string(data), true), nil
 }
+
 func catalogLinks(page string, servers bool) []Option {
 	doc, _ := html.Parse(strings.NewReader(page))
 	base, _ := url.Parse(origin)
 	seen := map[string]bool{}
 	out := []Option{}
-	walk(doc, func(n *html.Node) {
+	markup.Walk(doc, func(n *html.Node) {
 		if n.Type != html.ElementNode || n.Data != "a" {
 			return
 		}
-		link, err := base.Parse(attr(n, "href"))
+		link, err := base.Parse(markup.Attr(n, "href"))
 		if err != nil || link.Host != base.Host || link.Scheme != "https" {
 			return
 		}

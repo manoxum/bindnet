@@ -28,17 +28,7 @@ func TestParseChallenge(t *testing.T) {
 		}
 	}
 }
-func TestCreatedUsernameRequiresResult(t *testing.T) {
-	for _, page := range []string{formPage, `<div role="alert">Account not successfully created</div>`, `<div role="alert">Error: account created unsuccessfully</div>`, `<div role="alert">CAPTCHA successfully validated; username already exists</div>`} {
-		if _, err := createdUsername(page, "bindnet"); err == nil {
-			t.Fatal("accepted tutorial or failed creation")
-		}
-	}
-	user, err := createdUsername(`<div class="cv-alert success" role="alert">Your VPN or SSH account have been create.</div>`, "bindnet")
-	if err != nil || user != "bindnet-vpnjantit.com" {
-		t.Fatalf("user=%q err=%v", user, err)
-	}
-}
+
 func TestCatalogLinks(t *testing.T) {
 	page := `<a href="free-openvpn-hungary">Hungary</a><a href="https://evil.example/free-openvpn-france">bad</a><a href="/free-openvpn-port-443">category</a><a href="free-openvpn-hungary">duplicate</a>`
 	rows := catalogLinks(page, false)

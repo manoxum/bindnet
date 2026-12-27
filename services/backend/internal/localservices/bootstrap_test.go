@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"bindnet/backend/internal/workerapi"
+
 	_ "modernc.org/sqlite"
 )
 

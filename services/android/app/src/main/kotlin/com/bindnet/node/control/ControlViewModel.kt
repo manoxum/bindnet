@@ -1,43 +1,22 @@
 package com.bindnet.node.control
 
 import android.app.Application
-import android.view.Surface
 import androidx.lifecycle.AndroidViewModel
 import com.bindnet.node.BindnetApp
-import com.bindnet.node.core.control.ControlListener
-import com.bindnet.node.core.control.ControlSession
+import com.bindnet.node.control.media.RemoteViewer
 import com.bindnet.node.core.control.Frame
-import com.bindnet.node.core.control.Greeting
-import com.bindnet.node.core.control.Hold
-import com.bindnet.node.core.control.Keys
-import com.bindnet.node.core.control.LinkInfo
-import com.bindnet.node.core.control.PadOutput
-import com.bindnet.node.core.control.RemoteKeyboard
 import com.bindnet.node.core.control.connectionGrant
+import com.bindnet.node.core.control.input.Keys
+import com.bindnet.node.core.control.input.PadOutput
+import com.bindnet.node.core.control.input.RemoteKeyboard
+import com.bindnet.node.core.control.link.ControlSession
+import com.bindnet.node.model.follow
 import com.bindnet.node.net.AwakeWifi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
-
-/** O que o ecrã de controle mostra. */
-data class RemoteState(
-    val links: List<LinkInfo> = emptyList(),
-    val computer: Greeting? = null,
-    val modifiers: Map<Int, Hold> = emptyMap(),
-    /** Este celular usa o rato e o teclado do computador; sem isto só pode ser monitor. */
-    val controls: Boolean = false,
-    /** O acordo inclui ver o ecrã. */
-    val screen: Boolean = false,
-    /** O acordo deixou de valer. */
-    val over: Boolean = false,
-    val viewing: Boolean = false,
-    val view: ViewState = ViewState(),
-) {
-    val link: LinkInfo? get() = links.firstOrNull { it.active }
-}
 
 /**
  * Sessão de controle enquanto o ecrã está visível. Usado só na thread principal; o que
@@ -45,12 +24,12 @@ data class RemoteState(
  */
 class ControlViewModel(application: Application) : AndroidViewModel(application), PadOutput {
     private val center by lazy { (application as BindnetApp).control }
-    private val mutable = MutableStateFlow(RemoteState())
+    internal val mutable = MutableStateFlow(RemoteState())
     val state: StateFlow<RemoteState> = mutable.asStateFlow()
     private val keyboard = RemoteKeyboard { send(it) }
     val clipboard = RemoteClipboard(application) { send(it) }
     val pointerSpeed = PointerSpeed(application)
-    private val viewer = RemoteViewer({ send(it) }) { change -> mutable.update { it.copy(view = change(it.view)) } }
+    internal val viewer = RemoteViewer({ send(it) }) { change -> mutable.update { it.copy(view = change(it.view)) } }
     /** Em poupança de energia o Wi-Fi junta os pacotes e o rato anda aos saltos. */
     private val wifi = AwakeWifi(application)
     private var session: ControlSession? = null
@@ -102,7 +81,7 @@ class ControlViewModel(application: Application) : AndroidViewModel(application)
         close()
         if (agreement == null) return
         grant = agreement.grantId
-        val listener = Arrivals().also { arrivals = it }
+        val listener = Arrivals(this).also { arrivals = it }
         session = center.open(width, height, listener)
     }
 
@@ -115,32 +94,7 @@ class ControlViewModel(application: Application) : AndroidViewModel(application)
         mutable.update { it.copy(links = emptyList(), modifiers = keyboard.modifiers) }
     }
 
-    private inner class Arrivals : ControlListener {
-        /** Uma sessão já fechada ainda pode ter um aviso a caminho. */
-        @Volatile var live = true
-
-        override fun onLinks(links: List<LinkInfo>) {
-            if (!live) return
-            val before = mutable.getAndUpdate { it.copy(links = links) }.links
-            // Sem canal o computador deixou de enviar: recomeça a imagem.
-            if (before.isEmpty() && links.isNotEmpty()) viewer.resume()
-        }
-
-        override fun onGreeting(greeting: Greeting) {
-            pointerSpeed.use(greeting.name)
-            mutable.update { it.copy(computer = greeting) }
-        }
-
-        override fun onFrame(frame: Frame) {
-            when (frame.kind) {
-                Frame.CLIPBOARD -> clipboard.received(frame)
-                Frame.SHOW_MONITOR -> showMonitor()
-                else -> viewer.receive(frame)
-            }
-        }
-    }
-
-    private fun send(frame: Frame): Boolean = session?.send(frame) == true
+    internal fun send(frame: Frame): Boolean = session?.send(frame) == true
 
     override fun move(dx: Float, dy: Float) {
         send(Frame.motion(dx * pointerSpeed.factor, dy * pointerSpeed.factor))
@@ -157,18 +111,6 @@ class ControlViewModel(application: Application) : AndroidViewModel(application)
 
     override fun grabbed() = onGrab()
 
-    fun point(x: Float, y: Float) {
-        send(Frame.pointer(x, y))
-    }
-
-    fun key(code: Int) = keys { if (code in modifiers) toggle(code) else tap(code) }
-
-    /** Tecla mantida: a repetição é a do computador. */
-    fun hold(code: Int, down: Boolean) {
-        send(Frame.key(code, down))
-        if (!down) keys { releaseOnce() }
-    }
-
     fun keys(change: RemoteKeyboard.() -> Unit) {
         keyboard.change()
         mutable.update { it.copy(modifiers = keyboard.modifiers) }
@@ -179,13 +121,7 @@ class ControlViewModel(application: Application) : AndroidViewModel(application)
         if (!on) viewer.stop()
     }
 
-    fun surface(surface: Surface?, released: () -> Unit = {}) = viewer.show(surface, released)
-
-    fun sound(on: Boolean) = viewer.sound(on)
-
-    fun monitor(on: Boolean) = viewer.monitor(on)
-
-    private fun showMonitor() {
+    internal fun showMonitor() {
         monitor(true)
         mutable.update { it.copy(viewing = true) }
     }

@@ -18,9 +18,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bindnet.node.BindnetApp
-import com.bindnet.node.ui.BindnetTheme
-import com.bindnet.node.ui.ControlScreen
 import com.bindnet.node.ui.SplashScreen
+import com.bindnet.node.ui.control.ControlScreen
+import com.bindnet.node.ui.design.BindnetTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

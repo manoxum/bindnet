@@ -1,6 +1,5 @@
 package com.bindnet.node.ui
 
-import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -34,42 +33,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bindnet.node.NodeViewModel
 import com.bindnet.node.R
 import com.bindnet.node.core.control.Session
-
-/** O que os ecrãs pedem à atividade (permissões e ecrãs do sistema). */
-class NodeActions(
-    val scanQr: () -> Unit,
-    val scanVoucher: () -> Unit,
-    val connect: () -> Unit,
-    val disconnect: () -> Unit,
-    val installCertificate: () -> Unit,
-    val installByHand: () -> Unit,
-    val openService: (String) -> Unit,
-    val openPrivateDns: () -> Unit,
-    val pickFiles: () -> Unit,
-    val pickMedia: () -> Unit,
-    val openFile: (Uri, String) -> Unit,
-    val shareFile: (Uri, String) -> Unit,
-)
-
-enum class Tab(val label: String, val icon: ImageVector, val inBar: Boolean = true) {
-    HOME("Início", Icons.Home),
-    SERVICES("Serviços", Icons.Services),
-    VPN("VPN", Icons.Shield),
-    PORTAL("Wi-Fi", Icons.Wifi),
-    COMPUTER("PC", Icons.Computer),
-
-    /** Abre-se do Início: a barra só tem lugar para cinco. */
-    FILES("Ficheiros", Icons.File, inBar = false),
-    CONTROL("Controlar", Icons.Mouse, inBar = false),
-    DISPLAY("Ecrã externo", Icons.Monitor, inBar = false),
-}
+import com.bindnet.node.model.NodeViewModel
+import com.bindnet.node.model.answer
+import com.bindnet.node.model.confirm
+import com.bindnet.node.model.connectAsked
+import com.bindnet.node.model.dismissProposal
+import com.bindnet.node.model.showFiles
+import com.bindnet.node.ui.computer.ComputerScreen
+import com.bindnet.node.ui.control.AgreementScreen
+import com.bindnet.node.ui.files.FilesScreen
+import com.bindnet.node.ui.home.HomeScreen
+import com.bindnet.node.ui.pairing.ComputerRequestDialog
+import com.bindnet.node.ui.pairing.PairScreen
+import com.bindnet.node.ui.pairing.PendingScreen
+import com.bindnet.node.ui.pairing.ProposalDialog
+import com.bindnet.node.ui.portal.PortalScreen
+import com.bindnet.node.ui.services.ServicesScreen
+import com.bindnet.node.ui.vpn.VpnScreen
 
 private enum class Stage { PAIR, PENDING, PAIRED }
 

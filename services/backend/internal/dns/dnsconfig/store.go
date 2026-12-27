@@ -1,0 +1,110 @@
+// store.go guarda a configuracao do dns-provider na tabela
+// dns_config do Postgres. Esses valores saiam de .env.main: o painel edita
+// aqui e o dns-provider le a mesma tabela quando inicia (ver
+// services/worker/dns), sem ninguem reescrever arquivo de ambiente.
+// DISCOVER_PORT continua vindo do ambiente - e porta de infraestrutura
+// definida no compose, nao configuracao de negocio.
+package dnsconfig
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"strings"
+
+	"bindnet/backend/internal/meshmode"
+	"bindnet/backend/internal/platform/config"
+)
+
+const (
+	KeyLocalTLDs    = "DNS_LOCAL_TLDS"
+	KeyDomains      = "DOMAINS"
+	KeyNodeName     = "DISCOVER_NODE_NAME"
+	KeyRemoteRoutes = "DISCOVER_REMOTE_ROUTES"
+	// KeyAutoExpose liga a exposicao automatica dos servicos locais na
+	// malha (ver internal/exposure).
+	KeyAutoExpose = "MESH_AUTO_EXPOSE"
+	// KeyVisible liga a localizacao: os outros Bindnets encontram este na
+	// busca e recebem os seus enderecos no emparelhamento (ver SoT/pairing.md).
+	KeyVisible = "DISCOVER_VISIBLE"
+	// KeyMeshMode liga a malha: both, receive, send ou off (ver internal/meshmode).
+	KeyMeshMode = meshmode.Key
+)
+
+var allowed = map[string]bool{
+	KeyLocalTLDs:    true,
+	KeyDomains:      true,
+	KeyNodeName:     true,
+	KeyRemoteRoutes: true,
+	KeyAutoExpose:   true,
+	KeyVisible:      true,
+	KeyMeshMode:     true,
+}
+
+// defaults espelha os defaults do proprio dns-provider, para o
+// painel mostrar o mesmo que o servico usaria antes de qualquer edicao.
+var defaults = map[string]string{
+	KeyLocalTLDs:    "local.com,local,test,example",
+	KeyRemoteRoutes: "auto",
+	KeyAutoExpose:   "false",
+	KeyVisible:      "true",
+	KeyMeshMode:     string(meshmode.Both),
+}
+
+// DiscoverPort e a unica chave da secao que continua vindo do ambiente:
+// e a porta que o compose publica para o dns-provider, nao algo que o
+// operador edite no painel.
+func DiscoverPort() string {
+	return config.Getenv("DISCOVER_PORT", "8531")
+}
+
+func Load(ctx context.Context, db *sql.DB) (map[string]string, error) {
+	values := map[string]string{}
+	for key := range allowed {
+		values[key] = defaults[key]
+	}
+
+	rows, err := db.QueryContext(ctx, `SELECT key, value FROM dns_config`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var key, value string
+		if err := rows.Scan(&key, &value); err != nil {
+			return nil, err
+		}
+		if allowed[key] {
+			values[key] = strings.TrimSpace(value)
+		}
+	}
+	return values, rows.Err()
+}
+
+func Save(ctx context.Context, db *sql.DB, values map[string]string) error {
+	for key := range values {
+		if !allowed[key] {
+			return fmt.Errorf("chave '%s' nao pode ser alterada na configuracao de DNS", key)
+		}
+	}
+
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	for key, value := range values {
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO dns_config (key, value, updated_at)
+			VALUES ($1, $2, CURRENT_TIMESTAMP)
+			ON CONFLICT (key) DO UPDATE
+			SET value = EXCLUDED.value,
+			    updated_at = CURRENT_TIMESTAMP
+		`, key, strings.TrimSpace(value)); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}

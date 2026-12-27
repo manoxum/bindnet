@@ -1,5 +1,6 @@
 package com.bindnet.node.core
 
+import com.bindnet.node.core.pairing.ProtocolJson
 import java.net.URI
 import java.net.URLDecoder
 import java.util.Base64

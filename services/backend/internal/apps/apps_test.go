@@ -37,15 +37,6 @@ func TestPickInstancePrefersRunning(t *testing.T) {
 	}
 }
 
-func TestSiteContent(t *testing.T) {
-	content := siteContent("kaxafirme", "kaxafirme.local.com", "kxf-frontend-1", "80")
-	for _, want := range []string{"# bindnet-app: kaxafirme\n", "server_name kaxafirme.local.com;", "set $app_upstream http://kxf-frontend-1:80;", "/etc/nginx/ssl/kaxafirme.local.com/server.crt"} {
-		if !strings.Contains(content, want) {
-			t.Fatalf("site sem %q:\n%s", want, content)
-		}
-	}
-}
-
 func TestReplacedSitesColumn(t *testing.T) {
 	if got := splitNames(joinNames([]string{"kaxafirma.local.com", "outro"})); len(got) != 2 || got[0] != "kaxafirma.local.com" || got[1] != "outro" {
 		t.Fatalf("ida e volta inesperada: %v", got)

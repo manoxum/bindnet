@@ -6,13 +6,14 @@ import (
 	"log"
 	"strings"
 
+	"bindnet/backend/internal/apps/catalog"
 	"bindnet/backend/internal/nginxsites"
 )
 
 // Remove desfaz a integracao: desativa e apaga o site, reativa os sites
 // que ele substituiu e revoga o token.
 func (s *Service) Remove(ctx context.Context, appID string) error {
-	if _, ok := catalogEntry(appID); !ok {
+	if _, ok := catalog.Find(appID); !ok {
 		return ErrNotFound
 	}
 	s.mu.Lock()

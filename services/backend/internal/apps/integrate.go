@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"bindnet/backend/internal/apps/catalog"
 )
 
 // Integrate executa a integracao completa (idempotente: repetir refaz o
@@ -17,7 +19,7 @@ import (
 // dominio, devolve *ConflictError; com replace, desativa esses sites (ficam
 // guardados e voltam quando a integracao e removida) e segue.
 func (s *Service) Integrate(ctx context.Context, appID string, replace bool) (View, error) {
-	entry, ok := catalogEntry(appID)
+	entry, ok := catalog.Find(appID)
 	if !ok {
 		return View{}, ErrNotFound
 	}
@@ -96,18 +98,6 @@ func (s *Service) Integrate(ctx context.Context, appID string, replace bool) (Vi
 		}
 	}
 	return View{}, ErrNotFound
-}
-
-// publish emite o certificado e grava/ativa o site da aplicacao.
-func (s *Service) publish(ctx context.Context, appID, domain string, instance Scanned) error {
-	if err := s.ensureCert(domain, []string{domain}); err != nil {
-		return fmt.Errorf("certificado de %s: %w", domain, err)
-	}
-	if err := s.sites.Save(ctx, domain, siteContent(appID, domain, instance.Container, instance.Port), true); err != nil {
-		return fmt.Errorf("site de %s: %w", domain, err)
-	}
-	log.Printf("[backend] aplicação %s publicada em https://%s -> %s:%s", appID, domain, instance.Container, instance.Port)
-	return nil
 }
 
 // pair entrega o token a aplicacao pelo dominio novo (valida o site

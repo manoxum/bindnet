@@ -3,8 +3,10 @@ package apps
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 
+	"bindnet/backend/internal/apps/edgesite"
 	"bindnet/backend/internal/nginxsites"
 )
 
@@ -71,4 +73,16 @@ func (s *Service) replaceSites(ctx context.Context, conflicts []ConflictSite) ([
 // restoreSites volta a ativar os sites substituidos.
 func (s *Service) restoreSites(ctx context.Context, names []string) error {
 	return nginxsites.EnableSites(ctx, s.sites, names)
+}
+
+// publish emite o certificado e grava/ativa o site da aplicacao.
+func (s *Service) publish(ctx context.Context, appID, domain string, instance Scanned) error {
+	if err := s.ensureCert(domain, []string{domain}); err != nil {
+		return fmt.Errorf("certificado de %s: %w", domain, err)
+	}
+	if err := s.sites.Save(ctx, domain, edgesite.Content(appID, domain, instance.Container, instance.Port), true); err != nil {
+		return fmt.Errorf("site de %s: %w", domain, err)
+	}
+	log.Printf("[backend] aplicação %s publicada em https://%s -> %s:%s", appID, domain, instance.Container, instance.Port)
+	return nil
 }

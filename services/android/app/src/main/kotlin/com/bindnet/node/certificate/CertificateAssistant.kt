@@ -15,13 +15,11 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
-import com.bindnet.node.CaInstaller
 import com.bindnet.node.MainActivity
-import com.bindnet.node.core.CertificateWalk
-import com.bindnet.node.core.PickerLabels
-import com.bindnet.node.core.ScreenText
-import com.bindnet.node.core.SettingsLabels
-import com.bindnet.node.core.WalkStep
+import com.bindnet.node.core.certificates.CertificateWalk
+import com.bindnet.node.core.certificates.ScreenText
+import com.bindnet.node.core.certificates.WalkStep
+import com.bindnet.node.model.follow
 
 /**
  * Faz por si os toques nas definições para instalar a AC (ver CertificateWalk).
@@ -104,10 +102,6 @@ class CertificateAssistant : AccessibilityService() {
     }
 
     companion object {
-        private const val SETTINGS = "com.android.settings"
-        private const val PICKER_CODE = "com.android.documentsui"
-        private const val DOWNLOADS = "com.android.providers.downloads"
-        private val PICKERS = setOf("com.google.android.documentsui", PICKER_CODE)
         private const val TICK_MS = 350L
         private const val LIMIT_MS = 180_000L
         private var running: CertificateAssistant? = null
@@ -128,38 +122,5 @@ class CertificateAssistant : AccessibilityService() {
                 .putExtra(CaInstaller.ROW_KEY, row)
                 .putExtra(CaInstaller.ROW_ARGS, Bundle().apply { putString(CaInstaller.ROW_KEY, row) })
         }
-
-        private fun settingsLabels(context: Context): SettingsLabels? = runCatching {
-            val resources = context.packageManager.getResourcesForApplication(SETTINGS)
-            fun label(name: String) = resources.getString(resources.getIdentifier(name, "string", SETTINGS))
-            SettingsLabels(
-                label("encryption_and_credential_settings_title"), label("credentials_install"),
-                label("ca_certificate"), label("certificate_warning_install_anyway"),
-            )
-        }.getOrNull()
-
-        /** Textos do seletor; um que falte fica vazio e esse toque não se dá. */
-        private fun pickerLabels(context: Context): PickerLabels {
-            fun label(app: String, name: String) = runCatching {
-                val resources = context.packageManager.getResourcesForApplication(app)
-                // O seletor da Google guarda os textos com o nome do pacote original.
-                val id = listOf(app, PICKER_CODE).map { resources.getIdentifier(name, "string", it) }.first { it != 0 }
-                resources.getString(id)
-            }.getOrNull()
-            return PickerLabels(PICKERS.firstNotNullOfOrNull { label(it, "drawer_open") }.orEmpty(), label(DOWNLOADS, "root_downloads").orEmpty())
-        }
     }
 }
-
-private fun AccessibilityNodeInfo.all(): Sequence<AccessibilityNodeInfo> = sequence {
-    yield(this@all)
-    for (index in 0 until childCount) getChild(index)?.let { yieldAll(it.all()) }
-}
-
-/** O texto; nos botões só com ícone, a descrição. */
-private fun AccessibilityNodeInfo.label(): String = (text?.ifEmpty { null } ?: contentDescription)?.toString().orEmpty()
-
-private fun AccessibilityNodeInfo.lineage(): Sequence<AccessibilityNodeInfo> = generateSequence(this) { it.parent }.take(7)
-
-/** A linha tocável onde está este texto. */
-private fun AccessibilityNodeInfo.tappable(): AccessibilityNodeInfo? = lineage().firstOrNull { it.isClickable }

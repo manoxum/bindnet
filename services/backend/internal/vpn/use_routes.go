@@ -1,11 +1,14 @@
 package vpn
 
 import (
-	"bindnet/backend/internal/auth"
 	"encoding/json"
 	"net"
 	"net/http"
 	"strings"
+
+	"bindnet/backend/internal/auth"
+	"bindnet/backend/internal/vpn/policies"
+	"bindnet/backend/internal/vpn/store"
 )
 
 // useRequest aplica um servidor a um ou mais destinos do hotspot de uma vez:
@@ -27,9 +30,9 @@ func (r *routes) registerUse(mux *http.ServeMux) {
 			http.Error(w, "corpo invalido", http.StatusBadRequest)
 			return
 		}
-		wanted := Policy{Mode: "server", ServerID: in.ServerID}
+		wanted := policies.Policy{Mode: "server", ServerID: in.ServerID}
 		if in.ProfileID != "" {
-			wanted = Policy{Mode: "profile", ProfileID: in.ProfileID}
+			wanted = policies.Policy{Mode: "profile", ProfileID: in.ProfileID}
 		}
 		policy, err := wanted.Normalize()
 		if err != nil {
@@ -54,14 +57,14 @@ func (r *routes) registerUse(mux *http.ServeMux) {
 			return
 		}
 		ctx := req.Context()
-		settings, err := LoadSettings(ctx, r.db)
+		settings, err := store.LoadSettings(ctx, r.db)
 		if err == nil && (in.Hotspot || in.All) {
 			// Usar a VPN pelo hotspot só tem efeito com a VPN ligada: liga-a.
 			settings.Enabled, settings.DefaultPolicy = true, policy
-			err = saveSettings(ctx, r.db, settings)
+			err = store.SaveSettings(ctx, r.db, settings)
 		} else if err == nil && !settings.Enabled {
 			settings.Enabled = true
-			err = saveSettings(ctx, r.db, settings)
+			err = store.SaveSettings(ctx, r.db, settings)
 		}
 		if err == nil && in.All {
 			_, err = r.db.ExecContext(ctx, `DELETE FROM hotspot_device_vpn`)
@@ -70,7 +73,7 @@ func (r *routes) registerUse(mux *http.ServeMux) {
 			if err != nil || in.All {
 				break
 			}
-			err = saveOverride(ctx, r.db, mac, policy)
+			err = store.SaveOverride(ctx, r.db, mac, policy)
 		}
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)

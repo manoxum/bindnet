@@ -12,6 +12,7 @@ import (
 type roundTripper func(*http.Request) (*http.Response, error)
 
 func (f roundTripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
 func TestCreationKeepsSessionAndHiddenFields(t *testing.T) {
 	calls := 0
 	c := NewClient()
@@ -48,6 +49,7 @@ func TestCreationKeepsSessionAndHiddenFields(t *testing.T) {
 		t.Fatalf("user=%s calls=%d err=%v", user, calls, err)
 	}
 }
+
 func TestInvalidServerNeverMakesRequest(t *testing.T) {
 	c := NewClient()
 	c.http.Transport = roundTripper(func(*http.Request) (*http.Response, error) { t.Fatal("unexpected network request"); return nil, nil })
@@ -57,6 +59,7 @@ func TestInvalidServerNeverMakesRequest(t *testing.T) {
 		}
 	}
 }
+
 func TestSessionLimitExpiryAndLock(t *testing.T) {
 	sessions := NewSessions()
 	var first *Session
@@ -84,6 +87,7 @@ func TestSessionLimitExpiryAndLock(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 func TestCreationIsNotRepeatedAfterUncertainResult(t *testing.T) {
 	c := NewClient()
 	calls := 0

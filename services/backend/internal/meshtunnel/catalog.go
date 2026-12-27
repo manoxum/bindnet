@@ -2,19 +2,14 @@ package meshtunnel
 
 import (
 	"context"
-	"os"
-	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
+	"bindnet/backend/internal/meshtunnel/entrances"
+	"bindnet/backend/internal/meshtunnel/localsites"
+	"bindnet/backend/internal/meshtunnel/tunnels"
+	"bindnet/backend/internal/meshtunnel/zones"
 	"bindnet/backend/internal/pairing"
-)
-
-var (
-	serverNameLine = regexp.MustCompile(`(?m)(?:^|[;{}])\s*server_name\s+([^;]+);`)
-	tlsListenLine  = regexp.MustCompile(`(?m)(?:^|[;{}])\s*listen\s+[^;]*\b(443|ssl)\b`)
-	nginxComment   = regexp.MustCompile(`(?m)(^|\s)#.*$`)
 )
 
 // Catalog junta tudo o que este computador resolve e o nginx de borda atende:
@@ -24,7 +19,7 @@ var (
 func (s *Service) Catalog(ctx context.Context) ([]pairing.ResolvedName, error) {
 	byKey := map[string]pairing.ResolvedName{}
 	add := func(name pairing.ResolvedName) {
-		if !strings.Contains(name.Name, ".") || !domainPattern.MatchString(name.Name) || under(name.Name, "localhost") || under(name.Name, "bindnet.internal") {
+		if !strings.Contains(name.Name, ".") || !zones.DomainPattern.MatchString(name.Name) || zones.Under(name.Name, "localhost") || zones.Under(name.Name, "bindnet.internal") {
 			return
 		}
 		if known, ok := byKey[name.Name]; ok {
@@ -35,7 +30,7 @@ func (s *Service) Catalog(ctx context.Context) ([]pairing.ResolvedName, error) {
 		}
 		byKey[name.Name] = name
 	}
-	exposed, err := loadExposedNames(ctx, s.db)
+	exposed, err := entrances.LoadExposed(ctx, s.db)
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +44,7 @@ func (s *Service) Catalog(ctx context.Context) ([]pairing.ResolvedName, error) {
 	for _, name := range remote {
 		add(pairing.ResolvedName{Name: name, Kind: pairing.NameMesh, Subdomains: true, TLS: true})
 	}
-	for _, name := range siteNames(s.root) {
+	for _, name := range localsites.Names(s.root) {
 		add(name)
 	}
 	names := make([]pairing.ResolvedName, 0, len(byKey))
@@ -66,7 +61,7 @@ func (s *Service) resharedNames(ctx context.Context) ([]string, error) {
 	if s.pairings == nil {
 		return nil, nil
 	}
-	tunnels, err := listTunnels(ctx, s.db)
+	tunnels, err := tunnels.List(ctx, s.db)
 	if err != nil || len(tunnels) == 0 {
 		return nil, err
 	}
@@ -78,7 +73,7 @@ func (s *Service) resharedNames(ctx context.Context) ([]string, error) {
 	for _, p := range live {
 		for _, name := range p.PeerOfferReshare {
 			for _, tunnel := range tunnels {
-				if pairing.PeerReshares(p, name) && under(name, tunnel.Domain) {
+				if pairing.PeerReshares(p, name) && zones.Under(name, tunnel.Domain) {
 					names = append(names, name)
 					break
 				}
@@ -88,71 +83,9 @@ func (s *Service) resharedNames(ctx context.Context) ([]string, error) {
 	return names, nil
 }
 
-// siteNames le os server_name dos sites ativos, bloco a bloco, para saber
-// quais atendem em HTTPS (os que so tem porta 80 sao pedidos em HTTP).
-func siteNames(root string) []pairing.ResolvedName {
-	files, _ := filepath.Glob(filepath.Join(root, "sites-enabled", "*"))
-	extra, _ := filepath.Glob(filepath.Join(root, "conf.d", "*.conf"))
-	var names []pairing.ResolvedName
-	for _, file := range append(files, extra...) {
-		data, err := readSite(root, file)
-		if err != nil {
-			continue
-		}
-		for _, block := range serverBlocks(nginxComment.ReplaceAllString(string(data), "")) {
-			tls := tlsListenLine.MatchString(block)
-			for _, match := range serverNameLine.FindAllStringSubmatch(block, -1) {
-				for _, token := range strings.Fields(strings.ToLower(match[1])) {
-					name, wildcard := strings.CutPrefix(token, "*.")
-					names = append(names, pairing.ResolvedName{Name: name, Kind: pairing.NameLocal, Subdomains: wildcard, TLS: tls})
-				}
-			}
-		}
-	}
-	return names
-}
-
-// readSite segue as ligacoes de sites-enabled: muitas apontam para
-// /etc/nginx/..., caminho do contentor do nginx e nao do backend.
-func readSite(root, file string) ([]byte, error) {
-	if target, err := os.Readlink(file); err == nil {
-		if rel, ok := strings.CutPrefix(target, "/etc/nginx/"); ok {
-			file = filepath.Join(root, rel)
-		}
-	}
-	return os.ReadFile(file)
-}
-
-var serverOpening = regexp.MustCompile(`(^|[\s;}])server\s*\{`)
-
-// serverBlocks separa os blocos server { ... } contando as chavetas.
-func serverBlocks(config string) []string {
-	var blocks []string
-	for {
-		opening := serverOpening.FindStringIndex(config)
-		if opening == nil {
-			return blocks
-		}
-		config = config[opening[1]:]
-		depth, end := 1, len(config)
-		for i := 0; i < len(config) && depth > 0; i++ {
-			switch config[i] {
-			case '{':
-				depth++
-			case '}':
-				if depth--; depth == 0 {
-					end = i
-				}
-			}
-		}
-		blocks = append(blocks, config[:end])
-		config = config[end:]
-	}
-}
-
 // phoneNames devolve o catalogo quando ha um celular ligado a este no; sem
 // nenhum, os sites do canal nao abrem nomes locais a ninguem.
-func (s *Service) phoneNames(ctx context.Context) ([]gatewayName, []gatewayName, error) {
+func (s *Service) phoneNames(ctx context.Context) ([]entrances.Name, []entrances.Name, error) {
 	if s.pairings == nil {
 		return nil, nil, nil
 	}
@@ -168,22 +101,8 @@ func (s *Service) phoneNames(ctx context.Context) ([]gatewayName, []gatewayName,
 		if err != nil {
 			return nil, nil, err
 		}
-		names, plain := concreteNames(catalog, func(pairing.ResolvedName) bool { return true }), concreteNames(catalog, func(n pairing.ResolvedName) bool { return !n.TLS })
+		names, plain := entrances.ConcreteNames(catalog, func(pairing.ResolvedName) bool { return true }), entrances.ConcreteNames(catalog, func(n pairing.ResolvedName) bool { return !n.TLS })
 		return names, plain, nil
 	}
 	return nil, nil, nil
-}
-
-func concreteNames(catalog []pairing.ResolvedName, keep func(pairing.ResolvedName) bool) []gatewayName {
-	var names []gatewayName
-	for _, entry := range catalog {
-		if !keep(entry) {
-			continue
-		}
-		names = append(names, gatewayName{Name: entry.Name})
-		if entry.Subdomains {
-			names = append(names, gatewayName{Name: entry.Name, Subdomains: true})
-		}
-	}
-	return names
 }

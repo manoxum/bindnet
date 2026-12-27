@@ -17,7 +17,6 @@ import (
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
 	"bindnet/backend/internal/cert"
-	"bindnet/backend/internal/dns"
 	"bindnet/backend/internal/exposure"
 	"bindnet/backend/internal/hotspot"
 	"bindnet/backend/internal/hotspot/store"
@@ -92,32 +91,8 @@ func main() {
 	tunnels := pangolin.RegisterRoutes(mux, admin, database, worker, auditClient)
 	auth.RegisterRoutes(mux, admin, auditClient)
 	setup.RegisterDashboardRoutes(mux, worker, admin)
-	hotspot.RegisterHotspotRoutes(mux, worker, admin, auditClient, database)
-	hotspot.RegisterHotspotDeviceRoutes(mux, admin, database, worker)
-	hotspot.RegisterHotspotDeviceHistoryRoutes(mux, admin, database, worker)
-	hotspot.RegisterHotspotBlocklistRoutes(mux, admin, database, worker)
-	hotspot.RegisterHotspotDeviceLimitRoutes(mux, admin, database, worker)
-	hotspot.RegisterHotspotDeviceQuotaRoutes(mux, admin, database, worker, auditClient)
-	hotspot.RegisterHotspotDeviceSpeedHistoryRoutes(mux, admin, speedHistory)
-	hotspot.RegisterHotspotCreditRoutes(mux, admin, database, worker, auditClient)
-	hotspot.RegisterHotspotCreditHistoryRoutes(mux, admin, database)
-	hotspot.RegisterHotspotTimeRoutes(mux, admin, database, worker, auditClient)
-	hotspot.RegisterHotspotContentRoutes(mux, admin, database, worker, auditClient)
-	hotspot.RegisterHotspotContentCategoryRoutes(mux, admin, database)
-	hotspot.RegisterHotspotContentLinkRoutes(mux, admin, database, worker)
-	hotspot.RegisterHotspotSessionRoutes(mux, admin, database, creditTrace)
-	hotspot.RegisterHotspotStatsRoutes(mux, admin, database, worker)
-	hotspot.RegisterHotspotProfileRoutes(mux, admin, database, worker, auditClient)
-	hotspot.RegisterHotspotIsolationRoutes(mux, admin, database, worker, auditClient)
-	hotspot.RegisterHotspotFirewallRoutes(mux, admin, database, worker, auditClient)
-	hotspot.RegisterHotspotVoucherRoutes(mux, admin, database, auditClient)
-	hotspot.RegisterHotspotMessageRoutes(mux, admin, database, worker, auditClient)
-	hotspot.RegisterHotspotPortalRoutes(mux, database, worker, auditClient)
-	dns.RegisterDNSRoutes(mux, worker, admin, auditClient, database)
-	dns.RegisterDNSRouteRoutes(mux, admin, database, auditClient)
-	dns.RegisterDNSPeerRoutes(mux, admin, database, worker, auditClient)
-	dns.RegisterDNSRecordRoutes(mux, admin, database, auditClient)
-	dns.RegisterLocalTLDRoutes(mux, admin, database, auditClient)
+	registerHotspot(mux, admin, database, worker, auditClient, creditTrace, speedHistory)
+	registerDNS(mux, admin, database, worker, auditClient)
 	cert.RegisterCertificateRoutes(mux, admin, database, ca, worker, auditClient)
 	cert.RegisterIntegrationRoutes(mux, admin, database, ca, auditClient)
 	publication.RegisterRoutes(mux, admin)

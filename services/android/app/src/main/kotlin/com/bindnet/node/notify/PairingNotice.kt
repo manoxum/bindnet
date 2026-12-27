@@ -10,7 +10,7 @@ import android.net.Uri
 import android.os.Build
 import com.bindnet.node.MainActivity
 import com.bindnet.node.R
-import com.bindnet.node.core.ComputerRequest
+import com.bindnet.node.core.pairing.ComputerRequest
 
 /** Pedido de emparelhamento de um computador, com a resposta na própria notificação. */
 class PairingNotice(private val context: Context) {

@@ -1,6 +1,5 @@
 package com.bindnet.node.vpn
 
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -9,12 +8,11 @@ import android.os.Build
 import android.system.OsConstants
 import android.util.Log
 import com.bindnet.node.BindnetApp
-import com.bindnet.node.MainActivity
 import com.bindnet.node.R
-import com.bindnet.node.core.Ipv4
-import com.bindnet.node.core.Traffic
-import com.bindnet.node.core.VirtualNetwork
-import com.bindnet.node.core.VpnStatus
+import com.bindnet.node.core.tunnel.Ipv4
+import com.bindnet.node.core.tunnel.VirtualNetwork
+import com.bindnet.node.core.vpn.Traffic
+import com.bindnet.node.core.vpn.VpnStatus
 import kotlin.concurrent.thread
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

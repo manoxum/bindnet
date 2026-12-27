@@ -1,3 +1,13 @@
+// Package apps e a integracao automatica de aplicacoes compativeis com o
+// Bindnet (Integracoes -> Aplicacoes). O worker varre a rede wnet pelos
+// containers com as etiquetas io.bindnet.app*; para cada aplicacao do
+// catalogo com deploy e sem integracao o painel oferece "Integrar", que:
+//  1. reserva <subdominio>.<zona local> (padrao local.com) e emite o
+//     certificado da CA local;
+//  2. cria o site no nginx de borda a apontar para o container (wnet);
+//  3. se a aplicacao consome a API do Bindnet (etiqueta io.bindnet.app.pair),
+//     emite um token de integracao sem expiracao (revogavel) e entrega-o a
+//     aplicacao pelo seu endpoint de emparelhamento, ja pelo dominio novo.
 package apps
 
 import (
@@ -6,7 +16,6 @@ import (
 	"crypto/x509"
 	"database/sql"
 	"errors"
-	"fmt"
 	"net"
 	"net/http"
 	"sync"
@@ -28,19 +37,6 @@ var (
 	ErrConflict = errors.New("conflito")
 )
 
-// Scanned e o que o worker devolve de GET /edge/apps.
-type Scanned struct {
-	App       string `json:"app"`
-	Container string `json:"container"`
-	Project   string `json:"project"`
-	Service   string `json:"service"`
-	Port      string `json:"port"`
-	Pair      string `json:"pair"`
-	Subdomain string `json:"subdomain"`
-	Running   bool   `json:"running"`
-	Image     string `json:"image"`
-}
-
 // Status de uma aplicacao do catalogo no painel.
 const (
 	StatusNotInstalled = "not_installed" // sem deploy na wnet
@@ -48,21 +44,6 @@ const (
 	StatusIntegrated   = "integrated"
 	StatusPairFailed   = "pair_failed" // dominio criado, entrega do token falhou
 )
-
-// View e a linha mostrada no separador Aplicacoes.
-type View struct {
-	CatalogEntry
-	Status    string `json:"status"`
-	Container string `json:"container,omitempty"`
-	Project   string `json:"project,omitempty"`
-	Running   bool   `json:"running"`
-	Domain    string `json:"domain,omitempty"`
-	URL       string `json:"url,omitempty"`
-	LastError string `json:"lastError,omitempty"`
-	// ReplacedSites sao os sites manuais desativados por esta integracao.
-	ReplacedSites []string   `json:"replacedSites,omitempty"`
-	IntegratedAt  *time.Time `json:"integratedAt,omitempty"`
-}
 
 type record struct {
 	AppID, Container, Domain, TokenID, Status, LastError string
@@ -114,61 +95,4 @@ func NewService(o Options) *Service {
 		client: &http.Client{Timeout: 30 * time.Second, Transport: transport,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
 	}
-}
-
-func (s *Service) scan(ctx context.Context) ([]Scanned, error) {
-	var scanned []Scanned
-	err := s.worker.Call(ctx, http.MethodGet, "/edge/apps", nil, &scanned)
-	return scanned, err
-}
-
-// pickInstance escolhe o container de uma aplicacao (o em execucao primeiro).
-func pickInstance(scanned []Scanned, appID string) (Scanned, bool) {
-	var found *Scanned
-	for i := range scanned {
-		if scanned[i].App != appID {
-			continue
-		}
-		if found == nil || (!found.Running && scanned[i].Running) {
-			found = &scanned[i]
-		}
-	}
-	if found == nil {
-		return Scanned{}, false
-	}
-	return *found, true
-}
-
-// List cruza catalogo, varrimento e integracoes gravadas.
-func (s *Service) List(ctx context.Context) ([]View, error) {
-	scanned, err := s.scan(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("varrimento das aplicações: %w", err)
-	}
-	records, err := s.records(ctx)
-	if err != nil {
-		return nil, err
-	}
-	views := make([]View, 0, len(Catalog))
-	for _, entry := range Catalog {
-		view := View{CatalogEntry: entry, Status: StatusNotInstalled}
-		if instance, ok := pickInstance(scanned, entry.ID); ok {
-			view.Status = StatusAvailable
-			view.Container, view.Project, view.Running = instance.Container, instance.Project, instance.Running
-		}
-		if r, ok := records[entry.ID]; ok {
-			view.Status = r.Status
-			view.Domain = r.Domain
-			view.URL = "https://" + r.Domain
-			view.LastError = r.LastError
-			view.ReplacedSites = r.ReplacedSites
-			updated := r.UpdatedAt
-			view.IntegratedAt = &updated
-			if view.Container == "" {
-				view.Container = r.Container
-			}
-		}
-		views = append(views, view)
-	}
-	return views, nil
 }

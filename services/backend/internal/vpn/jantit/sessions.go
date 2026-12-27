@@ -1,10 +1,12 @@
 package jantit
 
 import (
+	"bindnet/backend/internal/vpn/jantit/archive"
+	"bindnet/backend/internal/vpn/jantit/country"
+	"bindnet/backend/internal/vpn/jantit/outcome"
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
-	"strings"
 	"sync"
 	"time"
 )
@@ -31,6 +33,7 @@ type Sessions struct {
 }
 
 func NewSessions() *Sessions { return &Sessions{rows: map[string]*Session{}} }
+
 func randomText(size int) string {
 	data := make([]byte, size)
 	if _, err := rand.Read(data); err != nil {
@@ -39,25 +42,6 @@ func randomText(size int) string {
 	return hex.EncodeToString(data)
 }
 
-// CountryOf devolve o código ISO (2 letras) do país: o indicado pelo operador, se
-// válido, ou o prefixo do servidor («ca1» → CA), como o Jantit nomeia os servidores.
-func CountryOf(country, server string) string {
-	letters := func(text string) bool {
-		return len(text) >= 2 && text[0]|0x20 >= 'a' && text[0]|0x20 <= 'z' && text[1]|0x20 >= 'a' && text[1]|0x20 <= 'z'
-	}
-	code := ""
-	switch {
-	case len(country) == 2 && letters(country):
-		code = country
-	case letters(server):
-		code = server[:2]
-	}
-	code = strings.ToUpper(code)
-	if code == "UK" {
-		return "GB"
-	}
-	return code
-}
 func (s *Sessions) New(server string, client *Client, challenge Challenge) (*Session, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -74,6 +58,7 @@ func (s *Sessions) New(server string, client *Client, challenge Challenge) (*Ses
 	s.rows[row.ID] = row
 	return row, nil
 }
+
 func (s *Sessions) Get(id string) *Session {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -85,7 +70,19 @@ func (s *Sessions) Get(id string) *Session {
 }
 
 // Lock impede dois pedidos de criarem/importarem a mesma conta em paralelo.
-func (s *Session) Lock() bool           { return s.mu.TryLock() }
-func (s *Session) Unlock()              { s.mu.Unlock() }
-func (s *Session) Result() any          { return s.result }
+func (s *Session) Lock() bool { return s.mu.TryLock() }
+
+func (s *Session) Unlock() { s.mu.Unlock() }
+
+func (s *Session) Result() any { return s.result }
+
 func (s *Session) SetResult(result any) { s.result = result }
+
+// Profile é um perfil OpenVPN entregue pelo Jantit.
+type Profile = archive.Profile
+
+// CreationError distingue uma recusa explícita de um resultado incerto.
+type CreationError = outcome.CreationError
+
+// CountryOf devolve o código ISO (2 letras) do país do servidor.
+func CountryOf(countryName, server string) string { return country.Of(countryName, server) }

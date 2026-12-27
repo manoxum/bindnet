@@ -1,11 +1,7 @@
 package localservices
 
 import (
-	"bindnet/backend/internal/nginxconf"
 	"fmt"
-	"os"
-	"path/filepath"
-	"regexp"
 	"strings"
 )
 
@@ -64,103 +60,4 @@ func configuration(s site) string {
 `, s.upstream)
 	}
 	return body.String()
-}
-
-var serverNames = regexp.MustCompile(`(?m)\bserver_name\s+([^;]+);`)
-
-func conflicts(root string, s site) (bool, error) {
-	// Só os sites ativos reservam um hostname; arquivos desativados são preservados.
-	var paths []string
-	for _, dir := range []string{"sites-enabled", "conf.d"} {
-		entries, err := os.ReadDir(filepath.Join(root, dir))
-		if os.IsNotExist(err) {
-			continue
-		}
-		if err != nil {
-			return false, err
-		}
-		for _, entry := range entries {
-			if entry.IsDir() || (dir == "conf.d" && !strings.HasSuffix(entry.Name(), ".conf")) {
-				continue
-			}
-			paths = append(paths, filepath.Join(root, dir, entry.Name()))
-		}
-	}
-	for _, path := range paths {
-		content, err := nginxconf.ReadSite(root, path)
-		if os.IsNotExist(err) {
-			continue // link partido no nginx-ui: o nginx tambem nao o carrega
-		}
-		if err != nil {
-			return false, err
-		}
-		// Ignora comentários antes de ler server_name.
-		lines := strings.Split(string(content), "\n")
-		for i, line := range lines {
-			lines[i] = strings.SplitN(line, "#", 2)[0]
-		}
-		for _, match := range serverNames.FindAllStringSubmatch(strings.Join(lines, "\n"), -1) {
-			for _, existing := range strings.Fields(match[1]) {
-				for _, domain := range s.domains {
-					existing = strings.Trim(strings.ToLower(existing), "\"'")
-					wildcard := strings.HasPrefix(existing, "*.") && strings.HasSuffix(domain, existing[1:])
-					if existing == domain || wildcard {
-						return true, nil
-					}
-				}
-			}
-		}
-	}
-	return false, nil
-}
-
-// upgradeLegacy reescreve um site que ainda tem exatamente o conteudo
-// gerado por uma versao antiga; um site editado a mao e preservado.
-func upgradeLegacy(root string, s site) (bool, error) {
-	path := filepath.Join(root, "sites-available", s.name)
-	current, err := os.ReadFile(path)
-	if os.IsNotExist(err) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	for _, old := range legacySites {
-		if old.name == s.name && string(current) == configuration(old) {
-			if err := os.WriteFile(path, []byte(configuration(s)), 0644); err != nil {
-				return false, err
-			}
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
-func install(root string, s site) error {
-	for _, dir := range []string{"sites-available", "sites-enabled"} {
-		if err := os.MkdirAll(filepath.Join(root, dir), 0755); err != nil {
-			return err
-		}
-	}
-	path := filepath.Join(root, "sites-available", s.name)
-	// Um arquivo existente nunca é substituído, mesmo se foi desativado pela UI.
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
-	if os.IsExist(err) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	_, writeErr := file.WriteString(configuration(s))
-	closeErr := file.Close()
-	if writeErr != nil {
-		os.Remove(path)
-		return writeErr
-	}
-	if closeErr != nil {
-		os.Remove(path)
-		return closeErr
-	}
-	// Link relativo funciona tanto no backend quanto no container Nginx.
-	return os.Symlink("../sites-available/"+s.name, filepath.Join(root, "sites-enabled", s.name))
 }

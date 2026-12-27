@@ -1,8 +1,6 @@
 package snx
 
 import (
-	"bindnet/backend/internal/audit"
-	"bindnet/backend/internal/auth"
 	"bytes"
 	"database/sql"
 	"encoding/json"
@@ -11,6 +9,9 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+
+	"bindnet/backend/internal/audit"
+	"bindnet/backend/internal/auth"
 )
 
 const maxDevices = 256

@@ -8,13 +8,15 @@ import (
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
 	"bindnet/backend/internal/dns"
+	"bindnet/backend/internal/exposure/naming"
+	"bindnet/backend/internal/exposure/registry"
 )
 
 type overview struct {
-	AutoExpose bool       `json:"autoExpose"`
-	Zones      []string   `json:"zones"`
-	LocalTLDs  []string   `json:"localTlds"`
-	Exposures  []Exposure `json:"exposures"`
+	AutoExpose bool                `json:"autoExpose"`
+	Zones      []string            `json:"zones"`
+	LocalTLDs  []string            `json:"localTlds"`
+	Exposures  []registry.Exposure `json:"exposures"`
 }
 
 func writeError(w http.ResponseWriter, err error) {
@@ -41,12 +43,12 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		items, err := listExposures(r.Context(), s.db)
+		items, err := registry.List(r.Context(), s.db)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		writeJSON(w, overview{AutoExpose: autoExposeEnabled(config), Zones: zones, LocalTLDs: LocalTLDs(config[dns.KeyLocalTLDs]), Exposures: items})
+		writeJSON(w, overview{AutoExpose: registry.AutoExposeEnabled(config), Zones: zones, LocalTLDs: naming.LocalTLDs(config[dns.KeyLocalTLDs]), Exposures: items})
 	}))
 
 	mux.HandleFunc("POST /api/mesh/exposures", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
@@ -71,7 +73,7 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 
 	mux.HandleFunc("DELETE /api/mesh/exposures/{fqdn}", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
 		fqdn := r.PathValue("fqdn")
-		if !validName(fqdn) {
+		if !naming.ValidName(fqdn) {
 			http.Error(w, "nome inválido", http.StatusBadRequest)
 			return
 		}
@@ -92,7 +94,7 @@ func RegisterRoutes(mux *http.ServeMux, admin *auth.Administrator, s *Service, a
 			http.Error(w, "pedido inválido", http.StatusBadRequest)
 			return
 		}
-		if err := setAutoExpose(r.Context(), s.db, req.Enabled); err != nil {
+		if err := registry.SetAutoExpose(r.Context(), s.db, req.Enabled); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}

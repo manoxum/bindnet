@@ -20,7 +20,10 @@
 
 ### Chat ed169779-68ff-4cac-9b4b-0597eb407180 (2026-12-26)
 
-_(reserved — no entries yet)_
+- **Regras de estrutura**: máximo de 150 linhas por ficheiro e 10 ficheiros por pasta, com subdomínios; `make check-structure` lista o que falta.
+- **Reorganização por domínios**, sem mudar comportamento: backend (exceto `remotecontrol`) e Android divididos em subpacotes; worker, DNS, VPN e hotspot entraram no commit anterior.
+- **Repositórios por serviço**: `manoxum/bindnet-<serviço>`, ainda não ligados como submódulos.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
 ### Chat f28621a4-4064-44a6-b238-f5e803e10aa6 (2026-12-26)

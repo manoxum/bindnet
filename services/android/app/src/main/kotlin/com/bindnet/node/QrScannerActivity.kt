@@ -4,8 +4,8 @@ import android.hardware.Camera
 import android.os.Bundle
 import com.journeyapps.barcodescanner.CameraPreview
 import com.journeyapps.barcodescanner.CaptureActivity
-import com.journeyapps.barcodescanner.DecoratedBarcodeView
 import com.journeyapps.barcodescanner.DecoderFactory
+import com.journeyapps.barcodescanner.DecoratedBarcodeView
 
 /**
  * Leitor do QR do painel. Foca sem parar e mede a luz ao centro: pela imagem

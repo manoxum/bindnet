@@ -9,8 +9,9 @@ import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import com.bindnet.node.BindnetApp
-import com.bindnet.node.core.PhoneFile
-import com.bindnet.node.core.ProtocolJson
+import com.bindnet.node.core.files.PhoneFile
+import com.bindnet.node.core.pairing.ProtocolJson
+import com.bindnet.node.core.pairing.accept
 import com.bindnet.node.vpn.BindnetVpnService
 import kotlin.concurrent.thread
 

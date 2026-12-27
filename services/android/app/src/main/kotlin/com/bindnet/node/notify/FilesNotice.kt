@@ -9,8 +9,8 @@ import android.content.Intent
 import android.net.Uri
 import com.bindnet.node.MainActivity
 import com.bindnet.node.R
-import com.bindnet.node.core.PhoneFile
-import com.bindnet.node.core.ProtocolJson
+import com.bindnet.node.core.files.PhoneFile
+import com.bindnet.node.core.pairing.ProtocolJson
 import kotlinx.serialization.encodeToString
 
 /** Uma notificação por ficheiro do computador, que se responde sem abrir o app. */

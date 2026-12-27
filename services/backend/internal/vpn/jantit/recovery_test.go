@@ -1,6 +1,8 @@
 package jantit
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"io"
 	"net/http"
@@ -52,4 +54,23 @@ func TestCaptchaRejectionAllowsFreshTokenWithoutDuplicatingAccount(t *testing.T)
 	if posts != 2 {
 		t.Fatal("criação confirmada foi repetida")
 	}
+}
+
+func makeArchive(t *testing.T, files map[string]string) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	writer := zip.NewWriter(&buf)
+	for name, raw := range files {
+		entry, err := writer.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = entry.Write([]byte(raw)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
 }

@@ -1,11 +1,11 @@
 package com.bindnet.node.core.control
 
-import com.bindnet.node.core.Pairing
-import com.bindnet.node.core.PairingClient
-import com.bindnet.node.core.PeerException
-import com.bindnet.node.core.ProtocolJson
-import com.bindnet.node.core.hexToBytes
-import com.bindnet.node.core.toHex
+import com.bindnet.node.core.pairing.Pairing
+import com.bindnet.node.core.pairing.PairingClient
+import com.bindnet.node.core.pairing.ProtocolJson
+import com.bindnet.node.core.pairing.hexToBytes
+import com.bindnet.node.core.pairing.toHex
+import com.bindnet.node.core.peer.PeerException
 import java.io.IOException
 import java.security.SecureRandom
 import javax.crypto.Mac

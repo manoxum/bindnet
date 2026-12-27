@@ -7,8 +7,9 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.provider.Settings
-import com.bindnet.node.core.LanScanner
-import com.bindnet.node.core.OutsideNetwork
+import com.bindnet.node.certificate.all
+import com.bindnet.node.core.peer.LanScanner
+import com.bindnet.node.core.tunnel.OutsideNetwork
 import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.InetAddress

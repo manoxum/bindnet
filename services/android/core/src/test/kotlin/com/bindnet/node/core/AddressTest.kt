@@ -1,5 +1,7 @@
 package com.bindnet.node.core
 
+import com.bindnet.node.core.pairing.Pairing
+import com.bindnet.node.core.peer.LanScanner
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.Base64

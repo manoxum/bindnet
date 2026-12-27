@@ -1,12 +1,14 @@
 package vpn
 
 import (
-	"bindnet/backend/internal/vpn/jantit"
 	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"bindnet/backend/internal/vpn/egress"
+	"bindnet/backend/internal/vpn/jantit"
 )
 
 func TestJantitImportRecoversLostResponse(t *testing.T) {
@@ -39,7 +41,7 @@ func TestJantitImportRecoversLostResponse(t *testing.T) {
 		http.Error(w, "lost response", http.StatusBadGateway)
 	}))
 	defer server.Close()
-	r := &routes{egress: NewEgress(server.URL, "test-token")}
+	r := &routes{egress: egress.New(server.URL, "test-token")}
 	if _, err := r.importJantit(context.Background(), session, jantit.Profile{Raw: "client"}); err == nil {
 		t.Fatal("expected first response failure")
 	}

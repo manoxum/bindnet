@@ -6,7 +6,7 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import com.bindnet.node.core.control.Wire
+import com.bindnet.node.core.control.link.Wire
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream

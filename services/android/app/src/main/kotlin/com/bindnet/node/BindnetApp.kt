@@ -4,6 +4,7 @@ import android.app.Application
 import com.bindnet.node.control.ControlCenter
 import com.bindnet.node.files.FileExchange
 import com.bindnet.node.notify.PairingNotice
+import com.bindnet.node.state.NodeRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

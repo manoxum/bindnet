@@ -1,12 +1,13 @@
 package vpn
 
 import (
-	"bindnet/backend/internal/vpn/jantit"
 	"context"
 	"fmt"
 	"os"
 	"strconv"
 	"time"
+
+	"bindnet/backend/internal/vpn/jantit"
 )
 
 // O nome inclui o utilizador gerado da sessão. Consultá-lo antes de importar

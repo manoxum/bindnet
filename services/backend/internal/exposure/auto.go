@@ -7,6 +7,9 @@ import (
 	"time"
 
 	"bindnet/backend/internal/dns"
+	"bindnet/backend/internal/exposure/naming"
+	"bindnet/backend/internal/exposure/registry"
+	"bindnet/backend/internal/exposure/sites"
 )
 
 // Exposicao automatica: com MESH_AUTO_EXPOSE=true, cada servico local sob um
@@ -28,14 +31,14 @@ func desiredAuto(hosts []string, localTLDs, zones []string) map[string]string {
 		return desired
 	}
 	for _, host := range hosts {
-		if internalServices[host] || inZone(host, zones) {
+		if internalServices[host] || naming.InZone(host, zones) {
 			continue
 		}
-		name, ok := AutoName(host, localTLDs)
+		name, ok := naming.AutoName(host, localTLDs)
 		if !ok {
 			continue
 		}
-		if fqdn, err := BuildFQDN(name, zones[0]); err == nil {
+		if fqdn, err := naming.BuildFQDN(name, zones[0]); err == nil {
 			desired[fqdn] = host
 		}
 	}
@@ -52,25 +55,25 @@ func (s *Service) Reconcile(ctx context.Context) (ReconcileResult, error) {
 	if err != nil {
 		return result, err
 	}
-	existing, err := listExposures(ctx, s.db)
+	existing, err := registry.List(ctx, s.db)
 	if err != nil {
 		return result, err
 	}
 	desired := map[string]string{}
-	if autoExposeEnabled(config) {
+	if registry.AutoExposeEnabled(config) {
 		hosts, wildcards := dns.NginxNames(s.root)
-		desired = desiredAuto(append(hosts, wildcards...), LocalTLDs(config[dns.KeyLocalTLDs]), zones)
+		desired = desiredAuto(append(hosts, wildcards...), naming.LocalTLDs(config[dns.KeyLocalTLDs]), zones)
 	}
 
 	taken := takenNames(existing)
 	for _, item := range existing {
-		if item.Source != SourceAuto || desired[item.FQDN] == item.Service {
+		if item.Source != registry.SourceAuto || desired[item.FQDN] == item.Service {
 			continue
 		}
-		if err := removeSite(s.root, item.FQDN); err != nil {
+		if err := sites.Remove(s.root, item.FQDN); err != nil {
 			return result, err
 		}
-		if err := deleteExposure(ctx, s.db, item.FQDN); err != nil {
+		if err := registry.Delete(ctx, s.db, item.FQDN); err != nil {
 			return result, err
 		}
 		delete(taken, item.FQDN)
@@ -82,13 +85,13 @@ func (s *Service) Reconcile(ctx context.Context) (ReconcileResult, error) {
 		}
 		wildcard, err := s.prepare(ctx, service, fqdn, zones, taken)
 		if err != nil {
-			_ = removeSite(s.root, fqdn)
+			_ = sites.Remove(s.root, fqdn)
 			log.Printf("[backend] exposicao automatica de %s ignorada: %v", service, err)
 			result.Skipped = append(result.Skipped, fqdn)
 			continue
 		}
-		if err := insertExposure(ctx, s.db, Exposure{FQDN: fqdn, Service: service, Source: SourceAuto, Wildcard: wildcard}); err != nil {
-			_ = removeSite(s.root, fqdn)
+		if err := registry.Insert(ctx, s.db, registry.Exposure{FQDN: fqdn, Service: service, Source: registry.SourceAuto, Wildcard: wildcard}); err != nil {
+			_ = sites.Remove(s.root, fqdn)
 			return result, err
 		}
 		taken[fqdn] = true
@@ -99,8 +102,8 @@ func (s *Service) Reconcile(ctx context.Context) (ReconcileResult, error) {
 	}
 	if err := s.activate(ctx, config); err != nil {
 		for _, fqdn := range result.Added {
-			_ = removeSite(s.root, fqdn)
-			_ = deleteExposure(ctx, s.db, fqdn)
+			_ = sites.Remove(s.root, fqdn)
+			_ = registry.Delete(ctx, s.db, fqdn)
 		}
 		return result, err
 	}
@@ -119,7 +122,7 @@ func (s *Service) StartAutoLoop(ctx context.Context, interval time.Duration) {
 		case <-time.After(interval):
 		}
 		config, err := dns.HostDNSConfig(ctx, s.db)
-		if err != nil || !autoExposeEnabled(config) {
+		if err != nil || !registry.AutoExposeEnabled(config) {
 			last = ""
 			continue
 		}
@@ -135,4 +138,11 @@ func (s *Service) StartAutoLoop(ctx context.Context, interval time.Duration) {
 			log.Printf("[backend] exposicao automatica falhou: %v", err)
 		}
 	}
+}
+
+// internalServices nunca entram na exposicao automatica: painel, nginx-ui
+// so e exposto se o operador pedir explicitamente.
+var internalServices = map[string]bool{
+	"bindnet.local.com": true, "admin.bindnet.local.com": true,
+	"nginx.local.com": true,
 }

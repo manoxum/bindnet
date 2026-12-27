@@ -1,10 +1,10 @@
 package com.bindnet.node.files
 
 import android.net.Uri
-import com.bindnet.node.core.FileKind
-import com.bindnet.node.core.MeshNode
-import com.bindnet.node.core.MeshNodes
-import com.bindnet.node.core.PhoneFile
+import com.bindnet.node.core.files.FileKind
+import com.bindnet.node.core.files.MeshNode
+import com.bindnet.node.core.files.MeshNodes
+import com.bindnet.node.core.files.PhoneFile
 import kotlinx.serialization.Serializable
 
 enum class Stage { QUEUED, PREPARING, MOVING, FAILED }

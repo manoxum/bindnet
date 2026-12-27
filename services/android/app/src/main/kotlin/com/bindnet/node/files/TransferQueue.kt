@@ -2,7 +2,7 @@ package com.bindnet.node.files
 
 import android.net.Uri
 import android.os.SystemClock
-import com.bindnet.node.core.TransferCancelled
+import com.bindnet.node.core.files.TransferCancelled
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope

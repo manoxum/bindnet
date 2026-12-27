@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"bindnet/backend/internal/meshtunnel/tunnels"
 	"bindnet/backend/internal/pairing"
 )
 
@@ -23,7 +24,7 @@ func peerCAPath(id string) string {
 
 // withPairings filtra os tuneis pelos emparelhamentos ativos e junta a cada
 // um o token e a CA do dono. Sem servico de emparelhamento, nenhum tunel.
-func (s *Service) withPairings(ctx context.Context, tunnels []Tunnel, routes []remoteRoute) ([]Tunnel, error) {
+func (s *Service) withPairings(ctx context.Context, candidates []tunnels.Tunnel, routes []tunnels.RemoteRoute) ([]tunnels.Tunnel, error) {
 	if s.pairings == nil {
 		return nil, nil
 	}
@@ -41,8 +42,8 @@ func (s *Service) withPairings(ctx context.Context, tunnels []Tunnel, routes []r
 	for _, route := range routes {
 		owners[route.Domain] = route.OwnerFP
 	}
-	var result []Tunnel
-	for _, tunnel := range tunnels {
+	var result []tunnels.Tunnel
+	for _, tunnel := range candidates {
 		p, ok := byFingerprint[owners[tunnel.Domain]]
 		if !ok {
 			continue

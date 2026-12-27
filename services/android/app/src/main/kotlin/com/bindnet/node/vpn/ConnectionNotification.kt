@@ -9,7 +9,7 @@ import android.content.Intent
 import com.bindnet.node.BindnetApp
 import com.bindnet.node.MainActivity
 import com.bindnet.node.R
-import com.bindnet.node.countryName
+import com.bindnet.node.ui.vpn.countryName
 
 /** Notificação fixa da ligação, com o estado da VPN do servidor. */
 class ConnectionNotification(private val context: Context) {

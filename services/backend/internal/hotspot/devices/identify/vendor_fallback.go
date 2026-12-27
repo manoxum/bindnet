@@ -1,0 +1,27 @@
+package identify
+
+var embeddedOUIFallback = map[string]string{
+	"00163E": "Xensource",
+	"001C42": "Parallels",
+	"005056": "VMware",
+	"080027": "PCS Systemtechnik GmbH",
+	"0A0027": "VirtualBox",
+	"525400": "QEMU/KVM",
+	"001A11": "Google",
+	"F4F5D8": "Google",
+	"3C5A37": "Samsung Electronics",
+	"5C0A5B": "Samsung Electronics",
+	"001788": "Philips Lighting",
+	"B827EB": "Raspberry Pi Foundation",
+	"DCA632": "Raspberry Pi Trading",
+	"E45F01": "Raspberry Pi Trading",
+	"18FE34": "Espressif",
+	"246F28": "Espressif",
+	"ACD074": "Espressif",
+	"FCF5C4": "Espressif",
+	"F4CF38": "TP-Link",
+	"50C7BF": "TP-Link",
+	"7483C2": "Ubiquiti Networks",
+	"24A43C": "Ubiquiti Networks",
+	"DC9FDB": "Ubiquiti Networks",
+}

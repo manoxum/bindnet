@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"bindnet/backend/internal/vpn/jantit/outcome"
 )
 
 const origin = "https://www.vpnjantit.com"
@@ -18,6 +20,7 @@ const origin = "https://www.vpnjantit.com"
 var serverPattern = regexp.MustCompile(`^[A-Za-z0-9]{1,24}$`)
 
 type Client struct{ http *http.Client }
+
 type Challenge struct {
 	URL      string `json:"url"`
 	SiteKey  string `json:"siteKey"`
@@ -98,10 +101,10 @@ func (c *Client) Create(ctx context.Context, ch *Challenge, user, password, toke
 	fields.Set("g-recaptcha-response", token)
 	data, err := c.read(ctx, "POST", ch.URL, fields, 2<<20)
 	if err != nil {
-		return "", &CreationError{Code: "creation_uncertain", Message: "Resultado da criação incerto; verifique no Jantit antes de repetir."}
+		return "", &outcome.CreationError{Code: "creation_uncertain", Message: "Resultado da criação incerto; verifique no Jantit antes de repetir."}
 	}
-	account, resultErr := createdUsername(string(data), user)
-	if failure, ok := resultErr.(*CreationError); ok && failure.Code == "captcha_rejected" {
+	account, resultErr := outcome.CreatedUsername(string(data), user)
+	if failure, ok := resultErr.(*outcome.CreationError); ok && failure.Code == "captcha_rejected" {
 		target, _ := url.Parse(ch.URL)
 		if fresh, err := parseChallenge(string(data), ch.URL, target.Query().Get("server")); err == nil {
 			*ch = fresh

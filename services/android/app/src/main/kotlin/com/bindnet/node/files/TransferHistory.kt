@@ -3,7 +3,7 @@ package com.bindnet.node.files
 import android.content.Context
 import android.net.Uri
 import android.util.AtomicFile
-import com.bindnet.node.core.ProtocolJson
+import com.bindnet.node.core.pairing.ProtocolJson
 import java.io.File
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString

@@ -5,9 +5,13 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"bindnet/backend/internal/vpn/jantit/archive"
+	"bindnet/backend/internal/vpn/jantit/outcome"
 )
 
 var accountPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9@._-]{0,127}$`)
+
 var passwordPattern = regexp.MustCompile(`^[A-Za-z0-9]{1,50}$`)
 
 type Completion struct {
@@ -17,7 +21,7 @@ type Completion struct {
 	Password string `json:"password"`
 }
 
-func (s *Session) Complete(ctx context.Context, in Completion) ([]Profile, error) {
+func (s *Session) Complete(ctx context.Context, in Completion) ([]archive.Profile, error) {
 	if s.account == "" {
 		if in.Manual {
 			user := strings.TrimSpace(in.Username)
@@ -30,16 +34,16 @@ func (s *Session) Complete(ctx context.Context, in Completion) ([]Profile, error
 				return nil, fmt.Errorf("resolva o CAPTCHA antes de continuar")
 			}
 			if s.attempted {
-				return nil, &CreationError{Code: "creation_unconfirmed", Message: "Verifique a criação no site oficial e continue pela opção manual."}
+				return nil, &outcome.CreationError{Code: "creation_unconfirmed", Message: "Verifique a criação no site oficial e continue pela opção manual."}
 			}
 			if s.tokens == nil {
 				s.tokens = map[string]bool{}
 			}
 			if len(s.tokens) >= 3 {
-				return nil, &CreationError{Code: "captcha_attempt_limit", Message: "As três tentativas de CAPTCHA falharam. Continue pelo site oficial."}
+				return nil, &outcome.CreationError{Code: "captcha_attempt_limit", Message: "As três tentativas de CAPTCHA falharam. Continue pelo site oficial."}
 			}
 			if s.tokens[in.Token] {
-				return nil, &CreationError{Code: "captcha_token_used", Message: "Este CAPTCHA já foi enviado. Resolva um novo desafio.", Retryable: true}
+				return nil, &outcome.CreationError{Code: "captcha_token_used", Message: "Este CAPTCHA já foi enviado. Resolva um novo desafio.", Retryable: true}
 			}
 			s.tokens[in.Token] = true
 			// Só a recusa explícita de CAPTCHA permite enviar um token novo.
@@ -47,7 +51,7 @@ func (s *Session) Complete(ctx context.Context, in Completion) ([]Profile, error
 			s.attempted = true
 			account, err := s.client.Create(ctx, &s.Challenge, s.Username, s.Password, in.Token)
 			if err != nil {
-				if failure, ok := err.(*CreationError); ok && failure.Code == "captcha_rejected" {
+				if failure, ok := err.(*outcome.CreationError); ok && failure.Code == "captcha_rejected" {
 					s.attempted = false
 					if len(s.tokens) >= 3 {
 						failure.Retryable = false
@@ -63,10 +67,11 @@ func (s *Session) Complete(ctx context.Context, in Completion) ([]Profile, error
 	if err != nil {
 		return nil, err
 	}
-	profiles, err := Profiles(data)
+	profiles, err := archive.Read(data)
 	if err != nil {
 		return nil, err
 	}
 	return profiles, nil
 }
+
 func (s *Session) Account() string { return s.account }

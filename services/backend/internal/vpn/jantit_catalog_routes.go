@@ -1,9 +1,10 @@
 package vpn
 
 import (
+	"net/http"
+
 	"bindnet/backend/internal/auth"
 	"bindnet/backend/internal/vpn/jantit"
-	"net/http"
 )
 
 func (r *routes) registerJantitCatalog(mux *http.ServeMux) {

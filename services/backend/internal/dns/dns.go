@@ -1,210 +1,70 @@
+// Package dns liga o painel ao dns-provider. As rotas da configuracao e do
+// servico vivem aqui; cada tema tem o seu subpacote (dnsconfig, localtlds,
+// records, peers, meshroutes, edgenames), e este ficheiro e a fachada usada
+// pelos outros pacotes do backend.
 package dns
 
 import (
 	"bindnet/backend/internal/audit"
 	"bindnet/backend/internal/auth"
-	"bindnet/backend/internal/hotspot/store"
-	"bindnet/backend/internal/meshmode"
-	"bindnet/backend/internal/platform/config"
+	"bindnet/backend/internal/dns/dnsconfig"
+	"bindnet/backend/internal/dns/edgenames"
+	"bindnet/backend/internal/dns/localtlds"
+	"bindnet/backend/internal/dns/meshroutes"
+	"bindnet/backend/internal/dns/peers"
+	"bindnet/backend/internal/dns/records"
 	"bindnet/backend/internal/workerapi"
 	"context"
 	"database/sql"
-	"encoding/json"
 	"net/http"
-	"strings"
 )
 
-func RegisterDNSRoutes(mux *http.ServeMux, worker *workerapi.Client, admin *auth.Administrator, audit *audit.Client, db *sql.DB) {
-	mux.HandleFunc("GET /api/dns/node", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		cfg, err := getDNSConfig(r.Context(), db)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		fingerprint, err := loadLocalNodeFingerprint(r.Context(), db)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		nodeName := strings.TrimSpace(cfg[KeyNodeName])
-		if nodeName == "" {
-			nodeName = "este-servidor"
-		}
-		response := map[string]any{
-			"nodeName":    nodeName,
-			"fingerprint": fingerprint,
-			"domains":     parsePeerList(cfg[KeyDomains]),
-			"port":        discoverPort(),
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(response)
-	}))
+// Chaves de dns_config (ver dnsconfig).
+const (
+	KeyLocalTLDs    = dnsconfig.KeyLocalTLDs
+	KeyDomains      = dnsconfig.KeyDomains
+	KeyNodeName     = dnsconfig.KeyNodeName
+	KeyRemoteRoutes = dnsconfig.KeyRemoteRoutes
+	KeyAutoExpose   = dnsconfig.KeyAutoExpose
+	KeyVisible      = dnsconfig.KeyVisible
+	KeyMeshMode     = dnsconfig.KeyMeshMode
+)
 
-	mux.HandleFunc("GET /api/dns/config", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		cfg, err := getDNSConfig(r.Context(), db)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		peers, err := loadConfiguredPeerAddresses(r.Context(), db)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		cfg["DISCOVER_CONFIGURED_PEERS"] = strings.Join(peers, ",")
-		// DISCOVER_PORT segue vindo do ambiente (porta de infraestrutura),
-		// mas continua no mesmo payload para o frontend nao precisar saber
-		// de onde cada valor vem.
-		cfg["DISCOVER_PORT"] = discoverPort()
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(cfg)
-	}))
-
-	mux.HandleFunc("PATCH /api/dns/config", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		var cfg map[string]string
-		if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
-			http.Error(w, "corpo invalido", http.StatusBadRequest)
-			return
-		}
-		if tlds, ok := cfg[KeyLocalTLDs]; ok {
-			if err := validateLocalTLDs(tlds); err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-		}
-		if visible, ok := cfg[KeyVisible]; ok && visible != "true" && visible != "false" {
-			http.Error(w, "DISCOVER_VISIBLE deve ser true ou false", http.StatusBadRequest)
-			return
-		}
-		if mode, ok := cfg[KeyMeshMode]; ok && !meshmode.Valid(mode) {
-			http.Error(w, "MESH_MODE deve ser both, receive, send ou off", http.StatusBadRequest)
-			return
-		}
-		if domains, ok := cfg[KeyDomains]; ok {
-			if err := validateDomains(domains); err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-		}
-		if peers, ok := cfg["DISCOVER_CONFIGURED_PEERS"]; ok {
-			addresses, err := normalizePeerAddresses(parsePeerList(peers))
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-			if err := replaceConfiguredPeerAddresses(r.Context(), db, addresses); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-			delete(cfg, "DISCOVER_CONFIGURED_PEERS")
-		}
-		if peers, ok := cfg["DISCOVER_PEERS"]; ok {
-			addresses, err := normalizePeerAddresses(parsePeerList(peers))
-			if err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-			if err := replaceConfiguredPeerAddresses(r.Context(), db, addresses); err != nil {
-				http.Error(w, err.Error(), http.StatusInternalServerError)
-				return
-			}
-			delete(cfg, "DISCOVER_PEERS")
-		}
-		// DISCOVER_PORT nao e editavel pelo painel (vem do compose); ignora
-		// em vez de recusar o PATCH inteiro, para um payload antigo do
-		// frontend nao quebrar o salvamento das outras chaves.
-		delete(cfg, "DISCOVER_PORT")
-		if len(cfg) > 0 {
-			if err := saveDNSConfig(r.Context(), db, cfg); err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-		}
-		username, _ := auth.SessionUser(r, admin)
-		audit.Record(r.Context(), "config_changed", username, map[string]any{"section": "dns"})
-		w.WriteHeader(http.StatusNoContent)
-	}))
-
-	mux.HandleFunc("POST /api/dns/apply", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		hotspotConfig, err := store.GetHotspotConfig(r.Context(), db)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		dnsConfig, err := getDNSConfig(r.Context(), db)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		// O worker tambem usa DNS_LOCAL_TLDS/DOMAINS para manter as rotas
-		// route-only do resolved/NetworkManager sincronizadas com o
-		// dns-provider. Sem isso, o servidor sabe responder um sufixo novo,
-		// mas consultas normais do host continuam indo para o DNS publico.
-		for key, value := range dnsConfig {
-			hotspotConfig[key] = value
-		}
-		if err := worker.Call(r.Context(), http.MethodPost, "/dns/apply", hotspotConfig, nil); err != nil {
-			http.Error(w, err.Error(), http.StatusBadGateway)
-			return
-		}
-		username, _ := auth.SessionUser(r, admin)
-		audit.Record(r.Context(), "dns_applied", username, nil)
-		w.WriteHeader(http.StatusNoContent)
-	}))
-
-	mux.HandleFunc("GET /api/dns/logs", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		_ = worker.StreamLogs(r.Context(), w, "dns-provider", r.URL.Query().Get("follow") == "true", "")
-	}))
-
-	mux.HandleFunc("GET /api/dns/discovered-servers", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(discoveredServersFromNginx(config.Getenv("NGINX_CONFIG_PATH", nginxConfigPath)))
-	}))
-
-	mux.HandleFunc("POST /api/dns/test", auth.RequireSession(admin, func(w http.ResponseWriter, r *http.Request) {
-		var req struct {
-			Hostname string `json:"hostname"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Hostname == "" {
-			http.Error(w, "campo 'hostname' obrigatorio", http.StatusBadRequest)
-			return
-		}
-		hotspotConfig, err := store.GetHotspotConfig(r.Context(), db)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		var result json.RawMessage
-		body := map[string]string{"hostname": req.Hostname, "server": hotspotConfig["HOTSPOT_GATEWAY"]}
-		if err := worker.Call(r.Context(), http.MethodPost, "/network/dns-test", body, &result); err != nil {
-			http.Error(w, err.Error(), http.StatusBadGateway)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write(result)
-	}))
+// HostDNSConfig conserva as zonas do operador ao sincronizar o resolved no boot.
+func HostDNSConfig(ctx context.Context, db *sql.DB) (map[string]string, error) {
+	return dnsconfig.Load(ctx, db)
 }
 
-func loadLocalNodeFingerprint(ctx context.Context, db *sql.DB) (string, error) {
-	var fingerprint string
-	err := db.QueryRowContext(ctx, `SELECT fingerprint FROM discover_node_identity WHERE id = 1`).Scan(&fingerprint)
-	if err == sql.ErrNoRows {
-		return "", nil
-	}
-	return fingerprint, err
+// LocalZones devolve os TLDs locais e as entradas de DOMAINS (ver localtlds.Zones).
+func LocalZones(ctx context.Context, db *sql.DB) (tlds, domains []string, err error) {
+	return localtlds.Zones(ctx, db)
 }
 
-func parsePeerList(raw string) []string {
-	var peers []string
-	seen := map[string]bool{}
-	for _, part := range strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ';' || r == ' ' || r == '\n' || r == '\t' }) {
-		peer := strings.TrimSpace(part)
-		if peer == "" || seen[peer] {
-			continue
-		}
-		seen[peer] = true
-		peers = append(peers, peer)
-	}
-	return peers
+// NginxConfigRoot e onde o backend ve a configuracao do nginx de borda.
+func NginxConfigRoot() string { return edgenames.ConfigRoot() }
+
+// NginxHosts devolve os server_name concretos (sem curinga) do nginx de borda.
+func NginxHosts(root string) []string { return edgenames.Hosts(root) }
+
+// NginxNames separa os nomes do nginx de borda em hosts concretos e zonas curinga.
+func NginxNames(root string) (hosts, zones []string) { return edgenames.Names(root) }
+
+// RegisterDNSPeerRoutes expoe a busca manual de Bindnets (ver peers).
+func RegisterDNSPeerRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, worker *workerapi.Client, audit *audit.Client) {
+	peers.RegisterRoutes(mux, admin, db, worker, audit)
+}
+
+// RegisterDNSRecordRoutes expoe os registos locais (ver records).
+func RegisterDNSRecordRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, audit *audit.Client) {
+	records.RegisterRoutes(mux, admin, db, audit)
+}
+
+// RegisterDNSRouteRoutes expoe as rotas da malha (ver meshroutes).
+func RegisterDNSRouteRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, audit *audit.Client) {
+	meshroutes.RegisterRoutes(mux, admin, db, audit)
+}
+
+// RegisterLocalTLDRoutes expoe os TLDs locais (ver localtlds).
+func RegisterLocalTLDRoutes(mux *http.ServeMux, admin *auth.Administrator, db *sql.DB, audit *audit.Client) {
+	localtlds.RegisterRoutes(mux, admin, db, audit)
 }

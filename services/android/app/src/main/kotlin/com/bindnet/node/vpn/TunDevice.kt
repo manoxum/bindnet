@@ -5,7 +5,7 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
-import com.bindnet.node.core.PacketDevice
+import com.bindnet.node.core.tunnel.PacketDevice
 import java.io.FileDescriptor
 
 /**
