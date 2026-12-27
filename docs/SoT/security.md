@@ -152,7 +152,8 @@ conferidas com o vetor do RFC 8291.
 - **Um nó antigo**: nada de conteúdo, porque pelo gateway esses pedidos deixaram de seguir.
 
 Uma ligação da internet direta ou do gateway já aberta corta-se logo ao revogar. Na rede local, os pedidos novos são
-recusados logo, mas uma ligação longa já aberta (WebSocket) só acaba quando um dos lados a fechar.
+recusados logo e uma ligação longa já aberta (WebSocket, eventos) corta-se em menos de 2 s; só uma transferência normal já a
+decorrer vai até ao fim.
 
 ## Túneis e repartilha entre Bindnets
 

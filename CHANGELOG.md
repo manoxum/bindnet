@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Emparelhamento por código, canais do controle e VPN a pedido (2026-12-27)
+
+- **Versão para ensaio com vários computadores: atualize todos os computadores e o app.** Por medir em aparelhos; ver [RETOMAR.md](RETOMAR.md).
+- **Emparelhar passa a mostrar o mesmo código nos dois lados**; só depois de confirmado se trocam chaves, e o QR vale uma vez. Com um Bindnet ou app antigo não se consegue emparelhar de novo; os emparelhamentos que já existem continuam.
+- **O app novo não abre os serviços pelo Pangolin**: enquanto não houver túnel cifrado até ao computador, recusa em vez de deixar o servidor ler. Funciona na rede local e pela internet direta.
+- Controle: um canal por meio, gestos confirmados e repetidos sem duplicar, e ligação nova entre canais sem perder toques. A porta do cabo só aceita quem prova a chave.
+- `vpn-egress` e `vpn-snx` só ficam ligados enquanto há VPN em uso (param ao fim de 10 minutos).
+- `backend`, `nginx` e `gateway` passam a ter IP fixo na rede interna.
+- fix(segurança): por uma ligação simbólica, um par conseguia criar ficheiros numa pasta escondida, como `.ssh`.
+- 802.11w opcional no hotspot, desligado por omissão.
+- Exige `migration`, `backend`, `frontend` e worker novos, reinstalar o programa de computador e atualizar o app.
+- Compatibilidade: `MIN_COMPATIBLE` mantido em `v0.1.0.0`; ver [SoT/compatibility.md](docs/SoT/compatibility.md).
+
 ### Segurança e atraso entre computadores (2026-12-27)
 
 - **Tudo o que vai de um computador a outro segue cifrado de ponta a ponta em todos os meios**, também pelo Pangolin, que deixa de poder ler serviços, ficheiros e pastas entre os dois ([o que ainda vê](docs/SoT/security.md#o-que-o-servidor-do-pangolin-consegue-ver)).
