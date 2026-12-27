@@ -157,7 +157,7 @@
     via `PATCH .../credit`. Em qualquer caso, só age quando
     `hotspot_device_credit.configured = false` — vira `true` assim que
     o admin configura crédito manualmente ou o dispositivo resgata um
-    voucher (que também força `limitType = "credit"` no override do
+    voucher antigo, sem perfil (que também força `limitType = "credit"` no override do
     dispositivo, já que resgate é auto-serviço sem acesso à aba de
     limites) — a partir daí o perfil para de influenciar aquele MAC.
   - Editar um perfil (`PATCH /api/hotspot/profiles/{id}`) reaplica ao
@@ -165,17 +165,21 @@
     vinculado a ele, sem pular quem tem override próprio — desde que
     `effectiveDeviceLimits` já decide sozinho se esse override importa
     (só quando o perfil é `custom`).
-- **Vouchers** (`hotspot_vouchers`) são códigos de recarga
-  (`XXXX-XXXX-XXXX`, `crypto/rand`) com valor fixo em bytes, emitidos em
-  lote pelo admin (`POST /api/hotspot/vouchers`, até 100 por vez) e
-  resgatáveis uma única vez. O resgate (`redeemVoucher`,
-  `hotspot_vouchers.go`) é uma transação que reivindica o código
-  (`UPDATE ... WHERE status='active'`, atômico via lock de linha do
-  Postgres) e credita o saldo exatamente como uma recarga manual —
-  ganha um novo `entry_type` (`voucher_redemption`) no extrato
-  (`hotspot_device_credit_history`). Código inexistente e código já
-  usado devolvem o mesmo erro genérico de propósito (evita virar um
-  oráculo para quem tenta códigos ao acaso).
+- **Vouchers** (`hotspot_vouchers`, `internal/hotspot/vouchers`) são códigos
+  (`XXXX-XXXX-XXXX`, `crypto/rand`) emitidos em lote pelo admin
+  (`POST /api/hotspot/vouchers`, até 100 por vez) e resgatáveis uma única
+  vez. Cada voucher leva a um **perfil** (`profile_id`), por um prazo e com
+  um crédito opcionais; ver a secção seguinte. Os emitidos antes disso
+  (`profile_id` nulo) continuam a valer só como crédito, como descrito acima.
+  - O resgate (`vouchers/redemption`) é uma transação: gasta o código
+    (`UPDATE ... WHERE status='active'`, atómico pelo trinco da linha),
+    muda o perfil e soma o crédito, ou não faz nada. O crédito fica no
+    extrato como `voucher_redemption` (`hotspot_device_credit_history`).
+  - Código inexistente, usado, anulado e fora de validade devolvem o mesmo
+    erro genérico, de propósito: não servem de oráculo a quem tenta códigos
+    ao acaso. Cinco códigos errados por dispositivo, ou quarenta no total,
+    travam o resgate durante dez minutos (`vouchers/guesses.go`). A pergunta
+    de troca de perfil não conta como erro, mas também fica travada.
 - **Portal de autoatendimento** (`GET/POST /api/hotspot/portal/*`,
   `hotspot_portal.go`) são as únicas rotas do hotspot sem
   `requireSession` — mesmo precedente de `GET /api/mesh/ca`. O MAC do
@@ -201,6 +205,57 @@
   admin (blocklist modo "traffic"), que continua sem portal cativo de
   propósito. HTTPS não é interceptado (limitação universal de qualquer
   portal cativo).
+
+## Subscrições por voucher (`store/subscriptionstore`, `vouchers/redemption`, `reconcile/subscriptions.go`)
+
+- **O que é**: `hotspot_device_subscriptions` diz por quanto tempo um
+  dispositivo fica no perfil que um voucher lhe deu. Há no máximo uma ativa
+  por MAC; as terminadas (`expired`, `replaced`, `cancelled`) ficam como
+  histórico. A subscrição **comanda** `hotspot_device_info.profile_id` e nunca
+  o substitui: os limites continuam a ler só esse ponteiro.
+- **Emissão**: perfil obrigatório (nunca um `custom`); crédito só com perfil
+  `credit` e sem passar do teto dele; validade para ativação em dias e duração
+  em horas, dias, semanas ou meses, ambas opcionais. Duração vazia = **sem
+  prazo**. O lote e cada código guardam os mesmos termos; mudar o lote depois
+  não muda os códigos.
+- **Validade para ativação**: verifica-se no resgate. Nas listas, um código por
+  usar e fora dela aparece como `expired`, calculado na leitura.
+- **Resgate**, conforme o perfil atual do dispositivo:
+  - Padrão, ou subscrição já vencida: inscreve logo.
+  - O mesmo perfil: o prazo **soma** ao que falta. Quem tem o perfil sem prazo
+    (dado pelo admin ou por voucher) nunca passa a ter prazo: um voucher que não
+    acrescentasse nada é recusado e **não é gasto**; se trouxer crédito, só soma
+    o crédito.
+  - Outro perfil: **409** com `conflict: "profile_switch"`, os nomes, as datas e
+    os avisos. O código continua por usar até o pedido voltar com
+    `confirmSwitch: true`. O tempo que faltava do perfil anterior perde-se.
+- **Crédito**: o saldo que houver **soma** ao do voucher; ao passar para um
+  perfil sem crédito fica guardado e volta a contar se o dispositivo regressar.
+  A política de recarga e o teto são os do novo perfil, aplicados antes de
+  somar. O resgate não põe `configured = true`; se só um voucher antigo o tinha
+  posto (sem recarga nem teto próprios), volta a seguir o perfil. Uma política
+  escrita pelo admin para o dispositivo mantém-se.
+- **Fim do prazo**: o ciclo de reconciliação (15 s) devolve o dispositivo ao
+  perfil Padrão, mesmo com o hotspot parado, e o resto do ciclo aplica-o. Volta
+  ao Padrão e não ao perfil anterior, que pode já não existir.
+- **Mudança pelo admin** (`PATCH .../devices/{mac}/profile`): vence sempre e
+  termina a subscrição (`cancelled`); o painel avisa antes.
+  `GET .../devices/{mac}/subscription` diz o voucher e até quando vale.
+- **Apagar um perfil** é recusado (409) enquanto houver vouchers dele por usar e
+  dentro da validade, ou subscrições ativas.
+- **Datas**: instantes absolutos em UTC, lidos do relógio do Postgres e
+  mostrados na hora local. Parar o serviço ou o computador não os estende nem
+  encurta. Um mês soma-se no calendário: 31/01 passa a 28/02, e a renovação
+  seguinte volta a 31/03 (`anchor_day`). Se a data do computador for anterior à
+  emissão do voucher, o relógio está errado e o resgate é recusado sem gastar o
+  código. Um relógio **adiantado** não se distingue do tempo a passar e termina
+  subscrições antes da hora.
+- **Concorrência**: resgate, expiração, mudança pelo admin, emissão e remoção de
+  perfil trancam sempre pela mesma ordem (perfil, dispositivo, voucher).
+- **Auditoria**: `subscription_started`, `_renewed`, `_replaced`, `_expired` e
+  `_cancelled`, além de `voucher_issued` (com `profileId`) e `voucher_redeemed`.
+- Entra nas cópias de segurança: sem ela, um restauro deixava o perfil comprado
+  para sempre.
 
 ## Avisos aos dispositivos (`services/bindnet-backend/internal/hotspot/hotspot_messages*.go`, `hotspot_portal_messages.go`)
 

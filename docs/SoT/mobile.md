@@ -103,6 +103,11 @@ emparelhar. Sem rede não conclui nada.
   ([hotspot-clients.md](hotspot-clients.md)): saldo, cotas, movimentos, avisos e
   vouchers. `GET /api/mesh/pairing/{id}/portal`, `POST …/portal/redeem` e
   `POST …/portal/read`, assinados (`internal/mobileportal`).
+- Um voucher que troca o perfil do celular pede confirmação: a resposta (assinada)
+  traz `conflict` e o app pergunta antes de repetir o pedido com
+  `confirmSwitch: true`. O app envia sempre `confirmSwitch`; quem não o envia é um
+  app antigo e recebe um 409 em texto, a dizer que o voucher não foi gasto e onde
+  confirmar.
 - O dispositivo é o cliente do hotspot com o **IP de origem visto pelo nginx**,
   nunca um MAC ou IP enviado pelo app. Pelo gateway, ou fora do hotspot, a
   resposta é `connected: false`.

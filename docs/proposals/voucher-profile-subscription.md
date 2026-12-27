@@ -1,6 +1,12 @@
 # Proposta: vouchers vinculados a perfil, com subscrição por prazo
 
-- **Status**: proposta (aguardando aprovação)
+- **Status**: implementada em 2026-12-27; o comportamento em vigor está em
+  [SoT/hotspot-clients.md](../SoT/hotspot-clients.md). Diferenças para o texto
+  abaixo: um perfil sem prazo nunca passa a ter prazo ao renovar, a duração
+  também fica no voucher, as renovações mensais mantêm o dia do mês, a expiração
+  corre mesmo com o hotspot parado e os nomes de ficheiros são outros. Nos pontos
+  em aberto (secção 7) valeu a «proposta atual»: o saldo soma, voucher sem prazo
+  é permitido e não há anulação em massa.
 - **Data**: 2026-07-16
 - **Áreas afetadas**: `services/bindnet-backend` (vouchers, perfis, portal,
   reconciliação), `services/bindnet-migration` (schema), `services/bindnet-frontend`
