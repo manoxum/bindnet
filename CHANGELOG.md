@@ -10,6 +10,7 @@
 - O Redis deixa de ser preciso (o `dns-provider` guarda tudo em memória).
 - As listas de bloqueio do DNS ocupam cerca de 5,5 bytes por domínio e só se relê a que mudou (de 140 para 35 MB).
 - O registo de auditoria e de crédito (CloverDB) ocupa menos memória, com os mesmos ficheiros (backend de 89 para 40 MB).
+- O nginx de borda passa a 4 processos e o gateway e o painel a 2 (eram um por núcleo): menos memória, sem atrasar as páginas.
 - `python3 scripts/resources/check.py` reprova acima de 50 MB ou 5 % de processador. O limite ainda não é cumprido.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 ### Chat a46cc9bc-7c39-41af-b625-69da1b561fe8 (2026-12-27)
