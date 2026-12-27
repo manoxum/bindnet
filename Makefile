@@ -19,13 +19,21 @@ check-launcher:
 	@python3 -m unittest discover -s scripts/desktop/tests -p '*_test.py'
 
 # O kaxf reaproveita um binario ja feito: os instaladores compilam sempre antes.
-.PHONY: install uninstall remote-agent native-window desktop-build desktop-installer native-payload native-build native-installer
+.PHONY: install uninstall phone-direct remote-agent native-window desktop-build desktop-installer native-payload native-build native-installer
 
 DESKTOP_PLATFORMS ?= linux-amd64,linux-arm64,windows-amd64,darwin-amd64,darwin-arm64
 
 # Agente de controle remoto (Rust), que vai dentro do programa de PC.
 remote-agent:
 	@docker build --output services/bindnet-desktop/internal/remote/bin services/bindnet-remote
+
+# Biblioteca da internet direta (Rust) para o app Android; traz o NDK, de vários GB.
+phone-direct:
+	@docker build -t bindnet-p2p-android services/bindnet-remote/p2p/android
+	@mkdir -p services/bindnet-android/app/src/main/jniLibs
+	@docker run --rm --user $$(id -u):$$(id -g) -e CARGO_HOME=/tmp/cargo -e CARGO_TARGET_DIR=/tmp/target \
+		-v $(CURDIR)/services/bindnet-remote:/src:ro -v $(CURDIR)/services/bindnet-android/app/src/main/jniLibs:/out \
+		bindnet-p2p-android sh p2p/android/build.sh /out
 
 # Janela nativa do Windows (C#/WPF), que vai dentro do programa de PC desse sistema.
 native-window:
