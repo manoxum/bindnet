@@ -293,14 +293,35 @@ janela da bandeja). Quem pede com a senha certa fica ativo sem ninguém aceitar;
 senha, o pedido continua a ser aprovado à mão.
 
 - Exige o emparelhamento aceite: a senha não substitui o emparelhamento.
-- Só abre o sentido «o outro controla este». A validade é a escolhida por quem pede;
+- No controle só abre o sentido «o outro controla este». A validade é a escolhida por quem pede;
   o ecrã e o som só se a senha os incluir.
+- Abre também o ecrã externo: projetar neste computador com qualquer senha; ver nele uma extensão deste, só com
+  uma senha que inclua o ecrã. Um Bindnet anterior a isto ignora a prova e pergunta ao dono.
 - Guarda-se a chave derivada (PBKDF2-SHA256, 200 000 voltas, sal por emparelhamento),
   nunca a senha. Pela rede vai uma prova ligada ao pedido (`proof`), que não serve
   para outro nem reabre um controle encerrado.
 - 5 erros bloqueiam 15 minutos e avisam o dono.
 - Retirar ou mudar a senha não encerra um controle já ativo: encerre-o à parte.
 - A tabela entra na cópia de segurança.
+
+### A senha do celular
+
+No app, em **Nós**, por baixo do computador, define-se a senha com que ele entra no celular. Quem a escrever
+no pedido (painel ou programa) controla o celular, projeta nele e usa a câmara e o microfone sem ninguém
+confirmar lá.
+
+- O celular não recebe ligações: o computador junta a prova ao pedido (`passwordProof` em `GET /control`, `/display` e
+  `/devices`) e ele confere-a quando pergunta, no máximo 10 s depois. A prova só existe em memória no
+  computador; se ele reiniciar, confirma-se à mão.
+- O celular guarda só a chave derivada, cifrada com o resto do estado (`access/EntryPassword.kt`). Com a senha errada
+  aparece o pedido de sempre; 5 pedidos errados deixam-na sem efeito 15 minutos.
+- Ecrã e som, e câmara e microfone, são duas opções da senha. Guardá-la liga «Deixar controlar» e, com a primeira,
+  «Deixar ver».
+- Uma entrada com senha avisa sempre numa notificação. «Encerrar tudo» no celular retira a senha.
+- **O que o Android não deixa dispensar:** o toque que autoriza a captura do ecrã, a cada vez; o serviço de
+  acessibilidade, ligado uma vez; e a câmara e o microfone só começam com o app à vista. Fora dele, a notificação do
+  pedido começa-os com um toque.
+- Os outros nós da lista só trocam ficheiros com o celular, por isso não têm senha.
 
 Risco aceite: na rede local os pedidos são HTTP; quem os capturar pode tentar
 adivinhar uma senha fraca no seu próprio computador. Use uma senha longa.
@@ -375,7 +396,7 @@ painéis (web, janelas Linux, Windows e macOS, app Android):
   pedido feito antes de o outro aceitar não a leva: ainda não há chave com que a provar.
 - **Velocidade do rato** no outro nó: `PUT /api/remote-control/nodes/{id}/pointer-speed`, que
   muda só isso e não exige acordo. Aparece quando alguma sessão leva o rato daqui para lá.
-- O celular não tem senha própria (cada pedido é confirmado nele). No app escreve-se a do
+- A senha do celular define-se nele, em Nós, depois de emparelhar. No app escreve-se também a do
   computador, a velocidade com que ele o controla e as sessões a pedir (`PairingWish`), que
   seguem uma só vez, assim que o emparelhamento valer.
 
@@ -568,7 +589,7 @@ normais, «<nome do celular> (Bindnet)», em qualquer programa. É a placa de so
 emparelhamentos que já existiam. Controle, ecrã e som não a incluem. O computador só **pede**;
 quem autoriza é o celular, por quanto tempo quiser: só agora (`-1`), 1 hora (`60`) ou sempre
 (`0`). Um pedido sem resposta vale 5 minutos. Mesmo com «sempre», a captura só começa com um
-toque no celular: o computador nunca a liga. «Só agora» acaba com o uso (ou 1 minuto depois de
+toque no celular. A exceção é um pedido feito com a senha do celular e com o app à vista (ver «A senha do celular»). «Só agora» acaba com o uso (ou 1 minuto depois de
 a ligação cair, ou ao fim de 5 minutos sem começar). «Encerrar tudo», dos dois lados, também as retira.
 
 **Ligação.** Cada autorização tem uma sessão só dela na porta 8533, com o aperto de mão de
