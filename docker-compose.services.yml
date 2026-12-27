@@ -196,7 +196,9 @@ services:
       migration:
         condition: service_completed_successfully
     networks:
-      - proxy
+      proxy:
+        # Fixo: nao deixa que ocupe o IP de um vpn-* parado.
+        ipv4_address: 10.91.0.20
 
   frontend:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-frontend-${STAGE:-main}-${VERSION:-latest}
@@ -264,6 +266,7 @@ services:
         condition: service_completed_successfully
     networks:
       proxy:
+        ipv4_address: 10.91.0.21
       wnet:
         aliases:
           - "${STAGE:-main}.nginx.bindnet.wnet"
@@ -383,6 +386,7 @@ services:
       BACKEND_PORT: ${BACKEND_PORT:-8090}
     networks:
       proxy:
+        ipv4_address: 10.91.0.22
       wnet:
         aliases:
           - "${STAGE:-main}.gateway.bindnet.wnet"
