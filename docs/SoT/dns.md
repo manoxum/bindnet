@@ -325,7 +325,7 @@ Regras:
   vazio), mas isso nunca bloqueia nem derruba o processo: o servidor
   HTTP de descoberta (`GET /discover/info`/`GET /discover/routes`,
   `DISCOVER_PORT`) e o poll de peers sobem incondicionalmente assim que
-  Postgres/Redis/fingerprint estiverem prontos, sem depender de nenhuma
+  Postgres/fingerprint estiverem prontos, sem depender de nenhuma
   interface de rede do host. Cada socket DNS UDP:53 que depende de um IP
   específico (gateway Docker, `HOST_SOURCE_CIDR`, `HOTSPOT_GATEWAY`) sobe
   em loop próprio e não-fatal: se o IP ainda não existir (até
@@ -349,9 +349,9 @@ Regras:
   acoplamento que não existe no código.
 - `dns-provider` roda com `network_mode: host` (precisa bindar IPs
   reais do host) e por isso **não enxerga a DNS interna do Docker**
-  para resolver `postgres`/`redis` pelo nome do serviço — fala com
+  para resolver `postgres` pelo nome do serviço — fala com
   eles pelos IPs fixos atribuídos na rede `proxy`
-  (`POSTGRES_HOST`/`REDIS_HOST` apontam para esses IPs fixos no
+  (`POSTGRES_HOST` aponta para esse IP fixo no
   `docker-compose.services.yml`, não para os nomes dos serviços).
 - Para que **qualquer container de qualquer projeto** resolva os TLDs
   locais pela view container, o Docker daemon do host deve usar o
