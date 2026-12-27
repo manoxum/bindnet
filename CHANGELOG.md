@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Base embutida no backend (2026-12-27)
+
+- Primeira parte da saída do PostgreSQL: base SQLite dentro do `backend`, com importação verificada e volta atrás. Só a área da rede interna (SNX) está convertida, e fica **desligada** até `BINDNET_EMBEDDED_STORE=on`.
+- Uma cópia de segurança feita com o PostgreSQL restaura-se na base embutida, e vice-versa.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Menos memória e processador (2026-12-27)
 
 - O estado do hotspot deixa de lançar processos (de perto de 100 para 7 por segundo): vem do kernel, da API do Docker e de um só leitor com cache.

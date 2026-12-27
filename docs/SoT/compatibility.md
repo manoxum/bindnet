@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-27 — base embutida no `backend`, desligada por omissão: só muda onde a área SNX se guarda. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27 — placas do celular (câmara e micro no computador): molduras novas 90 a 95 numa sessão própria na porta 8533, rota assinada nova `/api/mesh/pairing/{id}/devices` e campo `cards` na configuração do agente, tudo opcional. Um Bindnet antigo responde 404 e o app pede que se atualize o computador; um agente antigo ignora `cards` e recusa o aperto de mão; um app antigo não mostra o pedido. Sem quebra; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27 — app: ferramentas Slides, Média e Ditar, e gravação de áudio e ecrã. Usam as teclas, o texto e o envio de ficheiros que já existiam. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27 — avisos do celular no computador: rota assinada nova `/api/mesh/pairing/{id}/notices`, rotas do painel `/api/phone-notices` e campo opcional `notices` em `GET /api/mesh/pairing/{id}/files/shared` (só para celulares). Um app antigo ignora o campo; um computador antigo não o envia, e o app não lhe manda nada e pede que se atualize; um programa de computador novo com um Bindnet antigo recebe 404 e não mostra nada. Sem quebra; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
