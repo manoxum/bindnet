@@ -40,8 +40,8 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
   `worker`, `backend` e `frontend`, um de cada vez e a vigiar (ver «Como trabalhar»), e por fim o programa. A migração só
   acrescenta tabelas e colunas. Não recriar o hotspot sem pedir.
 - **App:** o APK em `services/bindnet-backend/mobileapp` é o do `main`; falta reconstruir e recriar o backend para o oferecer
-  por QR. O «tipo de conteúdo em cada canal» ficou no ramo local `canais2`.
-- Testes desta versão: app 351 passam; agente 213 passam e 1 falha (abaixo); backend, programa e worker passam; o
+  por QR.
+- Testes desta versão: app 351 passam; agente 227 passam, mais 20 da ligação direta e 1 falha (abaixo); backend, programa e worker passam; o
   painel compila; o programa compila em Linux, Windows e macOS.
 
 ### Instalado e no `main`
@@ -73,6 +73,10 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 - O APK do `main` do backend já os tem, com a `libbindnet_p2p.so` do `main`, e está instalado no telefone de ensaio. Falta
   reconstruir e recriar só o backend para o painel o oferecer por QR.
 
+- Tipo de conteúdo em cada canal, e várias pessoas com o seu cursor no mesmo computador (ver `docs/SoT/remote-control.md`). A
+  `migration` tem de correr antes do `backend` (coluna `view_only`), e o programa tem de ser reinstalado com o agente. **Falta**
+  ensaiar os cursores com duas pessoas e aparelhos reais; no macOS o código da pessoa sentada nunca foi compilado.
+
 **Limites conhecidos**
 
 - O app novo não abre serviços pelo gateway: falta o túnel cifrado (`wip/tunel-gateway`). O backend recusa em
@@ -92,13 +96,6 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 | `wip/kxf-backup` | raiz, backend, migration | cópias de segurança entregues ao KaxaFirme | nunca compilado; painel por fazer; no KaxaFirme, tudo. Contrato em `docs/reports/kxf-backup.md` do ramo |
 | `wip/base-embutida` | raiz, backend | SQLite no lugar do PostgreSQL, desligado por omissão | repetir tempos de escrita com carga baixa, passar os domínios para ficheiro, migrar área a área. Relatório em `docs/reports/2026-12-27-base-embutida.md` do ramo |
 | `wip/janela-leve` | desktop | janela Python com menos ~9 MB | confirmar que o desenho e as animações não mudam |
-
-Só neste computador, nos repositórios locais dos submódulos:
-
-| Ramo | Repositórios | O que é | O que falta |
-|---|---|---|---|
-| `canais2` | remote, android | tipo de conteúdo que passa em cada canal, já sobre o `main` | agente: 195 passam e falha `what_is_new_is_optional` (`carries` sai sempre no estado; decidir se é opcional ou mudar o teste); compilar o app; depois documentar em `remote-control.md` |
-| `cursores-final` e `refs/outra/cursores` | android, desktop, frontend, migration; backend e remote | vários cursores ao mesmo tempo | 15 conflitos no agente e 2 no backend, no caminho dos gestos e da imagem |
 
 Estes ramos partiram de versões anteriores: juntar primeiro o `main` a cada um.
 

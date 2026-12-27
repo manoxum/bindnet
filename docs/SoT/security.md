@@ -26,6 +26,8 @@ O controle remoto ([remote-control.md](remote-control.md)) dá a outro nó o rat
 teclado e, se acordado, o ecrã. Exige um acordo próprio, com chave própria e fim
 próprio, além do emparelhamento. O agente atende na porta 8533 com chave efémera
 e recusa quem não prove o acordo; corre com os direitos da pessoa, nunca como root.
+Várias pessoas podem estar no mesmo computador, cada uma pelo seu acordo e até ao limite escolhido; quem lá está
+fica a saber o nome e a cor das outras, e mais nada delas.
 
 A **internet direta** (`p2p`) vem aceite por omissão. Quem pode chamar: só um nó com acordo
 ativo, depois de se apresentar pelo gateway com a assinatura do emparelhamento. O que consegue
