@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: o monitor extra é reposicionado quando o ladrilho muda na grelha; comportamento local do agente, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: a célula da grelha oferece também os nós com sessão só no outro sentido; muda o painel, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o Shift direito de um Windows passa a ser enviado; correção local na leitura do teclado, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: a borda volta a passar o rato quando um envio de imagem acaba sozinho; comportamento local do agente, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

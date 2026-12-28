@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Ecrãs: o monitor extra muda de sítio quando o ladrilho muda (2026-12-28)
+
+- Com o monitor extra já aberto, arrastá-lo para outro lado na grelha não mexia nada até recomeçar. O computador Linux passa a movê-lo logo.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Ecrãs: a célula volta a oferecer o computador com quem a sessão só vai num sentido (2026-12-28)
 
 - Com o outro computador já a usar este como ecrã, «Ocupar célula» dizia «Não há nós disponíveis para esta modalidade». Passa a listá-lo e a pedir como entrar (PIN, senha ou esperar resposta).
