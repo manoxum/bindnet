@@ -444,8 +444,8 @@ senha que o outro computador definiu para este.
   guarda. O outro confere-a com as tentativas erradas e o bloqueio de sempre, só com uma sessão ativa, e avisa quem
   lá está. Só depois de um «sim» assinado o agente recebe o carimbo `restoreApproved` e reabre, uma vez.
 - **Perto** é a rede local, USB ou Bluetooth, **ou o mesmo IP público** (servidor STUN do painel; desligado, só
-  conta o resto). Quando a ligação mostra o endereço de quem pede, é esse que conta; pelo gateway ou pela internet
-  direta conta o que o outro diz de si, assinado pelo emparelhamento.
+  conta o resto). Quando a ligação mostra o endereço de quem pede, é esse que conta, com PIN ou senha; pelo gateway
+  ou por um fio só há o que o outro diz de si, e aí **só vale a senha** (um PIN curto cairia por tentativas).
 - Sem PIN nem senha do outro lado, com um Bindnet antigo, com um celular, ou cancelado: não se repõe.
 - O PIN trava a reabertura automática; não muda o que o acordo já deixa fazer à mão.
 
