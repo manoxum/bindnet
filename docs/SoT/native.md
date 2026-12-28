@@ -11,7 +11,7 @@ como unidades systemd. O Docker só é preciso na máquina que gera o instalador
 ## Como funciona
 
 - **Uma só definição**: os serviços são os do `docker-compose`. O gerador
-  (`make native-payload`) junta o compose, com as variáveis por resolver, e o
+  (`kaxf bin build native-payload`) junta o compose, com as variáveis por resolver, e o
   sistema de ficheiros de cada imagem. A instalação converte-os em
   `bindnet-<serviço>.service`, agrupados em `bindnet.target`. Mudar um serviço no
   compose muda também esta versão; não há segunda lista para manter.
@@ -64,17 +64,20 @@ como unidades systemd. O Docker só é preciso na máquina que gera o instalador
 Para Windows 10/11 ou Server, `amd64`. **Ainda não foi experimentado num Windows verdadeiro.**
 
 ```sh
-make windows-installer   # pacote, programa e instalador (kaxf), a partir de Linux
+kaxf bin installer native --build -p windows-amd64   # pacote, programa e instalador, a partir de Linux
 ```
 
 O instalador é `dist/<versão>/bindnet-native-<versão>-windows-amd64-installer.exe`. Depois de
-instalado pelo KaxaFirme, abrir «Bindnet (servidor sem Docker)» pede a autorização de
+instalado pelo KaxaFirme, abrir «Bindnet» pede a autorização de
 administrador, instala o serviço e mostra a senha do painel
-(`https://admin.bindnet.local.com`).
+(`https://admin.bindnet.local.com`). Uma janela mostra os passos da instalação (registo em
+`%TEMP%\bindnet-instalacao-*.log`) e fica um ícone na bandeja para abrir o painel, ver o estado
+e a senha. O atalho chama-se «Bindnet», como o do programa de computador: no mesmo PC, um
+substitui o outro no menu Iniciar.
 
 ### Como funciona
 
-- **Um serviço**, `BindnetServer`, na conta virtual `NT SERVICE\BindnetServer`, sem privilégios.
+- **Um serviço**, `Bindnet`, na conta virtual `NT SERVICE\Bindnet`, sem privilégios.
   Vigia o PostgreSQL, o `dns-provider`, o `backend` e o nginx e volta a arrancá-los.
 - **Migrações**: aplicadas pelo próprio serviço (sem Node), registadas em `_bindnet_migrations`.
 - **Painel**: o nginx de borda serve-o com os modelos dos contentores `frontend` e `gateway`,
@@ -91,7 +94,7 @@ administrador, instala o serviço e mostra a senha do painel
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `C:\Program Files\Bindnet Server` | programa e serviços; substituídos em cada atualização |
+| `C:\Program Files\Bindnet` | programa e serviços; substituídos em cada atualização |
 | `C:\ProgramData\Bindnet` | senhas (`settings.env`), base de dados, certificados, ficheiros e registos (`logs`) |
 
 `bindnet-native.exe uninstall` (como administrador) retira o serviço e mantém os dados;
@@ -101,4 +104,4 @@ administrador, instala o serviço e mostra a senha do painel
 
 Hotspot, VPN (`vpn-egress`, `vpn-snx`), túneis Pangolin, `docker-host-config`, instalação da CA
 pelo painel, procura de Bindnets na rede e aplicações integradas. O programa de computador
-(bandeja, controlo remoto) instala-se à parte: `make desktop-installer`.
+(bandeja, controlo remoto) instala-se à parte: `kaxf bin installer desktop --build`.

@@ -1,11 +1,21 @@
 # Changelog
 
 ## Unreleased
+### Chat 66f34a99-aada-466a-910e-020f8fe245f3 (2026-12-28)
+
+#### Binários e instaladores passam do make para o kaxf (2026-12-28)
+
+- **O Makefile deixa de gerar binários e instaladores**: `kaxf bin installer desktop --build`, `kaxf bin installer native --build -p linux-amd64` (ou `windows-amd64`), `kaxf bin build remote-agent|native-window|phone-direct`. A preparação que o make fazia passou para o `kaxf.yml`.
+- `make install` divide-se em `make deploy` (Docker) e `kaxf bin install desktop --build --reinstall`; `make uninstall` passa a `kaxf bin uninstall desktop`.
+- Exige o `kaxf` com targets de scripts.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Chat 2af00c79-126f-48d5-a1a7-1ae6da9d5899 (2026-12-28)
 
 #### Bindnet no Windows, sem Docker (2026-12-28)
 
 - **Instalador para Windows pelo KaxaFirme** (`make windows-installer`): um serviço do Windows, numa conta sem privilégios, com o PostgreSQL, o backend, o DNS, o nginx e o painel.
+- Janela com os passos da instalação e ícone na bandeja; o serviço e o atalho chamam-se «Bindnet» (antes a instalação corria sem nada à vista).
 - Hotspot, VPN e túneis Pangolin não existem nesta versão ([SoT/native.md](docs/SoT/native.md)).
 - **Por experimentar num Windows verdadeiro**: só foi compilado; a configuração do nginx e as migrações foram verificadas em Linux.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

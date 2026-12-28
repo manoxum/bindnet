@@ -178,6 +178,11 @@ bin:
     desktop:
       dir: services/bindnet-desktop
       main: ./cmd/bindnet-desktop
+      # Antes de compilar: o agente de controle remoto (Rust) e a janela do Windows (C#/WPF),
+      # que vão dentro do programa. Compilados em Docker.
+      prepare:
+      - &remote-agent [docker, build, --output, internal/remote/bin, ../bindnet-remote]
+      - &native-window [docker, build, --output, internal/window/bin, native-window/windows]
       platforms:
       - linux-amd64
       - linux-arm64
@@ -194,21 +199,41 @@ bin:
       installer:
         mode: application
         flexible: false
-    # Bindnet completo sem Docker. Antes de compilar: make native-payload (Linux)
-    # ou make windows-payload (Windows).
+    # Bindnet completo sem Docker. Antes de compilar, scripts/native-prepare.sh junta o que
+    # cada plataforma pedida leva (agente e pacote de Linux, ou pacote de Windows).
     native:
       dir: services/bindnet-desktop
       main: ./cmd/bindnet-native
+      prepare:
+      - [bash, ../../scripts/native-prepare.sh]
       platforms:
       - linux-amd64
       - windows-amd64
       ldflags: -s -w -X main.version={version}
-      title: Bindnet (servidor sem Docker)
+      title: Bindnet
       icon: services/bindnet-desktop/branding/bindnet.png
       gui: true
       installer:
         mode: application
         flexible: false
+    # Peças soltas (scripts): só correm quando escolhidas pelo nome, `kaxf bin build <peça>`.
+    remote-agent:
+      dir: services/bindnet-desktop
+      scripts:
+        build: [*remote-agent]
+    native-window:
+      dir: services/bindnet-desktop
+      scripts:
+        build: [*native-window]
+    phone-direct:
+      scripts:
+        build: [[bash, scripts/phone-direct.sh]]
+    native-payload:
+      scripts:
+        build: [[bash, scripts/native-payload.sh]]
+    windows-payload:
+      scripts:
+        build: [[bash, scripts/windows-payload.sh]]
     backend:
       dir: services/bindnet-backend
       main: ./cmd/backend

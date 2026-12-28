@@ -1,4 +1,4 @@
-"""Implanta o Bindnet neste computador (make install), reutilizando o arranque do launcher."""
+"""Implanta o Bindnet neste computador (make deploy), reutilizando o arranque do launcher."""
 
 import subprocess
 import sys

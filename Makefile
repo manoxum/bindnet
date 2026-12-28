@@ -18,55 +18,11 @@ start-dev:
 check-launcher:
 	@python3 -m unittest discover -s scripts/desktop/tests -p '*_test.py'
 
-# O kaxf reaproveita um binario ja feito: os instaladores compilam sempre antes.
-.PHONY: install uninstall phone-direct remote-agent native-window desktop-build desktop-installer native-payload native-build native-installer windows-payload windows-installer
+.PHONY: deploy
 
-DESKTOP_PLATFORMS ?= linux-amd64,linux-arm64,windows-amd64,darwin-amd64,darwin-arm64
-
-# Agente de controle remoto (Rust), que vai dentro do programa de PC.
-remote-agent:
-	@docker build --output services/bindnet-desktop/internal/remote/bin services/bindnet-remote
-
-# Biblioteca da internet direta (Rust) para o app Android; traz o NDK, de vários GB.
-phone-direct:
-	@docker build -t bindnet-p2p-android services/bindnet-remote/p2p/android
-	@mkdir -p services/bindnet-android/app/src/main/jniLibs
-	@docker run --rm --user $$(id -u):$$(id -g) -e CARGO_HOME=/tmp/cargo -e CARGO_TARGET_DIR=/tmp/target \
-		-v $(CURDIR)/services/bindnet-remote:/src:ro -v $(CURDIR)/services/bindnet-android/app/src/main/jniLibs:/out \
-		bindnet-p2p-android sh p2p/android/build.sh /out
-
-# Janela nativa do Windows (C#/WPF), que vai dentro do programa de PC desse sistema.
-native-window:
-	@docker build --output services/bindnet-desktop/internal/window/bin services/bindnet-desktop/native-window/windows
-
-install: remote-agent
+# Implanta o Bindnet em Docker neste computador. Binários e instaladores: kaxf bin (kaxf.yml).
+deploy:
 	@python3 ./scripts/desktop/deploy.py
-	@kaxf bin install desktop --build --reinstall
-
-uninstall:
-	@kaxf bin uninstall desktop
-
-desktop-build: remote-agent native-window
-	@kaxf bin build desktop -p $(DESKTOP_PLATFORMS)
-
-desktop-installer: desktop-build
-	@kaxf bin installer desktop -p $(DESKTOP_PLATFORMS)
-
-native-payload:
-	@./scripts/native-payload.sh
-
-native-build: remote-agent native-payload
-	@kaxf bin build native -p linux-amd64
-
-native-installer: native-build
-	@kaxf bin installer native -p linux-amd64
-
-windows-payload:
-	@./scripts/windows-payload.sh
-
-windows-installer: windows-payload
-	@kaxf bin build native -p windows-amd64
-	@kaxf bin installer native -p windows-amd64
 
 build:
 	@kaxf promote build
@@ -150,12 +106,8 @@ check-structure:
 help:
 	@echo "Available targets:"
 	@echo "  up (padrão)     - Compilar e iniciar com docker compose --env-file .env.main up --build -d"
-	@echo "  install         - Implantar o Bindnet neste PC (Docker) e instalar o programa no menu"
-	@echo "  uninstall       - Retirar o programa do menu (os servicos e os dados ficam)"
-	@echo "  remote-agent    - Compilar o agente de controle remoto que vai dentro do programa de PC"
-	@echo "  native-window   - Compilar a janela nativa do Windows que vai dentro do programa de PC"
-	@echo "  desktop-build | desktop-installer - Programa de PC para Linux, Windows e macOS, em dist/"
-	@echo "  native-build | native-installer   - Bindnet completo para Linux sem Docker, em dist/"
+	@echo "  deploy          - Implantar o Bindnet neste PC (Docker)"
+	@echo "  (binários)      - kaxf bin build|installer|install desktop|native; ver README.md"
 	@echo "  install-dev     - Instalar atalho do Bindnet no menu do Linux"
 	@echo "  start-dev       - Validar, compilar e abrir admin.bindnet.local.com"
 	@echo "  check-launcher  - Validar o launcher sem iniciar serviços reais"

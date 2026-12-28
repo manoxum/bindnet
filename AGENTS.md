@@ -301,7 +301,7 @@ protocolo entre nós e a regra da busca na rede: `docs/SoT/compatibility.md`.
 - Android: `cd services/bindnet-android && ./gradlew :core:test :app:lintDebug
   :app:assembleDebug` (JDK 17, SDK em `ANDROID_HOME`; ver `docs/SoT/mobile.md`).
 - Agente de controle remoto: `cd services/bindnet-remote && cargo fmt --check && cargo
-  clippy --all-targets && cargo test`; sem Rust instalado, `make remote-agent`
+  clippy --all-targets && cargo test`; sem Rust instalado, `kaxf bin build remote-agent`
   compila em Docker. Os testes não tocam no rato nem na área de transferência.
   Não corra o agente com acordos `send` ligados ou `receive` na sessão da pessoa
   sem avisar: o sistema abre pedidos de permissão (ver `docs/SoT/remote-control.md`).

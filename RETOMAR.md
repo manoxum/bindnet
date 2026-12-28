@@ -37,13 +37,13 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 **Prioridade 1: ecrã e controle sem travar.** Só commits locais no `main`; os envios (push) estão suspensos pelo utilizador.
 
 - **Instalado:** app, backend e programa com agente `996423f` (Linux amd64). Os agentes de Windows, macOS e Linux arm64
-  em `bindnet-desktop/internal/remote/bin` são anteriores: refazer com `make remote-agent`.
+  em `bindnet-desktop/internal/remote/bin` são anteriores: refazer com `kaxf bin build remote-agent`.
 - **Ecrã do telefone por cabo:** atraso acima da imagem mais rápida p50 11, p95 23 a 42 ms (antes 121 e 285). O utilizador confirmou.
 - **Por Wi-Fi (hotspot):** corrigido o travão das imagens (`p2p/src/near/drip.rs`). Num minuto: 228 para 2012 imagens,
   p95 de 3222 para 214 ms. Ainda pior do que o cabo.
 - **Segunda correção do Wi-Fi, por instalar e medir:** o ritmo do UDP encolhia com as pausas do rádio. Em simulação, no pior
   caso, p50 de 677 para 48 ms. Está em `~/.local/share/bindnet-ensaios/radio.patch` (aplicar em `bindnet-remote`).
-  Mexe na biblioteca do app: `make phone-direct` antes do `release.sh`, além do agente. Só gravar se a medida melhorar.
+  Mexe na biblioteca do app: `kaxf bin build phone-direct` antes do `release.sh`, além do agente. Só gravar se a medida melhorar.
 - **Medir:** `python3 ~/.local/share/bindnet-ensaios/linha.py`, sem cabo, e abrir o ecrã do telefone um minuto com movimento.
 - **A seguir:** nitidez e imagens por segundo (imagens de mais de 40 KB atrasam as seguintes); computador visto no telefone e
   entre dois computadores, nunca medidos em aparelhos reais; app em segundo plano (46 MB).
@@ -156,7 +156,7 @@ App Android aberto: 450 MB e 80 a 90 % de um núcleo; em segundo plano: 162 MB (
 ## Como trabalhar
 
 - **Outro computador:** `git pull --recurse-submodules`, `git submodule update --init --recursive` e
-  `make install` (compila tudo; interrompe a rede por momentos). O app vem do QR do painel.
+  `make deploy` (compila tudo; interrompe a rede por momentos) e `kaxf bin install desktop --build --reinstall`. O app vem do QR do painel.
 - **Instalar aqui:** um serviço de cada vez, com a imagem anterior etiquetada. Vigiar pelo menos 45 s: o DNS responde, o
   painel abre, o contentor do hotspot não recomeça e o registo do backend não diz «religado automaticamente».
   Se falhar, voltar à imagem anterior.

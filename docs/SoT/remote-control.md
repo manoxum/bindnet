@@ -322,8 +322,8 @@ computador prefere o adb (rato e teclado completos).
 
 Escolhido por medição entre tecnologias, pela latência, pelo peso e por não ter
 gestão de memória manual num programa que atende a rede. Para compilar basta o
-Docker: `make remote-agent` gera Linux e macOS (amd64 e arm64) e Windows amd64 em
-`services/bindnet-desktop/internal/remote/bin/`, fora do git, e `make install` já o faz.
+Docker: `kaxf bin build remote-agent` gera Linux e macOS (amd64 e arm64) e Windows amd64 em
+`services/bindnet-desktop/internal/remote/bin/`, fora do git, e `kaxf bin build|install desktop` (com `--build`) já o faz.
 
 ## PIN e senha de acesso
 

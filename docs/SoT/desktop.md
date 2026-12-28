@@ -48,7 +48,7 @@ No Linux e no Windows a janela é nativa, sem motor web, e fala com a mesma API 
 
 - Linux: GTK 4 e libadwaita (`internal/window/native/linux`).
 - Windows: WPF no .NET Framework 4.8, que vem com o sistema (`native-window/windows`,
-  compilada em Docker por `make native-window`). Só foi experimentada em Wine, não num
+  compilada em Docker por `kaxf bin build native-window`). Só foi experimentada em Wine, não num
   Windows real.
 
 Sem ela, e no macOS, usa o motor web do sistema: WebView2 (Windows), WKWebView (macOS),
@@ -59,12 +59,12 @@ programa termina quando a janela fecha. O programa de macOS leva o agente de con
 
 ## Instalar e gerar
 
-- O agente (`services/bindnet-remote`) é compilado em Docker por `make remote-agent`, antes
-  do programa. Sem ele o programa compila na mesma, mas sem controle remoto.
-- `make install`: implanta o Bindnet em Docker neste computador e instala o
+- O agente (`services/bindnet-remote`) é compilado em Docker por `kaxf bin build desktop` (ou
+  `remote-agent`), antes do programa. Sem ele o programa compila na mesma, mas sem controle remoto.
+- `make deploy` e `kaxf bin install desktop --build --reinstall`: implantam o Bindnet em Docker neste computador e instalam o
   programa no menu do sistema. Gera o `.env.main` se não houver nenhum e nunca
   altera um existente.
-- `make desktop-installer`: binários e instaladores assinados em `dist/`, pelo
+- `kaxf bin installer desktop --build`: binários e instaladores assinados em `dist/`, pelo
   KaxaFirme (`kaxf.yml`, `bin.targets.desktop`).
 
 ## Controle remoto na bandeja

@@ -345,13 +345,14 @@ make dist       # resolve includes para deployment/
 ### Instalar neste computador
 
 ```bash
-make install            # implanta em Docker e instala o programa no menu
-make desktop-installer  # instaladores do programa: Linux, Windows e macOS
-make native-installer   # Bindnet completo para Linux, sem Docker
+make deploy                                        # implanta em Docker
+kaxf bin install desktop --build --reinstall       # instala o programa no menu
+kaxf bin installer desktop --build                 # instaladores do programa: Linux, Windows e macOS
+kaxf bin installer native --build -p linux-amd64   # Bindnet completo para Linux, sem Docker
 ```
 
-`make install` compila as imagens, inicia o stack (o que pode interromper a rede
-em uso) e instala o **Bindnet** no menu: ícone na bandeja, pedidos, ficheiros e
+`make deploy` compila as imagens e inicia o stack (o que pode interromper a rede
+em uso); `kaxf bin install desktop` instala o **Bindnet** no menu: ícone na bandeja, pedidos, ficheiros e
 controlo do serviço ([docs/SoT/desktop.md](docs/SoT/desktop.md)). Com ele aberto, um só rato e
 teclado servem os computadores e celulares emparelhados, e vê-se o ecrã do outro
 ([docs/SoT/remote-control.md](docs/SoT/remote-control.md)). Os instaladores ficam em
