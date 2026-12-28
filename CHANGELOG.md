@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+### Ecrãs: retirar uma célula acaba o que estava aberto (2026-12-28)
+
+- Ao retirar um computador da grelha, o monitor extra, a janela «Ver ecrã» e o controlo continuavam. Passam a acabar logo, e o que havia para repor com ele é esquecido. O mesmo ao passar de controlar para estender, ou o contrário, para o que era da modalidade anterior.
+- Compatibilidade: só o campo opcional `close` de `VIEW_INFO`, que uma versão antiga ignora; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
+### Ecrãs: repor a sessão, com o PIN (2026-12-28)
+
+- Com «Repor a sessão» ligado, quando outro computador volta a ligar-se o painel pede o PIN ou a senha dele e reabre o monitor extra e a janela do ecrã. Só perto: rede local, USB, Bluetooth ou o mesmo IP público. Sem PIN definido no outro lado, ou cancelado, nada se repõe.
+- Compatibilidade: rota nova entre nós, que um Bindnet antigo não tem (e então não se repõe); `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Ecrãs: a imagem parada recupera sozinha (2026-12-28)
 
 - A janela que mostra o ecrã podia ficar parada sem erro nenhum, e o rato parecia não chegar. Passa a reconhecê-lo ao fim de dois segundos e a pedir a imagem de novo.

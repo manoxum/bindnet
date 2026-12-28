@@ -103,6 +103,12 @@ pede a sessão se ainda não existir; arrastar move ou troca.
 - **A célula é da pessoa, não da sessão**: quando a sessão acaba (daqui, do outro lado, por prazo ou com «Encerrar
   tudo») o nó continua na sua célula, esbatido e com «Sem sessão», e um pedido novo volta a usá-la. Só sai com
   «Retirar» ou quando outro nó é posto no seu lugar; isso limpa a célula das duas modalidades.
+- **Sem célula não fica nada aberto**: ao retirar um nó, o agente deste computador acaba o envio do monitor extra
+  (a janela no outro fecha-se), fecha a janela «Ver ecrã», deixa de o controlar e esquece o que havia para repor.
+  A célula do controle e a do ecrã externo contam em separado: passar de uma modalidade para a outra acaba o que
+  era da anterior. Só volta com uma célula nova ou um clique. O acordo não acaba; isso é «Encerrar».
+  Só vale do lado de quem retira e para o que ele próprio abriu: o computador visitado não tem na sua grelha quem
+  só o usa (`receive`), e para o afastar usa «Encerrar» ou «Encerrar tudo».
 - Clicar num nó mostra controlar, projetar e a velocidade do ponteiro. A página Ecrãs só
   tem a grelha; as senhas e quem usa este computador estão em Bindnets (na janela do
   computador, no separador Bindnet).
@@ -423,6 +429,25 @@ validade escolhida e sem «ver o ecrã».
   privadas do sistema).
 - Uma falha de rede recomeça a imagem e o sistema pode recriar o monitor,
   devolvendo por instantes as janelas ao ecrã principal.
+
+## Repor a sessão
+
+Com «Repor a sessão» ligado em **Ecrãs**, um computador que volta a ligar-se pode recuperar o monitor extra e a
+janela «Ver ecrã» que este tinha aberto. **Nada reabre sozinho**: o painel pede, em qualquer separador, o PIN ou a
+senha que o outro computador definiu para este.
+
+- O agente guarda o que abriu (`restore.json`) e, quando o nó volta, diz `awaitingPin`. O controle pela borda não
+  entra nisto: é da grelha e do acordo, e volta como sempre.
+- O backend daqui pergunta ao outro, sem prova, se vale a pena pedir o PIN (`POST /api/mesh/pairing/{id}/restore`):
+  responde `far`, `nosecret`, `locked` ou `ready`. De longe não se mostra nada.
+- A resposta da pessoa sai como prova (`remotecontrol/proof`, assunto `restore:…`); o PIN nunca vai na rede nem se
+  guarda. O outro confere-a com as tentativas erradas e o bloqueio de sempre, só com uma sessão ativa, e avisa quem
+  lá está. Só depois de um «sim» assinado o agente recebe o carimbo `restoreApproved` e reabre, uma vez.
+- **Perto** é a rede local, USB ou Bluetooth, **ou o mesmo IP público** (servidor STUN do painel; desligado, só
+  conta o resto). Quando a ligação mostra o endereço de quem pede, é esse que conta; pelo gateway ou pela internet
+  direta conta o que o outro diz de si, assinado pelo emparelhamento.
+- Sem PIN nem senha do outro lado, com um Bindnet antigo, com um celular, ou cancelado: não se repõe.
+- O PIN trava a reabertura automática; não muda o que o acordo já deixa fazer à mão.
 
 ## Três sessões por emparelhamento
 
