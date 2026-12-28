@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Ecrãs: a célula volta a oferecer o computador com quem a sessão só vai num sentido (2026-12-28)
+
+- Com o outro computador já a usar este como ecrã, «Ocupar célula» dizia «Não há nós disponíveis para esta modalidade». Passa a listá-lo e a pedir como entrar (PIN, senha ou esperar resposta).
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### O Shift direito de um Windows volta a chegar ao outro computador (2026-12-28)
 
 - Ao escrever noutro computador com o teclado de um Windows, o Shift direito não fazia nada: saía a letra ou o sinal sem Shift.
