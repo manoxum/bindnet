@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### O rato volta a passar a borda depois de um «Estender» que falha (2026-12-28)
+
+- Pedir o monitor extra a um Windows (que ainda não os cria) deixava o outro computador marcado como monitor: o rato não voltava a passar para lá até reiniciar o programa. Acabado o envio da imagem, a marca deixa de contar.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Serviços partilhados com «Todos» voltam a chegar ao outro nó (2026-12-28)
 
 - Ao partilhar «todos os serviços», o outro Bindnet via-os no cartão mas não recebia rota nenhuma, e o nome não abria: o DNS anunciava a lista gravada, que nesse modo é vazia. Passa a anunciar os nomes expostos na malha.

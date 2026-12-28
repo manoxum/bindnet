@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: a borda volta a passar o rato quando um envio de imagem acaba sozinho; comportamento local do agente, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: correções no Windows nativo (registo do agente de controlo e reinstalação da mesma versão).
   Nada muda entre Bindnets; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o separador que partilha diz ao backend quando não consegue responder
