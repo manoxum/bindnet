@@ -55,10 +55,12 @@ validade e fim separados: encerrá-lo não toca nos serviços nem nos ficheiros.
   (guardado) e, a cada arranque do agente, para capturar (o portal *InputCapture*
   v1 não guarda a escolha). Só pergunta o que o sentido acordado precisa, uma
   janela de cada vez. Partilhar o ecrã sem «Permitir interação remota» não chega
-  para controlar, e o painel diz isso.
-- A permissão fica em nome da aplicação `kxf-bindnet-desktop`, que o portal tira do
-  nome da unidade do systemd. Arrancado à mão, o programa tem de ir numa unidade
-  `app-kxf\x2dbindnet\x2ddesktop@….service`; com outro nome o GNOME volta a perguntar.
+  para controlar, e o painel diz isso. No GNOME, com a autorização dada na instalação,
+  não há nenhuma destas perguntas (ver «GNOME: autorização única na instalação»).
+- A permissão dos portais fica em nome da aplicação `com.bindnet.Desktop`: o agente
+  regista-se com esse nome ao arrancar (`portal/identity.rs`, com a entrada `.desktop`
+  que o programa de computador escreve), seja quem for que o arrancou. Espera 2 s pela
+  resposta; sem registo, o portal tira o nome da unidade do systemd, como antes.
 - A sessão do sistema (`hub/permit.rs`) fecha logo que o acordo acaba, mas aguenta 60 s
   sem canais: reabri-la leva segundos sem imagem nem rato. Sem ligação não entra
   nenhum gesto. Nunca se espera pelo portal com ela trancada, porque ele pode não
@@ -930,7 +932,14 @@ em diante só há o aceitar ou recusar entre Bindnets. São API privadas do Mutt
   (`~/.config/bindnet-desktop`). Sem forma de perguntar, não há autorização.
 - **Via usada:** direta só com o ficheiro **e** no GNOME; caso contrário, ou se a via direta falhar, os portais, como antes. Com o
   ecrã bloqueado o GNOME não abre sessões: espera-se, sem passar aos portais.
-- **Revogar:** apagar o ficheiro (a desinstalação também o apaga). O agente fecha em poucos segundos a sessão de controle e a
-  captura; um monitor extra já aberto fica até a sessão dele acabar.
-- **Diferença para o portal:** é partilhado o monitor principal, sem escolha.
+- **Sessão que o sistema fecha** (sinal `Closed`): o agente larga logo o ecrã partilhado e o monitor extra, para nada captar um nó
+  do PipeWire que já não existe. Depois do ecrã bloqueado reabre sozinho. Depois de «Parar» no GNOME só volta com um pedido novo
+  (desligar e voltar a ligar o acesso; no monitor extra, encerrar o ecrã externo).
+- **Só o nó pedido:** sem a ligação própria do portal, cada `pipewiresrc` leva `node.dont-fallback` e `node.dont-reconnect`; sem
+  isso o gestor de sessões ligava a captura à fonte por omissão, que pode ser a câmara.
+- **Recuperar o rato e o teclado:** Super+Shift+Escape (GNOME) ou Ctrl+Alt+Home (Bindnet).
+- **Revogar:** apagar o ficheiro (a desinstalação também o apaga). O agente fecha em poucos segundos o controle, a captura e o
+  monitor extra, e não faz aparecer a pergunta do portal sem haver quem a peça.
+- **Diferença para o portal:** é partilhado o monitor principal, sem escolha. Se esse monitor sair (desligado ou
+  tampa fechada), o GNOME fecha a sessão e ela é tratada como parada.
 - Os eventos captados continuam a chegar pelo EIS; os gestos injetados vão do agente ao Mutter sem passar pelo portal.
