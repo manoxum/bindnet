@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Partilha por link: um pedido sem resposta deixa de ficar calado (2026-12-28)
+
+- O painel volta a abrir o canal de eventos depois de o backend reiniciar (um 502 fechava-o de vez e a partilha ficava offline até recarregar).
+- Quando o separador não consegue responder (não tem a partilha, o ficheiro mudou, o disco recusa a leitura ou não responde), a descarga falha logo, o motivo fica no registo do `backend` e no cartão, e a lista é relida. Um separador que não responde deixa de contar como ligado.
+- Uma partilha que passou para outro separador volta ao primeiro quando aquele fecha.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Emparelhar pelo «Endereço P2P», sem gateway (2026-12-28)
 
 - «Por endereço» aceita o «Endereço P2P» do outro Bindnet. Quase sempre os dois têm de colar o endereço um do outro: a janela mostra o deste, procura durante 5 minutos e diz o que falhou. O pedido, a aceitação e o código são os de sempre.

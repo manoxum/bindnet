@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: o separador que partilha diz ao backend quando não consegue responder
+  (`POST /api/files/relay/shares/{id}/refuse`, rota de painel). Nada passa entre Bindnets; sem impacto no
+  protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: emparelhar e ligar pelo «Endereço P2P» (UDP, QUIC com ALPN `bindnet-meet/1`). É um canal novo, à
   parte dos que existem; as mensagens de emparelhamento são as mesmas. Um Bindnet antigo não atende e a procura
   acaba com aviso; pelos outros canais nada muda. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

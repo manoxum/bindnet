@@ -83,6 +83,11 @@ dispositivos:
   da escolha e o cartão da partilha di-lo. Os ocultos (nome começado por ponto) nunca entram. As ligações
   simbólicas não são detetáveis pela API; o Chrome em Linux não as lista (experimentado). Uma pasta guardada
   antes disto só passa a ser acompanhada depois de a pessoa o aceitar no cartão.
+- **Um pedido sem resposta não fica calado.** Se a aba não consegue servir um `pull` ou um `rescan`, envia
+  `POST /api/files/relay/shares/{id}/refuse` com o motivo (fica no registo do backend e no cartão): a descarga
+  falha logo e, se a aba não tem a partilha, esta fica offline até uma a retomar. Sem um único byte em 30 s,
+  o backend fecha o canal de eventos dessa aba, que volta a abrir um. O painel também o reabre depois de um
+  502.
 - **Sobrevive a recarregar e a fechar o painel.** Em Chromium as partilhas usam
   handles da File System Access API (`showOpenFilePicker`/`showDirectoryPicker`,
   ou o handle de um item largado), guardados no IndexedDB (`lib/relay-store.ts`).
