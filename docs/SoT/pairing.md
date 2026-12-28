@@ -341,13 +341,17 @@ o NAT dava portas diferentes e o endereço mostrado não servia.
 - **O que passa.** Antes de emparelhar, só os passos do emparelhamento, com o código de confirmação de sempre; o
   certificado do QUIC não prova ninguém. Emparelhados, a ligação só se usa depois de o TLS dos dois nós, por
   dentro, provar quem lá está; cada fio (`/<id>/sealed`) vai assinado, entra pela 8534 e conta como `p2p`.
-  Também apresenta os agentes (`/agent`, `/services`), que assim dispensam o gateway.
-- **Ordem.** Rede local, internet direta, gateway. A ligação do agente e esta são o mesmo meio.
+  Também apresenta os agentes (`/agent`, `/services`), que assim dispensam o gateway, se o dono aceita `p2p` nessa
+  sessão; se o controlo ou o ecrã só aceitam o gateway, `/agent` não vai por aqui.
+- **Ordem.** Rede local, internet direta, gateway. A ligação do agente e esta são o mesmo meio. Se esta não
+  abrir, fica 30 s para o fim, em vez de cada pedido esperar por ela.
 - **Voltar a ligar.** `panel_config.pairing_direct_links` guarda a porta local e o endereço de cada par. Depois de
-  cair, os dois batem à porta um do outro. Se um endereço mudou e os dois NAT são restritos, colam-se de novo.
+  cair, os dois batem à porta um do outro. O endereço de um par revogado só se esquece depois de ele o saber. Se um endereço mudou e os dois NAT são restritos, colam-se de novo.
 - **Quem está exposto.** Com o STUN vazio («Internet direta» desligada) não há socket. Um desconhecido só é
   atendido com o endereço à vista (90 s) ou durante uma procura: 8 ligações por provar, 2 por IP, 20 por minuto,
-  6 pedidos ao mesmo tempo, apresentação até 4 KB em 5 s. Uma batida e a resposta têm o mesmo tamanho.
+  6 pedidos ao mesmo tempo, apresentação até 4 KB em 5 s. Antes disso, quem
+  não é esperado nem tem o endereço à vista é recusado sem se gastar memória; as ligações por apresentar são no
+  máximo 8 (3 por IP) e 10 por segundo, com contas à parte para quem se espera, e todos provam primeiro o endereço. Uma batida e a resposta têm o mesmo tamanho.
 - **Não resulta** com NAT simétrico (comum em dados móveis) contra um NAT restrito, nem sem UDP; o painel avisa do
   primeiro. Um Bindnet em Docker atrás de um router que não deita fora o que não conhece tem de colar primeiro.
 

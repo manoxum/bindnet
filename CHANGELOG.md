@@ -6,7 +6,7 @@
 - «Por endereço» aceita o «Endereço P2P» do outro Bindnet. Quase sempre os dois têm de colar o endereço um do outro: a janela mostra o deste, procura durante 5 minutos e diz o que falhou. O pedido, a aceitação e o código são os de sempre.
 - Depois de emparelhados, os serviços e a API entre os dois usam essa ligação direta, que também apresenta os programas de computador para o ecrã e o controlo. Volta a abrir-se sozinha depois de cair ou de reiniciar, se os endereços não mudarem.
 - Não resulta com NAT simétrico (comum em dados móveis) contra um router restrito, nem em redes que bloqueiam UDP. Os dois Bindnets têm de ter esta versão. O endereço P2P mostrado no celular não serve para isto.
-- Segurança: com a «Internet direta» desligada nada abre; só se atende quem não se conhece com o endereço à vista ou durante a procura, com limites, e só para os passos do emparelhamento.
+- Segurança: com a «Internet direta» desligada nada abre; só se atende quem não se conhece com o endereço à vista ou durante a procura, com limites que contam desde o primeiro pacote, e só para os passos do emparelhamento.
 - Compatibilidade: canal novo e à parte; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### A pasta partilhada por link acompanha o disco (2026-12-28)
