@@ -32,17 +32,28 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
-### Onde parámos (2026-12-27, 20 h)
+### Onde parámos (2026-12-28, 03 h)
 
-- **O código está no `main`, mas a versão junta não foi instalada em nenhum computador.** O que corre no computador
-  de desenvolvimento é a versão anterior, só com as melhorias de consumo. Nunca correu com dados reais.
-- **Primeiro passo:** instalar nesse computador, antes dos outros: cópia da base (`pg_dump`), depois `migration`,
-  `worker`, `backend` e `frontend`, um de cada vez e a vigiar (ver «Como trabalhar»), e por fim o programa. A migração só
-  acrescenta tabelas e colunas. Não recriar o hotspot sem pedir.
-- **App:** o APK em `services/bindnet-backend/mobileapp` é o do `main`; falta reconstruir e recriar o backend para o oferecer
-  por QR.
-- Testes desta versão: app 351 passam; agente 227 passam, mais 20 da ligação direta e 1 falha (abaixo); backend, programa e worker passam; o
-  painel compila; o programa compila em Linux, Windows e macOS.
+**Prioridade 1: ecrã e controle sem travar.** Só commits locais no `main`; os envios (push) estão suspensos pelo utilizador.
+
+- **Instalado:** app, backend e programa com agente `996423f` (Linux amd64). Os agentes de Windows, macOS e Linux arm64
+  em `bindnet-desktop/internal/remote/bin` são anteriores: refazer com `make remote-agent`.
+- **Ecrã do telefone por cabo:** atraso acima da imagem mais rápida p50 11, p95 23 a 42 ms (antes 121 e 285). O utilizador confirmou.
+- **Por Wi-Fi (hotspot):** corrigido o travão das imagens (`p2p/src/near/drip.rs`). Num minuto: 228 para 2012 imagens,
+  p95 de 3222 para 214 ms. Ainda pior do que o cabo.
+- **Segunda correção do Wi-Fi, por instalar e medir:** o ritmo do UDP encolhia com as pausas do rádio. Em simulação, no pior
+  caso, p50 de 677 para 48 ms. Está em `~/.local/share/bindnet-ensaios/radio.patch` (aplicar em `bindnet-remote`).
+  Mexe na biblioteca do app: `make phone-direct` antes do `release.sh`, além do agente. Só gravar se a medida melhorar.
+- **Medir:** `python3 ~/.local/share/bindnet-ensaios/linha.py`, sem cabo, e abrir o ecrã do telefone um minuto com movimento.
+- **A seguir:** nitidez e imagens por segundo (imagens de mais de 40 KB atrasam as seguintes); computador visto no telefone e
+  entre dois computadores, nunca medidos em aparelhos reais; app em segundo plano (46 MB).
+- **Desbloqueio do telefone:** o PIN do Bindnet acende o ecrã e o bloqueio do aparelho resolve-se no ecrã dele, com o rato.
+  Falta o utilizador confirmar isto e o ponteiro em «Interagir» por cabo. Ensaiar também com o telefone bloqueado: arrastar para
+  baixo a partir do meio do ecrã não deve deixar mudar Wi-Fi nem Bluetooth, em retrato e em paisagem; se deixar, corrigir.
+- **Depois do telefone:** acender e desbloquear em nós Linux, Windows e Mac.
+- **Ao reinstalar:** a partilha só volta quando se abre o Bindnet com o telefone desbloqueado; e `kaxf ... --reinstall` pode fechar o
+  programa sem o reabrir (`gtk-launch kxf-bindnet-desktop`).
+- **Quedas do app por memória gráfica** (6 até às 00:45): nenhuma desde a correção do tracejado, à 01:31; continuar a vigiar.
 
 ### Instalado e no `main`
 
