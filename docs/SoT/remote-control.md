@@ -309,6 +309,10 @@ computador prefere o adb (rato e teclado completos).
 - O cursor entra longe do canto superior esquerdo, que no GNOME abre a vista geral.
   **Ctrl+Alt+Home** traz sempre o rato de volta.
 - Desligar, encerrar ou perder a ligação larga todas as teclas do outro lado.
+- **Interagir**, na barra da janela do ecrã, leva o rato e o teclado já para o outro nó, sem atravessar a borda nem
+  pedir a permissão de captar o rato: o navegador prende-o na janela. **Esc** (premido, em ecrã inteiro) ou
+  **Ctrl+Alt+Home** traz-o de volta. Só aparece a quem pode controlar; se o nó não deixar agora, o botão diz porquê
+  (`MAY_CONTROL`, 122, só entre o agente e a janela deste computador).
 - A janela do ecrã é uma página em `127.0.0.1`, com endereço de uso único.
 
 ## Porquê Rust
@@ -345,6 +349,25 @@ eles, o pedido continua a ser aprovado à mão.
 - 5 erros, de PIN ou de senha, bloqueiam os dois 15 minutos e avisam o dono.
 - Retirar ou mudar a senha não encerra um controle já ativo: encerre-o à parte.
 - A tabela entra na cópia de segurança.
+
+### Voltar a entrar com o ecrã apagado
+
+Quando o ecrã de um celular se apaga ou bloqueia, a entrada fecha-se: nem imagem nem gestos, também pelo cabo. A janela
+do ecrã pede então, por ordem:
+
+1. **O PIN ou a senha que o Bindnet deu** a quem controla. Certo, acende o ecrã. Sem nenhum definido, este passo não existe.
+2. **O PIN ou a senha do próprio aparelho**, se ele tiver um. O app escreve-o no ecrã de bloqueio do Android, que é quem o
+   confere. Um padrão não se escreve: desbloqueia-se à mão.
+
+- O HELLO do celular leva `gate` (código a provar) e `locked`. `UNLOCK` (123) responde com a prova do código, feita com a chave do
+  acordo, ou com o PIN do aparelho, que só segue no canal cifrado. `UNLOCKED` (124) é um byte: 0 entrou, 1 errado, 2 tentativas a
+  mais, 3 não se consegue escrever ali, 4 de longe o PIN não serve.
+- Cada código vale uma tentativa. 5 erros param cada um dos passos 15 minutos. Nada do que se escreve vai para registos nem disco.
+- O app só escreve nos campos do bloqueio do Android, pelo nome deles; nunca no PIN do SIM nem numa notificação.
+- A confirmação para mostrar o ecrã dura enquanto alguém o vê e até 8 horas depois, ou até «Parar» ou ao fim do acordo. Algumas
+  versões do Android acabam com ela ao bloquear: nesse caso confirma-se outra vez no celular.
+- Só com PIN definido, de longe (gateway ou internet direta) não se volta a entrar: defina também uma senha.
+- **Por fazer**: o mesmo em nós Linux, Windows e Mac.
 
 ### O PIN e a senha do celular
 

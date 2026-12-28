@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: voltar a entrar num celular de ecrã apagado. Aditivo: campos opcionais `gate` e `locked` no `HELLO` e molduras
+  `UNLOCK` (123) e `UNLOCKED` (124). Um programa anterior vê `accepts` falso e não controla até o ecrã ser desbloqueado no celular; um app
+  anterior não fecha a entrada. `MIN_COMPATIBLE` mantém-se em `v0.1.0.0`.
 - 2026-12-28: o celular diz o que lhe falta para ser controlado. Aditivo: campo opcional `lacks` no `HELLO`; um
   programa antigo ignora-o, e um app antigo não o manda e nada se mostra. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o rato só sai de um ecrã pelos lados com outro ecrã na grelha. Sem impacto no protocolo entre
