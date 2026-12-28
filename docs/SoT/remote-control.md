@@ -366,6 +366,7 @@ do ecrã pede então, por ordem:
   acordo, ou com o PIN do aparelho, que só segue no canal cifrado. `UNLOCKED` (124) é um byte: 0 entrou, 1 errado, 2 tentativas a
   mais, 3 não se consegue escrever ali, 4 de longe o PIN não serve.
 - Cada código vale uma tentativa. 5 erros param cada um dos passos 15 minutos. Nada do que se escreve vai para registos nem disco.
+- Se o aparelho se abre com a cara ou o dedo, a presença da pessoa basta e o segundo PIN não chega a ser preciso.
 - O app só escreve nos campos do bloqueio do Android, pelo nome deles; nunca no PIN do SIM nem numa notificação.
 - A confirmação para mostrar o ecrã dura enquanto alguém o vê e até 8 horas depois, ou até «Parar» ou ao fim do acordo. Algumas
   versões do Android acabam com ela ao bloquear: nesse caso confirma-se outra vez no celular.
