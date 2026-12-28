@@ -918,3 +918,19 @@ ecrãs (`rearrange`). O programa não corta nada antes de o Bindnet confirmar, p
 responder, a janela diz que pode ter ficado alguma sessão por encerrar. No celular, os canais fecham já, a senha guardada é esquecida e o fim por entregar fica em disco: até o
 computador o confirmar, nenhum acordo antigo volta a valer nesse celular e um pedido novo entrega primeiro o fim. Emparelhamento,
 serviços, VPN e ficheiros não mudam.
+
+## GNOME: autorização única na instalação
+
+No GNOME, os portais voltam a perguntar (o *InputCapture* não guarda a autorização). Por decisão do dono do projeto, quem autorizar
+na instalação deixa o agente falar direto com o compositor (`org.gnome.Mutter.InputCapture`, `RemoteDesktop` e `ScreenCast`); daí
+em diante só há o aceitar ou recusar entre Bindnets. São API privadas do Mutter, sem garantia entre versões.
+
+- **Autorização:** o instalador de Linux (`kxf-setup` do programa de computador, ou a instalação do `bindnet-native`) mostra o que se
+  autoriza, numa janela ou no terminal, e só com um sim escreve `gnome-direct-access` na pasta do programa
+  (`~/.config/bindnet-desktop`). Sem forma de perguntar, não há autorização.
+- **Via usada:** direta só com o ficheiro **e** no GNOME; caso contrário, ou se a via direta falhar, os portais, como antes. Com o
+  ecrã bloqueado o GNOME não abre sessões: espera-se, sem passar aos portais.
+- **Revogar:** apagar o ficheiro (a desinstalação também o apaga). O agente fecha em poucos segundos a sessão de controle e a
+  captura; um monitor extra já aberto fica até a sessão dele acabar.
+- **Diferença para o portal:** é partilhado o monitor principal, sem escolha.
+- Os eventos captados continuam a chegar pelo EIS; os gestos injetados vão do agente ao Mutter sem passar pelo portal.
