@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: a pasta partilhada por link acompanha o disco (rota de painel `PUT /api/files/relay/shares/{id}`
+  e campos novos entre o painel, o backend e a página do link). Nada passa entre Bindnets; sem impacto no
+  protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: oferta de «todos» entre computadores. Sem impacto no protocolo: a resposta de estado leva os nomes
   expostos nesse momento, e uma oferta ligada pode vir vazia. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: a firewall do macOS autoriza o `backend` (ligações diretas entre nós por UDP). Só firewall

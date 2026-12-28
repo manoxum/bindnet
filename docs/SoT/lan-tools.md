@@ -72,8 +72,15 @@ dispositivos:
   e o backend só responde ao bloco depois de o escrever no cliente (contrapressão).
   Há `Range` (um intervalo), `HEAD` sem tocar na aba, 30 s de limite entre blocos e
   503 se a aba estiver offline. Pasta: `.zip` sem compressão gerado em fluxo
-  (entradas pedidas uma a uma) ou `?f=<índice>&download=1` por ficheiro; a página do
+  (entradas pedidas uma a uma) ou `?p=<caminho>&download=1` por ficheiro; a página do
   link lista até 300 ficheiros.
+- **A pasta acompanha o disco.** Cada pedido da página do link (abrir, `?status=1`, descarregar) faz o
+  backend enviar `rescan` à aba dona (no máximo um a cada 4 s); a aba volta a percorrer a pasta (e espera
+  nove vezes o tempo que isso demorou) e, se algo mudou, envia `PUT /api/files/relay/shares/{id}` com a
+  validação e os limites do registo. Só a aba dona pode; id e link mantêm-se, e a pasta pode ficar vazia.
+  A página compara a revisão da lista e pede `?list=1`, sem recarregar. Os ficheiros pedem-se pelo caminho
+  (`?p=`), não pela posição. Sem handle (`webkitdirectory`, HTTP, outros browsers) a lista é a do momento
+  da escolha e o cartão da partilha di-lo.
 - **Sobrevive a recarregar e a fechar o painel.** Em Chromium as partilhas usam
   handles da File System Access API (`showOpenFilePicker`/`showDirectoryPicker`,
   ou o handle de um item largado), guardados no IndexedDB (`lib/relay-store.ts`).

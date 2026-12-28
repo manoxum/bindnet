@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### A pasta partilhada por link acompanha o disco (2026-12-28)
+
+- Ficheiros novos, removidos ou com outro tamanho passam a aparecer no link, sem o trocar e sem recarregar a página. Enquanto alguém a está a ver, o painel que partilha volta a percorrer a pasta (pastas grandes com menos frequência); sem ninguém a ver, não toca no disco. Uma pasta vazia mantém a partilha.
+- Exige o painel aberto e a pasta escolhida no Chrome ou Edge por HTTPS. Sem isso a lista fica a do momento da escolha, e o cartão da partilha di-lo.
+- Segurança: só a aba dona atualiza a lista (rota com sessão), com a validação e os limites do registo. Quem tem o link passa a ver também o que for posto na pasta depois de partilhar.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Partilhar serviços antes de os expor (2026-12-28)
 
 - A partilha com outro Bindnet liga-se sem nenhum serviço exposto. Com «Todos, incluindo os que expuser depois», cada serviço fica partilhado em segundos quando se expõe, e deixa de o estar quando sai da malha.
