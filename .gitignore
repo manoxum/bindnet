@@ -28,3 +28,6 @@ services/bindnet-remote/target/
 # Locais: tunel WireGuard (tem chave privada) e relatorio gerado pelo kaxf
 /tunnel.conf
 /promotion_report.log
+
+# Análises internas: descrevem pontos fracos e não se publicam.
+docs/research/

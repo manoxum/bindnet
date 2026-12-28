@@ -181,6 +181,12 @@ bin:
   - darwin-amd64
   - darwin-arm64
   targets:
+    # APK Android (kxf bin build android). Sem BINDNET_KEYSTORE assina com a chave de desenvolvimento;
+    # release.sh continua a ser o que leva o APK para dentro do backend.
+    android:
+      dir: services/bindnet-android
+      android:
+        tasks: [":core:test"]
     # Programa de computador: bandeja, pedidos, ficheiros e controlo do serviço.
     desktop:
       dir: services/bindnet-desktop

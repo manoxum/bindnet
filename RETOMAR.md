@@ -24,7 +24,7 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 - **Nunca** desligar nem alterar a Ethernet do computador, a rota por omissão, o DNS ou o NetworkManager.
 - **Nunca** mudar animações nem design do app Android: aprovados pelo cliente. Poupar só no que não se vê.
 - Commits só na autoria do git configurado, sem coautores nem menção a ferramentas de IA.
-- Cada melhoria provada vai logo para o `main`, com push e instalação; o que piora volta atrás.
+- Cada melhoria provada vai logo para o `main`, com instalação; o que piora volta atrás. O push só quando o utilizador pedir.
 - Pode mudar-se de linguagem, biblioteca ou imagem se o ganho for medido. Criptografia só de bibliotecas auditadas.
 - Trocar o PostgreSQL está autorizado (SQLite aceite se os números o justificarem), com cópia e volta atrás.
 - Compilar e testar uma coisa de cada vez e com prioridade baixa: o computador está a ser usado.
@@ -32,7 +32,56 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
-### Onde parámos (2026-12-28, 03 h)
+### Onde parámos (2026-12-28, 21 h): ficheiros, janelas entre computadores e privacidade
+
+Instalado em Linux (GNOME) e Windows a partir do `main`. Não se abriram tarefas novas; retomar pelas falhas abaixo.
+
+**Provado em máquinas reais**
+- Copiar e colar ficheiros nos dois sentidos, entre Linux e Windows (permissão própria, ligada à mão nos dois).
+- A instalação no Windows volta a abrir o programa sozinha; serviços `Bindnet` e `BindnetNames` a correr.
+
+**Falhou (documentado, por corrigir)**
+1. **Arrastar uma janela pela borda não passa.**
+   - Linux como origem: a extensão `bindnet-window@bindnet` foi instalada, mas o GNOME ainda não tinha reiniciado a
+     sessão, por isso **não estava carregada**. Ensaiar de novo depois de terminar e voltar a iniciar sessão, com a
+     autorização direta dada.
+   - Windows como origem: falhou sem causa provada. Primeira prova: a borda do rato está certa (Linux à esquerda) e o
+     `agent.log` não tem **nenhuma** linha de janela ou arrasto, nem de erro. Ver se a janela ganha contorno vermelho, se
+     o `windows::start`/`targets` chega a correr (juntar registo) e se os acordos cumprem «o destino controla o Windows
+     e vê o ecrã». Código em `bindnet-remote/src/appwindow/` e `src/hub/appwindow/`.
+2. **Arrastar ficheiros pela borda não existe.** Só está feito largar um ficheiro *dentro* da janela «Ver ecrã», monitor
+   extra ou janela solta. O utilizador espera levar o ficheiro (e a janela) através da barreira: é o que falta desenhar.
+3. A janela nativa do Windows não tem os interruptores de copiar e colar; só o painel.
+
+**Escrito e com testes, nunca experimentado**
+- Largar ficheiros na janela do outro; redimensionar no destino a redimensionar na origem; visor nativo leve em Linux.
+- Maximizar e ecrã inteiro do monitor extra (só com Windows a mostrar); aviso de janela de administrador no Windows.
+- Com a localização desligada, o nó deixa de revelar o nome e só responde a pedidos assinados.
+- Regra «quem mexe no próprio rato fica com ele» e seta verde no Windows (a seta foi vista; a regra não foi confirmada).
+
+**Ligado para os ensaios:** todas as permissões nos dois lados. **Falta testar as permissões** (recusar, desligar a meio).
+
+**Por fazer (não começado nesta sessão)**
+- Android só a **receber** janelas; duas frases no app quando o nome do computador vem vazio
+  (`PairingRequests.kt`, `NodeSync.kt`).
+- Visor nativo no Windows; consumo do visor (14 % de CPU e 108 MB a 60 imagens/s, acima dos limites).
+  O `vapostproc` com DMABuf rebentou uma vez: não voltar a ele sem investigar.
+- Monitor extra virtual no Windows: compilar o controlador com a correção, assinatura, ligação ao agente e instalador.
+- Animação do cursor a indicar quem controla e cursor distinto no Linux.
+- Medir o atraso ao copiar e ao largar ficheiros, com o computador parado.
+- Missão de emparelhamento: serviços de um lado a abrir no outro, telefone com os dois, procura na rede, persistência
+  depois de reiniciar, «Endereço P2P» (sem revisão aprovada: não ensaiar em máquinas reais).
+- Testes intermitentes: `tunnel::many_connections_share_every_link` e `devices::reserve::it_never_waits_for_who_records`.
+
+**Decisões do utilizador por tomar**
+- Trocar o PostgreSQL por SQLite (avaliação feita; já autorizado se os números justificarem: partir de `wip/base-embutida`).
+- Domínios pai aceites pela malha; firewall do Windows (porto 8533, redes públicas); BitLocker nos guiões do controlador.
+
+**Onde estão as análises** (só neste computador; `docs/research/` está no `.gitignore` porque descrevem pontos fracos):
+arquitetura atual, referências de integração entre computadores e alternativas ao PostgreSQL. Guiões dos ensaios da
+janela solta: `~/bindnet-ensaios/janela-solta/`.
+
+### Antes: latência (2026-12-28, 03 h)
 
 **Prioridade 1: ecrã e controle sem travar.** Só commits locais no `main`; os envios (push) estão suspensos pelo utilizador.
 
@@ -136,6 +185,7 @@ App Android aberto: 450 MB e 80 a 90 % de um núcleo; em segundo plano: 162 MB (
 
 ## Próximos passos
 
+0. **Falhas do arrasto** descritas acima (janela pela borda; ficheiro pela borda).
 1. **Ensaio com vários computadores**, na rede local e por internet, com o guião
    `docs/reports/2026-12-27-p2p-testes.md`. Corrigir primeiro o que falhar aí.
 2. **Latência:** medir o p95 por meio com dois aparelhos, em repouso e com carga; terminar `wip/rede`; recriar o
@@ -148,7 +198,6 @@ App Android aberto: 450 MB e 80 a 90 % de um núcleo; em segundo plano: 162 MB (
 
 **Decisões do utilizador por tomar**
 
-- Subir `MIN_COMPATIBLE` (recomendado: obriga a atualizar todos os aparelhos).
 - Apagar as chaves privadas antigas dos emparelhamentos ativos (irreversível).
 - Recriar o hotspot com 802.11n.
 - Licença do Bindnet face ao WinFsp.
