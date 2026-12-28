@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+### Windows: pesquisa de Bindnets na rede (2026-12-28)
+
+- «Procurar na rede» deixa de dar erro 501 no Windows: o serviço faz a mesma pesquisa do Linux e pergunta também aos routers acima (até 4 saltos), para encontrar o Bindnet do hotspot a que um telemóvel em partilha está ligado. Por experimentar no Windows.
+- Compatibilidade: mesmo pedido `/discover/info`; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
+### Fuso horário com preenchimento automático (2026-12-28)
+
+- A lista de fusos passa a um campo onde se escreve para filtrar, com setas, Enter e Escape, no assistente e nas definições.
+- Compatibilidade: só muda o painel; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Assistente: o passo do Wi-Fi pode sempre ser saltado (2026-12-28)
 
 - Sem placa Wi-Fi utilizável (incluindo no Windows), o passo di-lo e segue; com placa, o botão passa a «Saltar, configurar depois», e saltar já não aplica dados de uma ida anterior.
