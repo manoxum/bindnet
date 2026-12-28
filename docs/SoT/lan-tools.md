@@ -133,6 +133,21 @@ dispositivos:
 - O SSE precisa de `proxy_buffering off` nos proxies (já está no frontend e nos sites
   gerados) e o backend envia `X-Accel-Buffering: no`.
 
+### Partilhas do programa de computador (`bindnet-desktop/internal/links`)
+
+O programa de computador usa o mesmo relay que a aba do painel, no lugar dela: regista a partilha, ouve
+os pedidos em `relay/events` e envia os blocos pedidos. Nada se copia para o Bindnet.
+
+- O link responde enquanto o programa estiver aberto e com sessão; guarda id e token em `links.json` (só a
+  pessoa lê) e volta a registar-se com o mesmo endereço. Retirada no painel web, não volta.
+- **Quem pode ler**: quem tiver o link, na rede local; de qualquer rede só com «Link público (Pangolin)»,
+  desligado de origem. Só leitura. Retirar a partilha corta logo, também descargas a meio.
+- **O que sai**: só ficheiros normais, dentro da pasta escolhida (`os.Root`). Ficam de fora os começados por
+  ponto, as pastas de chaves (`.ssh`, `.gnupg`) e as ligações simbólicas; aplicam-se as recusas de pastas de
+  [folders.md](folders.md). Um pedido só se serve se o caminho e o tamanho estiverem na lista feita no
+  computador: o que vem do servidor não se toma como caminho.
+- Até 5000 ficheiros por pasta. P2P entre nós continua a ser o das [pastas](folders.md), não o do link.
+
 ### Páginas públicas e malha (migração `20261222232000_file_peers`)
 
 - O link de um ficheiro (`/api/files/s/<token>`) e o da caixa

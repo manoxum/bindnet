@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Partilhar por link a partir do computador (2026-12-28)
+
+- No painel nativo do Linux e na janela local, uma pasta ou um ficheiro deste computador passa a ter link: na rede local e, ligando o interruptor, na web pelo Pangolin. Não se copia nada para o Bindnet, não há limite de 128 MB e o link volta a funcionar depois de reiniciar o programa. Só leitura; ficheiros começados por ponto, as pastas de chaves e as ligações simbólicas não saem. No ecrã «Partilhar uma pasta» há «Qualquer pessoa (link)».
+- Compatibilidade: usa as rotas que o painel web já usa; sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Ensaiado contra as rotas reais do servidor numa porta local. Falta experimentar no Bindnet instalado, com o Pangolin, e no painel nativo do Windows não existe.
+
 ### Links dos ficheiros nos painéis do computador (2026-12-28)
 
 - Em «No Bindnet», o painel nativo do Linux e a janela local passam a dar o link da rede local, gerar um novo, ligar o link público (Pangolin), deixar os nós emparelhados verem o ficheiro e apagá-lo, como no painel web. A lista mostra todos os ficheiros e não só os dez últimos.
