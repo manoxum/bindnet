@@ -3,6 +3,7 @@
 ## Unreleased
 ### Ecrãs: encerrar a sessão e ver quem a tem, no celular e no computador (2026-12-28)
 
+- Na grelha, um computador com controle nos dois sentidos fica a violeta e com duas setas.
 - Na grelha de ecrãs escolhe-se o sentido do controle (só daqui para lá ou nos dois), também numa sessão já ativa.
 - No app Android, no programa de computador (Linux, macOS e Windows) e no menu da bandeja, um nó com controle ou ecrã externo a valer distingue-se dos outros («Com sessão»/«Sem sessão») e pode encerrar-se ali, com confirmação. Os botões «Encerrar» do app passam também a perguntar antes.
 - Compatibilidade: só muda o que se mostra, e usa o fim de sessão que já existia; sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
