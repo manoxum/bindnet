@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Ecrãs: encerrar a sessão e ver quem a tem, no celular e no computador (2026-12-28)
+
+- No app Android, no programa de computador (Linux, macOS e Windows) e no menu da bandeja, um nó com controle ou ecrã externo a valer distingue-se dos outros («Com sessão»/«Sem sessão») e pode encerrar-se ali, com confirmação. Os botões «Encerrar» do app passam também a perguntar antes.
+- Compatibilidade: só muda o que se mostra, e usa o fim de sessão que já existia; sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Ecrãs: retirar uma célula acaba o que estava aberto (2026-12-28)
 
 - Ao retirar um computador da grelha, o monitor extra, a janela «Ver ecrã» e o controlo continuavam. Passam a acabar logo, e o que havia para repor com ele é esquecido. O mesmo ao passar de controlar para estender, ou o contrário, para o que era da modalidade anterior.
@@ -718,3 +723,9 @@ Compatibilidade: rotas e campos novos e opcionais (um Bindnet antigo responde 40
 ### Chat 89829d06-01b4-4986-8742-ea07554d1423 (2026-12-09)
 
 _(reserved — no entries yet)_
+
+### Ecrãs: no GNOME, autorização única na instalação (2026-12-28)
+
+- No GNOME, o instalador explica o que se autoriza e, com o sim da pessoa, escreve `gnome-direct-access` na pasta do programa. O agente passa então a falar direto com o compositor (rato, teclado, ecrã e monitor extra) e o GNOME deixa de perguntar; fica só o aceitar ou recusar entre Bindnets. Apagar o ficheiro revoga. Sem o ficheiro, noutro ambiente ou se a via direta falhar, tudo continua pelos portais. Ainda por ensaiar numa sessão real.
+- Compatibilidade: só muda como cada computador fala com o próprio sistema; um agente ou instalador antigo continua pelos portais. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- Uma sessão que o GNOME fecha (ecrã bloqueado, «Parar», autorização retirada) é largada logo, e a captura do ecrã deixa de poder ligar-se a outra fonte. Depois de desbloquear reabre sozinha; depois de «Parar» só com um pedido novo. Desinstalar apaga a autorização.

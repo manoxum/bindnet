@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: o app Android e o programa de computador destacam os nós com sessão e deixam encerrá-la; só interface, com o fim de sessão que já existia, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o monitor extra é reposicionado quando o ladrilho muda na grelha; comportamento local do agente, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: a célula da grelha oferece também os nós com sessão só no outro sentido; muda o painel, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o Shift direito de um Windows passa a ser enviado; correção local na leitura do teclado, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
@@ -298,3 +299,4 @@ alteração parece alheia à rede:
 - 2026-12-28 — a janela do ecrã reconhece a imagem parada e pede-a de novo: muda só a página local, com o mesmo pedido de sempre. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28 — agente preparado para repor a sessão (campo local `restore`, desligado sem ele) e esqueleto do controlador de ecrã virtual do Windows: sem mensagens novas entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28 — repor a sessão só com PIN: rota nova `POST /api/mesh/pairing/{id}/restore` (pedido assinado com `subject`, `passwordProof` e `publicAddress`; resposta assinada `state`). Um Bindnet antigo responde 404: não se pede o PIN e **não se repõe**; um antigo nunca a chama. Entre programas do mesmo computador, a opção passa a chamar-se `restore_with_pin`, para um agente que repunha sem PIN não a ler. `VIEW_INFO` ganha o campo opcional `close` (fecha a janela do monitor retirado; uma versão antiga ignora-o e mostra só o texto). Sem quebra; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-28: no GNOME, via direta ao compositor com autorização dada na instalação (ficheiro local `gnome-direct-access`); muda só como cada computador fala com o próprio sistema, sem mensagens novas entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
