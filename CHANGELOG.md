@@ -1,6 +1,22 @@
 # Changelog
 
 ## Unreleased
+### Imagem convertida na placa gráfica (2026-12-28)
+
+- Com VA-API, o ecrã e as janelas são convertidos e reduzidos na placa: menos processador e menos atraso no computador mostrado. Sem VA-API fica como antes.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+### Janelas de administrador no Windows: aviso em vez de rato perdido (2026-12-28)
+
+- Com uma janela de administrador em foco no Windows, os dois computadores avisam («use o rato deste computador»), o rato volta e nenhuma tecla fica presa. Controlar essas janelas de outro computador continua a não ser possível.
+- Compatibilidade: moldura `BLOCKED` e capacidade `hears_blocked`, só para quem as anuncia; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Por experimentar num Windows real.
+
+### Maximizar e ecrã inteiro no monitor extra, a partir de quem estende (2026-12-28)
+
+- No programa de computador, quem estende para um Windows pode maximizar, pôr em ecrã inteiro e restaurar a janela do monitor extra que está no outro computador.
+- Compatibilidade: campo opcional `window` e capacidade `window_state`, só para quem os anuncia; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Por experimentar num Windows real.
+
 ### Largar ficheiros na janela do outro computador (2026-12-28)
 
 - Arrastar ficheiros para a janela «Ver ecrã», o monitor extra ou a janela solta envia-os para esse computador, onde caem na caixa de entrada para aceitar. Até 128 MB cada e 20 de cada vez; pastas não.
@@ -23,7 +39,7 @@
 
 ### Janela solta: em preparação, ainda não funciona (2026-12-28)
 
-- Arrastar uma janela pela borda para o outro computador mostrar só ela: o código está ligado ao agente, com o Windows e o GNOME 50 como origem. No GNOME pede a autorização direta e uma extensão instalada pelo instalador (carregada no início de sessão seguinte). Mudar o tamanho da janela no destino muda o da original. Por experimentar em máquinas reais.
+- Arrastar uma janela pela borda para o outro computador mostrar só ela: o código está ligado ao agente, com o Windows e o GNOME 50 como origem. No GNOME pede a autorização direta e uma extensão instalada pelo instalador (carregada no início de sessão seguinte). Mudar o tamanho da janela no destino muda o da original. No Linux abre num visor próprio em vez do navegador, se houver GTK 4, GStreamer e VA-API. Por experimentar em máquinas reais.
 - Compatibilidade: capacidades e moldura novas, só para quem as anuncia; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 ### Windows resolve os nomes remotos, reabertura depois de instalar e registos (2026-12-28)

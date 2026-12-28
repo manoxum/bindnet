@@ -339,6 +339,32 @@ o guardar.
   muda.
 - Por experimentar num navegador com dois computadores reais.
 
+## Janelas de administrador no Windows
+
+O agente não pede elevação nem `uiAccess`: o Windows recusa-lhe os gestos numa janela de administrador e no ecrã
+seguro. Não se contorna; deteta-se e avisa-se.
+
+- De 300 em 300 ms vê-se se o que está em foco é de um processo elevado, se o ecrã seguro está à frente ou se um
+  `SendInput` foi recusado há pouco.
+- **Windows controlado**: o que estava premido é largado (e a largada repete-se quando voltar a ser aceite), o
+  ponteiro do outro volta para casa e teclas e botões dele ignoram-se enquanto durar. Os dois veem o aviso; o outro
+  recebe a moldura `BLOCKED` (72), se anunciar `hears_blocked`.
+- **Windows a controlar**: o rato e o teclado voltam a ser só dele e o outro computador larga o que tinha premido.
+- O aviso aparece no estado do programa e no botão «Interagir» da janela do ecrã; não há notificação do sistema.
+- Por experimentar num Windows real.
+
+## Estado da janela do monitor extra
+
+Quem estende o ecrã pode pedir, no programa, que a janela do monitor extra no outro computador fique maximizada, em
+ecrã inteiro ou restaurada.
+
+- O pedido é o `VIEW_INFO` de sempre com o campo `window` (`maximize`, `fullscreen`, `restore`), enviado só a quem
+  anuncia `window_state`. O agente de destino intercepta-o: nunca chega à página.
+- Só se aplica à janela de monitor extra aberta a pedido desse nó, no máximo uma vez por segundo.
+- **Só o Windows o anuncia.** A janela toma por instantes um título provisório, por onde o agente a encontra, e é
+  mudada de forma assíncrona. No GNOME não se anuncia e o botão não aparece.
+- Por experimentar num Windows real.
+
 ## Janela solta (em preparação)
 
 Objetivo: com o controle aceito, arrastar uma janela pela borda faz o outro nó mostrar só ela, sem a barra da página,
@@ -373,7 +399,21 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
 
 ### Consumo
 
-A representação custa recursos nos dois lados. O visor é hoje o navegador; um visor próprio está só em protótipo.
+A representação custa recursos nos dois lados. No Linux a janela solta abre num **visor próprio** (GTK 4, H.264
+descodificado por VA-API, `src/screen/native/`): leva rato, teclado, roda, redimensionamento, fecho, área de
+transferência ao ganhar e perder o foco e ficheiros largados. Vai dentro do agente e corre no Python do sistema; se
+faltar alguma peça abre o navegador, como no Windows e no macOS. Precisa de `python3-gi`, `gir1.2-gtk-4.0`,
+`gir1.2-gstreamer-1.0`, `gstreamer1.0-gtk4`, `gstreamer1.0-plugins-bad` e do controlador VA-API da placa.
+
+Medido com o visor próprio, a mesma imagem de 1280×720: 14 % de CPU e 108 MB a 60 imagens/s, 0,6 % e 63 MB a 2
+imagens/s. Do envio da imagem até aparecer no monitor do destino (inclui a captura da medição, igual nos dois): visor
+próprio 54 a 57 ms (p95 69 a 72), navegador 69 a 71 ms (p95 82 a 114).
+
+Quando há VA-API, a imagem de um ecrã ou de uma janela é convertida e reduzida na placa (`vapostproc`). No ecrã inteiro,
+da captura até sair codificada (mediana, duas voltas): a 1920×1080 passou de 101 e 163 ms para 84 e 106 ms, e a CPU da
+captura de 54–79 % para 20–25 %; a 1280×720, de 121 e 132 ms para 91 e 85 ms, e de 70–81 % para 19–22 %.
+
+Tabelas anteriores (antes destas duas alterações, para comparação):
 Medições de 2026-12-28 num computador com placa Intel, num GNOME à parte sem monitor. CPU em percentagem de um núcleo,
 GPU em percentagem de tempo dos motores de desenho e de vídeo, memória em PSS. Não contam o agente nem a rede.
 
