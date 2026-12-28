@@ -8,7 +8,17 @@ _(reserved — no entries yet)_
 
 ### Chat 8dd09c1e-58e0-4df2-bac3-04943035f9b7 (2026-12-27)
 
-_(reserved — no entries yet)_
+#### Projeção e controle: menos trocas de canal e sem paragens (2026-12-28)
+
+- **O programa deixa de saltar entre dois canais que são o mesmo**: um celular no hotspot ligava-se a dois endereços do computador, pelo mesmo rádio, e contavam como meios diferentes.
+- **Só muda de canal quando o outro prova ser mais rápido**, medido ao mesmo tempo e nas mesmas condições.
+- **Mudar de canal já não para a imagem**, desde que o canal antigo ainda funcione.
+- **O UDP já não cai com o ecrã parado**: a ligação das imagens acabava ao fim de 5 s sem nenhuma e levava os gestos com ela, também entre computadores.
+- **Imagem, som e controle com o celular passam a ir por UDP** no hotspot e na rede local, cifrados como até aqui; sem UDP continuam por TCP. Exige o app novo.
+- **Ver o ecrã deixa de recomeçar em ciclo**: depois de um soluço, a janela deitava fora as imagens acumuladas e pedia outra vez a imagem, o que criava novo soluço. No ensaio, 8 pedidos em 9 segundos passaram a 1. O app tinha um limite igual e foi alargado.
+- Exige o programa de computador e o app novos; cada um melhora o seu lado mesmo que o outro seja antigo.
+- Confirmado com um celular no hotspot: o UDP liga-se e mantém-se. Por confirmar numa sessão real: a imagem sem paragens e a latência.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
 ### Cópias de segurança pelo KaxaFirme (2026-12-27)

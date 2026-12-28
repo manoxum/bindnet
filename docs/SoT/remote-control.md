@@ -166,6 +166,23 @@ HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
   uma autorização. Só o computador em Linux atende.
 - O tempo de ida e volta mede-se sempre. **O controle usa o mais rápido** e só
   muda de canal com ganho claro ou se o atual cair.
+- **Em uso, o ganho tem de ser provado.** Um rádio parado mede dezenas de vezes mais do que a trabalhar (no
+  hotspot, com um celular: 76 ms parado, 1,6 ms com tráfego), e os dois números não se comparam. De 10 em 10 s
+  medem-se ao mesmo tempo, e ao mesmo ritmo (20 em 20 ms, menos de 0,7 s), o canal em uso e outro; só se troca
+  se o outro ganhar, pela média, em cinco provas seguidas. Um canal que se cala perde a vez logo, como antes.
+- **Dois endereços pelo mesmo rádio são um só caminho.** Quem está no hotspot também chega ao computador pelo
+  endereço da placa de cabo: vale a placa por onde os pacotes passam, e nunca se troca entre os dois só para
+  ganhar tempo.
+- **Mudar de canal não para a imagem** enquanto o antigo ainda andar: ela continua por lá até a captura nova ter
+  uma imagem completa. Os instantes das imagens nunca recuam, para o outro lado deitar fora o que chegue atrasado.
+  Se o canal antigo caiu mesmo, a imagem recomeça e para esse tempo.
+- **Imagem, som e gestos por UDP** (QUIC, TLS 1.3), entre computadores e com o celular, ao lado de cada canal TCP de
+  rede: um pacote perdido não atrasa os seguintes, e a imagem nunca segura um gesto. O código é um só
+  (`p2p/src/near` no agente; o app usa-o pela `libbindnet_p2p.so`). Quem ligou por TCP propõe (`UDP_OFFER`, só a quem
+  anunciou `udp`) com a porta e a chave feita para esse canal; o outro responde (`UDP_ANSWER`). As duas seguem pelo TCP
+  autenticado e qualquer outra chave é recusada. Sem resposta, tudo continua por TCP. O cabo por adb só leva TCP.
+- **Um soluço não recomeça a imagem**: as que chegam juntas descodificam-se todas, que é rápido. Só uma fila de dois
+  segundos pede imagem nova, e na janela do computador com metade das imagens por segundo e pedidos cada vez mais espaçados.
 - **Ficheiros** entre agentes (até 128 MB), em blocos confirmados um a um, por isso
   mudam de canal a meio sem recomeçar. Sem ligação direta seguem pelo Bindnet, como
   antes, e aí o agente não lhes regula o débito:
