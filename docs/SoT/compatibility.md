@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: o rato físico passa à frente do ponteiro remoto (moldura `SENT_HOME` e campo `yields`, aditivos). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 - 2026-12-28: por decisão do operador, deixa de se suportar versões anteriores à atual: não há obrigação de continuar a falar com versões obsoletas. `MIN_COMPATIBLE` alterado de `v0.1.0.0` para `v1.0.1.0`.
 - 2026-12-28: o app Android e o programa de computador destacam os nós com sessão e deixam encerrá-la; só interface, com o fim de sessão que já existia, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o monitor extra é reposicionado quando o ladrilho muda na grelha; comportamento local do agente, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

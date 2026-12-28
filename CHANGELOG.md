@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Rato nos dois sentidos, e cursor no Windows controlado (2026-12-28)
+
+- O rato é de quem mexe no seu: o ponteiro do outro computador volta logo para casa. Um rato pousado no outro já não o impede de sair.
+- No Windows sem rato ligado o cursor passa a ver-se, e enquanto é controlado a seta é a do Bindnet.
+- Compatibilidade: mensagem e campo novos, só enviados a quem os anuncia; `MIN_COMPATIBLE` em `v1.0.1.0`.
+
 ### Só a versão atual: as anteriores deixam de ser suportadas (2026-12-28)
 
 - A busca de Bindnets deixa de listar quem esteja numa versão anterior à `v1.0.1.0`.
