@@ -269,6 +269,7 @@ computador prefere o adb (rato e teclado completos).
   rápidos ou outro painel do sistema à frente (ou sem se saber qual é a janela da frente) não há
   toques nem teclas, e nenhum gesto começa na borda de cima; Voltar, Início, Recentes e a barra de
   navegação continuam. Instalado fora da loja, o Android 13+ pede um passo extra para o ativar.
+- Com o Bindnet ou as definições à frente, os cliques e as teclas do computador são recusados e o telefone diz porquê.
 - **O que falta pede-se sozinho**: com um acordo que deixe o computador controlar e a acessibilidade (ou «Deixar
   controlar») desligada, o app pergunta ao abrir e, fechado, avisa por notificação. «Ligar» abre a Acessibilidade do
   Android, onde é sempre a pessoa que confirma: o sistema não deixa um app ligá-la. «Agora não» vale até haver outro

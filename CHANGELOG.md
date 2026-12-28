@@ -8,6 +8,7 @@
 - **Ao tirar o cabo, já se percebe porque é que o rato não entra**: se faltar a Acessibilidade ou «Deixar controlar», o app pede-o ao abrir ou por notificação e abre o ecrã certo do Android. Ligar é sempre a pessoa: o Android não deixa um app fazê-lo.
 - **O computador diz o que falta** no ecrã desse celular, na janela e no painel.
 - «Agora não» cala o pedido até haver um acordo novo.
+- **O telefone diz porque recusa os cliques** do computador quando o Bindnet ou as definições estão à frente, em vez de não fazer nada; e uma leitura incompleta das janelas deixa de os bloquear nas outras apps.
 - Exige o app e o programa de computador novos. Compatibilidade: campo opcional `lacks` no `HELLO`; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 #### O rato só sai de um ecrã por onde a grelha mostra outro (2026-12-28)
