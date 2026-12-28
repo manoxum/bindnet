@@ -57,6 +57,17 @@ build() { # build <modulo> <pacote> <saida>
 build services/bindnet-backend ./cmd/backend backend.exe
 build services/bindnet-worker/dns ./cmd/dns-provider dns-provider.exe
 
+log "a compilar o programa de computador (icone e janela)"
+# Os mesmos passos do alvo «desktop» do kaxf: o agente remoto e a janela WPF vao dentro dele.
+(cd services/bindnet-desktop &&
+  docker build -q --output internal/remote/bin ../bindnet-remote >/dev/null &&
+  docker build -q --output internal/window/bin native-window/windows >/dev/null &&
+  GOOS=windows GOARCH=amd64 CGO_ENABLED=0 GOWORK=off go build -trimpath \
+    -ldflags "-H windowsgui -s -w -X main.version=$VERSION" \
+    -o "$stage/app/desktop/bindnet-desktop.exe" ./cmd/bindnet-desktop)
+# A janela da instalacao e a mesma do painel, noutro modo.
+cp services/bindnet-desktop/internal/window/bin/windows/bindnet-window.exe "$stage/app/setup-window.exe"
+
 log "a compilar o painel"
 # Numa copia limpa: a node_modules de quem programa pode estar atrasada e nao se mexe nela.
 rm -rf "$cache/panel"
