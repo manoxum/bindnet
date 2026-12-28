@@ -205,7 +205,13 @@ services:
       - blob_data:/blobs
       # Pasta do host para onde as caixas de rececao copiam os ficheiros
       # recebidos (Servicos -> Ficheiros); o backend so escreve dentro dela.
-      - ${BINDNET_HOST_FILES_DIR:-${HOME:-/root}/Bindnet}:/host-files
+      # rslave: o que se montar la dentro depois (mount --bind) tambem aparece.
+      - type: bind
+        source: ${BINDNET_HOST_FILES_DIR:-${HOME:-/root}/Bindnet}
+        target: /host-files
+        bind:
+          propagation: rslave
+          create_host_path: true
       - clover_data:/clover
       # Lista de utilizadores do host (so leitura, sem senhas) para escolher o
       # utilizador equivalente do SSH pela malha. Um ficheiro unico: se o host o

@@ -148,6 +148,19 @@ os pedidos em `relay/events` e envia os blocos pedidos. Nada se copia para o Bin
   computador: o que vem do servidor não se toma como caminho.
 - Até 5000 ficheiros por pasta. P2P entre nós continua a ser o das [pastas](folders.md), não o do link.
 
+### Partilhas da pasta do servidor (`files/relay/hostshare`)
+
+O backend faz de dono no relay para ficheiros e pastas de `BINDNET_HOST_FILES_DIR` (`/host-files`):
+«Partilhar do servidor», no painel. Guardadas em `file_host_shares`, voltam com o mesmo link.
+
+- **Quem cria**: só uma sessão do painel. **Quem lê**: quem tiver o link, na rede local; pela web só com
+  «Link público (Pangolin)». Retirar corta logo.
+- **O que sai**: ficheiros normais dentro da pasta montada (`os.Root`); nomes começados por ponto e ligações
+  simbólicas ficam de fora. Até 5000 ficheiros.
+- **Outras pastas do servidor**: monta-se lá dentro (`sudo mount --bind /caminho ~/Bindnet/nome`); o volume
+  usa propagação `rslave`, por isso aparece sem reiniciar. O painel não monta nada no host.
+- Não há envio P2P destas partilhas a nós: para isso há as [pastas](folders.md).
+
 ### Páginas públicas e malha (migração `20261222232000_file_peers`)
 
 - O link de um ficheiro (`/api/files/s/<token>`) e o da caixa

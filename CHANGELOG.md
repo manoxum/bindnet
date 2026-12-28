@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Partilhar do servidor, no painel web (2026-12-28)
+
+- Em Ficheiros → Partilhas, «Partilhar do servidor» cria o link de um ficheiro ou de uma pasta da pasta montada (`BINDNET_HOST_FILES_DIR`, por omissão `~/Bindnet`), na rede local ou pelo Pangolin, sem copiar e sem browser aberto. O link mantém-se depois de o backend reiniciar. Para partilhar outra pasta, monta-se lá dentro com `mount --bind`.
+- Migração `20261228140000_file_host_shares`; o volume `/host-files` passa a propagação `rslave`. `migration`, `backend` e `frontend` têm de ser reconstruídos.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Ensaios do envio e das recusas; falta experimentar num Bindnet instalado.
+
 ### Partilhar por link a partir do computador (2026-12-28)
 
 - No painel nativo do Linux e na janela local, uma pasta ou um ficheiro deste computador passa a ter link: na rede local e, ligando o interruptor, na web pelo Pangolin. Não se copia nada para o Bindnet, não há limite de 128 MB e o link volta a funcionar depois de reiniciar o programa. Só leitura; ficheiros começados por ponto, as pastas de chaves e as ligações simbólicas não saem. No ecrã «Partilhar uma pasta» há «Qualquer pessoa (link)».
