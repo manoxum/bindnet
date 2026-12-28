@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+### Bindnets que só se alcançam num sentido (2026-12-28)
+
+- Um Bindnet sem caminho de entrada (atrás do NAT de um telemóvel, ou noutra rede e sem gateway) passa a poder emparelhar e partilhar serviços nos dois sentidos: é ele que abre as ligações, e o outro responde por elas. Basta um dos dois ter gateway; pede o que não tem, com o endereço `https://` do outro.
+- Na rede local, um Windows atrás de um telemóvel aparece em «Procurar na rede» do Bindnet que está acima dele. É só um candidato: sem o emparelhamento confirmado não dá acesso a nada.
+- As ligações do par seguem a ordem de sempre (rede local, internet direta, gateway), cifradas de ponta a ponta, e contam pelo meio por onde vieram.
+- «Por endereço» recusa o «Endereço P2P» e diz o que escrever; o cartão desse endereço também o avisa.
+- Segurança: um pedido vindo por dentro de uma ligação de outro nó nunca conta como deste computador, mesmo com outro nome no TLS.
+- Windows: a entrada pelo gateway não encontrava o nginx (`nginx:443` só existe no Docker); novo `NGINX_EDGE_ADDRESS`.
+- **Por experimentar em aparelhos verdadeiros**: só há ensaios automáticos com dois nós e duas bases de dados.
+- Compatibilidade: aditivo (campo `seen` no estado, rotas `announce` e `reverse`); um nó antigo responde 404 e fica como estava. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Windows: pesquisa de Bindnets na rede (2026-12-28)
 
 - «Procurar na rede» deixa de dar erro 501 no Windows: o serviço faz a mesma pesquisa do Linux e pergunta também aos routers acima (até 3 saltos) e aos vizinhos do segundo, para encontrar o Bindnet do hotspot, ou do Wi-Fi, a que um telemóvel em partilha está ligado. Por experimentar no Windows.

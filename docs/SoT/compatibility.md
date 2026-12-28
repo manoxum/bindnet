@@ -60,6 +60,10 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: nós que só se alcançam num sentido. Aditivo: campo opcional `seen` no estado assinado, rotas
+  `GET /_bindnet/pairing/announce`, `/<id>/announce` e `/<id>/reverse` (com `Upgrade`). Um nó antigo responde
+  404: quem está atrás de um NAT continua sem ser alcançado por ele, e o resto fica como estava.
+  `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: voltar a entrar num celular de ecrã apagado. Aditivo: campo opcional `gate` no `HELLO` e molduras
   `UNLOCK` (123) e `UNLOCKED` (124). Um programa anterior vê `accepts` falso e não controla até o ecrã ser aceso no celular; um app
   anterior não fecha a entrada. `MIN_COMPATIBLE` mantém-se em `v0.1.0.0`.

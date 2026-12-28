@@ -306,6 +306,26 @@ fica o que vem antes das chaves: o pedido inicial, a identidade e a recusa.
 - **Sem sessões retomadas nem 0-RTT**: nada do que se gravou se pode repetir. O aperto de mão paga-se ao
   abrir a ligação, não em cada pedido.
 
+### Nós que só se alcançam num sentido
+
+Um nó pode chegar ao outro sem que o outro chegue a ele: está atrás do NAT de um telemóvel, ou noutra rede e
+sem gateway. Abre ele todas as ligações (`pairing/behind`); quem as recebe guarda-as (`pairing/reverse`).
+
+- **Anúncio** (`GET /_bindnet/pairing/announce`, só de IP privados). Mostra o nó na busca do que está acima
+  dele. Não prova nada: serve só os passos do emparelhamento, há 16 lugares (2 por endereço), outro endereço
+  não tira o lugar a quem lá está, e acaba se já houver emparelhamento. Exige a localização ligada. Só o
+  Windows procura acima (`/network/upstream-peers`).
+- **Resposta a um pedido** (`/<id>/announce`). Quem pediu abre-a pelo canal do pedido, também pelo gateway;
+  por ela vêm a aceitação e a confirmação. Só fala desse pedido, e com chave já trocada vai assinada.
+- **Em espera** (`/<id>/reverse`, assinado, por dentro do TLS de quem recebe). Três por par ativo, abertas pelo
+  melhor caminho; usar uma não custa voltas a mais, e abre-se logo outra. As do gateway renovam-se de 5 em 5
+  minutos, para passar à internet direta quando ela servir. Cada pedido leva o token e conta pelo meio por
+  onde a ligação se abriu; retirar um serviço ou revogar corta-as.
+- **Quando se abrem.** Se o par vê este nó com um endereço que não é dele (`seen`), ou se este não tem gateway,
+  o par tem, e há um minuto que não liga para cá sozinho.
+
+O «Endereço P2P» só serve aos agentes de dois nós já emparelhados; em «Por endereço» é recusado.
+
 ### Recusa assinada (`X-Bindnet-Final`)
 
 Uma recusa que não vale a pena repetir por outro caminho traz
