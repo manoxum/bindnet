@@ -21,11 +21,6 @@
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
-### Chat d283e2a6-232a-44b3-89c6-c446367d83cf (2026-12-27)
-
-_(reserved — no entries yet)_
-
-
 ### Chat 8dd09c1e-58e0-4df2-bac3-04943035f9b7 (2026-12-27)
 
 #### Projeção e controle: menos trocas de canal e sem paragens (2026-12-28)
