@@ -321,8 +321,13 @@ sem gateway. Abre ele todas as ligações (`pairing/behind`); quem as recebe gua
   melhor caminho; usar uma não custa voltas a mais, e abre-se logo outra. As do gateway renovam-se de 5 em 5
   minutos, para passar à internet direta quando ela servir. Cada pedido leva o token e conta pelo meio por
   onde a ligação se abriu; retirar um serviço ou revogar corta-as.
+- **Rede local primeiro.** Enquanto o par usa ligações destas pela rede local, experimenta à parte, de 10 em 10
+  segundos, os endereços diretos (com o TLS conferido); respondendo, passam à frente e as em espera fecham-se.
+  Um endereço público conta como `gateway`, nunca como rede local.
+- **Por onde entram.** Estes fios, e os do gateway, ligam à porta 8534 do nginx, onde só há o canal direto.
 - **Quando se abrem.** Se o par vê este nó com um endereço que não é dele (`seen`), ou se este não tem gateway,
-  o par tem, e há um minuto que não liga para cá sozinho.
+  o par tem, e há um minuto que não liga para cá sozinho (acabado de arrancar, e chegando ao par pela rede local, espera
+  esse minuto).
 
 O «Endereço P2P» só serve aos agentes de dois nós já emparelhados; em «Por endereço» é recusado.
 

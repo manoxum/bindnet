@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Partilhar serviços antes de os expor (2026-12-28)
+
+- A partilha com outro Bindnet liga-se sem nenhum serviço exposto. Com «Todos, incluindo os que expuser depois», cada serviço fica partilhado em segundos quando se expõe, e deixa de o estar quando sai da malha.
+- Canal inverso: na mesma rede, a rede local que responde passa sempre à frente, e um nó acabado de arrancar espera um minuto antes de abrir ligações por ela; um endereço público nunca conta como rede local nem como «perto» para o PIN; revogar ou acabar o prazo fecha as ligações em espera.
+- Segurança: o que outro nó abre por dentro de um fio (gateway ou canal inverso) entra por uma porta do nginx só com o canal direto (8534, nunca publicada). Pela 443, um par que soubesse o nome de um projeto em desenvolvimento chegava a ele sem lhe ter sido oferecido.
+- Compatibilidade: um Bindnet antigo recebe a lista de cada momento, como até aqui; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Instaladores sem Docker para Linux e macOS (2026-12-28)
 
 - `kaxf bin installer native` passa a gerar um ficheiro por sistema e arquitetura: `linux-amd64`, `windows-amd64`, `darwin-amd64` e `darwin-arm64`.

@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: oferta de «todos» entre computadores. Sem impacto no protocolo: a resposta de estado leva os nomes
+  expostos nesse momento, e uma oferta ligada pode vir vazia. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: a firewall do macOS autoriza o `backend` (ligações diretas entre nós por UDP). Só firewall
   local, sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: porta 8531 aberta à sub-rede local em qualquer perfil no Windows, e regra equivalente no Linux e
