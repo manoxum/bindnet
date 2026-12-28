@@ -33,7 +33,7 @@ como unidades systemd. O Docker só é preciso na máquina que gera o instalador
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `/etc/bindnet/bindnet.env` | configuração e senhas, geradas na instalação (só root) |
+| `/etc/bindnet/bindnet.env` | configuração e senhas dos serviços, geradas na instalação (só root) |
 | `/var/lib/bindnet/volumes/` | dados: PostgreSQL, nginx, certificados, ficheiros. **Nunca apagar** |
 | `/var/lib/bindnet/rootfs/` | os serviços; substituídos em cada atualização |
 | `/usr/local/lib/bindnet/` | o programa, também em `/usr/local/bin/bindnet-native` |
@@ -48,7 +48,7 @@ como unidades systemd. O Docker só é preciso na máquina que gera o instalador
 - Atualizar mantém os dados e as senhas. Só se apagam os serviços antigos depois
   de todos terem parado, para o PostgreSQL fechar sem recuperação.
 - `uninstall` guarda os dados; `uninstall --purge` apaga-os. Retirar o atalho
-  pelo KaxaFirme **não** retira os serviços: correr antes `bindnet-native uninstall`.
+  pelo KaxaFirme também retira os serviços (os dados ficam).
 
 ## Limites
 
@@ -68,11 +68,11 @@ kaxf bin installer native --build -p windows-amd64   # pacote, programa e instal
 ```
 
 O instalador é `dist/<versão>/bindnet-native-<versão>-windows-amd64-installer.exe`. Depois de
-instalado pelo KaxaFirme, abrir «Bindnet» pede a autorização de
-administrador, instala o serviço e mostra a senha do painel
-(`https://admin.bindnet.local.com`). Uma janela mostra os passos da instalação (registo em
-`%TEMP%\bindnet-instalacao-*.log`) e fica um ícone na bandeja para abrir o painel, ver o estado
-e a senha. O atalho chama-se «Bindnet», como o do programa de computador: no mesmo PC, um
+o programa copiado, o assistente KaxaFirme pede logo a autorização de
+administrador e instala o serviço. Não há senha gerada: abre-se o
+[assistente](admin-panel.md#primeiro-arranque-assistente) em `http://localhost`. Depois dele, o ícone na bandeja
+pede autorização para juntar o domínio escolhido ao ficheiro `hosts`. Uma janela mostra os passos da instalação (registo em
+`%TEMP%\bindnet-instalacao-*.log`) e fica um ícone na bandeja para abrir o painel, ver o estado. O atalho chama-se «Bindnet», como o do programa de computador: no mesmo PC, um
 substitui o outro no menu Iniciar.
 
 ### Como funciona
@@ -98,7 +98,11 @@ substitui o outro no menu Iniciar.
 | `C:\ProgramData\Bindnet` | senhas (`settings.env`), base de dados, certificados, ficheiros e registos (`logs`) |
 
 `bindnet-native.exe uninstall` (como administrador) retira o serviço e mantém os dados;
-`uninstall --purge` apaga-os. Retirar o atalho pelo KaxaFirme **não** retira o serviço.
+`uninstall --purge` apaga-os. Desinstalar pelo KaxaFirme também retira o serviço (os dados ficam).
+
+A instalação e a remoção pelo KaxaFirme não têm configuração no `kaxf.yml`: o programa traz a marca
+`kxf-self-service/v1` (`cmd/bindnet-native/kxf.go`) e responde a `kxf-setup` e `kxf-remove`. Exige um `kaxf`
+que a reconheça; um mais antigo instala só o programa e o serviço é instalado ao abrir «Bindnet».
 
 ### Não há no Windows
 

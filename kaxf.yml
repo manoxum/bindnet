@@ -153,9 +153,6 @@ dev:
           action: rebuild
 
 secrets:
-  ADMIN_PASSWORD:
-    type: secret
-    length: 32
   POSTGRES_PASSWORD:
     type: secret
     length: 32
@@ -166,8 +163,18 @@ secrets:
 # Native binary builds / Compilação de binários nativos (KXF)
 bin:
   product: bindnet
+  # Logo PNG embutido nos binários e nos instaladores (kxf bin).
+  icon: services/bindnet-desktop/branding/bindnet.png
+  # Atualizações automáticas (publicadas em cada release e aplicadas pelo KXF Updater).
+  update:
+    policy: user-decide
+    urgency: normal
+    interval: 6h
+  # Artefactos para clientes públicos: repositório partilhado entre projetos da organização. O projeto vai na
+  # tag porque outros projetos têm targets com o mesmo nome.
   release:
-    repository: project
+    repository: BrainsoftGIt/releases
+    tag: "{project}-{target}-v{version}"
   platforms:
   - linux-amd64
   - windows-amd64
@@ -235,6 +242,7 @@ bin:
       scripts:
         build: [[bash, scripts/windows-payload.sh]]
     backend:
+      title: Bindnet Backend
       dir: services/bindnet-backend
       main: ./cmd/backend
       platforms:
@@ -245,6 +253,7 @@ bin:
         mode: service
         flexible: true
     dns-provider:
+      title: Bindnet DNS
       dir: services/bindnet-worker/dns
       main: ./cmd/dns-provider
       platforms:
@@ -255,6 +264,7 @@ bin:
         mode: service
         flexible: true
     controller:
+      title: Bindnet Controller
       dir: services/bindnet-worker/controller
       main: ./cmd/controller
       platforms:

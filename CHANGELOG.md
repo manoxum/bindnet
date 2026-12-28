@@ -1,6 +1,20 @@
 # Changelog
 
 ## Unreleased
+### Primeiro arranque sem domínio nem senha predefinidos (2026-12-28)
+
+- **Instalação nova abre um assistente em `http://localhost`**, só neste computador: utilizador, senha e domínio base. Ao concluir fica tudo ativo sem reiniciar à mão. Em Docker, Linux e Windows deixam de se gerar e mostrar senhas do painel.
+- O domínio escolhido substitui `local.com` no painel, portal, nginx, DNS, certificados, aplicações e chaves de acesso. Instalações existentes continuam em `local.com`, sem assistente.
+- `ADMIN_USERNAME`/`ADMIN_PASSWORD` passam a opcionais; há `BASE_DOMAIN` e `SETUP_PORT` (porta `8532`, só em `127.0.0.1`).
+- Retirados o comando `bindnet-native credentials` e «Mostrar a senha do painel» da bandeja no Windows.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
+### Instalação e remoção pelo KaxaFirme (2026-12-28)
+
+- O assistente KaxaFirme passa a instalar logo o Bindnet sem Docker (pede a autorização de administrador) e a retirar o serviço ao desinstalar, mantendo os dados. Sem configuração no `kaxf.yml`: o programa traz a marca `kxf-self-service/v1` e responde a `kxf-setup` e `kxf-remove`. Exige um `kaxf` que a reconheça. Ainda não experimentado num Windows real.
+- Targets com nome próprio; releases passam para `BrainsoftGIt/releases` com tag `{project}-{target}-v{version}`. Instalações anteriores continuam a ler o repositório antigo até serem reinstaladas.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Chat 66f34a99-aada-466a-910e-020f8fe245f3 (2026-12-28)
 
 #### Binários e instaladores passam do make para o kaxf (2026-12-28)
