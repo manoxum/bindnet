@@ -109,7 +109,7 @@ help:
 	@echo "  deploy          - Implantar o Bindnet neste PC (Docker)"
 	@echo "  (binários)      - kaxf bin build|installer|install desktop|native; ver README.md"
 	@echo "  install-dev     - Instalar atalho do Bindnet no menu do Linux"
-	@echo "  start-dev       - Validar, compilar e abrir admin.bindnet.local.com"
+	@echo "  start-dev       - Validar, compilar e abrir o painel"
 	@echo "  check-launcher  - Validar o launcher sem iniciar serviços reais"
 	@echo "  dev             - Start dev stack through bin/promote"
 	@echo "  watch           - Watch all configured dev services"

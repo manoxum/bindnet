@@ -3,6 +3,7 @@
 import subprocess
 import sys
 
+from local_panel import SETUP_URL
 from runtime import ROOT, Runtime
 
 
@@ -28,8 +29,10 @@ def main():
         print(f"[install] Erro: {error}", file=sys.stderr)
         return 1
     if created:
-        report("Foi criado o .env.main: o utilizador e a senha do painel estão em ADMIN_USERNAME e ADMIN_PASSWORD.")
+        report("Foi criado o .env.main com as senhas dos serviços.")
     report("Serviços prontos.")
+    if runtime.url == SETUP_URL:
+        report(f"Falta a configuração: abra {SETUP_URL} neste computador.")
     return 0
 
 

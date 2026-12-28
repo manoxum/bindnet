@@ -9,6 +9,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, build_opener
 
+from local_panel import SETUP_URL, local_panel
 from prerequisites import check_tools
 
 
@@ -29,6 +30,7 @@ class Runtime:
         self.environment["DOCKERFILE"] = "Dockerfile"
         self.command = []
         self.frontend_port = "9090"
+        self.url = ADMIN_URL
 
     def run(self, arguments, capture=False):
         result = subprocess.run(
@@ -115,13 +117,17 @@ class Runtime:
         deadline = time.monotonic() + timeout
         reason = "O painel ainda não está disponível."
         while time.monotonic() < deadline:
+            # Por configurar, basta o assistente; depois o domínio é o escolhido.
+            self.url = local_panel() or ADMIN_URL
+            if self.url == SETUP_URL:
+                return
             try:
-                with opener.open(ADMIN_URL + "/", timeout=3) as response:
+                with opener.open(self.url + "/", timeout=3) as response:
                     page = response.read(65536)
-                    if response.geturl() != ADMIN_URL + "/" or b"<title>Bindnet</title>" not in page:
+                    if response.geturl() != self.url + "/" or b"<title>Bindnet</title>" not in page:
                         raise ValueError("O domínio administrativo não está a servir o painel Bindnet.")
                 try:
-                    opener.open(ADMIN_URL + "/api/auth/me", timeout=3).close()
+                    opener.open(self.url + "/api/auth/me", timeout=3).close()
                 except HTTPError as error:
                     with error:
                         if error.code != 401 or error.read(1024).strip() != b"nao autenticado":
@@ -132,12 +138,12 @@ class Runtime:
                 reason = str(error)
             time.sleep(2)
         raise RuntimeError(
-            f"O endereço {ADMIN_URL} não ficou pronto: {reason}\n"
+            f"O endereço {self.url} não ficou pronto: {reason}\n"
             "Confirme DNS local, site/certificado no nginx de borda e confiança na CA. "
             f"Para configurar, aceda a http://10.91.0.1:{self.frontend_port} (só neste computador). "
             "Os serviços iniciados permanecem em execução."
         )
 
     def open_browser(self):
-        self.report(f"A abrir {ADMIN_URL} no navegador…")
-        self.run(["xdg-open", ADMIN_URL])
+        self.report(f"A abrir {self.url} no navegador…")
+        self.run(["xdg-open", self.url])

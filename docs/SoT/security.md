@@ -63,6 +63,24 @@ Somente `services/bindnet-worker` tem capacidades equivalentes a root no host. N
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
 nunca disponibilize execução arbitrária por API.
 
+## Assistente do primeiro arranque
+
+Quem reclamar um Bindnet por configurar fica dono dele, por isso só **este computador** o pode fazer:
+
+- Os dados só entram pela porta `8532`, publicada em `127.0.0.1` (Docker e Linux sem Docker) ou a
+  escutar só em `127.0.0.1` (Windows). A porta 80 mostra apenas o formulário, que envia para
+  `http://127.0.0.1:8532`: de outra máquina, isso aponta para ela própria.
+- O backend confere o endereço da ligação (loopback, o próprio computador visto da rede interna,
+  `10.91.0.1`, ou, só quando `SETUP_TRUSTED_NET` a indica, a rede do Docker Desktop; o assistente exige Docker 28 ou mais recente), nunca cabeçalhos; o `Host` tem de ser
+  `localhost` ou `127.0.0.1` (contra DNS rebinding) e o `POST` exige um `Origin` deste computador
+  (contra CSRF).
+- O endereço sozinho não chegava na porta 80: em Docker, o `docker-proxy` e o Docker Desktop
+  entregam pedidos de fora com o endereço da própria ponte. Daí a porta só de loopback.
+- Com um hotspot já configurado o assistente recusa, porque o NAT do ponto de acesso pode mascarar
+  um convidado com o endereço deste computador.
+- Só o primeiro `POST` válido conta; depois a porta fecha.
+- Fica fora do alcance: qualquer utilizador ou programa deste computador pode configurá-lo primeiro.
+
 ## Segundo passo do painel
 
 O painel manda na rede, na CA e no acesso remoto, por isso a senha pode levar um segundo
@@ -77,7 +95,7 @@ passo ([admin-panel.md](admin-panel.md#segundo-passo-na-entrada)). Onde fica cad
 - Desafios e segredos por confirmar vivem em memória 5 min, servem uma vez e só à sessão
   (ou à entrada) que os pediu.
 - Quem consiga **escrever** na base desliga o segundo passo, tal como já lê a chave da CA.
-- Outro Bindnet também se chama `admin.bindnet.local.com` na rede dele. Um nó malicioso cuja
+- Outro Bindnet pode ter o mesmo domínio base na rede dele. Um nó malicioso cuja
   CA esteja instalada neste dispositivo pode fazer-se passar pelo painel e, na mesma rede,
   repassar a entrada em direto, mesmo com chave de acesso.
 

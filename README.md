@@ -190,11 +190,12 @@ antes do `backend` subir (o Compose já garante essa ordem via
 docker compose up -d postgres migration worker backend frontend
 ```
 
-Depois de subir, acesse **https://admin.bindnet.local.com** (pelo nginx
-de borda; nenhuma outra porta é publicada) e entre com `ADMIN_USERNAME`/`ADMIN_PASSWORD`
-definidos no `.env`. Se essas variáveis mudarem e o `backend` iniciar
-novamente, o hash persistido do usuário administrador é atualizado
-automaticamente. Pelo painel dá para ligar/desligar o
+Numa instalação nova, abra **http://localhost** no próprio computador e escolha utilizador,
+senha e domínio base ([assistente](docs/SoT/admin-panel.md#primeiro-arranque-assistente); num
+servidor sem ecrã, `ssh -L 8532:127.0.0.1:8532 servidor` e `http://localhost:8532`). O painel fica em
+`https://admin.bindnet.<domínio>`; nas instalações anteriores o domínio é `local.com`, usado nos
+exemplos abaixo. Quem preferir sem assistente define `ADMIN_USERNAME`/`ADMIN_PASSWORD` (e
+`BASE_DOMAIN`) no ambiente; se mudarem, o hash persistido é atualizado no arranque seguinte. Pelo painel dá para ligar/desligar o
 hotspot, editar SSID/senha/canal, ver clientes conectados, editar TLDs
 locais do DNS e emitir/listar/revogar/baixar certificados TLS assinados
 por uma CA local — sem precisar rodar `docker compose`/editar `.env`
@@ -238,12 +239,14 @@ Resumo das mais relevantes:
 | `HOTSPOT_GATEWAY` | não | `192.168.12.1` | IP do hotspot na rede local |
 | `HOTSPOT_DNS_FALLBACKS` | não | `1.1.1.1,8.8.8.8` | DNS públicos entregues depois do gateway Bindnet no DHCP, para navegação continuar se o `dns-provider` reiniciar |
 | `HOST_SOURCE_CIDR` | não | vazio | IP/CIDR da interface LAN onde o `dns-provider` escuta consultas encaminhadas por peers Bindnet |
-| `DNS_LOCAL_TLDS` | não | `local.com,local,test,example` | TLDs resolvidos como locais pelo `dns-provider` |
+| `DNS_LOCAL_TLDS` | não | `<domínio base>,local,test,example` | TLDs resolvidos como locais pelo `dns-provider` |
 | `DOMAINS` | não | vazio | TLDs/raízes amplas ou zonas concretas que participam do discover mode; zonas concretas como `costa.bnet` são anunciadas como locais |
 | `DISCOVER_REMOTE_ROUTES` | não | `auto` | `auto` aprende vizinhos remotos anunciados pelo peer direto; `manual` exige adicionar esses vizinhos pelo painel |
 | `DISCOVER_NODE_NAME` | não | hostname do container | nome deste servidor na malha de descoberta |
 | `DISCOVER_PORT` | não | `8531` | porta HTTP onde este nó expõe sua tabela de rotas aos peers |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | sim (criação/atualização) | — | credenciais do painel web |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | não | — | administrador sem passar pelo assistente |
+| `BASE_DOMAIN` | não | `local.com` | domínio base, só quando o administrador vem do ambiente |
+| `SETUP_PORT` | não | `8532` | porta do assistente, publicada só em `127.0.0.1` |
 | `BACKEND_PORT` | não | `8090` | porta interna da API (publicada só em `10.91.0.1`, a bridge `proxy`) |
 | `FRONTEND_PORT` | não | `9090` | porta interna do frontend (escuta só em `10.91.0.1`) |
 | `PORTAL_HOST_REDIRECT_ENABLED` | não | `true` | redireciona a raiz do portal ao painel somente no próprio host |
@@ -263,10 +266,11 @@ sites e certificados HTTPS ausentes, usando a CA local da instalação:
 - Portal: **https://bindnet.local.com**
 - Gestão do nginx: **https://nginx.local.com**
 
-Os quatro nomes resolvem pelo DNS Bindnet sem cadastro manual. Sites e
+Os quatro nomes resolvem pelo DNS Bindnet sem cadastro manual. `local.com` é o domínio das
+instalações antigas; numa nova é o escolhido no assistente. Sites e
 certificados existentes são preservados. O arranque aguarda o nginx de borda e
 recarrega sua configuração após `nginx -t`, sem reiniciar os serviços de rede.
-A zona local padrão é `local.com` (`DNS_LOCAL_TLDS`), já ativa no primeiro deploy.
+A zona local padrão é o domínio base (`DNS_LOCAL_TLDS`), ativa logo depois do assistente.
 Cada dispositivo precisa usar o DNS Bindnet e instalar a CA da instalação
 para acessar sem avisos. A página **http://bindnet.local.com/ca** orienta a
 instalação. A gestão do nginx usa o login do painel.
@@ -471,9 +475,8 @@ AGENTS.md                   # diretrizes para ferramentas de IA neste repo
   isso, o DNS embutido do Docker (`127.0.0.11`) encaminha para o
   resolver do host e recebe a resposta da view host (`127.x.y.z`) em
   vez da view container (gateway Docker detectado no host).
-- **`backend` não sobe / erro "ADMIN_USERNAME e ADMIN_PASSWORD são
-  obrigatórios"**: defina essas variáveis no `.env.main` para criar o
-  primeiro usuário administrador. Depois disso, manter ambas definidas
+- **O painel não abre numa instalação nova**: falta o assistente, em `http://localhost` neste
+  computador. Com `ADMIN_USERNAME`/`ADMIN_PASSWORD` no `.env.main`, manter ambas definidas
   faz o backend sincronizar o login com o env principal a cada boot; deixar
   ambas vazias reaproveita o `/data/admin.json` já persistido.
 - Quem ligou o segundo passo na entrada e perdeu o telefone e os códigos de recuperação

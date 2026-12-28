@@ -3,8 +3,8 @@ set -euo pipefail
 
 # gen-secrets.sh gera segredos fortes para producao do stack bindnet.
 #
-# Segredos cobertos (os "Obrigatorias" do .env.example): ADMIN_PASSWORD,
-# POSTGRES_PASSWORD, VPN_EGRESS_TOKEN.
+# Segredos cobertos (os "Obrigatorias" do .env.example): POSTGRES_PASSWORD,
+# VPN_EGRESS_TOKEN. O administrador escolhe-se no assistente (http://localhost).
 # (WIFI_PASSWORD nao entra aqui: e configuracao do painel, nao do .env.)
 #
 # Alfabeto proposital: apenas [A-Za-z0-9]. Estes valores vao para
@@ -24,11 +24,8 @@ log() {
   printf '[gen-secrets] %s\n' "$*" >&2
 }
 
-# Segredos e seus tamanhos (chars). ADMIN e menor porque um humano o
-# digita no login pelo menos uma vez (pode trocar depois no painel);
-# os de servico/banco sao so copiados em variaveis de ambiente.
+# Segredos e seus tamanhos (chars): so copiados em variaveis de ambiente.
 SECRET_SPECS=(
-  "ADMIN_PASSWORD:24"
   "POSTGRES_PASSWORD:40"
   "VPN_EGRESS_TOKEN:40"
 )
@@ -96,7 +93,7 @@ write_env_file() {
 
   chmod 600 "${out}"
   log "Arquivo ${out} gerado (permissao 600) com ${#SECRET_SPECS[@]} segredos novos."
-  log "Revise os demais valores do template (portas, TZ, ADMIN_USERNAME) antes de subir."
+  log "Revise os demais valores do template (portas, TZ) antes de subir."
 }
 
 main() {

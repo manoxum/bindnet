@@ -49,8 +49,8 @@ Regras:
   host/Docker.
 - Login é obrigatório: `backend` guarda um único usuário administrador
   em `/data/admin.json` (senha derivada por HMAC-SHA256 iterado +
-  segredo de sessão). No primeiro boot, `ADMIN_USERNAME` e
-  `ADMIN_PASSWORD` criam esse arquivo; em boots seguintes, se ambas
+  segredo de sessão). Cria-o o [assistente do primeiro arranque](#primeiro-arranque-assistente) ou,
+  se definidas, `ADMIN_USERNAME` e `ADMIN_PASSWORD`; em boots seguintes, se ambas
   estiverem definidas, o backend sincroniza o usuário persistido com o
   `.env` e troca o segredo de sessão quando as credenciais mudarem.
   Se ambas ficarem vazias e o arquivo já existir, o administrador
@@ -88,6 +88,30 @@ Regras:
   dependências, porque não há alternativa razoável de biblioteca
   padrão para os protocolos de rede desses bancos — diferente do caso
   HMAC-SHA256, que a stdlib já resolve bem.
+
+## Primeiro arranque (assistente)
+
+Nestes documentos, `local.com` é o domínio base das instalações anteriores à escolha; numa
+instalação nova lê-se no lugar dele o domínio escolhido.
+
+Uma instalação é **nova** quando não há administrador gravado (`/data/admin.json`) nem
+`ADMIN_USERNAME`/`ADMIN_PASSWORD` no ambiente. Nesse estado o `backend` pára logo depois de criar a
+CA (`internal/firstrun`): não provisiona domínios, certificados de sites, zonas DNS nem ciclos de
+fundo, e o `dns-provider` só encaminha para o DNS público.
+
+- Abra **http://localhost** no próprio computador. Pede-se utilizador, senha (10 a 200 caracteres) e
+  **domínio base**, sem valor predefinido. Fuso horário, hotspot e malha continuam no painel.
+- Ao concluir, o backend segue o arranque sem reiniciar, o `dns-provider` reinicia-se sozinho e
+  `http://localhost` passa a reencaminhar para `https://admin.bindnet.<domínio>`. O assistente não
+  volta a existir.
+- O domínio fica em `dns_config.BASE_DOMAIN` e **não se muda**: certificados e chaves de acesso ficam
+  presos a ele. A migração `base_domain` grava `local.com` nas instalações que já tinham CA.
+- Sem assistente: `ADMIN_USERNAME`, `ADMIN_PASSWORD` e, se quiser, `BASE_DOMAIN` (padrão `local.com`).
+- Servidor sem ecrã: `ssh -L 8532:127.0.0.1:8532 utilizador@servidor` e abra `http://localhost:8532`.
+- Sem administrador mas com um hotspot já configurado (perdeu-se o volume `admin_data`), o assistente
+  recusa: use as variáveis de ambiente.
+
+Quem pode chamar o quê está em [security.md](security.md#assistente-do-primeiro-arranque).
 
 ## Segundo passo na entrada
 

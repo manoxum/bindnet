@@ -153,8 +153,15 @@ services:
     environment:
       TZ: ${TZ:-}
       <<: *bindnet-compat
-      ADMIN_USERNAME: ${ADMIN_USERNAME}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Opcionais: sem eles, uma instalacao nova mostra o assistente em
+      # http://localhost, onde se escolhem utilizador, senha e dominio base.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # So conta quando o administrador vem do ambiente (padrao local.com).
+      BASE_DOMAIN: ${BASE_DOMAIN:-}
+      SETUP_PORT: ${SETUP_PORT:-8532}
+      # So no Docker Desktop (macOS): 192.168.65.0/24
+      SETUP_TRUSTED_NET: ${SETUP_TRUSTED_NET:-}
       BACKEND_PORT: ${BACKEND_PORT:-8090}
       PORTAL_HOST_REDIRECT_ENABLED: ${PORTAL_HOST_REDIRECT_ENABLED:-true}
       POSTGRES_USER: ${POSTGRES_USER:-bindnet}
@@ -185,8 +192,11 @@ services:
     # 0.0.0.0: e por ai que o frontend (network_mode: host) e os sites do
     # nginx (auth_request da malha) chegam ao backend. Fora do host, o
     # painel so e acessivel pelo nginx de borda (80/443).
+    # A porta do assistente do primeiro arranque e so em 127.0.0.1: nem a rede
+    # local nem o ponto de acesso la chegam. Depois de configurado ninguem a escuta.
     ports:
       - "10.91.0.1:${BACKEND_PORT:-8090}:8090"
+      - "127.0.0.1:${SETUP_PORT:-8532}:${SETUP_PORT:-8532}"
     volumes:
       - admin_data:/data
       - cert_proxy_data:/certproxy-data:ro
@@ -260,7 +270,7 @@ services:
   # Nginx de borda: UNICO servico com portas publicadas no host (80/443).
   # Substitui o nginx-ui (removido); mesma arvore /etc/nginx no volume
   # nginx_config, gerida pelo backend (sites/certificados) e pelo
-  # KaxaFirme (publicacoes). Gestao web em https://nginx.local.com.
+  # KaxaFirme (publicacoes). Gestao web em https://nginx.<dominio base>.
   nginx:
     <<: *fewer-powers
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-nginx-${STAGE:-main}-${VERSION:-latest}
@@ -378,8 +388,8 @@ services:
       options: { max-size: "10m", max-file: "3" }
 
   # gateway: decide qual servico interno atende cada dominio do Bindnet.
-  # O nginx de borda termina o TLS e repassa bindnet.local.com,
-  # admin.bindnet.local.com e nginx.local.com para ca pela rede wnet; daqui
+  # O nginx de borda termina o TLS e repassa bindnet.<dominio base>,
+  # admin.bindnet.<dominio base> e nginx.<dominio base> para ca pela rede wnet; daqui
   # o roteamento por Host escolhe entre portal cativo e painel de
   # administracao. Ver services/bindnet-gateway/nginx.conf.template.
   #

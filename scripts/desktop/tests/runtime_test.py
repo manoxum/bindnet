@@ -23,6 +23,9 @@ class RuntimeTest(unittest.TestCase):
         (self.root / "promote.yml").write_text("current_stage: main\n")
         (self.root / ".env.main").touch()
         self.runtime = Runtime(self.root, report=lambda message: None)
+        probe = patch("runtime.local_panel", return_value=None)
+        self.local_panel = probe.start()
+        self.addCleanup(probe.stop)
 
     def config(self):
         return {"services": {
