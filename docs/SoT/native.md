@@ -1,5 +1,9 @@
 # Bindnet sem Docker
 
+Há uma versão para Linux e outra para [Windows](#windows).
+
+## Linux
+
 Para Linux com systemd e NetworkManager, em `amd64`. O programa `bindnet-native`
 (`services/bindnet-desktop/cmd/bindnet-native`) traz todos os serviços dentro e instala-os
 como unidades systemd. O Docker só é preciso na máquina que gera o instalador.
@@ -54,3 +58,47 @@ como unidades systemd. O Docker só é preciso na máquina que gera o instalador
 - As aplicações integradas da rede `wnet` são contentores e não aparecem aqui.
 - Um serviço novo no compose que use uma opção que `internal/native` não conhece
   tem de ser tratado lá.
+
+## Windows
+
+Para Windows 10/11 ou Server, `amd64`. **Ainda não foi experimentado num Windows verdadeiro.**
+
+```sh
+make windows-installer   # pacote, programa e instalador (kaxf), a partir de Linux
+```
+
+O instalador é `dist/<versão>/bindnet-native-<versão>-windows-amd64-installer.exe`. Depois de
+instalado pelo KaxaFirme, abrir «Bindnet (servidor sem Docker)» pede a autorização de
+administrador, instala o serviço e mostra a senha do painel
+(`https://admin.bindnet.local.com`).
+
+### Como funciona
+
+- **Um serviço**, `BindnetServer`, na conta virtual `NT SERVICE\BindnetServer`, sem privilégios.
+  Vigia o PostgreSQL, o `dns-provider`, o `backend` e o nginx e volta a arrancá-los.
+- **Migrações**: aplicadas pelo próprio serviço (sem Node), registadas em `_bindnet_migrations`.
+- **Painel**: o nginx de borda serve-o com os modelos dos contentores `frontend` e `gateway`,
+  a escutar só em `127.0.0.1`.
+- **No lugar do `worker`**: uma API mínima num socket Unix (endereços do computador, validar e
+  recarregar o nginx). O resto responde «não disponível no Windows».
+- **Rede**: firewall só para a sub-rede local, em redes privadas ou de domínio (TCP 80, 443, 53,
+  8531 e UDP 53). PostgreSQL (5433) e backend (8090) só em `127.0.0.1`. Os três nomes do painel
+  ficam no ficheiro `hosts` e a CA local nas raízes de confiança do computador.
+- **Origem dos binários**: PostgreSQL (pacote zonky, Maven Central), nginx (nginx.org) e Visual
+  C++ Runtime (Microsoft), com SHA-256 fixado em `scripts/windows-payload.sh`.
+
+### Ficheiros
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `C:\Program Files\Bindnet Server` | programa e serviços; substituídos em cada atualização |
+| `C:\ProgramData\Bindnet` | senhas (`settings.env`), base de dados, certificados, ficheiros e registos (`logs`) |
+
+`bindnet-native.exe uninstall` (como administrador) retira o serviço e mantém os dados;
+`uninstall --purge` apaga-os. Retirar o atalho pelo KaxaFirme **não** retira o serviço.
+
+### Não há no Windows
+
+Hotspot, VPN (`vpn-egress`, `vpn-snx`), túneis Pangolin, `docker-host-config`, instalação da CA
+pelo painel, procura de Bindnets na rede e aplicações integradas. O programa de computador
+(bandeja, controlo remoto) instala-se à parte: `make desktop-installer`.

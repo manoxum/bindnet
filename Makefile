@@ -19,7 +19,7 @@ check-launcher:
 	@python3 -m unittest discover -s scripts/desktop/tests -p '*_test.py'
 
 # O kaxf reaproveita um binario ja feito: os instaladores compilam sempre antes.
-.PHONY: install uninstall phone-direct remote-agent native-window desktop-build desktop-installer native-payload native-build native-installer
+.PHONY: install uninstall phone-direct remote-agent native-window desktop-build desktop-installer native-payload native-build native-installer windows-payload windows-installer
 
 DESKTOP_PLATFORMS ?= linux-amd64,linux-arm64,windows-amd64,darwin-amd64,darwin-arm64
 
@@ -60,6 +60,13 @@ native-build: remote-agent native-payload
 
 native-installer: native-build
 	@kaxf bin installer native -p linux-amd64
+
+windows-payload:
+	@./scripts/windows-payload.sh
+
+windows-installer: windows-payload
+	@kaxf bin build native -p windows-amd64
+	@kaxf bin installer native -p windows-amd64
 
 build:
 	@kaxf promote build

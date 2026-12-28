@@ -194,12 +194,14 @@ bin:
       installer:
         mode: application
         flexible: false
-    # Bindnet completo sem Docker. Antes de compilar: make native-payload.
+    # Bindnet completo sem Docker. Antes de compilar: make native-payload (Linux)
+    # ou make windows-payload (Windows).
     native:
       dir: services/bindnet-desktop
       main: ./cmd/bindnet-native
       platforms:
       - linux-amd64
+      - windows-amd64
       ldflags: -s -w -X main.version={version}
       title: Bindnet (servidor sem Docker)
       icon: services/bindnet-desktop/branding/bindnet.png

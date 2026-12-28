@@ -3,7 +3,12 @@
 ## Unreleased
 ### Chat 2af00c79-126f-48d5-a1a7-1ae6da9d5899 (2026-12-28)
 
-_(reserved — no entries yet)_
+#### Bindnet no Windows, sem Docker (2026-12-28)
+
+- **Instalador para Windows pelo KaxaFirme** (`make windows-installer`): um serviço do Windows, numa conta sem privilégios, com o PostgreSQL, o backend, o DNS, o nginx e o painel.
+- Hotspot, VPN e túneis Pangolin não existem nesta versão ([SoT/native.md](docs/SoT/native.md)).
+- **Por experimentar num Windows verdadeiro**: só foi compilado; a configuração do nginx e as migrações foram verificadas em Linux.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
 ### Chat 6ec8211b-78b2-4ed5-a27b-fc442d6bf487 (2026-12-28)
