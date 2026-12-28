@@ -15,7 +15,7 @@ Regras:
   ou hotspot (ver [edge-and-ca-page.md](edge-and-ca-page.md)).
 
 - `DNS_LOCAL_TLDS` define os TLDs tratados como locais (padrão
-  `local.com,local,test,example`: o primeiro deploy já resolve a zona
+  só o domínio base, p.ex. `local.com`: o primeiro deploy já resolve a zona
   local `local.com`, onde ficam `admin.bindnet.local.com` (painel),
   `bindnet.local.com` (portal), `nginx.local.com` (gestão do nginx) e os
   subdomínios das aplicações integradas). Cada entrada pode ser um TLD simples

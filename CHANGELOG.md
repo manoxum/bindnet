@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Assistente: o passo do Wi-Fi pode sempre ser saltado (2026-12-28)
+
+- Sem placa Wi-Fi utilizável (incluindo no Windows), o passo di-lo e segue; com placa, o botão passa a «Saltar, configurar depois», e saltar já não aplica dados de uma ida anterior.
+- As terminações locais deixam de trazer `.local`, `.test` e `.example`: por omissão fica só o domínio, e cada uma pode ser removida no próprio cartão. Instalações já configuradas mantêm as que têm até serem removidas.
+- Windows: concluir o assistente deixou de dar erro 501; aplicar o DNS reinicia o serviço.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Windows: painel nativo, janela de instalação e verificação (2026-12-28)
 
 - O instalador do servidor leva o programa de computador: ícone na bandeja e janela nativa, que passa a ter as mesmas sete páginas e o mesmo aspeto da de Linux.

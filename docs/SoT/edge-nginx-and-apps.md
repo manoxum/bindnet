@@ -85,7 +85,7 @@
 - `.env.main` guarda só bootstrap: `PROJECT/STAGE/VERSION/DOCKERHUB`,
   `BINDNET_ENV_FILE`, credenciais do admin e do Postgres.
 - O assistente de setup pede hotspot, TLDs locais (padrão
-  `local.com,local,test,example`), **fuso horário** (`panel_config.TZ`) e
+  só o domínio base), **fuso horário** (`panel_config.TZ`) e
   **malha de descoberta** (`DOMAINS`, `DISCOVER_NODE_NAME` em `dns_config`),
   e termina em `POST /api/setup/complete`, que grava `SETUP_COMPLETED`.
   O painel só é liberado com o setup concluído (instalações com hotspot já

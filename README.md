@@ -239,7 +239,7 @@ Resumo das mais relevantes:
 | `HOTSPOT_GATEWAY` | não | `192.168.12.1` | IP do hotspot na rede local |
 | `HOTSPOT_DNS_FALLBACKS` | não | `1.1.1.1,8.8.8.8` | DNS públicos entregues depois do gateway Bindnet no DHCP, para navegação continuar se o `dns-provider` reiniciar |
 | `HOST_SOURCE_CIDR` | não | vazio | IP/CIDR da interface LAN onde o `dns-provider` escuta consultas encaminhadas por peers Bindnet |
-| `DNS_LOCAL_TLDS` | não | `<domínio base>,local,test,example` | TLDs resolvidos como locais pelo `dns-provider` |
+| `DNS_LOCAL_TLDS` | não | `<domínio base>` | TLDs resolvidos como locais pelo `dns-provider` |
 | `DOMAINS` | não | vazio | TLDs/raízes amplas ou zonas concretas que participam do discover mode; zonas concretas como `costa.bnet` são anunciadas como locais |
 | `DISCOVER_REMOTE_ROUTES` | não | `auto` | `auto` aprende vizinhos remotos anunciados pelo peer direto; `manual` exige adicionar esses vizinhos pelo painel |
 | `DISCOVER_NODE_NAME` | não | hostname do container | nome deste servidor na malha de descoberta |
