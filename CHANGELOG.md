@@ -3,6 +3,13 @@
 ## Unreleased
 ### Chat 6ec8211b-78b2-4ed5-a27b-fc442d6bf487 (2026-12-28)
 
+#### O app pede sozinho a autorização que falta para o controlar sem cabo (2026-12-28)
+
+- **Ao tirar o cabo, já se percebe porque é que o rato não entra**: se faltar a Acessibilidade ou «Deixar controlar», o app pede-o ao abrir ou por notificação e abre o ecrã certo do Android. Ligar é sempre a pessoa: o Android não deixa um app fazê-lo.
+- **O computador diz o que falta** no ecrã desse celular, na janela e no painel.
+- «Agora não» cala o pedido até haver um acordo novo.
+- Exige o app e o programa de computador novos. Compatibilidade: campo opcional `lacks` no `HELLO`; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 #### O rato só sai de um ecrã por onde a grelha mostra outro (2026-12-28)
 
 - **Correção**: com um nó por baixo do segundo monitor, o rato saía dele também pela esquerda, e entrava nele pela borda de baixo e pela direita do computador principal. Agora passa só pela borda que une os dois ecrãs.

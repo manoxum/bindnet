@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: o celular diz o que lhe falta para ser controlado. Aditivo: campo opcional `lacks` no `HELLO`; um
+  programa antigo ignora-o, e um app antigo não o manda e nada se mostra. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o rato só sai de um ecrã pelos lados com outro ecrã na grelha. Sem impacto no protocolo entre
   nós: decide-o só o computador que controla. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: caminhos entre nós e pastas do celular. Aditivo: cabeçalho de resposta `X-Bindnet-Final` (uma
