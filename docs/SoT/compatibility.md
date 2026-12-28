@@ -290,3 +290,4 @@ alteração parece alheia à rede:
 - 2026-12-28 — terminações locais por omissão só com o domínio e `/dns/apply` no Windows: configuração local de cada nó, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28 — fuso horário com preenchimento automático: só muda o painel, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28 — pesquisa de Bindnets no Windows: mesmo pedido `/discover/info` e mesmos campos; sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-28 — oferta «Todos» anunciada pelo DNS e validade da oferta respeitada: mesmas mensagens e campos; sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

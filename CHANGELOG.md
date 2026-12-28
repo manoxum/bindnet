@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Serviços partilhados com «Todos» voltam a chegar ao outro nó (2026-12-28)
+
+- Ao partilhar «todos os serviços», o outro Bindnet via-os no cartão mas não recebia rota nenhuma, e o nome não abria: o DNS anunciava a lista gravada, que nesse modo é vazia. Passa a anunciar os nomes expostos na malha.
+- Uma oferta vencida deixa também de ser anunciada pelo DNS.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Windows: o controlo remoto volta a funcionar (2026-12-28)
 
 - O agente de controlo caía de poucos em poucos segundos (`0xc0000409`): sem consola, a escrita do registo em `stderr` falhava e o tubo do agente era fechado.
