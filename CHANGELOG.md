@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Só a versão atual: as anteriores deixam de ser suportadas (2026-12-28)
+
+- A busca de Bindnets deixa de listar quem esteja numa versão anterior à `v1.0.1.0`.
+- Compatibilidade: `MIN_COMPATIBLE` alterado de `v0.1.0.0` para `v1.0.1.0`.
+
 ### Ecrãs: encerrar a sessão e ver quem a tem, no celular e no computador (2026-12-28)
 
 - Na grelha, um computador com controle nos dois sentidos fica a violeta e com duas setas.

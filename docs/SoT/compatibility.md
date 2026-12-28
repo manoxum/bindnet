@@ -19,7 +19,7 @@ por isso versões antigas de 3 segmentos continuam comparáveis. Escreva sempre
 - `VERSION` (etiqueta das imagens) chega aos serviços como `BINDNET_VERSION`.
 - `MIN_COMPATIBLE` é a **versão mais antiga com que este build ainda
   interopera**. Vive num só sítio: `x-bindnet-compat` em
-  `docker-compose.services.yml` (padrão `v0.1.0.0`, `BINDNET_MIN_COMPATIBLE`). A comparação limita o mínimo à própria versão, para um valor mal posto não tornar um nó incompatível consigo mesmo.
+  `docker-compose.services.yml` (padrão `v1.0.1.0`, `BINDNET_MIN_COMPATIBLE`). A comparação limita o mínimo à própria versão, para um valor mal posto não tornar um nó incompatível consigo mesmo.
 - O `dns-provider` anuncia `version` e `minCompatible` em `/discover/info`;
   o `worker` passa-os na busca e o `backend` guarda-os em
   `discover_peers.version` / `min_compatible`.
@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: por decisão do operador, deixa de se suportar versões anteriores à atual: não há obrigação de continuar a falar com versões obsoletas. `MIN_COMPATIBLE` alterado de `v0.1.0.0` para `v1.0.1.0`.
 - 2026-12-28: o app Android e o programa de computador destacam os nós com sessão e deixam encerrá-la; só interface, com o fim de sessão que já existia, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o monitor extra é reposicionado quando o ladrilho muda na grelha; comportamento local do agente, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: a célula da grelha oferece também os nós com sessão só no outro sentido; muda o painel, sem impacto no protocolo. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
