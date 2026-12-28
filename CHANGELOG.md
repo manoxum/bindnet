@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Ecrãs: a imagem parada recupera sozinha (2026-12-28)
+
+- A janela que mostra o ecrã podia ficar parada sem erro nenhum, e o rato parecia não chegar. Passa a reconhecê-lo ao fim de dois segundos e a pedir a imagem de novo.
+- Compatibilidade: só a página local da janela; sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Ecrãs: o monitor extra muda de sítio quando o ladrilho muda (2026-12-28)
 
 - Com o monitor extra já aberto, arrastá-lo para outro lado na grelha não mexia nada até recomeçar. O computador Linux passa a movê-lo logo.
