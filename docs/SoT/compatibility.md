@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: ID do Bindnet. Calcula-se do fingerprint que `/discover/info` já dá, por isso um nó antigo também se
+  encontra pelo ID. `/discover/info` deixa de enviar `gateway` (campo opcional): um nó antigo que o encontre na busca
+  pede pela rede local e recebe o gateway na sincronização assinada. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-28: janelas de administrador no Windows. Capacidade opcional `hears_blocked` no `HELLO` e moldura
   `BLOCKED` (72), só enviada a quem a anuncia; um nó antigo recebe só o `SENT_HOME` de sempre. `MIN_COMPATIBLE`
   mantido em `v1.0.1.0`.

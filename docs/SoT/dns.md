@@ -205,9 +205,8 @@ Regras:
   (dns-provider em `10.91.0.1:DISCOVER_PORT`) e `/_bindnet/ca` (CA
   pública do backend). `DELETE /api/mesh/gateway` deixa de anunciar e
   remove o site, sem mexer no recurso.
-  - O `dns-provider` relê `mesh_gateway` a cada ciclo e anuncia a URL em
-    `/discover/info` (`gateway`, mostrado pela busca de Bindnets) e em cada
-    rota própria (`ownerGateway`), que se propaga pela malha com a rota
+  - O `dns-provider` relê `mesh_gateway` a cada ciclo e anuncia a URL em cada
+    rota própria (`/discover/info` já não a publica; ver «ID do Bindnet» em pairing.md), (`ownerGateway`), que se propaga pela malha com a rota
     (`discover_routes.owner_gateway`): um nó a vários saltos conhece o
     gateway do dono. Gateways recebidos só valem como `https://nome[:porta]`
     de nome DNS público fora da malha e dos TLDs locais.

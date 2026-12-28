@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### ID do Bindnet em vez de endereços (2026-12-28)
+
+- Cada Bindnet tem um ID de 12 algarismos (por exemplo `540 410 386 505`), tirado do fingerprint. Para emparelhar na mesma rede (ou por cabo USB) escreve-se o ID; IP e porta, endereço do gateway e «Endereço P2P» passam a uma opção avançada (painel web, app Android). O painel local e as janelas de Linux e Windows mostram o ID, com o endereço P2P só na opção avançada, e só então o pedem.
+- A busca na rede (`/discover/info`) deixa de publicar o endereço do gateway; este segue assinado depois do emparelhamento.
+- O ID não é senha: o emparelhamento continua a exigir o mesmo código confirmado dos dois lados. Fora da rede local o ID ainda não se resolve (falta um servidor de resolução, por decidir).
+- Compatibilidade: rotas e campos só acrescentados (`GET /api/mesh/id`, `bindnetId`); `gateway` de `/discover/info` já era opcional. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Ligação pela internet em instalações sem Docker (2026-12-28)
 
 - No Windows e no macOS o agente recusava o que o painel lhe trazia por `127.0.0.1`, por isso a apresentação pela internet nunca começava e, fora da rede local, não havia ligação. Passa a aceitar; quem chega assim continua a ter de provar quem é.
