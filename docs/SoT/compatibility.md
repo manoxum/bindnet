@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: correções no Windows nativo (registo do agente de controlo e reinstalação da mesma versão).
+  Nada muda entre Bindnets; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: o separador que partilha diz ao backend quando não consegue responder
   (`POST /api/files/relay/shares/{id}/refuse`, rota de painel). Nada passa entre Bindnets; sem impacto no
   protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.

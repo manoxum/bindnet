@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Windows: o controlo remoto volta a funcionar (2026-12-28)
+
+- O agente de controlo caía de poucos em poucos segundos (`0xc0000409`): sem consola, a escrita do registo em `stderr` falhava e o tubo do agente era fechado.
+- Reinstalar uma compilação nova com o mesmo número de versão passa a atualizar o serviço; antes dizia «Instalação concluída» e não mudava nada.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Partilha por link: um pedido sem resposta deixa de ficar calado (2026-12-28)
 
 - O painel volta a abrir o canal de eventos depois de o backend reiniciar (um 502 fechava-o de vez e a partilha ficava offline até recarregar).
