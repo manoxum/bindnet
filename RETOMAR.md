@@ -77,6 +77,32 @@ Instalado em Linux (GNOME) e Windows a partir do `main`. Não se abriram tarefas
 - Trocar o PostgreSQL por SQLite (avaliação feita; já autorizado se os números justificarem: partir de `wip/base-embutida`).
 - Domínios pai aceites pela malha; firewall do Windows (porto 8533, redes públicas); BitLocker nos guiões do controlador.
 
+### Tarefa: decidir o destino de cada ramo não juntado
+
+Analisar **minuciosamente, um a um**, e decidir com o utilizador, ramo a ramo: **corrigir, completar e juntar**, ou
+**destruir**. Nada se junta nem se apaga sem essa análise; apagar um ramo (local ou remoto) pede confirmação.
+Para cada um: o que traz, o que o `main` já faz por outro caminho (comparar o código, não só o título), testes,
+conflitos e risco de desfazer o que funciona. Contagem de 2026-12-28 (`git merge-tree` contra o `main`):
+
+| Ramo | Repositório (conflitos) | Do que trata | Primeira impressão, por confirmar |
+|---|---|---|---|
+| `wip/rede` | remote (2) | caminho morto e cortes de fluxo | trabalho próprio; um teste bloqueia e outro falha |
+| `wip/tunel-gateway` | android (0) | túnel cifrado pelo gateway | trabalho próprio; teste do túnel falha |
+| `wip/base-embutida` | raiz (2), backend (4) | SQLite em vez de PostgreSQL | a meio; ver a avaliação de persistência |
+| `wip/janela-leve` | desktop (0) | janela Python mais leve | confirmar desenho e animações |
+| `join` | remote (2) | corte no nó pesado | parece o mesmo que `wip/rede` |
+| `security` | android (0) | túnel pelo gateway | parece o mesmo que `wip/tunel-gateway` |
+| `database` | raiz (2), backend (4) | base embutida | parece o mesmo que `wip/base-embutida` |
+| `resources` | desktop (0) | janela sem Vulkan | parece o mesmo que `wip/janela-leve` |
+| `resources-fase1` | raiz (4), backend (1) | memória do PostgreSQL e do CloverDB | provavelmente já no `main` |
+| `latency` | android (13), remote (19) | gestos na troca de canal | provavelmente refeito no `main` |
+| `canais-final` | android (6), remote (8) | tipo de conteúdo por canal | provavelmente refeito no `main` |
+| `cursores-final` | android (8), desktop (6), frontend (3), migration (1) | vários cursores | provavelmente refeito no `main` |
+| `ui-channels` | frontend (76) | redesenho antigo do painel | provavelmente ultrapassado |
+
+Há também muitas pastas de trabalho (`git worktree list`) em pastas temporárias de sessões antigas, quase todas em
+ramos já juntos. Uma (`final`, na raiz) tem quatro ficheiros alterados por gravar: ver antes de retirar qualquer uma.
+
 **Onde estão as análises** (só neste computador; `docs/research/` está no `.gitignore` porque descrevem pontos fracos):
 arquitetura atual, referências de integração entre computadores e alternativas ao PostgreSQL. Guiões dos ensaios da
 janela solta: `~/bindnet-ensaios/janela-solta/`.
