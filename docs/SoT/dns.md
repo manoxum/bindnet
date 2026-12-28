@@ -178,6 +178,15 @@ Regras:
   zonas que lá estejam; as outras continuam a ser encaminhadas pela malha
   como antes. Um nó intermédio com túnel serve de túnel para o salto
   seguinte. `GET /api/mesh/tunnels` lista os túneis ativos.
+- **Nomes remotos no Windows nativo** (`services/bindnet-desktop/internal/winserver/names`): o
+  Windows não pergunta ao DNS do Bindnet por si. O serviço `BindnetNames`, que corre como SYSTEM
+  porque só assim se criam regras, lê `mesh_tunnels` de 10 em 10 s e cria uma regra NRPT por zona
+  (`zona` e `.zona`, servidor `127.0.0.1`, comentário `bindnet`; nas outras regras não mexe). Valida
+  de novo cada nome: recusa `.`, sufixos públicos, domínios registáveis, os nomes locais, o domínio
+  base e tudo o que não esteja abaixo de uma raiz de `DOMAINS`; no máximo 100 zonas. As regras saem
+  quando o Bindnet para e na desinstalação. Risco aceite: com a raiz `bnet.com`, um nó emparelhado
+  pode anunciar um nome ainda não usado sob esse domínio público e este computador passa a
+  resolvê-lo pelo Bindnet. Por experimentar num Windows verdadeiro.
 - **Gateway reverso pelo Pangolin** (`meshtunnel/gateway*.go`,
   `pangolin/mesh_gateway.go`): no Overview do nó local o operador escolhe
   um recurso HTTP Pangolin gerido (sem SSO) como entrada pública deste

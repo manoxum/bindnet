@@ -40,7 +40,7 @@ emparelhamento ativo não trocam rotas nem serviços.
   com assinatura válida atualiza esses dois (os canais anunciados
   substituem os guardados). `lastContactAt`/`lastError` mostram se o outro
   responde. Um 401/403/404/410 só marca o fim remoto se um canal confirmar
-  (`GET /api/mesh/pairing/identity`, público: fingerprint e nome) que quem
+  (`GET /api/mesh/pairing/identity`, público: fingerprint e, com a localização ligada, nome) que quem
   responde é mesmo o Bindnet esperado; o IP guardado pode ser agora de outro
   servidor, e a recusa dele não revoga nada. Um Bindnet mais antigo, sem
   `/identity`, nunca fica revogado por este caminho.
@@ -275,9 +275,14 @@ trânsito: a um par, cada nó só anuncia os seus próprios nomes oferecidos. O 
   levam `X-Bindnet-Pairing-Id`, `X-Bindnet-Timestamp` e
   `X-Bindnet-Signature` = HMAC-SHA256 de `método\ncaminho\nts\nsha256(corpo)`
   (janela de 5 minutos; o caminho é sempre o canónico, mesmo via gateway).
-- Código de verificação de 6 dígitos derivado das duas chaves públicas: é o
-  mesmo nos dois painéis. O pedido inicial não é autenticado; comparar o
-  código (por outro meio) é a forma de confirmar que não houve intermediário.
+- **Código de verificação** de 6 dígitos, com compromisso antes da revelação (`signing/agreement.go`). Quem
+  pede manda no pedido só o resumo do seu número aleatório; quem aceita manda o seu número; só então o primeiro
+  mostra o dele, e quem aceitou confere-o com o compromisso (se não bater, o pedido é anulado). O código sai do
+  identificador e, dos dois lados, chave pública, fingerprint, CA e número: um intermediário tem de escolher as
+  suas chaves antes de o saber e fica com uma hipótese num milhão. O pedido inicial não é autenticado: as duas
+  pessoas comparam o código (por outro meio) e **confirmam, cada uma no seu lado**, em 10 minutos; só então o
+  emparelhamento fica ativo. Um nó que não saiba este protocolo é recusado. O celular com QR não compara código
+  (o segredo do QR prova os dois lados); sem QR, revela o seu número em `POST .../{id}/reveal`.
 - **Token preso à ligação** (`X-Bindnet-Bound`, entre computadores): `<id>.<HMAC-SHA256(chave,
   "bound-token-v1\n<id>\n<sha256 do certificado de quem liga, em DER>")>`. Quem liga mostra no TLS um
   certificado seu, feito a cada arranque; copiado para outra ligação, o token dá 401.
@@ -414,10 +419,15 @@ duas assinadas. Ver [folders.md](folders.md).
   (`status` assinado), sem novo pedido.
 - Localização (`DISCOVER_VISIBLE`, interruptor na página Bindnets, padrão
   ligada, vale na hora): desligada, a busca na rede de outros Bindnets não
-  encontra este servidor (`/discover/info?scan=1` responde 404) e os pedidos de
-  emparelhamento não anunciam os seus endereços de rede, por isso só se
-  emparelha com ele se o outro Bindnet indicar o endereço à mão. O gateway
-  Pangolin e os vizinhos já emparelhados não são afetados.
+  encontra este servidor e `/discover/info` responde 404 a quem não assinar o
+  pedido com um emparelhamento ativo (com ou sem `?scan=1`, pela rede ou pelo
+  gateway). Os pedidos de emparelhamento não anunciam os seus endereços de rede,
+  por isso só se emparelha com ele se o outro Bindnet indicar o endereço à mão
+  (essa via usa a API de emparelhamento, não `/discover/info`). Os vizinhos já
+  emparelhados assinam e não são afetados. `GET /api/mesh/pairing/identity`, da
+  API de emparelhamento, continua a responder, só com o fingerprint (sem o nome). A resposta ao pedido
+  (`POST .../inbox`) também vai sem o nome: até à aceitação, quem pede vê o
+  endereço que escreveu; o nome chega na aceitação.
 - Botão "+": pedir emparelhamento à mão ou a partir da busca (servidores
   com emparelhamento aberto aparecem marcados).
 - Detalhe do servidor: cartão Emparelhamento com direção, serviços de cada

@@ -1,6 +1,39 @@
 # Changelog
 
 ## Unreleased
+### Largar ficheiros na janela do outro computador (2026-12-28)
+
+- Arrastar ficheiros para a janela «Ver ecrã», o monitor extra ou a janela solta envia-os para esse computador, onde caem na caixa de entrada para aceitar. Até 128 MB cada e 20 de cada vez; pastas não.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Por experimentar em máquinas reais.
+
+### Localização desligada: a identidade só responde a quem está emparelhado (2026-12-28)
+
+- Com a localização desligada, um Bindnet deixa de revelar o nome, os domínios, o gateway e a versão a quem consulte `/discover/info` sem estar emparelhado, na rede local ou pelo gateway.
+- Também deixa de dizer o nome antes de aceitar um emparelhamento: quem pede vê o endereço, e o nome aparece com a aceitação. No celular aparece «este computador» e o endereço.
+- Compatibilidade: os dois lados de um emparelhamento têm de estar atualizados quando um deles tem a localização desligada; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+### Copiar e colar ficheiros entre computadores (2026-12-28)
+
+- Entre computadores Linux e Windows, os ficheiros e pastas copiados num colam-se no outro. Vão ao atravessar a borda, como o texto. Têm um interruptor próprio, «Copiar e colar ficheiros», desligado por omissão e ligado nos dois lados.
+- Pelos meios lentos (Bluetooth, internet direta, gateway) o limite é 32 MB.
+- Limites: 500 ficheiros e pastas, 512 MB por vez, 16 níveis. Ligações simbólicas e ficheiros especiais ficam de fora. Nada do que chega é aberto nem executado.
+- macOS e celular continuam só com texto.
+- Compatibilidade: campo opcional `clip` na oferta de ficheiro, só para quem anuncia `copies_files`; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Por confirmar em máquinas reais (Linux e Windows), incluindo o efeito no atraso do rato.
+
+### Janela solta: em preparação, ainda não funciona (2026-12-28)
+
+- Arrastar uma janela pela borda para o outro computador mostrar só ela: o código está ligado ao agente, com o Windows e o GNOME 50 como origem. No GNOME pede a autorização direta e uma extensão instalada pelo instalador (carregada no início de sessão seguinte). Mudar o tamanho da janela no destino muda o da original. Por experimentar em máquinas reais.
+- Compatibilidade: capacidades e moldura novas, só para quem as anuncia; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+### Windows resolve os nomes remotos, reabertura depois de instalar e registos (2026-12-28)
+
+- Windows: os nomes dos outros Bindnets com túnel passam a resolver sozinhos. A instalação cria o serviço `BindnetNames` (SYSTEM), que põe e retira regras NRPT só para nomes abaixo da raiz da malha declarada em `DOMAINS`.
+- Windows: a instalação volta a abrir o programa sem esperar que se feche a janela de instalação, mesmo que falhe, e ao reinstalar a mesma versão depois de «Sair».
+- Linux sem Docker: `bindnet-native install` volta a abrir o programa a quem o tinha aberto.
+- Windows: registos do programa, do agente, da janela e do serviço, com limite de 3 MB cada e sem chaves, endereços nem certificados.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Rato nos dois sentidos, e cursor no Windows controlado (2026-12-28)
 
 - O rato é de quem mexe no seu: o ponteiro do outro computador volta logo para casa. Um rato pousado no outro já não o impede de sair.

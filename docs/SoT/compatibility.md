@@ -60,6 +60,33 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: largar ficheiros numa janela do ecrã usa o envio de ficheiros de sempre (`OFFER`/`CHUNK`); as molduras
+  novas só passam entre o agente e a janela do mesmo computador. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em
+  `v1.0.1.0`.
+- 2026-12-28: copiar e colar ficheiros passa a ter permissão própria, desligada por omissão (coluna
+  `clipboard_files`, campo `clipboardFiles` entre painel, backend e agente; nada de novo entre nós). Ausente =
+  desligado. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2026-12-28: janela solta ligada ao agente. Capacidades opcionais `windows` e `window_source` no `HELLO` e moldura
+  `WINDOW_OPEN` (70), só enviada a quem anuncia `windows`. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2026-12-28: capacidade opcional `window_resizes` e moldura `WINDOW_RESIZE` (71), só enviada a quem a anuncia.
+  `window_source` passa a anunciar-se no Linux só com GNOME 50 e autorização direta. `MIN_COMPATIBLE` mantido em
+  `v1.0.1.0`.
+- 2026-12-28: com a localização desligada, `/discover/info` só responde a pedidos assinados por um emparelhamento
+  ativo (antes bastava omitir `?scan=1`); o `dns-provider` passa a assinar essa consulta, com os cabeçalhos que
+  `/discover/routes` já usa. Um nó atualizado continua a falar com os antigos, e um antigo com um atualizado que tenha
+  a localização ligada. **Exceção:** um `dns-provider` anterior a esta alteração deixa de aprender as rotas de um nó
+  atualizado com a localização desligada; atualizar os dois lados. `MIN_COMPATIBLE` mantido em `v1.0.1.0`: não pode
+  passar a `VERSION` atual e só filtra a busca, onde um nó escondido não aparece.
+- 2026-12-28: com a localização desligada, `GET /api/mesh/pairing/identity` e a resposta a
+  `POST /api/mesh/pairing/inbox` deixam de levar `nodeName`. Quem pede mostra o endereço até à aceitação, que
+  continua a levar o nome; um computador anterior mostra o par sem nome até lá. O app Android trata o nome como
+  opcional (mostra «este computador» e o endereço). Sem quebra; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2026-12-28: área de transferência de ficheiros. Capacidade nova `copies_files` no `HELLO` (Linux e Windows) e campo
+  opcional `clip` (`batch`, `entry`) na `FileNotice` da moldura `OFFER`, enviado só a quem a anuncia; quem não a
+  anuncia continua a receber só texto. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2026-12-28: regras NRPT no Windows (serviço `BindnetNames`), reabertura do programa depois de instalar
+  (Windows e Linux) e registos locais no Windows. Lê a base local e configura só o próprio computador; não
+  muda rotas, mensagens nem campos entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-28: o rato físico passa à frente do ponteiro remoto (moldura `SENT_HOME` e campo `yields`, aditivos). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2026-12-28: por decisão do operador, deixa de se suportar versões anteriores à atual: não há obrigação de continuar a falar com versões obsoletas. `MIN_COMPATIBLE` alterado de `v0.1.0.0` para `v1.0.1.0`.

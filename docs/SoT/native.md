@@ -49,6 +49,10 @@ Para Linux com systemd e NetworkManager, em `amd64`. Instala os serviços como u
   execução arbitrária pela API.
 - **Túneis Pangolin**: uma unidade `bindnet-newt@<nome>` por site.
 
+Uma instalação ou atualização fecha o programa de computador e volta a abri-lo a quem o tinha aberto,
+pela unidade do arranque automático (`app-bindnet\x2dserver@autostart.service`), para o GNOME manter as
+permissões dadas.
+
 ### Ficheiros
 
 | Caminho | Conteúdo |
@@ -98,6 +102,16 @@ substitui o outro no menu Iniciar.
 
 - **Um serviço**, `Bindnet`, na conta virtual `NT SERVICE\Bindnet`, sem privilégios.
   Vigia o PostgreSQL, o `dns-provider`, o `backend` e o nginx e volta a arrancá-los.
+- **Nomes dos outros Bindnets**: um segundo serviço, `BindnetNames` (SYSTEM), põe e retira as regras
+  NRPT (ver [dns.md](dns.md)). Uma falha dele não faz falhar a instalação. Regista em
+  `C:\Program Files\Bindnet\names.log`.
+- **Programa na bandeja**: a instalação fecha-o e volta a abri-lo logo que o serviço arranca, também
+  quando falha a meio, sem esperar pela janela de instalação (quem instala à distância ficaria sem
+  controlo para a fechar).
+- **Registos**: três ficheiros de 1 MB por registo, sem chaves, endereços nem certificados. Do
+  programa, do agente de controlo e da janela em `%APPDATA%\bindnet-desktop` (`bindnet-desktop.log`,
+  `agent.log`, `window.log`); do serviço em `C:\ProgramData\Bindnet\logs` (só administradores). O
+  `access.log` e o `error.log` que o nginx escreve sozinho não passam por este filtro.
 - **Migrações**: aplicadas pelo próprio serviço (sem Node), registadas em `_bindnet_migrations`.
 - **Painel**: o nginx de borda serve-o com os modelos dos contentores `frontend` e `gateway`,
   a escutar só em `127.0.0.1`.

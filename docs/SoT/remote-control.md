@@ -289,6 +289,116 @@ computador prefere o adb (rato e teclado completos).
 - Enquanto se partilha há uma notificação fixa com «Parar»; revogar o acordo corta logo.
 - Tudo isto está **por confirmar em aparelho real**.
 
+## Área de transferência
+
+Dois interruptores por nó, independentes: «Copiar e colar juntos» (texto, ligado por omissão) e «Copiar e colar
+ficheiros» (desligado por omissão; campo `clipboardFiles`, ausente = desligado). O de ficheiros tem de estar ligado
+nos dois computadores: o que envia e o que recebe aplicam cada um o seu. No controlado liga-se em «Podem usar este computador», no painel
+web, ou na secção do nó no painel do programa. Se o outro recusar os ficheiros, o programa avisa quem os copiou,
+uma vez até haver um envio que corra bem (o agente conta-o ao programa com `refused`). Ao atravessar a borda para um nó vai o
+que está copiado aqui; ao voltar, pede-se o dele. Só se aceita o que se pediu há pouco ou o que vem de um nó que
+pode controlar este computador.
+
+**Ficheiros**, só entre computadores Linux e Windows que anunciem `copies_files`; os outros recebem texto.
+
+- Segue primeiro a lista (nomes e tamanhos) e depois cada ficheiro, pelos blocos confirmados dos ficheiros, que
+  cedem a vez ao controle. Um lote usa um número aleatório em `clip.batch`; `clip.entry` 0 é a lista.
+- Limites: 500 ficheiros e pastas, 512 MB por lote, 16 níveis e lista até 128 KiB. No Windows cada caminho vai até
+  200 carateres.
+- Só com Bluetooth, internet direta ou gateway abertos, o lote vai até 32 MB. Quem recebe exige ainda que sobrem
+  256 MB livres no disco depois do lote.
+- No Windows cada ficheiro recebido leva a marca «vindo da Internet» (`Zone.Identifier`, `ZoneId=3`).
+- A gravação em disco corre num fio próprio, fora do que leva o rato e o teclado. Ensaio com 20 ms por escrita a
+  30 MB/s: teclas (p95) a 24,5 ms com a gravação no fio do controle e a 4,0 ms no fio do disco (3,6 ms paradas).
+- A lista é validada inteira antes de se tocar no disco: sem caminhos absolutos, `..`, carateres de controlo, nomes
+  repetidos nem, no Windows, nomes reservados. Uma falha recusa o lote. Ao enviar, ligações simbólicas, junções e
+  ficheiros especiais ficam de fora.
+- O que chega fica em `remote-clipboard/<nó>/<lote>`, na pasta do agente, e só passa para a área de transferência
+  com o lote completo, se se conseguiu ler o que estava copiado e a pessoa não copiou entretanto outra coisa. Nada é aberto nem executado. Os lotes
+  antigos desse nó saem, e o arranque do agente limpa a pasta.
+- Desligar o interruptor dos ficheiros deita fora o lote a meio e cancela o envio.
+- **Linux**: a lista `text/uri-list`; ler os ficheiros copiados pede o `xclip`. **Windows**: a lista de ficheiros da
+  área de transferência, pelo PowerShell, com os caminhos pela entrada padrão. **macOS e celular**: só texto.
+- Não há cortar (os originais ficam). Arrastar e largar para uma janela é um envio à parte (abaixo).
+
+**Por provar em máquinas reais:** copiar e colar entre dois computadores, em Linux (GNOME) e em Windows, e o atraso
+do rato e do teclado enquanto um lote segue. Há só testes automáticos, com a área de transferência simulada.
+
+## Largar ficheiros numa janela
+
+Arrastar ficheiros para a janela «Ver ecrã», o monitor extra ou a janela solta envia-os para o nó dessa janela. Não
+pede a permissão «Copiar e colar ficheiros»: é um envio explícito e o destino aceita-o na caixa de entrada antes de
+o guardar.
+
+- A página manda um `POST` por ficheiro ao servidor local do visor (`Host` e `Origin` conferidos, segredo próprio de
+  cada janela, anulado quando ela fecha). O agente grava-o em `remote-drop/` (pasta privada), envia-o pelo envio de
+  ficheiros de sempre, que cede a vez ao controle, e apaga-o. A pasta limpa-se no arranque.
+- Limites: 128 MB por ficheiro, 20 por largada, um de cada vez, sem pastas. Só o nome segue, sem caminhos.
+- Só com o nó ligado, e não para celulares. Fechar a janela não cancela o ficheiro que já saiu dela.
+- Entre o agente e a janela deste computador usam-se as molduras 128 (segredo) e 129 (percentagem); entre nós nada
+  muda.
+- Por experimentar num navegador com dois computadores reais.
+
+## Janela solta (em preparação)
+
+Objetivo: com o controle aceito, arrastar uma janela pela borda faz o outro nó mostrar só ela, sem a barra da página,
+e devolver rato e teclado. A aplicação continua a correr na origem.
+
+**Ligado ao centro do agente, ainda não experimentado em máquinas reais.**
+
+- Capacidades no `HELLO`: `windows` (sabe mostrar uma janela) e `window_source` (sabe ser a origem). Só há envio
+  quando a origem a tem e o destino anuncia `windows`; qualquer sistema pode ser destino.
+- A moldura `WINDOW_OPEN` (70) leva o tamanho e o título. Depois o percurso é o de sempre: `VIEW`, `VIDEO`, gestos e
+  `VIEW_STOP`. O visor não tem a barra da página (`frameless`).
+- Mudar o tamanho do visor muda o da janela na origem (`WINDOW_RESIZE`, 71), se esta anunciar `window_resizes`. A
+  janela nunca sai do monitor de origem e o programa pode impor um mínimo. O visor não muda de tamanho quando é a
+  origem que muda: a imagem ajusta-se dentro dele.
+- Pede o acordo de controle com ecrã. Os gestos passam pelas verificações de sempre; revogar, perder a ligação ou
+  fechar o visor larga as teclas e devolve a janela. Só funciona com um único nó a controlar.
+- O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
+  destino (por fazer); macOS fica para depois.
+
+### Origem no GNOME
+
+- Uma extensão do GNOME Shell (`bindnet-window@bindnet`, do instalador) só diz qual janela se arrastou e onde foi
+  largada, e põe-na visível no monitor principal, com moldura vermelha, enquanto está solta. Fala com o agente por um
+  *socket* na pasta de execução da sessão, que só aceita o `gnome-shell` do mesmo utilizador.
+- A imagem é só a dessa janela (`RecordWindow` do Mutter), mesmo tapada; minimizada não há imagem. Os diálogos que o
+  programa abre noutra janela não vão.
+- Os cliques e a roda só entram se a janela estiver à frente; as teclas só se tiver o foco.
+- Só se anuncia `window_source` no GNOME 50 e com a autorização direta dada na instalação. A extensão é carregada no
+  início de sessão seguinte à instalação.
+- Ensaiado num GNOME 50 à parte, sem monitor: arrasto até à borda, captura só da janela, clique, tecla e
+  redimensionamento. **Por experimentar** numa sessão real, com vários monitores, escala fracionária e XWayland.
+
+### Consumo
+
+A representação custa recursos nos dois lados. O visor é hoje o navegador; um visor próprio está só em protótipo.
+Medições de 2026-12-28 num computador com placa Intel, num GNOME à parte sem monitor. CPU em percentagem de um núcleo,
+GPU em percentagem de tempo dos motores de desenho e de vídeo, memória em PSS. Não contam o agente nem a rede.
+
+Destino, imagem de 1280×720 (só o visor; o `gnome-shell` soma mais 5 a 9 % de CPU a 60 imagens/s):
+
+| Visor | 60 imagens/s: CPU | GPU desenho / vídeo | Memória | 2 imagens/s: CPU |
+| --- | --- | --- | --- | --- |
+| Navegador (Chrome, o de hoje) | 40 a 49 % | 7 / 9 % | 330 a 373 MB | 1,5 a 8 % |
+| Janela GTK4 própria com VA-API (protótipo em Python) | 9 a 11 % | 5 / 9 % | 159 a 202 MB | 0,3 % |
+| `waylandsink` com VA-API, sem moldura nem entrada (limite inferior) | 4 % | 0 / 7 a 8 % | 80 MB | 0,2 % |
+
+A memória do navegador é a de uma instância nova; com ele já aberto, a janela acrescenta menos.
+
+Origem, janela 1280×650:
+
+| Situação | Programa | Captura e codificação | `gnome-shell` |
+| --- | --- | --- | --- |
+| Parada, só o programa | 0 % | | 0,3 % |
+| Parada, solta (2 imagens/s) | 0 % | 2 %, 38 MB | 0,3 % |
+| A redesenhar, só o programa | 32 % | | 10 % |
+| A redesenhar, solta (como está hoje) | 27 % | 40 %, 45 MB | 31 % |
+| A redesenhar, solta, a converter na placa (`vapostproc`, por aplicar) | 30 % | 10 %, 38 MB | 12 % |
+
+O limite de 50 MB e de 5 % de CPU do projeto **ainda não se cumpre** no destino com um visor completo.
+
 ## Captura, injeção e ecrã
 
 - **Linux**: portais *InputCapture* e *RemoteDesktop* (GNOME em Wayland testado).
