@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Chat 2af00c79-126f-48d5-a1a7-1ae6da9d5899 (2026-12-28)
+
+_(reserved — no entries yet)_
+
+
 ### Chat 6ec8211b-78b2-4ed5-a27b-fc442d6bf487 (2026-12-28)
 
 #### O app pede sozinho a autorização que falta para o controlar sem cabo (2026-12-28)
