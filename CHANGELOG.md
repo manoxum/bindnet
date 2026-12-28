@@ -27,6 +27,8 @@ _(reserved — no entries yet)_
 - **Imagem, som e controle com o celular passam a ir por UDP** no hotspot e na rede local, cifrados como até aqui; sem UDP continuam por TCP. Exige o app novo.
 - **Vídeo codificado na placa sem picos**: fazia uma imagem completa por segundo em vez de uma a cada 17 s. Em computadores Intel com Linux, instale `intel-media-va-driver-non-free`: metade do atraso por imagem e um quinto do processador.
 - **Página inicial do app mais leve**: as linhas de ligação gastavam cerca de 60 % de um núcleo do celular a desenhar e passam a 25 %, com a mesma animação.
+- **O celular deixa de gravar o ecrã para ninguém**: se a janela abrisse antes de o cabo estar pronto, o app continuava a gravar, mesmo depois de a fechar, e a imagem pelo cabo era recusada sem fim.
+- **Codificador do celular ocupado**: se outro app estiver com vídeo aberto e o tamanho for recusado, a imagem aparece mais pequena em vez de não aparecer.
 - **Ver o ecrã deixa de recomeçar em ciclo**: depois de um soluço, a janela deitava fora as imagens acumuladas e pedia outra vez a imagem, o que criava novo soluço. No ensaio, 8 pedidos em 9 segundos passaram a 1. O app tinha um limite igual e foi alargado.
 - Exige o programa de computador e o app novos; cada um melhora o seu lado mesmo que o outro seja antigo.
 - Confirmado com um celular no hotspot: o UDP liga-se e mantém-se. Por confirmar numa sessão real: a imagem sem paragens e a latência.

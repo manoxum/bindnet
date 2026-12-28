@@ -297,6 +297,8 @@ computador prefere o adb (rato e teclado completos).
   enquanto se controla e sai 20 s depois, para não encolher o do ecrã), imagem
   por `screenrecord`, sem som (o Android 11 não o deixa sair por adb) e sem área de
   transferência.
+  Quando a imagem passa para o cabo, e ao fechar a janela, o app recebe `VIEW_STOP`: duas gravações
+  ao mesmo tempo esgotam o codificador. Se este recusar o tamanho, desce-se até 1280 no lado maior.
 - **Texto** com letras que o teclado do outro lado pode não ter é colado; o que
   estava copiado (texto, imagem PNG ou ficheiros) é reposto a seguir.
 - O cursor entra longe do canto superior esquerdo, que no GNOME abre a vista geral.
