@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### O Shift direito de um Windows volta a chegar ao outro computador (2026-12-28)
+
+- Ao escrever noutro computador com o teclado de um Windows, o Shift direito não fazia nada: saía a letra ou o sinal sem Shift.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### O rato volta a passar a borda depois de um «Estender» que falha (2026-12-28)
 
 - Pedir o monitor extra a um Windows (que ainda não os cria) deixava o outro computador marcado como monitor: o rato não voltava a passar para lá até reiniciar o programa. Acabado o envio da imagem, a marca deixa de contar.
