@@ -80,7 +80,9 @@ dispositivos:
   validação e os limites do registo. Só a aba dona pode; id e link mantêm-se, e a pasta pode ficar vazia.
   A página compara a revisão da lista e pede `?list=1`, sem recarregar. Os ficheiros pedem-se pelo caminho
   (`?p=`), não pela posição. Sem handle (`webkitdirectory`, HTTP, outros browsers) a lista é a do momento
-  da escolha e o cartão da partilha di-lo.
+  da escolha e o cartão da partilha di-lo. Os ocultos (nome começado por ponto) nunca entram. As ligações
+  simbólicas não são detetáveis pela API; o Chrome em Linux não as lista (experimentado). Uma pasta guardada
+  antes disto só passa a ser acompanhada depois de a pessoa o aceitar no cartão.
 - **Sobrevive a recarregar e a fechar o painel.** Em Chromium as partilhas usam
   handles da File System Access API (`showOpenFilePicker`/`showDirectoryPicker`,
   ou o handle de um item largado), guardados no IndexedDB (`lib/relay-store.ts`).

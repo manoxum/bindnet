@@ -4,6 +4,8 @@
 ### A pasta partilhada por link acompanha o disco (2026-12-28)
 
 - Ficheiros novos, removidos ou com outro tamanho passam a aparecer no link, sem o trocar e sem recarregar a página. Enquanto alguém a está a ver, o painel que partilha volta a percorrer a pasta (pastas grandes com menos frequência); sem ninguém a ver, não toca no disco. Uma pasta vazia mantém a partilha.
+- Os ficheiros e pastas ocultos (`.env`, `.git`…) ficam de fora de uma pasta partilhada. O seletor e o cartão avisam que o que se juntar à pasta fica visível. Uma pasta já partilhada continua fixa até se tocar em «Acompanhar a pasta».
+- «Serviços partilhados»: «Todos» deixa de vir marcado sozinho e diz que inclui os expostos automaticamente.
 - Exige o painel aberto e a pasta escolhida no Chrome ou Edge por HTTPS. Sem isso a lista fica a do momento da escolha, e o cartão da partilha di-lo.
 - Segurança: só a aba dona atualiza a lista (rota com sessão), com a validação e os limites do registo. Quem tem o link passa a ver também o que for posto na pasta depois de partilhar.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
