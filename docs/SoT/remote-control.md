@@ -355,19 +355,17 @@ eles, o pedido continua a ser aprovado à mão.
 
 ### Voltar a entrar com o ecrã apagado
 
-Quando o ecrã de um celular se apaga ou bloqueia, a entrada fecha-se: nem imagem nem gestos, também pelo cabo. A janela
-do ecrã pede então, por ordem:
+Quando o ecrã de um celular se apaga, a entrada fecha-se: nem imagem nem gestos, também pelo cabo. A janela do ecrã pede **o PIN ou
+a senha que o Bindnet deu** a quem controla. Certo, acende o ecrã. Sem nenhum definido, um clique acende-o.
 
-1. **O PIN ou a senha que o Bindnet deu** a quem controla. Certo, acende o ecrã. Sem nenhum definido, este passo não existe.
-2. **O PIN ou a senha do próprio aparelho**, se ele tiver um. O app escreve-o no ecrã de bloqueio do Android, que é quem o
-   confere. Um padrão não se escreve: desbloqueia-se à mão.
+**O bloqueio do próprio aparelho** (PIN, senha ou padrão) desbloqueia-o a pessoa no ecrã dele, com o rato: puxa para cima e carrega nas
+teclas que lá aparecem. O Bindnet não pede, não envia nem escreve esse PIN; quem conta os erros é o Android.
 
-- O HELLO do celular leva `gate` (código a provar) e `locked`. `UNLOCK` (123) responde com a prova do código, feita com a chave do
-  acordo, ou com o PIN do aparelho, que só segue no canal cifrado. `UNLOCKED` (124) é um byte: 0 entrou, 1 errado, 2 tentativas a
-  mais, 3 não se consegue escrever ali, 4 de longe o PIN não serve.
-- Cada código vale uma tentativa. 5 erros param cada um dos passos 15 minutos. Nada do que se escreve vai para registos nem disco.
-- Se o aparelho se abre com a cara ou o dedo, a presença da pessoa basta e o segundo PIN não chega a ser preciso.
-- O app só escreve nos campos do bloqueio do Android, pelo nome deles; nunca no PIN do SIM nem numa notificação.
+- O HELLO do celular leva `gate` (código a provar). `UNLOCK` (123) responde com a prova do código, feita com a chave do acordo.
+  `UNLOCKED` (124) é um byte: 0 entrou, 1 errado, 2 tentativas a mais, 3 não acendeu, 4 de longe o PIN não serve.
+- Cada código vale uma tentativa e 5 erros param-nas 15 minutos. Nada do que se escreve vai para registos nem disco.
+- Bloqueado, o app deixa tocar no ecrã de bloqueio, menos no terço de cima, onde abrem os atalhos rápidos. Uma app aberta por cima dele segue as regras de sempre. O
+  teclado do computador só escreve ali pelo cabo; sem ele, usa-se o rato.
 - A confirmação para mostrar o ecrã dura enquanto alguém o vê e até 8 horas depois, ou até «Parar» ou ao fim do acordo. Algumas
   versões do Android acabam com ela ao bloquear: nesse caso confirma-se outra vez no celular.
 - Só com PIN definido, de longe (gateway ou internet direta) não se volta a entrar: defina também uma senha.
