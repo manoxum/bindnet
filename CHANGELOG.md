@@ -3,7 +3,12 @@
 ## Unreleased
 ### Chat 6ec8211b-78b2-4ed5-a27b-fc442d6bf487 (2026-12-28)
 
-_(reserved — no entries yet)_
+#### O rato só sai de um ecrã por onde a grelha mostra outro (2026-12-28)
+
+- **Correção**: com um nó por baixo do segundo monitor, o rato saía dele também pela esquerda, e entrava nele pela borda de baixo e pela direita do computador principal. Agora passa só pela borda que une os dois ecrãs.
+- **Muda o comportamento**: um nó que só está em diagonal deixa de se alcançar pela borda inteira; passa-se pelo canto, e só se não houver um ecrã a fazer a esquina.
+- **Bordas sem saída não prendem o rato**: cada monitor tem as suas; no Windows passam a contar também num monitor mais baixo do que os outros (por experimentar num Windows verdadeiro).
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 
 ### Chat d283e2a6-232a-44b3-89c6-c446367d83cf (2026-12-27)

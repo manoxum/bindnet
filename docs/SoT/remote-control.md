@@ -72,10 +72,14 @@ remoto** ou **ecrã virtual**. Clicar numa célula escolhe o nó e a modalidade,
 pede a sessão se ainda não existir; arrastar move ou troca.
 
 - O agente navega de célula em célula (`input/grid.rs`), por exemplo
-  `A ↔ B ↔ este ↔ C ↔ D`: pela borda vai à célula seguinte nessa direção, na
-  mesma fila primeiro. Buracos e nós desligados são saltados.
+  `A ↔ B ↔ este ↔ C ↔ D`: pela borda vai à célula seguinte nessa direção, só na
+  mesma fila. Buracos e nós desligados são saltados.
+- **Só se sai por onde a grelha mostra um ecrã**: um nó por baixo do segundo monitor deixa-se
+  por cima e mais nenhum lado, e só se entra nele por baixo desse monitor.
+  As bordas contam monitor a monitor (`input/edge/borders.rs`): numa que não leva a nada o rato não se capta.
 - **Diagonal**: sair junto a um canto (5 % da borda) leva ao nó em diagonal, que
-  se atravessa pelo canto oposto. Sem nó na diagonal, segue-se direito.
+  se atravessa pelo canto oposto, se não houver um ecrã a fazer a esquina entre os dois:
+  havendo, passa-se por ele. Sem nó na diagonal, segue-se direito.
 - `side` e `position` continuam a ser gravados, derivados da célula, para
   programas antigos. Quem só tem borda recebe uma célula livre nessa direção; por
   isso dois nós na mesma borda passam a estar em fila, e já não a dividem.

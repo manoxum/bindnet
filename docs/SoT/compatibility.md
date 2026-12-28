@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: o rato só sai de um ecrã pelos lados com outro ecrã na grelha. Sem impacto no protocolo entre
+  nós: decide-o só o computador que controla. `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-27: caminhos entre nós e pastas do celular. Aditivo: cabeçalho de resposta `X-Bindnet-Final` (uma
   recusa que vale por qualquer caminho; sem ele tenta-se o caminho seguinte) e `421` numa pasta recusada só
   pelo meio. Dentro do computador: pergunta `4` na entrada do agente, `asks` na configuração dele e `hearing` e
