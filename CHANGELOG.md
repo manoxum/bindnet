@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Ligação pela internet em instalações sem Docker (2026-12-28)
+
+- No Windows e no macOS o agente recusava o que o painel lhe trazia por `127.0.0.1`, por isso a apresentação pela internet nunca começava e, fora da rede local, não havia ligação. Passa a aceitar; quem chega assim continua a ter de provar quem é.
+- Compatibilidade: sem mudança de protocolo; o computador com a falha precisa desta versão. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### A janela do ecrã diz porque fechou (2026-12-28)
 
 - Quando o outro nó não está ligado, ou há outro erro, a janela mantém essa explicação em vez de a trocar por «A ligação terminou».
