@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Links dos ficheiros nos painéis do computador (2026-12-28)
+
+- Em «No Bindnet», o painel nativo do Linux e a janela local passam a dar o link da rede local, gerar um novo, ligar o link público (Pangolin), deixar os nós emparelhados verem o ficheiro e apagá-lo, como no painel web. A lista mostra todos os ficheiros e não só os dez últimos.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Falta no painel nativo do Windows. Por experimentar num Bindnet ligado.
+
 ### Imagem convertida na placa gráfica (2026-12-28)
 
 - Com VA-API, o ecrã e as janelas são convertidos e reduzidos na placa: menos processador e menos atraso no computador mostrado. Sem VA-API fica como antes.
