@@ -278,6 +278,9 @@ computador prefere o adb (rato e teclado completos).
   Imagem e som por GStreamer (no Ubuntu: `gstreamer1.0-tools`,
   `gstreamer1.0-pipewire` e `gstreamer1.0-plugins-ugly`), só para mostrar este
   computador; usa o codificador da placa gráfica se houver. A área de transferência usa `xclip` ou `wl-clipboard`.
+- **Placa gráfica Intel (Linux)**: com o pacote `intel-media-va-driver-non-free` o vídeo é codificado na placa. Sem ele é o
+  processador que o faz. Medido a 1920×864 e 60 imagens/s, por imagem: 6,3 ms (p95 10) no processador, com 90–97 % de um
+  núcleo; 3,1 ms (p95 3,9) na placa, com 15–18 %. A placa só aceita até 1024 imagens entre duas completas.
 - **Windows**: `SendInput` e ganchos de baixo nível; cada monitor conta por si. Ecrã e som por
   GStreamer, que tem de estar instalado (MSVC, 64 bits; o agente encontra-o sozinho e diz o que
   falta). As teclas presas repetem-se e largam-se ao sair. Compila, mas **não foi experimentado num
