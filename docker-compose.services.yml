@@ -8,6 +8,17 @@ x-bindnet-compat: &bindnet-compat
   BINDNET_VERSION: ${VERSION:-}
   BINDNET_MIN_COMPATIBLE: ${MIN_COMPATIBLE:-v0.1.0.0}
 
+# Só nginx a servir ficheiros ou a encaminhar: larga o utilizador root e mais nada.
+x-only-nginx: &only-nginx
+  cap_drop: [ALL]
+  cap_add: [CHOWN, SETUID, SETGID]
+  security_opt: [no-new-privileges:true]
+
+# Os outros mantêm o acesso a ficheiros de vários donos, mas não falsificam pacotes nem criam dispositivos.
+x-fewer-powers: &fewer-powers
+  cap_drop: [NET_RAW, MKNOD, AUDIT_WRITE, SETFCAP, SETPCAP, SYS_CHROOT]
+  security_opt: [no-new-privileges:true]
+
 services:
   migration:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-migration-${STAGE:-main}-${VERSION:-latest}
@@ -56,6 +67,7 @@ services:
       - proxy
 
   dns-provider:
+    <<: *fewer-powers
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-dns-provider-${STAGE:-main}-${VERSION:-latest}
     restart: unless-stopped
     network_mode: host
@@ -135,6 +147,7 @@ services:
       - ./:/workspace
 
   backend:
+    <<: *fewer-powers
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-backend-${STAGE:-main}-${VERSION:-latest}
     restart: unless-stopped
     environment:
@@ -201,6 +214,7 @@ services:
         ipv4_address: 10.91.0.20
 
   frontend:
+    <<: *only-nginx
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-frontend-${STAGE:-main}-${VERSION:-latest}
     restart: unless-stopped
     # network_mode: host (em vez de publicar a porta na rede "proxy") -
@@ -248,6 +262,7 @@ services:
   # nginx_config, gerida pelo backend (sites/certificados) e pelo
   # KaxaFirme (publicacoes). Gestao web em https://nginx.local.com.
   nginx:
+    <<: *fewer-powers
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-nginx-${STAGE:-main}-${VERSION:-latest}
     build:
       context: ./services/bindnet-nginx
@@ -376,6 +391,7 @@ services:
   # Sem "ports:": o gateway nao e exposto ao host nem a rede do hotspot.
   # A unica porta publica continua sendo a do nginx de borda (80/443).
   gateway:
+    <<: *only-nginx
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-gateway-${STAGE:-main}-${VERSION:-latest}
     build:
       context: ./services/bindnet-gateway
