@@ -4,6 +4,7 @@
 ### O Shift direito de um Windows volta a chegar ao outro computador (2026-12-28)
 
 - Ao escrever noutro computador com o teclado de um Windows, o Shift direito não fazia nada: saía a letra ou o sinal sem Shift.
+- Também passam a chegar o NumLock (era ignorado), a tecla Pause (fazia de NumLock), o Alt+PrintScreen e as teclas de faixa anterior e seguinte.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### O rato volta a passar a borda depois de um «Estender» que falha (2026-12-28)
