@@ -27,6 +27,13 @@ tocar no que este computador partilha, e vazio ou inexistente. Se deixar de serv
 sempre. No sítio escolhido nada se apaga ao sair. O painel web só pede que se escolha no computador
 (`POST /api/folders/choose?place=<id>`).
 
+## Juntar pastas dentro de uma partilhada (Linux)
+
+`mount --bind` de uma pasta da pessoa em `<partilhada>/<nome>`, por um auxiliar que o `pkexec` corre como
+administrador (texto nos argumentos; abre cada parte do caminho sem seguir ligações e só aceita pastas da
+própria pessoa). Guardado em `joins.json`; não sobrevive a reiniciar o computador. Mover um ficheiro entre
+a pasta juntada e o resto da partilha não é uma mudança de nome: o programa do outro lado copia.
+
 ## Porquê cada forma de montar
 
 - **Linux, FUSE**: o `fusermount3` já vem nas distribuições com ambiente gráfico: monta sem root e sem

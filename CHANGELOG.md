@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Juntar pastas dentro de uma partilhada (2026-12-28)
+
+- No Linux, pode juntar-se outra pasta sua dentro de uma que partilha (`mount --bind`), no painel nativo e na janela local; no painel web, «Juntar pastas» abre a escolha no computador. Pede a senha de administrador; depois de reiniciar o computador monta-se de novo.
+- Só pastas da própria pessoa, para dentro de uma partilha dela; a pasta pessoal inteira, as do sistema e as de chaves continuam recusadas.
+- Compatibilidade: sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Escolher onde aparece a pasta de outro nó (2026-12-28)
 
 - Em cada pasta recebida pode escolher-se uma pasta vazia da pasta pessoal onde ela aparece, ou voltar a `~/Bindnet-pastas`. No painel do Linux e na janela local escolhe-se ali; no painel web, «Onde aparece» abre a escolha no computador (o caminho nunca vem do servidor).
