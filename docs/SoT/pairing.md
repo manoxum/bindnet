@@ -329,7 +329,29 @@ sem gateway. Abre ele todas as ligações (`pairing/behind`); quem as recebe gua
   o par tem, e há um minuto que não liga para cá sozinho (acabado de arrancar, e chegando ao par pela rede local, espera
   esse minuto).
 
-O «Endereço P2P» só serve aos agentes de dois nós já emparelhados; em «Por endereço» é recusado.
+### Emparelhar pelo «Endereço P2P» (`pairing/meet`, `pairing/punch`)
+
+Dois Bindnets sem gateway emparelham colando em «Por endereço» o `ip:porta` público que o outro mostra. Um só
+socket UDP por nó pergunta ao STUN por onde o veem, bate à porta do outro e leva o QUIC: com sockets diferentes
+o NAT dava portas diferentes e o endereço mostrado não servia.
+
+- **Procura.** `POST /api/mesh/pairings` com um destes endereços responde `202 {"meeting": …}`; o painel segue-a em
+  `GET /api/mesh/meetings/{id}` e desiste com `DELETE`. Dura 5 minutos. Se o NAT do outro só deixa entrar quem ele
+  procura (o normal), os dois têm de colar; pedindo os dois, segue um só pedido.
+- **O que passa.** Antes de emparelhar, só os passos do emparelhamento, com o código de confirmação de sempre; o
+  certificado do QUIC não prova ninguém. Emparelhados, a ligação só se usa depois de o TLS dos dois nós, por
+  dentro, provar quem lá está; cada fio (`/<id>/sealed`) vai assinado, entra pela 8534 e conta como `p2p`.
+  Também apresenta os agentes (`/agent`, `/services`), que assim dispensam o gateway.
+- **Ordem.** Rede local, internet direta, gateway. A ligação do agente e esta são o mesmo meio.
+- **Voltar a ligar.** `panel_config.pairing_direct_links` guarda a porta local e o endereço de cada par. Depois de
+  cair, os dois batem à porta um do outro. Se um endereço mudou e os dois NAT são restritos, colam-se de novo.
+- **Quem está exposto.** Com o STUN vazio («Internet direta» desligada) não há socket. Um desconhecido só é
+  atendido com o endereço à vista (90 s) ou durante uma procura: 8 ligações por provar, 2 por IP, 20 por minuto,
+  6 pedidos ao mesmo tempo, apresentação até 4 KB em 5 s. Uma batida e a resposta têm o mesmo tamanho.
+- **Não resulta** com NAT simétrico (comum em dados móveis) contra um NAT restrito, nem sem UDP; o painel avisa do
+  primeiro. Um Bindnet em Docker atrás de um router que não deita fora o que não conhece tem de colar primeiro.
+
+Ensaios: `behind/nat` (dois nós, internet em memória) e `punch/nat/run.sh` (NAT do Linux num contentor sem rede).
 
 ### Recusa assinada (`X-Bindnet-Final`)
 

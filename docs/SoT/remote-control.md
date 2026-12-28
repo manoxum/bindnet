@@ -591,7 +591,8 @@ quem emitiu o emparelhamento. Quando falha, fica o Pangolin, se o gateway for ac
    /api/remote-control/stun`). Chega ao agente no campo `stun` de `GET /remote-control/agent` e
    ao app no `GET /api/mesh/pairing/{id}/control`.
    O painel e o programa mostram o endereço P2P do computador (`GET /api/remote-control/stun/address`, com
-   sessão): o servidor pergunta-o por um socket que fica aberto até 90 s depois da última pergunta. Só informa.
+   sessão): o servidor pergunta-o por um socket que fica aberto até 90 s depois da última pergunta. É também por ele
+   que se emparelha sem gateway ([pairing.md](pairing.md), «Emparelhar pelo Endereço P2P»).
 4. **Estado.** O agente pode contar por nó `p2p: {state: connecting|connected|failed, reason}`,
    com `reason` `no_udp`, `nat`, `refused`, `no_stun`, `old_peer` ou `timeout`; o canal de pé
    aparece como `links[].kind = "p2p"`. Sem endereços nem dados pessoais.
