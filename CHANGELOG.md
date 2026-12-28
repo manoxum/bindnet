@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### A janela do ecrã diz porque fechou (2026-12-28)
+
+- Quando o outro nó não está ligado, ou há outro erro, a janela mantém essa explicação em vez de a trocar por «A ligação terminou».
+- Compatibilidade: sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Juntar pastas dentro de uma partilhada (2026-12-28)
 
 - No Linux, pode juntar-se outra pasta sua dentro de uma que partilha (`mount --bind`), no painel nativo e na janela local; no painel web, «Juntar pastas» abre a escolha no computador. Pede a senha de administrador; depois de reiniciar o computador monta-se de novo.
