@@ -6,6 +6,9 @@
 - O instalador do servidor leva o programa de computador: ícone na bandeja e janela nativa, que passa a ter as mesmas sete páginas e o mesmo aspeto da de Linux.
 - A instalação mostra uma janela animada com os passos, em vez da consola.
 - O instalador recusa portas ocupadas, dizendo por que programa, e só dá a instalação por feita quando `http://localhost` responde.
+- A verificação de portas deixou de fazer a firewall perguntar, e o nome antigo «Bindnet (servidor sem Docker)», memorizado pelo Windows, é apagado.
+- A janela de instalação e a do programa mostram o logótipo do Bindnet, também na barra de tarefas.
+- Corrigido o `http://localhost` recusado: o nginx do Windows não aceita `include pasta/*` e não arrancava; os sites passam a ser incluídos um a um.
 - **Por experimentar num Windows verdadeiro.**
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
@@ -16,6 +19,11 @@
 - `ADMIN_USERNAME`/`ADMIN_PASSWORD` passam a opcionais; há `BASE_DOMAIN` e `SETUP_PORT` (porta `8532`, só em `127.0.0.1`).
 - Retirados o comando `bindnet-native credentials` e «Mostrar a senha do painel» da bandeja no Windows.
 - Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
+### APK pelo kxf (2026-12-28)
+
+- `kxf bin build android` compila o APK e guarda-o em `~/kaxf-apps/releases/bindnet/`; `release.sh` não muda.
+- Compatibilidade: sem impacto no protocolo entre nós; MIN_COMPATIBLE mantido em v0.1.0.0.
 
 ### Remover os dados ao desinstalar (2026-12-28)
 
