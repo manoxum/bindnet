@@ -40,6 +40,9 @@ _(reserved — no entries yet)_
 - **O celular deixa de gravar o ecrã para ninguém**: se a janela abrisse antes de o cabo estar pronto, o app continuava a gravar, mesmo depois de a fechar, e a imagem pelo cabo era recusada sem fim.
 - **Fim do «Decoding error.» ao passar para o cabo**: a janela recebia ao mesmo tempo a imagem do app e a do cabo.
 - **Serviços com menos privilégios**: o gateway e o painel passam de 14 privilégios do sistema para 3; o backend, o nginx e o DNS perdem 6, entre eles o de forjar pacotes de rede. Nenhum os pode voltar a ganhar.
+- **Ver o ecrã do celular com menos atraso**: perto do limite do codificador as imagens faziam fila dentro do aparelho. O app escolhe agora o maior tamanho com folga; num TCL T774H, o atraso típico desceu de 121 para 11 ms.
+- **Pelo cabo, cada imagem mostra-se logo**: esperava pela seguinte, até 70 ms. Exige o app e o programa novos; sem eles continua como antes.
+- **Numa rede fraca, o ecrã do celular já não se atrasa nem fica pixelizado para sempre**: o celular espera que uma imagem saia antes de codificar a seguinte e a qualidade recupera em segundos. Medido em simulação; por confirmar por Wi-Fi num aparelho.
 - **Codificador do celular ocupado**: se outro app estiver com vídeo aberto e o tamanho for recusado, a imagem aparece mais pequena em vez de não aparecer.
 - **Ver o ecrã deixa de recomeçar em ciclo**: depois de um soluço, a janela deitava fora as imagens acumuladas e pedia outra vez a imagem, o que criava novo soluço. No ensaio, 8 pedidos em 9 segundos passaram a 1. O app tinha um limite igual e foi alargado.
 - Exige o programa de computador e o app novos; cada um melhora o seu lado mesmo que o outro seja antigo.

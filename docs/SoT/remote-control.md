@@ -302,6 +302,9 @@ computador prefere o adb (rato e teclado completos).
   enquanto se controla e sai 20 s depois, para não encolher o do ecrã), imagem
   por `screenrecord`, sem som (o Android 11 não o deixa sair por adb) e sem área de
   transferência.
+  Com o app instalado, o computador lança antes o gravador dele (`CableRecorder`, por `app_process`), que
+  separa as imagens: `BNV1`, e depois tipo (0 imagem, 1 completa, 2 tamanho), 8 bytes de relógio, 4 de
+  comprimento e o conteúdo. Se não arrancar, usa o `screenrecord`. O conteúdo protegido fica escondido.
   Quando a imagem passa para o cabo, e ao fechar a janela, o app recebe `VIEW_STOP`: duas gravações
   ao mesmo tempo esgotam o codificador. Se este recusar o tamanho, desce-se até 1280 no lado maior.
 - **Texto** com letras que o teclado do outro lado pode não ter é colado; o que
