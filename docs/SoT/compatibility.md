@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: a firewall do macOS autoriza o `backend` (ligações diretas entre nós por UDP). Só firewall
+  local, sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: porta 8531 aberta à sub-rede local em qualquer perfil no Windows, e regra equivalente no Linux e
   no macOS sem Docker. Só firewall local: mesmo pedido e mesmos campos. Sem impacto no protocolo entre nós;
   `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
