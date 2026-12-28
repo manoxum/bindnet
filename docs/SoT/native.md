@@ -145,8 +145,9 @@ Para macOS 12 (Monterey) ou mais recente, `arm64` (Apple Silicon) e `amd64` (Int
 - **Portas**: sem root, o macOS só deixa abrir portas baixas em todos os endereços. O
   `dns-provider` usa por isso um só socket na porta 53 e responde apenas a este computador e às
   redes a que está ligado.
-- **Firewall**: a do macOS decide por programa; a instalação autoriza o nginx e o `dns-provider`,
-  por isso o emparelhamento também funciona pela partilha por cabo de um telemóvel.
+- **Firewall**: a do macOS decide por programa; a instalação autoriza o nginx, o `dns-provider` e o
+  `backend` (ligações diretas entre nós), por isso o emparelhamento também funciona pela
+  partilha por cabo de um telemóvel.
 - **Nomes e certificado**: a CA local, lida da base de dados, junta-se ao porta-chaves do sistema;
   depois do assistente, o ícone pede autorização para juntar o domínio ao `/etc/hosts`.
 - **Administrador**: pedido pelo diálogo do sistema (ou `sudo`, sem ecrã). Nada corre como root a

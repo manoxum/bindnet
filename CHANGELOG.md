@@ -5,7 +5,7 @@
 
 - `kaxf bin installer native` passa a gerar um ficheiro por sistema e arquitetura: `linux-amd64`, `windows-amd64`, `darwin-amd64` e `darwin-arm64`.
 - Janela de instalação do próprio sistema (GTK 4 no Linux, Cocoa no macOS), com o logótipo e os passos; sem ecrã, no terminal. Só dá a instalação por feita quando `http://localhost` responde; recusa portas ocupadas, dizendo por que programa; a desinstalação num terminal pergunta se apaga os dados.
-- Firewall: a descoberta e o emparelhamento (porta 8531) entram das redes locais, também pela partilha por cabo de um telemóvel. No Linux há uma regra própria, à frente da firewall do sistema (iptables); no macOS a firewall do sistema passa a aceitar o nginx e o `dns-provider`.
+- Firewall: a descoberta e o emparelhamento (porta 8531) entram das redes locais, também pela partilha por cabo de um telemóvel. No Linux há uma regra própria, à frente da firewall do sistema (iptables); no macOS a firewall do sistema passa a aceitar o nginx, o `dns-provider` e o `backend` (ligações diretas por UDP).
 - Windows: a porta 8531 entra em qualquer perfil de rede, só da sub-rede local, porque o Windows marca como pública a partilha por cabo do telemóvel; o painel e o DNS continuam só em redes privadas ou de domínio.
 - Linux: o instalador leva o programa de computador, confia na CA local e só segue um domínio depois de o provar por ela.
 - macOS: serviço launchd numa conta sem privilégios, ícone na barra de menus, PostgreSQL (zonky) e nginx (conda-forge) com SHA-256 fixado. Sem assinatura da Apple nem notarização.
