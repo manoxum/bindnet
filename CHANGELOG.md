@@ -3,7 +3,7 @@
 ## Unreleased
 ### Windows: pesquisa de Bindnets na rede (2026-12-28)
 
-- «Procurar na rede» deixa de dar erro 501 no Windows: o serviço faz a mesma pesquisa do Linux e pergunta também aos routers acima (até 4 saltos), para encontrar o Bindnet do hotspot a que um telemóvel em partilha está ligado. Por experimentar no Windows.
+- «Procurar na rede» deixa de dar erro 501 no Windows: o serviço faz a mesma pesquisa do Linux e pergunta também aos routers acima (até 3 saltos) e aos vizinhos do segundo, para encontrar o Bindnet do hotspot, ou do Wi-Fi, a que um telemóvel em partilha está ligado. Por experimentar no Windows.
 - Compatibilidade: mesmo pedido `/discover/info`; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 
 ### Fuso horário com preenchimento automático (2026-12-28)
