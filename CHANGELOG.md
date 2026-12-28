@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Escolher onde aparece a pasta de outro nó (2026-12-28)
+
+- Em cada pasta recebida pode escolher-se uma pasta vazia da pasta pessoal onde ela aparece, ou voltar a `~/Bindnet-pastas`. No painel do Linux e na janela local escolhe-se ali; no painel web, «Onde aparece» abre a escolha no computador (o caminho nunca vem do servidor).
+- Compatibilidade: sem impacto entre nós; campo opcional `chooseFor` entre o backend e o programa do mesmo computador (um programa antigo abre a partilha de uma pasta nova); `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Falta no painel nativo do Windows. Por experimentar com uma pasta montada de verdade.
+
 ### Partilhar do servidor, no painel web (2026-12-28)
 
 - Em Ficheiros → Partilhas, «Partilhar do servidor» cria o link de um ficheiro ou de uma pasta da pasta montada (`BINDNET_HOST_FILES_DIR`, por omissão `~/Bindnet`), na rede local ou pelo Pangolin, sem copiar e sem browser aberto. O link mantém-se depois de o backend reiniciar. Para partilhar outra pasta, monta-se lá dentro com `mount --bind`.

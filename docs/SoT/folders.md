@@ -19,6 +19,14 @@ aparece em lado nenhum. O programa do dono já responde a `tree` e `blocks`, pen
 A cache, o por-enviar, as tentativas de novo e os conflitos são os mesmos nos três sistemas
 (`internal/folders/link`); só muda a camada que os mostra ao sistema (`internal/folders/mount`).
 
+## Onde aparece
+
+Por omissão em `~/Bindnet-pastas/<nó>/<pasta>`. A pessoa pode escolher outro sítio por partilha
+(guardado em `spots.json`, só neste computador): dentro da pasta pessoal, fora de pastas escondidas, sem
+tocar no que este computador partilha, e vazio ou inexistente. Se deixar de servir, volta ao sítio de
+sempre. No sítio escolhido nada se apaga ao sair. O painel web só pede que se escolha no computador
+(`POST /api/folders/choose?place=<id>`).
+
 ## Porquê cada forma de montar
 
 - **Linux, FUSE**: o `fusermount3` já vem nas distribuições com ambiente gráfico: monta sem root e sem
