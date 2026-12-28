@@ -1,14 +1,32 @@
 # Bindnet sem Docker
 
-Há uma versão para Linux e outra para [Windows](#windows).
+Há uma versão para [Linux](#linux), outra para [Windows](#windows) e outra para [macOS](#macos).
+Em todas, o programa `bindnet-native` (`services/bindnet-desktop/cmd/bindnet-native`) traz os
+serviços dentro; o Docker só é preciso na máquina que gera os instaladores.
+
+```sh
+kaxf bin installer native --build -p linux-amd64     # também windows-amd64, darwin-amd64 e darwin-arm64
+```
+
+O instalador fica em
+`~/kaxf-apps/releases/bindnet/<versão>/bindnet-native-<versão>-<sistema>-<arquitetura>-installer`
+(`.exe` no Windows), um só ficheiro por sistema e arquitetura. O programa instalado mostra os
+passos na janela do próprio sistema (GTK 4 no Linux, Cocoa no macOS, WPF no Windows) ou, sem
+ecrã, no terminal; só dá a instalação por feita quando `http://localhost` responde e, se falhar,
+mostra o motivo e os registos. Antes de instalar confirma, sem escutar na rede, que as portas
+estão livres. Não há domínio nem senha predefinidos: abre-se o
+[assistente](admin-panel.md#primeiro-arranque-assistente) em `http://localhost`. O programa de
+computador (ícone e janela) vai dentro e segue o domínio escolhido, depois de o provar pelo
+certificado da CA local. O registo da instalação fica na pasta temporária
+(`bindnet-instalacao-*.log`).
 
 ## Linux
 
-Para Linux com systemd e NetworkManager, em `amd64`. O programa `bindnet-native`
-(`services/bindnet-desktop/cmd/bindnet-native`) traz todos os serviços dentro e instala-os
-como unidades systemd. O Docker só é preciso na máquina que gera o instalador.
+Para Linux com systemd e NetworkManager, em `amd64`. Instala os serviços como unidades systemd.
+`arm64` ainda não se gera: o pacote sai das imagens Docker, e as de `arm64` pedem emulação
+(binfmt) ou uma máquina `arm64`.
 
-## Como funciona
+### Como funciona
 
 - **Uma só definição**: os serviços são os do `docker-compose`. O gerador
   (`kaxf bin build native-payload`) junta o compose, com as variáveis por resolver, e o
@@ -19,7 +37,9 @@ como unidades systemd. O Docker só é preciso na máquina que gera o instalador
   capacidades que teria no Docker e, fora do `network_mode: host`, um espaço de
   rede próprio ligado à ponte `br-bindnet` (`10.91.0.1/24`), com os mesmos endereços.
 - **Rede**: as portas publicadas são regras de `iptables` nas cadeias
-  `BINDNET-NATIVE*`. Da rede local só entram as portas publicadas.
+  `BINDNET-NATIVE*`. Da rede local só entram as portas publicadas. A da descoberta e do
+  emparelhamento (8531) é aceite das redes locais à frente da firewall do sistema, também pela
+  partilha por cabo de um telemóvel; com `firewalld` pode ser preciso abri-la à mão.
 - **Nomes**: `bindnet-names@<serviço>` responde em `127.0.0.11`, como o DNS do
   Docker, e passa o resto ao DNS do Bindnet.
 - **Ordem**: `bindnet-ready@<serviço>` repete a verificação de saúde do compose e
@@ -29,28 +49,31 @@ como unidades systemd. O Docker só é preciso na máquina que gera o instalador
   execução arbitrária pela API.
 - **Túneis Pangolin**: uma unidade `bindnet-newt@<nome>` por site.
 
-## Ficheiros
+### Ficheiros
 
 | Caminho | Conteúdo |
 | --- | --- |
 | `/etc/bindnet/bindnet.env` | configuração e senhas dos serviços, geradas na instalação (só root) |
 | `/var/lib/bindnet/volumes/` | dados: PostgreSQL, nginx, certificados, ficheiros. **Nunca apagar** |
 | `/var/lib/bindnet/rootfs/` | os serviços; substituídos em cada atualização |
-| `/usr/local/lib/bindnet/` | o programa, também em `/usr/local/bin/bindnet-native` |
+| `/usr/local/lib/bindnet/` | o programa (também em `/usr/local/bin/bindnet-native`), o programa de computador e a CA local (`authority.crt`) |
+| `/etc/xdg/autostart/bindnet-server.desktop` | abre o ícone em cada sessão |
 
-## Usar
+### Usar
 
-`bindnet-native` sem argumentos instala, se for preciso, e abre o painel. Com
-`sudo`: `install`, `uninstall`, `start`, `stop`, `restart`, `status`, `apply`
-(depois de editar `bindnet.env`) e `credentials`. Os registos estão em
+`bindnet-native` sem argumentos instala, se for preciso, e abre o programa de computador. A
+autorização é pedida pelo sistema (`pkexec`) ou, sem ecrã, pelo `sudo`. Com `sudo`: `install`,
+`uninstall`, `start`, `stop`, `restart`, `status` e `apply` (depois de editar `bindnet.env`).
+A CA local fica nas raízes de confiança do sistema e nos navegadores de quem instalou (com
+`certutil`, se existir). Os registos estão em
 `journalctl -u 'bindnet-*'`.
 
 - Atualizar mantém os dados e as senhas. Só se apagam os serviços antigos depois
   de todos terem parado, para o PostgreSQL fechar sem recuperação.
-- `uninstall` guarda os dados; `uninstall --purge` apaga-os. Retirar o atalho
+- `uninstall` guarda os dados e, num terminal, pergunta se os apaga; `uninstall --purge` apaga-os. Retirar o atalho
   pelo KaxaFirme também retira os serviços (os dados ficam).
 
-## Limites
+### Limites
 
 - Não coexiste com o Bindnet em Docker no mesmo computador (mesmas portas e
   endereços); a instalação recusa-se. Também não traz os dados do Docker: usar a
@@ -63,11 +86,7 @@ como unidades systemd. O Docker só é preciso na máquina que gera o instalador
 
 Para Windows 10/11 ou Server, `amd64`. **Ainda não foi experimentado num Windows verdadeiro.**
 
-```sh
-kaxf bin installer native --build -p windows-amd64   # pacote, programa e instalador, a partir de Linux
-```
-
-O instalador é `dist/<versão>/bindnet-native-<versão>-windows-amd64-installer.exe`. Depois de
+Depois de
 o programa copiado, o assistente KaxaFirme pede logo a autorização de
 administrador e instala o serviço. Não há senha gerada: abre-se o
 [assistente](admin-panel.md#primeiro-arranque-assistente) em `http://localhost`. Depois dele, o ícone na bandeja
@@ -84,8 +103,9 @@ substitui o outro no menu Iniciar.
   a escutar só em `127.0.0.1`.
 - **No lugar do `worker`**: uma API mínima num socket Unix (endereços do computador, validar e
   recarregar o nginx). O resto responde «não disponível no Windows».
-- **Rede**: firewall só para a sub-rede local, em redes privadas ou de domínio (TCP 80, 443, 53,
-  8531 e UDP 53). PostgreSQL (5433) e backend (8090) só em `127.0.0.1`. Os três nomes do painel
+- **Rede**: firewall só para a sub-rede local: painel e DNS (TCP 80, 443, 53 e UDP 53) em redes
+  privadas ou de domínio; a descoberta e o emparelhamento (8531) em qualquer perfil, porque o
+  Windows marca como pública a partilha por cabo de um telemóvel. PostgreSQL (5433) e backend (8090) só em `127.0.0.1`. Os três nomes do painel
   ficam no ficheiro `hosts` e a CA local nas raízes de confiança do computador.
 - **Origem dos binários**: PostgreSQL (pacote zonky, Maven Central), nginx (nginx.org) e Visual
   C++ Runtime (Microsoft), com SHA-256 fixado em `scripts/windows-payload.sh`.
@@ -109,3 +129,48 @@ que a reconheça; um mais antigo instala só o programa e o serviço é instalad
 Hotspot, VPN (`vpn-egress`, `vpn-snx`), túneis Pangolin, `docker-host-config`, instalação da CA
 pelo painel, procura de Bindnets na rede e aplicações integradas. O programa de computador
 (bandeja, controlo remoto) instala-se à parte: `kaxf bin installer desktop --build`.
+
+## macOS
+
+Para macOS 12 (Monterey) ou mais recente, `arm64` (Apple Silicon) e `amd64` (Intel).
+**Ainda não foi experimentado num Mac verdadeiro.**
+
+### Como funciona
+
+- **Um serviço launchd**, `com.bindnet.server`, na conta `_bindnet`, sem privilégios, sessão nem
+  senha. É o mesmo servidor do Windows: vigia o PostgreSQL, o `dns-provider`, o `backend` e o
+  nginx, aplica as migrações e responde no lugar do `worker`.
+- **Ícone**: `com.bindnet.Desktop.server` abre o programa de computador em cada sessão; o ícone
+  da barra de menus é um guião Cocoa (a biblioteca da bandeja precisa de cgo).
+- **Portas**: sem root, o macOS só deixa abrir portas baixas em todos os endereços. O
+  `dns-provider` usa por isso um só socket na porta 53 e responde apenas a este computador e às
+  redes a que está ligado.
+- **Firewall**: a do macOS decide por programa; a instalação autoriza o nginx e o `dns-provider`,
+  por isso o emparelhamento também funciona pela partilha por cabo de um telemóvel.
+- **Nomes e certificado**: a CA local, lida da base de dados, junta-se ao porta-chaves do sistema;
+  depois do assistente, o ícone pede autorização para juntar o domínio ao `/etc/hosts`.
+- **Administrador**: pedido pelo diálogo do sistema (ou `sudo`, sem ecrã). Nada corre como root a
+  partir de uma pasta da pessoa: é copiado para uma pasta do sistema e conferido pelo SHA-256.
+- **Origem dos binários**: PostgreSQL 16 (pacote zonky, Maven Central) e nginx com OpenSSL, PCRE2,
+  zlib e libiconv (conda-forge, porque a nginx.org não publica binários de macOS), com SHA-256
+  fixado em `scripts/darwin-payload.sh`. As licenças vão em `app/licenses`.
+
+### Ficheiros
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `/Library/Bindnet/app` | programas e serviços; substituídos em cada atualização |
+| `/Library/Bindnet/data` | senhas (`settings.env`), base de dados, certificados, ficheiros e registos (`logs`) |
+
+`sudo bindnet-native uninstall` retira o serviço e mantém os dados; `--purge` apaga-os e à conta.
+
+### Assinatura
+
+Os instaladores não são assinados pela Apple nem notarizados: o Gatekeeper bloqueia a primeira
+abertura de um ficheiro descarregado, e é preciso autorizá-lo em Definições › Privacidade e
+segurança. O `kaxf` junta uma assinatura própria (`.sig`), que o macOS não reconhece.
+
+### Não há no macOS
+
+Hotspot, VPN, túneis Pangolin, `docker-host-config`, instalação da CA pelo painel, procura de
+Bindnets na rede e aplicações integradas, como no Windows.

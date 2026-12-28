@@ -60,6 +60,12 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: porta 8531 aberta à sub-rede local em qualquer perfil no Windows, e regra equivalente no Linux e
+  no macOS sem Docker. Só firewall local: mesmo pedido e mesmos campos. Sem impacto no protocolo entre nós;
+  `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+- 2026-12-28: instaladores sem Docker para Linux e macOS. Os mesmos serviços, rotas e campos; no macOS o
+  DNS escuta num só socket e responde só a este computador e às redes ligadas. Sem impacto no protocolo
+  entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
 - 2026-12-28: nós que só se alcançam num sentido. Aditivo: campo opcional `seen` no estado assinado, rotas
   `GET /_bindnet/pairing/announce`, `/<id>/announce` e `/<id>/reverse` (com `Upgrade`). Um nó antigo responde
   404: quem está atrás de um NAT continua sem ser alcançado por ele, e o resto fica como estava.

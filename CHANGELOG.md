@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+### Instaladores sem Docker para Linux e macOS (2026-12-28)
+
+- `kaxf bin installer native` passa a gerar um ficheiro por sistema e arquitetura: `linux-amd64`, `windows-amd64`, `darwin-amd64` e `darwin-arm64`.
+- Janela de instalação do próprio sistema (GTK 4 no Linux, Cocoa no macOS), com o logótipo e os passos; sem ecrã, no terminal. Só dá a instalação por feita quando `http://localhost` responde; recusa portas ocupadas, dizendo por que programa; a desinstalação num terminal pergunta se apaga os dados.
+- Firewall: a descoberta e o emparelhamento (porta 8531) entram das redes locais, também pela partilha por cabo de um telemóvel. No Linux há uma regra própria, à frente da firewall do sistema (iptables); no macOS a firewall do sistema passa a aceitar o nginx e o `dns-provider`.
+- Windows: a porta 8531 entra em qualquer perfil de rede, só da sub-rede local, porque o Windows marca como pública a partilha por cabo do telemóvel; o painel e o DNS continuam só em redes privadas ou de domínio.
+- Linux: o instalador leva o programa de computador, confia na CA local e só segue um domínio depois de o provar por ela.
+- macOS: serviço launchd numa conta sem privilégios, ícone na barra de menus, PostgreSQL (zonky) e nginx (conda-forge) com SHA-256 fixado. Sem assinatura da Apple nem notarização.
+- Segurança: nada corre como administrador a partir de uma pasta da pessoa; o que ainda lá está é copiado e conferido pelo SHA-256.
+- **Por experimentar**: o macOS num Mac verdadeiro e o instalador de Linux num computador com systemd. `linux-arm64` ainda não se gera.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v0.1.0.0`.
+
 ### Bindnets que só se alcançam num sentido (2026-12-28)
 
 - Um Bindnet sem caminho de entrada (atrás do NAT de um telemóvel, ou noutra rede e sem gateway) passa a poder emparelhar e partilhar serviços nos dois sentidos: é ele que abre as ligações, e o outro responde por elas. Basta um dos dois ter gateway; pede o que não tem, com o endereço `https://` do outro.

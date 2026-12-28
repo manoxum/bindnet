@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Junta os servicos do Bindnet no ficheiro que o instalador sem Docker leva
-# dentro (services/bindnet-desktop/cmd/bindnet-native). O Docker so e preciso aqui, na
+# Junta os servicos do Bindnet e o programa de computador no ficheiro que o instalador de Linux
+# leva dentro (services/bindnet-desktop/internal/installer/linux). O Docker so e preciso aqui, na
 # maquina que compila. As imagens tem etiqueta propria ("bindnet-native/..."):
 # nada do stack em uso e reconstruido, reiniciado ou substituido, e os valores
 # vem do .env.example, nunca do ambiente real.
@@ -22,8 +22,15 @@ for image in postgres:16-alpine fosrl/newt:1.19.0; do
 done
 
 config="$(mktemp)"
-trap 'rm -f "${config}"' EXIT
+work="$(mktemp -d)"
+trap 'rm -rf "${config}" "${work}"' EXIT
 compose config --no-interpolate --format json > "${config}"
 cd services/bindnet-desktop
-go run ./cmd/native-payload -compose "${config}" -output cmd/bindnet-native/payload/bindnet.tar.zst
-log "pronto: $(du -h cmd/bindnet-native/payload/bindnet.tar.zst | cut -f1)"
+# O programa de computador (icone e janela), com o agente remoto dentro, como no alvo «desktop».
+log "a compilar o programa de computador"
+docker build -q --output internal/remote/bin ../bindnet-remote >/dev/null
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOWORK=off go build -trimpath \
+  -ldflags "-s -w -X main.version=${VERSION}" -o "${work}/bindnet-desktop" ./cmd/bindnet-desktop
+output=internal/installer/linux/payload/bindnet.tar.zst
+go run ./cmd/native-payload -compose "${config}" -desktop "${work}/bindnet-desktop" -output "${output}"
+log "pronto: $(du -h "${output}" | cut -f1)"

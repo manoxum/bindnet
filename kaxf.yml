@@ -206,8 +206,8 @@ bin:
       installer:
         mode: application
         flexible: false
-    # Bindnet completo sem Docker. Antes de compilar, scripts/native-prepare.sh junta o que
-    # cada plataforma pedida leva (agente e pacote de Linux, ou pacote de Windows).
+    # Bindnet completo sem Docker: um instalador por sistema e arquitetura. Antes de compilar,
+    # scripts/native-prepare.sh junta o pacote de cada plataforma pedida (Linux, Windows ou macOS).
     native:
       dir: services/bindnet-desktop
       main: ./cmd/bindnet-native
@@ -216,6 +216,8 @@ bin:
       platforms:
       - linux-amd64
       - windows-amd64
+      - darwin-amd64
+      - darwin-arm64
       ldflags: -s -w -X main.version={version}
       title: Bindnet
       icon: services/bindnet-desktop/branding/bindnet.png
@@ -241,6 +243,9 @@ bin:
     windows-payload:
       scripts:
         build: [[bash, scripts/windows-payload.sh]]
+    darwin-payload:
+      scripts:
+        build: [[bash, scripts/darwin-payload.sh]]
     backend:
       title: Bindnet Backend
       dir: services/bindnet-backend
