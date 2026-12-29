@@ -49,7 +49,9 @@ migrações `mesh_session_policy` e `mesh_trace` aplicadas. O painel web já nã
 
 **A melhorar no sentido que funciona (Linux → Windows)**
 - Tem de ser mais intuitivo.
-- A referência é só texto: passar a **miniatura** que represente o ficheiro arrastado.
+- Ícone do tipo de ficheiro na referência: **feito no código para o Windows, por instalar e ver** (testes em Linux
+  passam; os ficheiros só de Windows foram verificados à parte, não o agente inteiro). Falta no GNOME, e falta
+  decidir se as imagens mostram a própria imagem (obriga a enviar pixéis antes do largar).
 - Poder largar em **janelas que não estão visíveis** (trazê-las à frente durante o arrasto).
 - Poder largar **noutras aplicações**, não só em pastas.
 

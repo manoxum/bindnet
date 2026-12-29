@@ -370,3 +370,6 @@ alteração parece alheia à rede:
 - **Travessia por referência (2026-12-29).** `ghost` no `HELLO` (opcional). `CARRY` ganha os tipos 2 (referência:
   lote e texto), 3 (envia o lote, largou-se) e 4 (volta para casa com a referência); só se enviam a quem disse
   `ghost`. Um nó antigo mantém a faixa e o arrasto a continuar. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- **Ícone na referência (2026-12-29).** No texto dos tipos 2 e 4 de `CARRY`, o nome de uma pasta leva `/` no fim.
+  Um nó antigo mostra-o assim, sem outro efeito. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

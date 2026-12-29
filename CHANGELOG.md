@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## Ícone na referência do arrasto, no Windows (2026-12-29)
+
+- A referência que segue o ponteiro mostra o ícone do tipo do primeiro ficheiro, ou de pasta; só a extensão é usada e nada do conteúdo sai antes de se largar. Por experimentar numa máquina Windows.
+- Compatibilidade: o nome de uma pasta passa a ir com `/` no texto de `CARRY`; um nó antigo mostra-o assim. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Rasto auditável, a base (2026-12-29)
 
 - O servidor passa a ter onde registar o que entra e sai (só metadados, só acrescenta, retenção de 180 dias ajustável, mínimo 30). Ainda nenhuma função regista nele, e não há página para o ver.
