@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### O nome e o ID na página inicial (2026-12-29)
+
+- O nome do aparelho e o ID do Bindnet (grupos de 3 algarismos, um toque copia) passam a ver-se na página inicial: app Android (junto ao orbe; por emparelhar, no topo), painel web (no topo do cartão do mapa), página local do computador (no cabeçalho) e janelas de Linux e Windows (no bloco do orbe). Antes só apareciam em ecrãs secundários. Só se mostram a quem já tem acesso.
+- Numa janela ligada a um Bindnet antigo, a falha ao ler o ID deixa de se repetir sem parar.
+- Compatibilidade: `GET /api/mesh/id` ganha o campo opcional `name`; um programa antigo ignora-o e um Bindnet antigo não o envia (mostra-se só o ID). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### O celular emparelha com até 5 computadores (2026-12-29)
 
 - O app Android guarda até cinco computadores, cada um emparelhado como o primeiro, e usa um de cada vez (muda-se em Início, no nome do computador, ou em Nós). Ao mudar, tudo o que era do anterior fecha; os interruptores de partilha, os avisos, a VPN, os favoritos e as pastas são de cada computador. O 6.º é recusado antes de qualquer pedido. O emparelhamento que já existia mantém-se na atualização.
