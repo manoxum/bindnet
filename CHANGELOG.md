@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+## Controlo atrás de um telefone: o canal passa a abrir (2026-12-29)
+
+- A ponte usa também as ligações que o Docker mostra com o endereço interno (contadas como gateway).
+  Só passa dados com «Internet (Pangolin)» aceite nos dois lados.
+- O agente do Windows rebentava ao arrancar (0xC0000005) com o Rust 1.101, que entrou sozinho pela
+  imagem `rust:1`. O compilador fica fixo no 1.100.1.
+- O backend regista, quando muda, porque se tenta ou não o canal de cada computador com sessão.
+- Atraso ainda não medido de ponta a ponta na imagem.
+
 ### Controlar um computador que está atrás de um telefone (2026-12-29)
 
 - Quando não se chega ao outro computador (ligado por USB a um telefone que está no hotspot deste), o ecrã, o rato e o teclado passam pela ligação que ele já abre até cá. O acordo tem de aceitar o meio «Gateway» no controlo.
