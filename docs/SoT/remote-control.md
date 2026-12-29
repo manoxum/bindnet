@@ -782,6 +782,10 @@ Escolhe-se ao emparelhar e muda-se depois, no painel, na janela do computador e 
   sem nenhum outro canal; quando só há `p2p`, cada tentativa falhada dobra a espera, de 1 até
   8 minutos, e volta a tentar-se logo que o canal direto cai. Onde o backend não chega ao
   agente (Docker Desktop no Windows) não há este meio.
+- **Atrás de um NAT**: quando o outro computador não é alcançável (ligado, por exemplo, por USB
+  a um celular que está no hotspot deste) e já abriu ligações em espera até cá, o backend faz a
+  mesma ponte por uma delas, sem precisar de gateway. Para os agentes o meio continua a ser
+  `gateway`: a sessão só leva ecrã, rato e teclado se o acordo aceitar `gateway`.
 
 ## Internet direta (`p2p`)
 

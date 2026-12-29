@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Controlar um computador que está atrás de um telefone (2026-12-29)
+
+- Quando não se chega ao outro computador (ligado por USB a um telefone que está no hotspot deste), o ecrã, o rato e o teclado passam pela ligação que ele já abre até cá. O acordo tem de aceitar o meio «Gateway» no controlo.
+- Precisa dos dois computadores atualizados. Atraso ainda por medir.
+- Compatibilidade: o canal direto passa a aceitar o upgrade de `/agent`; um nó antigo responde como antes e nada mais muda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ### O telefone emparelha pela internet, sem gateway (2026-12-29)
 
 - O QR do computador leva o endereço P2P e o celular usa-o sozinho quando a rede local e o gateway não chegam; em «Avançado» também se cola o endereço. Emparelhamento, ficheiros e serviços vão por aí; o controlo remoto e o ecrã ainda não.
