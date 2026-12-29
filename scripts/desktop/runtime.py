@@ -99,7 +99,7 @@ class Runtime:
         # Build antes de qualquer recriação; o cache do Docker evita trabalho repetido.
         self.compose("build")
         self.report("A preparar as redes Docker externas…")
-        for network in ("wnet", "dbnet"):
+        for network in ("wnet", "dbnet", "inet"):
             result = subprocess.run(
                 ["docker", "network", "inspect", network], cwd=self.root,
                 env=self.environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
