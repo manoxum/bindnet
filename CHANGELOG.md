@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Senhas e PIN fracos deixam de ser aceites (2026-12-29)
+
+- Ao definir: senha de 10 a 128 caracteres, sem palavras comuns, sequências nem repetições, com dois tipos de caracteres (ou 16 ou mais); PIN de 6 a 12 algarismos, sem sequências nem repetições.
+- Vale para o acesso sem confirmação (computador e telefone), o administrador no primeiro arranque, a frase-passe das cópias, o Wi-Fi quando a senha muda e o acesso aos sites do Pangolin. O que já estava definido continua a funcionar.
+- Compatibilidade: sem rotas nem campos novos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### «Parar» o controle vale na janela «Ver ecrã» (2026-12-29)
 
 - Depois de «Parar», a janela aberta continua a ver mas o rato e o teclado dela deixam de chegar ao outro computador, até carregar em «Controlar».
