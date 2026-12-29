@@ -32,7 +32,57 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
-### Onde parámos (2026-12-29, madrugada): por fechar
+### Onde parámos (2026-12-29, noite): arrasto ensaiado em máquinas reais
+
+Tudo com commit no `main`. Enviado (push) até ao arrasto na borda da tarde; **os commits seguintes estão por enviar**.
+Instalado: programa e agente em Linux (GNOME) e Windows, APK nos telefones e no tablet, backend reconstruído e as
+migrações `mesh_session_policy` e `mesh_trace` aplicadas. O painel web já não mostra «serviços parados» no Linux.
+
+**Resultado do ensaio do utilizador (arrasto por referência)**
+
+| Sentido | Resultado |
+|---|---|
+| Ficheiro, Linux → Windows | **Funciona em parte**: a referência chega à pasta onde foi largada |
+| Ficheiro, do Windows controlado para o Linux | **Não funciona** |
+| Ficheiro, com o Windows como origem, em qualquer posição | **Não funciona** |
+| Janela, em qualquer sentido | **Não funciona** |
+
+**A melhorar no sentido que funciona (Linux → Windows)**
+- Tem de ser mais intuitivo.
+- A referência é só texto: passar a **miniatura** que represente o ficheiro arrastado.
+- Poder largar em **janelas que não estão visíveis** (trazê-las à frente durante o arrasto).
+- Poder largar **noutras aplicações**, não só em pastas.
+
+**Provas dos registos (para começar por aqui)**
+- Linux: três «largar na borda: 1 ficheiros e pastas enviados» depois de reiniciar a sessão do GNOME.
+- Janela: a extensão reporta «janela largada longe das bordas do ecrã» (cursor a meio do ecrã). Ver se a posição
+  reportada no largar está certa ou se o gesto não chega a ser visto na borda.
+- Windows como origem: nunca foi provado em máquina real. Começar por recolher o `agent.log` **do Windows** logo a
+  seguir a uma tentativa; sem ele não há causa.
+- No arranque apareceu uma vez «a via direta do GNOME falhou em a captura; usam-se os portais».
+
+**Pedidos do utilizador ainda por fazer (desenho fechado)**
+1. **Arrasto de janela falso**, como o dos ficheiros: o rato atravessa solto e no destino um esqueleto, do tamanho
+   proporcional ao ecrã, segue o ponteiro; onde largar é onde a janela fica.
+2. **Faixa lateral** para espelhar janelas: miniatura por janela, reabrir o painel para desvincular ou fechar;
+   enquanto espelha, a janela não se vê na origem e reaparece se algo falhar. Primeiro provar **uma** janela em
+   máquinas reais; depois ensaiar como a esconder (no GNOME, minimizada deixa de desenhar).
+3. **Histórico de transferências** dos dois lados, com seta de envio ou receção (janelas nativas só os recentes;
+   no web uma página com o histórico completo).
+4. **Rasto auditável**: nada entra nem sai sem registo. Feita a base (`mesh_trace`, `GET /api/trace`, 180 dias por
+   omissão, ajustável); **quase nada ainda regista lá**. Guardar nomes, IP, MAC e o que se puder colher; nunca
+   conteúdo, senhas, teclas nem texto copiado.
+5. **Cópia temporária recuperável** dos ficheiros que entram e saem (extra, menos importante): desligada por
+   omissão, prazo curto, filtros por tamanho e extensão; ligar e recuperar **só no web**.
+6. **Router do cliente** (só conversado): recomendada a caixa Bindnet como gateway com o router em modo de ponto de
+   acesso; falta saber o modelo e o que quer limitar, e confirmar se o hotspot pode entregar a rede por cabo.
+
+**Por confirmar ou sem causa**
+- Rato a voltar ao início na borda (um caminho corrigido, causa não provada).
+- «Estender» para o telefone não avisa que espera o ecrã de monitor extra aberto no telefone.
+- Tecla presa e Print Screen (lista abaixo).
+
+### Antes (2026-12-29, madrugada): por fechar
 
 Tudo em commits locais no `main`; **nada foi enviado** (push só quando o utilizador pedir).
 
@@ -70,7 +120,7 @@ Tudo em commits locais no `main`; **nada foi enviado** (push só quando o utiliz
 - Arrastar janela entre Linux e Windows (provar a causa primeiro) e arrastar ficheiro pela borda.
 - Analisar os ramos não juntados (tabela abaixo), um a um.
 - Partilha: #4 aspeto das janelas nativas, #5 menos texto e ícones, #9 «juntar» em todas as plataformas.
-- Painel web a mostrar «3 serviços parados»; erro no `speed.py`; `OwnHub.kt` acima de 150 linhas;
+- Erro no `speed.py`; `OwnHub.kt` acima de 150 linhas;
   juntar ao `main` o commit de documentação `b768e20` feito pela outra sessão.
 - Chat mensageiro no Bindnet (web, Linux, Android, Windows), se houver margem.
 - Nome único por utilizador (nickname): **adiado** pelo utilizador; não pode depender de nada gerado nem pago.
@@ -261,6 +311,9 @@ App Android aberto: 450 MB e 80 a 90 % de um núcleo; em segundo plano: 162 MB (
 - **Tecla presa:** um «c» ficou a repetir neste computador e só parou ao fechar o Bindnet. Causa por encontrar.
 
 ## Próximos passos
+
+**Agora:** (a) arrasto de ficheiros a partir do Windows, com o `agent.log` de lá; (b) miniatura e usabilidade no
+sentido Linux → Windows; (c) uma janela a passar de verdade; só depois o resto da lista de «Onde parámos».
 
 0. **Bindnet nas Finanças** (confirmar a instalação e corrigir a queda do agente), depois o APK no telefone e o
    emparelhamento pela internet. Só então as **falhas do arrasto** (janela pela borda; ficheiro pela borda).
