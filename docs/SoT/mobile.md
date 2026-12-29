@@ -1,7 +1,7 @@
 # Celular Android (`services/bindnet-android`)
 
-App Android que usa os serviços e a VPN de **um único** computador Bindnet, em
-qualquer rede, sem estar no hotspot dele. É só cliente: não expõe serviços, não
+App Android que usa os serviços e a VPN de computadores Bindnet (até **cinco**
+emparelhados, **um em uso** de cada vez), em qualquer rede, sem estar no hotspot dele. É só cliente: não expõe serviços, não
 encaminha para terceiros e não entra na busca de servidores da malha. O emparelhamento segue
 [pairing.md](pairing.md); aqui fica o que é próprio do celular.
 
@@ -25,12 +25,12 @@ encaminha para terceiros e não entra na busca de servidores da malha. O emparel
   **QR** do painel (Bindnets → Parear celular) e endereço escrito (IP ou gateway). O dono aceita sempre no
   painel. O pedido leva `mobile: true`.
 - **Começado no computador** (Bindnets → Procurar celular): o app, enquanto está
-  aberto e sem computador, atende na porta **8532** da rede local só o nome e o
+  aberto e sem computador (ou no ecrã de emparelhar outro), atende na porta **8532** da rede local só o nome e o
   fingerprint (`GET /discover/info`, a busca do `worker` com essa porta) e um
   pedido (`POST /_bindnet/pairing/inbox`). O dono escolhe os serviços ao pedir
   (`POST /api/mesh/mobile-phones`), a pessoa aceita no celular e este responde
-  com `POST /{id}/accept` assinado, como entre dois Bindnets. Em segundo plano ou
-  já emparelhado, o app fecha a porta e não aparece. Com o Wi-Fi em poupança de
+  com `POST /{id}/accept` assinado, como entre dois Bindnets. Em segundo plano, ou já
+  emparelhado e fora desse ecrã, o app fecha a porta e não aparece. Com o Wi-Fi em poupança de
   energia um celular demora segundos a responder e o `worker` dá 0,7 s a cada
   endereço: o app mantém o Wi-Fi desperto enquanto a porta está aberta
   (`AwakeWifi`) e `SearchPhones` insiste até cinco voltas.
@@ -62,6 +62,26 @@ ficheiros através do computador, e não cria nenhum emparelhamento.
 o cabo USB (partilha de internet por USB) e uma rede por Bluetooth, se houver; túneis e VPN ficam
 de fora. Ao mudar de rede, a lista esvazia-se e a procura recomeça. Por Bluetooth sem essa rede
 ainda não se encontra nem se emparelha: os canais Bluetooth do Bindnet exigem um acordo já feito.
+
+## Vários computadores
+
+Cada computador emparelha-se como o primeiro (QR, ID, busca na rede, endereço ou pedido do computador), pelo
+atalho «Emparelhar outro computador» em **Início** (tocar no nome do computador) ou em **Nós**.
+
+- **Limite de 5**, verificado ao guardar (`Computers.add` e `NodeStore.save`) e antes de qualquer pedido à rede,
+  também nos pedidos que chegam de fora (ligação `bindnet://`, QR, notificação, porta 8532). O mesmo computador
+  não se emparelha duas vezes; um emparelhamento acabado ou fora de validade dá o lugar ao novo.
+- **Um em uso.** O Android só dá uma VPN, por isso o app fala só com o computador escolhido. Os outros ficam
+  guardados e não alcançam o celular: é sempre o celular que liga. Se um deles terminar o emparelhamento, o app
+  sabe-o quando for escolhido.
+- **Mudar** fecha o que era do anterior (VPN, ligações, controle, ecrã, som, câmara, micro, pastas, transferências,
+  notificações por responder, acordos e avisos). Com transferências ou gravações a meio, o app pede para esperar.
+- **Por computador**: chaves, validade, senha de acesso guardada, senha de entrada no celular, meios aceites,
+  VPN do servidor, favoritos, «Deixar ver»/«Deixar controlar», avisos no computador e pastas deste celular.
+  Um computador novo começa com a VPN e os interruptores desligados.
+- **Para todos**: «Ligar/Desligar», «Esconder da rede», guardar ou copiar sozinho o que chega, apps dos avisos e
+  histórico.
+- **Desemparelhar** tira só o computador em uso, apaga as suas chaves neste celular e passa ao usado antes dele.
 
 ## Como um nome chega ao computador
 
@@ -294,7 +314,7 @@ sem passar por «Partilhar». Tocar no aviso abre a escolha do destino. O aviso 
   zxing-embedded fica só com a câmara. No painel (`brandQr.ts`), correção M, verdes
   escuros e margem de 4 módulos: não clarear as cores nem encolher o QR.
 - **Esconder da rede** (`NodeState.hidden`): fecha a porta 8532, e a escolha
-  sobrevive a desligar-se de um computador. Emparelhado, a porta está sempre
-  fechada.
+  sobrevive a desligar-se de um computador. Emparelhado, a porta só abre no ecrã
+  de emparelhar outro computador.
 - **Pastas** ([folders.md](folders.md)): em Ferramentas → Pastas (ou no computador, em Nós), as que o computador
   oferece e as deste celular que ele pode abrir.

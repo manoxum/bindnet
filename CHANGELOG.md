@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### O celular emparelha com até 5 computadores (2026-12-29)
+
+- O app Android guarda até cinco computadores, cada um emparelhado como o primeiro, e usa um de cada vez (muda-se em Início, no nome do computador, ou em Nós). Ao mudar, tudo o que era do anterior fecha; os interruptores de partilha, os avisos, a VPN, os favoritos e as pastas são de cada computador. O 6.º é recusado antes de qualquer pedido. O emparelhamento que já existia mantém-se na atualização.
+- Compatibilidade: sem rotas, campos nem mensagens novas; cada computador vê o celular como antes, mesmo numa versão anterior. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### O instalador do Windows também se gera num Windows (2026-12-29)
 
 - `kaxf bin installer native -p windows-amd64` num Windows prepara o pacote por `scripts/windows-payload.ps1` (Go, Rust MSVC, .NET SDK e Node, sem Docker). Pede o `kaxf` com `prepare_os`. Ainda não foi experimentado num Windows.
