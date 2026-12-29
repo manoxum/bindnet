@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### QR de emparelhar o telefone (2026-12-29)
+
+- A janela do QR no painel fecha-se quando o pedido do telefone chega.
+- O telefone diz que, em redes diferentes, é preciso o gateway ou o endereço P2P, em vez de só listar endereços.
+- Compatibilidade: sem mudanças de rotas. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Senhas e PIN fracos deixam de ser aceites (2026-12-29)
 
 - Ao definir: senha de 10 a 128 caracteres, sem palavras comuns, sequências nem repetições, com dois tipos de caracteres (ou 16 ou mais); PIN de 6 a 12 algarismos, sem sequências nem repetições.
