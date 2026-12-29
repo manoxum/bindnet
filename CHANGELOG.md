@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Controle remoto na rede de domínio, no Windows (2026-12-28)
+
+- O instalador do Windows abre a entrada 8533/TCP do agente de controle remoto no perfil de domínio, só para a sub-rede local. A regra é da porta, porque o executável do agente muda de nome a cada versão. Sem acordo de emparelhamento o agente continua a não aceitar ninguém.
+- Não muda nada na ligação pela internet nem nas portas UDP. Por compilar e experimentar.
+- Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Juntar pastas dentro de uma partilhada (2026-12-28)
 
 - No Linux, pode juntar-se outra pasta sua dentro de uma que partilha (`mount --bind`), no painel nativo e na janela local; no painel web, «Juntar pastas» abre a escolha no computador. Pede a senha de administrador; depois de reiniciar o computador monta-se de novo.

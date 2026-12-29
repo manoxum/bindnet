@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-28: o instalador do Windows abre 8533/TCP no perfil de domínio, só para a sub-rede local. Sem mensagens
+  novas entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-28: janelas de administrador no Windows. Capacidade opcional `hears_blocked` no `HELLO` e moldura
   `BLOCKED` (72), só enviada a quem a anuncia; um nó antigo recebe só o `SENT_HOME` de sempre. `MIN_COMPATIBLE`
   mantido em `v1.0.1.0`.
