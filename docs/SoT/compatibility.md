@@ -352,3 +352,5 @@ alteração parece alheia à rede:
 - Menu de ações nas listas das janelas nativas (2026-12-29): só interface; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Emparelhar nas janelas nativas (2026-12-29): rotas do painel já existentes; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Telefone pelo «Endereço P2P» (2026-12-29): só acrescentos ao `bindnet-meet/1` e ao QR; um computador anterior ignora o telefone neste caminho. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

@@ -51,8 +51,9 @@ emparelhar. Sem rede não conclui nada.
 
 **Endereço P2P:** o ecrã de emparelhar e as Definições mostram o endereço e a porta por onde a internet vê o
 celular, perguntados ao servidor STUN só enquanto o ecrã está aberto (antes de emparelhar, o da Cloudflare;
-depois, o do computador, e nada se este o desligou). A porta muda a cada abertura e a cada rede. Só informa:
-o emparelhamento por este endereço ainda não existe; à distância usa-se o endereço do gateway do computador.
+depois, o do computador, e nada se este o desligou). A porta muda a cada abertura e a cada rede. Com uma ligação P2P
+em curso mostra o endereço dela, que é o que o computador tem de colar. Para emparelhar e voltar a ligar por
+este caminho, ver [pairing.md](pairing.md), «O telefone pelo Endereço P2P».
 
 **Vizinhos próximos:** quem emparelhou com o computador mas não com este celular não aparece nos nós, nos
 ficheiros nem nos destinos de envio. O atalho «Vizinhos próximos» lista-os; escolher um só serve para trocar

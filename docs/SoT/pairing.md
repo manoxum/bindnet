@@ -380,6 +380,28 @@ o NAT dava portas diferentes e o endereço mostrado não servia.
 
 Ensaios: `behind/nat` (dois nós, internet em memória) e `punch/nat/run.sh` (NAT do Linux num contentor sem rede).
 
+### O telefone pelo «Endereço P2P» (`meet/phones`, `bindnet-remote/p2p/src/phone`)
+
+O app liga-se ao computador pelo mesmo `bindnet-meet/1`, apresentando-se com `phone: true`; só pede, nunca recebe.
+O endereço vai no QR (`p=`) ou cola-se em «Por endereço»; o app nunca o mostra.
+
+- **Antes de emparelhar.** Um desconhecido só é atendido com o QR à mostra ou o endereço à vista. O painel e as
+  janelas dão sinal de 30 em 30 s (`POST /api/mesh/mobile-invite/shown`) e fecham (`DELETE /api/mesh/mobile-invite`);
+  sem sinal, fecha ao fim de 90 s. O pedido do telefone também a fecha.
+- **Já emparelhado.** Só se responde a batidas assinadas com a chave do emparelhamento
+  (`HMAC(segredo, "bindnet-phone-knock-v1")`, com a hora, janela de 2 minutos, cada uma uma só vez); ao resto,
+  silêncio. Vale para quem pediu com o QR à mostra ou já veio por aqui, com `p2p` aceite, e acaba com o emparelhamento.
+- **O que passa.** Passos do emparelhamento e `/<id>/accept` em claro dentro do QUIC; depois, cada ligação sobe por
+  `/<id>/sealed` (assinado) até à 8534, com o TLS da CA do computador por dentro, e conta como `p2p`.
+- **Voltar de outra rede.** O computador manda, de 5 em 5 s, uma batida sem resposta esperada ao último endereço de
+  cada telefone sem ligação, para o NAT o deixar voltar. Com NAT restrito, de um endereço novo o telefone só entra
+  pelo QR ou pelo gateway, ou se o dono colar no computador o endereço do telefone em «Por endereço» (os dois batem).
+- **Do lado do telefone.** A porta local da ligação pede um segredo ao acaso, para outro app não se servir dela.
+- **Não vai por aqui:** controlo remoto e ecrã (continuam pelos meios anteriores).
+
+Ensaios: `meet/phones` e `meet/phones/e2e` (a biblioteca do telefone contra o backend, com `BINDNET_PHONE_PROBE`
+a apontar para o exemplo `phone_probe` e uma base descartável).
+
 ### Recusa assinada (`X-Bindnet-Final`)
 
 Uma recusa que não vale a pena repetir por outro caminho traz

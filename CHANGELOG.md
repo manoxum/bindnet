@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### O telefone emparelha pela internet, sem gateway (2026-12-29)
+
+- O QR do computador leva o endereço P2P e o celular usa-o sozinho quando a rede local e o gateway não chegam; em «Avançado» também se cola o endereço. Emparelhamento, ficheiros e serviços vão por aí; o controlo remoto e o ecrã ainda não.
+- A desconhecidos o computador só responde com o QR ou o endereço à mostra; depois, só ao telefone emparelhado.
+- Ainda não ensaiado entre duas redes reais. Precisa do computador e do app atualizados.
+- Compatibilidade: campos novos e opcionais (`p` no QR, `phone` na apresentação, batida assinada). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ### Voltar a perguntar ao retomar uma sessão: fase 2, o agente (2026-12-29)
 
 - O agente do computador visitado sabe trancar um nó (gestos, ecrã, janela, monitor extra, som e área de transferência), medir as falhas e receber o PIN ou a senha para o backend conferir. Continua desligado.
