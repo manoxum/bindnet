@@ -113,7 +113,7 @@ try {
 
   $output = Join-Path $root 'services\bindnet-desktop\cmd\bindnet-native\payload-windows\bindnet.zip'
   Remove-Item -Force $output -ErrorAction SilentlyContinue
-  # O tar do Windows escreve os caminhos com «/», como o zip do Bash; o Compress-Archive nem sempre.
+  # O tar do Windows escreve os caminhos com "/", como o zip do Bash; o Compress-Archive nem sempre.
   $top = Get-ChildItem -Name "$stage\app"
   tar -a -cf $output -C "$stage\app" $top
   Check 'compactar o pacote'
