@@ -8,6 +8,7 @@
 - O agente do Windows rebentava ao arrancar (0xC0000005) com o Rust 1.101, que entrou sozinho pela
   imagem `rust:1`. O compilador fica fixo no 1.100.1.
 - O backend regista, quando muda, porque se tenta ou não o canal de cada computador com sessão.
+- O monitor extra num computador GNOME volta a ter imagem (dois formatos seguidos na captura).
 - Atraso ainda não medido de ponta a ponta na imagem.
 
 ### Controlar um computador que está atrás de um telefone (2026-12-29)
