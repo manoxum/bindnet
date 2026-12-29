@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### «Parar» o controle vale na janela «Ver ecrã» (2026-12-29)
+
+- Depois de «Parar», a janela aberta continua a ver mas o rato e o teclado dela deixam de chegar ao outro computador, até carregar em «Controlar».
+- Compatibilidade: sem mensagens novas. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Pastas: explorar ou montar, e mudar uma partilha já feita (2026-12-29)
 
 - Aceitar uma pasta deixa de a montar: escolhe-se explorar no navegador (sem instalar nada) ou montar, na pasta de sempre ou numa vazia à escolha.
