@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Os navegadores deixam de tremer com a janela «Ver ecrã» focada (2026-12-29)
+
+- No Linux, a área de transferência lê-se só pelo `xclip` quando há XWayland: o `wl-paste`, usado como segunda tentativa, abre no GNOME uma janela que rouba o foco e punha a janela «Ver ecrã» a pedi-la sem parar.
+- Compatibilidade: sem mudanças de protocolo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### QR de emparelhar o telefone (2026-12-29)
 
 - A janela do QR no painel fecha-se quando o pedido do telefone chega.
