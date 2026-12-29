@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Ações das listas num menu, nas janelas de Linux e de Windows (2026-12-29)
+
+- Cada linha com várias ações tem um só botão «⋮» (também com clique direito ou toque demorado); os ícones de estado continuam à vista.
+- Compatibilidade: sem mudanças de protocolo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Voltar a perguntar ao retomar uma sessão: fase 1, desligada (2026-12-29)
 
 - O backend guarda por nó a escolha (nunca, 2 ou 15 minutos; voltar a perguntar ao fim de umas horas), as autorizações em memória, e as rotas para autorizar, bloquear e destrancar com o PIN ou a senha; as pastas partilhadas respeitam-no.
