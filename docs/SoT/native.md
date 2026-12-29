@@ -122,7 +122,8 @@ substitui o outro no menu Iniciar.
   Windows marca como pública a partilha por cabo de um telemóvel. PostgreSQL (5433) e backend (8090) só em `127.0.0.1`. Os três nomes do painel
   ficam no ficheiro `hosts` e a CA local nas raízes de confiança do computador.
 - **Origem dos binários**: PostgreSQL (pacote zonky, Maven Central), nginx (nginx.org) e Visual
-  C++ Runtime (Microsoft), com SHA-256 fixado em `scripts/windows-payload.sh`.
+  C++ Runtime (Microsoft), com SHA-256 fixado em `scripts/windows-payload.sh` (e em
+  `scripts/windows-payload.ps1`, usado quando se compila num Windows, sem Docker: os dois mudam juntos).
 
 ### Ficheiros
 
