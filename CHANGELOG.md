@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Telefone e orbe (2026-12-29)
+
+- Partilhar um ficheiro de outra app com o ecrã «acrescentar computador» aberto volta ao computador já ligado, em vez de pedir para ligar um.
+- O endereço P2P do telefone deixa de se mostrar; na opção avançada só se copia, a pedido.
+- O orbe da janela do Windows anima ao ritmo do ecrã.
+- Compatibilidade: sem rotas nem campos novos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Colar numa pasta partilhada por um Windows (2026-12-29)
 
 - Uma pasta partilhada com «pode alterar» deixa de aparecer como só de leitura quando o Windows lhe pôs esse atributo (acontece nas pastas do OneDrive). Quem decide a escrita continua a ser a partilha.
