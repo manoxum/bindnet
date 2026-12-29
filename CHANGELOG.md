@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Arrastar uma janela com um só rato (2026-12-29)
+
+- Quem controla outro computador já pode arrastar lá uma janela até à borda e trazê-la para o seu. Só passa para quem a arrasta.
+- Cada arrasto que não passa fica explicado no registo do agente; se o outro computador já estiver a ver este ecrã, aparece um aviso.
+- Compatibilidade: sem rotas, campos nem mensagens novas; a regra é do computador onde está a janela. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### O rato mexe logo sobre o ecrã de um Windows (2026-12-29)
 
 - Quem controla desenha a seta do seu lado, com a forma que o Windows está a mostrar; a imagem vai sem ela. Só a ver, ou com o rato preso, a seta continua na imagem.

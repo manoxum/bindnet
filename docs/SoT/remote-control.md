@@ -381,6 +381,13 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
   origem que muda: a imagem ajusta-se dentro dele.
 - Pede o acordo de controle com ecrã. Os gestos passam pelas verificações de sempre; revogar, perder a ligação ou
   fechar o visor larga as teclas e devolve a janela. Só funciona com um único nó a controlar.
+- **Um só rato:** quem controla também pode arrastar, no computador controlado, a janela que quer trazer, mas ela
+  **só passa para o próprio nó que tem o botão premido**, nunca para um terceiro, e nunca com várias pessoas a
+  controlar. Esse nó já controla e vê o ecrã: não ganha nada que não tivesse. Se não se souber de quem é o arrasto,
+  não passa. Quem está sentado no computador continua a levar janelas para qualquer vizinho.
+- Cada arrasto que não passa deixa a razão no `agent.log` (linhas `janela:`, só textos fixos, sem títulos nem
+  caminhos). Se o destino já vê o ecrã da origem («Ver ecrã» ou monitor extra), a janela não passa e o painel diz
+  porquê.
 - O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
   destino (por fazer); macOS fica para depois.
 
