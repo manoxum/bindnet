@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+## Ensaio do destino do arrasto no Windows (2026-12-29)
+
+- O agente ganha `drag-probe <relatório>`: arrasta um ficheiro temporário para uma janela do Explorador aberta numa
+  pasta temporária, por cliques injetados, e escreve o resultado. Ainda por correr numa máquina Windows.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## A roda deixa de mexer na velocidade do ponteiro (2026-12-29)
 
 - Na janela do Linux a barra só se puxa à mão; a roda rola a página. Corrigido também o erro a cada clique na barra.
