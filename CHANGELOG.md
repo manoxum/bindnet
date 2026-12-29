@@ -1,6 +1,27 @@
 # Changelog
 
 ## Unreleased
+## Rasto auditável, a base (2026-12-29)
+
+- O servidor passa a ter onde registar o que entra e sai (só metadados, só acrescenta, retenção de 180 dias ajustável, mínimo 30). Ainda nenhuma função regista nele, e não há página para o ver.
+- Pede a migração `20261229200000_mesh_trace`.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Atravessar ficheiros por referência (2026-12-29)
+
+- Na borda, o arrasto de cá é cancelado e o rato atravessa; no destino um rótulo segue o ponteiro e só ao largar se envia, para a pasta apontada (senão, Transferências).
+- A faixa passa a ser um cartão com as cores do Bindnet, claro ou escuro. No GNOME pede a extensão nova (início de sessão seguinte).
+- Compatibilidade: `ghost` e os tipos 2 a 4 de `CARRY`, só entre quem os anuncia. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Largar ficheiros com confirmação (2026-12-29)
+
+- Quem larga e quem recebe veem um aviso do sistema; um envio que falhe deixa de ficar calado.
+- Num Windows controlado, arrastar com o rato de quem controla também abre a faixa na borda.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## O rato deixa de voltar sozinho, e a faixa diz a verdade (2026-12-29)
+
+- No GNOME, uma mudança de bordas com o rato noutro computador já não o traz de volta.
+- Uma faixa em que nada entra não volta a abrir logo, e diz quando o interruptor está desligado no destino.
+- O interruptor chama-se «Copiar e colar ficheiros» em todo o lado.
+- Compatibilidade: campo opcional `takes_files`. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Atravessar o arrasto de ficheiros para o outro ecrã (2026-12-29)
 
 - Empurrar até ao extremo do ecrã leva o arrasto para o outro computador, para o largar na pasta apontada.

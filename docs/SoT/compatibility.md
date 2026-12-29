@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-29: base do rasto auditável (tabela `mesh_trace` e rotas `/api/trace`, só com sessão do painel). Sem impacto no
+  protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-29: ensaio local do arrasto no Windows (`drag-probe`). Sem impacto no protocolo entre nós; `MIN_COMPATIBLE`
   mantido em `v1.0.1.0`.
 - 2026-12-29: largar ficheiros na borda. Capacidade nova `can.drops` no `HELLO` e campo opcional `dropped` no lote de
@@ -362,3 +364,9 @@ alteração parece alheia à rede:
 - Telefone pelo «Endereço P2P» (2026-12-29): só acrescentos ao `bindnet-meet/1` e ao QR; um computador anterior ignora o telefone neste caminho. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Atravessar o arrasto de ficheiros (2026-12-29): capacidade `carries`, campo opcional `carried` no lote e moldura nova `CARRY` (73), só para quem os anuncia; um nó antigo fica com o largar na borda. No mesmo trabalho: um largar de tecla ou botão já não se perde numa janela solta recusada (só local). Sem quebra; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Faixa de largar e barreiras (2026-12-29): `HELLO` ganha o campo opcional `takes_files`; um nó antigo ignora-o e, sem ele, a faixa assume ligado, como antes. O resto é local. Sem quebra; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- **Travessia por referência (2026-12-29).** `ghost` no `HELLO` (opcional). `CARRY` ganha os tipos 2 (referência:
+  lote e texto), 3 (envia o lote, largou-se) e 4 (volta para casa com a referência); só se enviam a quem disse
+  `ghost`. Um nó antigo mantém a faixa e o arrasto a continuar. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

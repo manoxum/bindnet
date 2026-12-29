@@ -326,6 +326,13 @@ do rato e do teclado enquanto um lote segue. Há só testes automáticos, com a 
 
 ## Largar ficheiros na borda
 
+**Entre dois nós que dizem `ghost`, a travessia é por referência** (só ensaiada em testes e num GNOME isolado):
+a faixa apanha os caminhos sem se ver e nunca aceita o largar, o arrasto de cá é cancelado (Escape) e só depois
+o rato atravessa. Nada se envia até se largar o rótulo que segue o ponteiro; a pasta é o ambiente de trabalho,
+a janela do Explorador (e a subpasta apontada) ou a do Ficheiros do GNOME (só a pasta da janela), senão
+Transferências. Escape ou voltar atrás desiste (num GNOME que recebe com o próprio rato, só voltando atrás).
+O que se segue vale para as versões sem `ghost`.
+
 **Implementado com testes automáticos, ainda não experimentado em máquinas reais.**
 
 Arrastar ficheiros ou pastas do gestor de ficheiros até uma borda que dá para um computador que este controla faz
@@ -346,6 +353,18 @@ pedir para aceitar. Nunca se substitui o que existe («nome (2)»); no Windows m
   sistema) é posta pela extensão. **Windows**: o gancho do rato já existente vê o botão premido nesse instante; a
   faixa é uma janela nativa que recebe `WM_DROPFILES`.
 - Em repouso não há janela nem relógio, e nada se faz no movimento do rato.
+- O destino diz no `HELLO` se tem o interruptor ligado para este nó (`takes_files`, opcional): desligado lá, a faixa
+  diz porquê em vez de prometer o envio.
+- Com o rato de outro computador a arrastar num Windows controlado, a faixa abre na borda por onde
+  ele entrou (o gancho não vê o que é injetado: pede-a quem injeta). Serve para largar nela, sem
+  atravessar; o destino tem de aceitar, como sempre, quem o controla. Num Linux controlado não há faixa.
+- Largar confirma-se com um aviso do sistema nos dois lados; um envio que falhe também. Um arrasto
+  sem ficheiros no disco (de dentro de um ZIP, de um telefone, de um anexo) mostra o proibido e, no
+  Windows, a faixa diz porquê.
+- Uma faixa em que nenhum arrasto entrou não volta a abrir durante 5 s: o rato atravessa. Sem isto, um botão que o
+  sistema julgasse premido trazia o rato de volta a cada passagem.
+- Na captura direta do GNOME, barreiras novas esperam que o rato volte: desligar a captura com ele noutro nó
+  puxava-o para casa.
 
 ## Atravessar o arrasto para o outro ecrã
 
