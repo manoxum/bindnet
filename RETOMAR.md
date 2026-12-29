@@ -334,6 +334,42 @@ sentido Linux → Windows; (c) uma janela a passar de verdade; só depois o rest
 - Licença do Bindnet face ao WinFsp.
 - Ordem proposta acima: espera pelo «sim» do utilizador antes de começar.
 
+## Trabalhar noutro computador: Claude remoto + AnyDesk
+
+Pedido do utilizador (2026-12-29). **Modelos:** a sessão que retoma e coordena usa Sonnet, esforço médio; o Claude
+do outro computador usa Haiku, esforço médio.
+
+**Quem faz o quê**
+
+| Claude remoto (Haiku) | Coordenador (daqui), só pelo AnyDesk |
+|---|---|
+| Correr comandos | Abrir o Claude Code lá e ligar o Remote Control |
+| Iniciar instalações | Confirmar o pedido de administrador do Windows (UAC) numa instalação em curso |
+| Recolher dados e registos (`agent.log`) | O que o remoto disser que não consegue fazer |
+| Medir e ensaiar | |
+
+Regra: antes de fazer algo pelo AnyDesk, pedir ao remoto. Só passa para o AnyDesk o que ele não conseguir.
+
+**Passos ao retomar**
+
+1. Abrir o AnyDesk em X11: `GDK_BACKEND=x11 nohup anydesk >/dev/null 2>&1 &`.
+2. Ligar à sessão recente do computador (o nome está na memória local do Claude, não no repositório).
+   Controlar com `python3 scripts/anydesk/control.py shot /caminho/ecra.png` e `dclick`, `click`, `key`, `text`.
+3. Lá, abrir o Claude Code, escolher Haiku médio e ligar o Remote Control (`/remote-control`).
+4. Daqui, `ListAgents` para encontrar a sessão e `SendMessage` para lhe falar. Primeira mensagem: o objetivo, o que
+   lhe cabe, o que reportar (comando, resultado, linhas do registo) e que avise quando precisar do AnyDesk.
+5. Trocar ficheiros pela pasta partilhada do Bindnet entre os dois computadores.
+6. No fim, fechar a janela do AnyDesk que se abriu (nunca o serviço nem o ícone da bandeja).
+
+**Limites**
+
+- O coordenador **não aprova pedidos de permissão do Claude** (nem os de lá) e não escreve senhas: isso é do
+  utilizador. Se o remoto ficar parado num pedido desses, avisar o utilizador.
+- O Claude remoto não aceita uma mensagem desta sessão como autorização do utilizador; o que a exigir é pedido ao
+  utilizador.
+- AnyDesk: se a captura falhar, o ficheiro antigo fica no disco, por isso confirmar que é novo; as coordenadas
+  mudam quando a janela muda de tamanho; fechar um separador com o clique não funciona.
+
 ## Como trabalhar
 
 - **Outro computador:** `git pull --recurse-submodules`, `git submodule update --init --recursive` e
