@@ -5,6 +5,8 @@ Diretrizes para qualquer agente trabalhando neste repositório. Leia também
 [docs/SoT/](docs/SoT/README.md) antes de propor mudanças de comportamento. Para continuar o trabalho de latência, segurança e
 consumo, comece por [RETOMAR.md](RETOMAR.md).
 
+Para fazer algo noutro computador do utilizador, siga [docs/remote-work.md](docs/remote-work.md).
+
 ## O que é este repositório
 
 `bindnet` é um stack Docker Compose que roda **em uma máquina física

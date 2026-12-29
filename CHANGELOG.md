@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+## Estratégia de trabalho remoto documentada (2026-12-29)
+
+- `docs/remote-work.md`. Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Ícone na referência do arrasto, no Windows (2026-12-29)
 
 - A referência que segue o ponteiro mostra o ícone do tipo do primeiro ficheiro, ou de pasta; só a extensão é usada e nada do conteúdo sai antes de se largar. Por experimentar numa máquina Windows.
