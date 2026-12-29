@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### O rato mexe logo sobre o ecrã de um Windows (2026-12-29)
+
+- Quem controla desenha a seta do seu lado, com a forma que o Windows está a mostrar; a imagem vai sem ela. Só a ver, ou com o rato preso, a seta continua na imagem.
+- O agente do Windows passa a registar de 5 em 5 segundos o atraso de cada etapa do vídeo, as imagens por segundo, o débito e se codifica na placa.
+- Compatibilidade: campo `pointer` no pedido de ecrã e `cursor` na informação, ambos opcionais; quem não os conhece fica como antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### O nome e o ID na página inicial (2026-12-29)
 
 - O nome do aparelho e o ID do Bindnet (grupos de 3 algarismos, um toque copia) passam a ver-se na página inicial: app Android (junto ao orbe; por emparelhar, no topo), painel web (no topo do cartão do mapa), página local do computador (no cabeçalho) e janelas de Linux e Windows (no bloco do orbe). Antes só apareciam em ecrãs secundários. Só se mostram a quem já tem acesso.
