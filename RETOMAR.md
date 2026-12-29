@@ -63,6 +63,12 @@ migrações `mesh_session_policy` e `mesh_trace` aplicadas. O painel web já nã
   seguir a uma tentativa; sem ele não há causa.
 - No arranque apareceu uma vez «a via direta do GNOME falhou em a captura; usam-se os portais».
 
+**`agent.log` do Windows (lido em 29/12 pelo Claude de lá)**
+- Com o Windows como origem, a faixa na borda funcionou: 11 «enviados» entre as 17:37 e as 18:01.
+- Depois disso não há nenhum «enviados», só «guardados» (o Windows a receber). Desde a instalação das 19:30 vigora a
+  travessia por referência: é a suspeita principal, ainda por provar (essa via quase nada regista quando desiste).
+- 9202 de 9499 linhas são o aviso do GStreamer repetido (`sound/player.rs`): afoga as provas e roda o registo.
+
 **Pedidos do utilizador ainda por fazer (desenho fechado)**
 1. **Arrasto de janela falso**, como o dos ficheiros: o rato atravessa solto e no destino um esqueleto, do tamanho
    proporcional ao ecrã, segue o ponteiro; onde largar é onde a janela fica.
