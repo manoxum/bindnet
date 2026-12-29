@@ -614,8 +614,8 @@ senha que o outro computador definiu para este.
 
 ## Voltar a perguntar ao retomar
 
-**Em construção e desligado** (`panel_config.session_resume` diferente de `on`): só o computador visitado já o sabe
-no backend; o agente, o programa, o celular e os painéis ainda não. Liga-se quando todos souberem autorizar.
+**Em construção e desligado** (`panel_config.session_resume` diferente de `on`): o backend e o agente já o sabem;
+o programa de computador, o celular e os painéis ainda não. Liga-se quando todos souberem autorizar.
 
 - Uma sessão fica autorizada quando o acordo fica ativo (aceitar, pedir, PIN ou senha), ao repor, ou com
   «Autorizar» (`POST /api/remote-control/nodes/{id}/session/authorize`; `lock` bloqueia).
@@ -627,6 +627,11 @@ no backend; o agente, o programa, o celular e os painéis ainda não. Liga-se qu
   diz `gated` no estado; o PIN ou a senha que receber entra por `POST /api/remote-control/agent/unlock`, como prova
   ligada à chave do acordo, com as tentativas erradas e o bloqueio de sempre (o PIN só perto).
 - As pastas partilhadas daqui recusam-se enquanto o nó está trancado.
+- No agente (`hub/session/`): um nó trancado fica sem os gestos, o ecrã, a janela solta, o monitor extra, o som e a
+  área de transferência daqui; o que este computador faz nele continua. Recebe no `HELLO` a entrada (`gate`) que a
+  prova tem de repetir. O agente mede as falhas (a contar a suspensão), e o `boot` do `HELLO` distingue um
+  recomeço de quem pede; um nó antigo não o diz e qualquer queda volta a perguntar. Autorizações anteriores ao
+  arranque do agente não valem. A prova segue para o programa (`unlock`) e a resposta volta por `unlocked`.
 
 ## Três sessões por emparelhamento
 

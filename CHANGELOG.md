@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Voltar a perguntar ao retomar uma sessão: fase 2, o agente (2026-12-29)
+
+- O agente do computador visitado sabe trancar um nó (gestos, ecrã, janela, monitor extra, som e área de transferência), medir as falhas e receber o PIN ou a senha para o backend conferir. Continua desligado.
+- Compatibilidade: campo opcional `boot` na apresentação entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Emparelhar nas janelas de Linux e de Windows (2026-12-29)
 
 - Um botão junto ao ID, no orbe, junta aparelhos como no painel: procurar na rede, por ID ou endereço (incluindo o endereço P2P, com espera e desistência), QR para o celular e procurar celular.
