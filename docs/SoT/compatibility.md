@@ -346,3 +346,5 @@ alteração parece alheia à rede:
 - 2026-12-29 — mudar uma pasta já partilhada: mensagem nova `terms` em `POST /api/mesh/pairing/{id}/folders` (`write`, `minutes`, -1 mantém o prazo) e rota de sessão `POST /api/folders/{id}/terms`. Um Bindnet antigo responde 400 à mensagem: alargar falha com aviso, retirar direitos vale na mesma no dono, que é quem os faz cumprir. Aceitar sem montar usa o `?link=no` já existente. Sem quebra; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Menu de ações nas listas das janelas nativas (2026-12-29): só interface; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Emparelhar nas janelas nativas (2026-12-29): rotas do painel já existentes; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

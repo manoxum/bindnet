@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Emparelhar nas janelas de Linux e de Windows (2026-12-29)
+
+- Um botão junto ao ID, no orbe, junta aparelhos como no painel: procurar na rede, por ID ou endereço (incluindo o endereço P2P, com espera e desistência), QR para o celular e procurar celular.
+- A mesma janela lista os emparelhados, termina-os, leva às permissões e diz se o computador aparece na rede.
+- Compatibilidade: usa as rotas que o painel já tem, sem mudanças entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Ações das listas num menu, nas janelas de Linux e de Windows (2026-12-29)
 
 - Cada linha com várias ações tem um só botão «⋮» (também com clique direito ou toque demorado); os ícones de estado continuam à vista.
