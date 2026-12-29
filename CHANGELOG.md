@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Windows mostra o ecrã sem instalar o GStreamer (2026-12-29)
+
+- A imagem do computador Windows (ecrã e janelas soltas) passa a ser captada e codificada pelas APIs do próprio Windows, com o codificador da placa gráfica quando existe. O som, a câmara e o microfone ainda pedem o GStreamer.
+- Compatibilidade: o vídeo enviado é o mesmo H.264, sem rotas nem mensagens novas. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### ID do Bindnet em vez de endereços (2026-12-28)
 
 - Cada Bindnet tem um ID de 12 algarismos (por exemplo `540 410 386 505`), tirado do fingerprint. Para emparelhar na mesma rede (ou por cabo USB) escreve-se o ID; IP e porta, endereço do gateway e «Endereço P2P» passam a uma opção avançada (painel web, app Android). O painel local e as janelas de Linux e Windows mostram o ID, com o endereço P2P só na opção avançada, e só então o pedem.

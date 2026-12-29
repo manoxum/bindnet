@@ -448,10 +448,13 @@ O limite de 50 MB e de 5 % de CPU do projeto **ainda não se cumpre** no destino
 - **Placa gráfica Intel (Linux)**: com o pacote `intel-media-va-driver-non-free` o vídeo é codificado na placa. Sem ele é o
   processador que o faz. Medido a 1920×864 e 60 imagens/s, por imagem: 6,3 ms (p95 10) no processador, com 90–97 % de um
   núcleo; 3,1 ms (p95 3,9) na placa, com 15–18 %. A placa só aceita até 1024 imagens entre duas completas.
-- **Windows**: `SendInput` e ganchos de baixo nível; cada monitor conta por si. Ecrã e som por
-  GStreamer, que tem de estar instalado (MSVC, 64 bits; o agente encontra-o sozinho e diz o que
-  falta). As teclas presas repetem-se e largam-se ao sair. Compila, mas **não foi experimentado num
-  Windows real**.
+- **Windows**: `SendInput` e ganchos de baixo nível; cada monitor conta por si. A imagem não
+  precisa de nada instalado: `Windows.Graphics.Capture` capta (o ecrã principal ou uma só janela,
+  com a seta), a placa gráfica converte para NV12 e o Media Foundation codifica em H.264, na placa
+  ou, se ela não souber, no processador (`src/screen/win/`). Pede Windows 10 1903 ou posterior; as
+  edições N precisam do «Media Feature Pack»; no Windows 10 o sistema mostra um contorno amarelo no
+  que está a ser captado. O **som, a câmara e o microfone** ainda pedem o GStreamer (MSVC, 64
+  bits): sem ele a imagem sai, sem som. As teclas presas repetem-se e largam-se ao sair.
 - **macOS 13 ou posterior** (Intel e Apple): `CGEvent` para o rato e o teclado, ScreenCaptureKit
   e VideoToolbox para a imagem, e o som do sistema, sem instalar mais nada. Pede «Acessibilidade»
   e, para mostrar o ecrã ou enviar o som, «Gravação do ecrã»; sem elas diz o que falta. É ligado a
