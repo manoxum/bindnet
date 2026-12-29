@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### O instalador do Windows também se gera num Windows (2026-12-29)
+
+- `kaxf bin installer native -p windows-amd64` num Windows prepara o pacote por `scripts/windows-payload.ps1` (Go, Rust MSVC, .NET SDK e Node, sem Docker). Pede o `kaxf` com `prepare_os`. Ainda não foi experimentado num Windows.
+
 ### Windows mostra o ecrã sem instalar o GStreamer (2026-12-29)
 
 - A imagem do computador Windows (ecrã e janelas soltas) passa a ser captada e codificada pelas APIs do próprio Windows, com o codificador da placa gráfica quando existe. O som, a câmara e o microfone ainda pedem o GStreamer.

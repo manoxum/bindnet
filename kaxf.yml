@@ -219,6 +219,10 @@ bin:
       main: ./cmd/bindnet-native
       prepare:
       - [bash, ../../scripts/native-prepare.sh]
+      # Num computador Windows (sem Docker) o mesmo pacote junta-se em PowerShell.
+      prepare_os:
+        windows:
+        - [powershell, -NoProfile, -ExecutionPolicy, Bypass, -File, ../../scripts/windows-payload.ps1]
       platforms:
       - linux-amd64
       - windows-amd64

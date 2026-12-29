@@ -10,6 +10,10 @@ Set-Location $root
 
 function Log([string]$msg) { Write-Host "[windows-payload] $msg" }
 
+# Num Windows so se junta o pacote de Windows: os outros pedem Docker ou ferramentas de Linux.
+$other = @("$env:KXF_PLATFORMS" -split ',' | Where-Object { $_ -and $_ -notlike 'windows-*' })
+if ($other) { throw "neste computador so se gera windows-amd64 (pedido: $($other -join ', ')); use -p windows-amd64" }
+
 # Um programa que falha nao para o PowerShell sozinho.
 function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what falhou" } }
 
