@@ -31,3 +31,6 @@ services/bindnet-remote/target/
 
 # Análises internas: descrevem pontos fracos e não se publicam.
 docs/research/
+
+# IDs dos computadores remotos do AnyDesk
+scripts/anydesk/remotos.local

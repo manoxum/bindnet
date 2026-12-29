@@ -353,7 +353,9 @@ Regra: antes de fazer algo pelo AnyDesk, pedir ao remoto. Só passa para o AnyDe
 **Passos ao retomar**
 
 1. Abrir o AnyDesk em X11: `GDK_BACKEND=x11 nohup anydesk >/dev/null 2>&1 &`.
-2. Ligar à sessão recente do computador (o nome está na memória local do Claude, não no repositório).
+2. Ir buscar o ID do AnyDesk do computador a `scripts/anydesk/remotos.local` (linhas `nome=ID`, ignorado pelo git:
+   nunca o copiar para ficheiros do repositório) e ligar a ele: escrever o ID na barra do AnyDesk ou abrir a sessão
+   recente. Se o ficheiro não existir, pedir o ID ao utilizador e criá-lo.
    Controlar com `python3 scripts/anydesk/control.py shot /caminho/ecra.png` e `dclick`, `click`, `key`, `text`.
 3. Lá, abrir o Claude Code, escolher Haiku médio e ligar o Remote Control (`/remote-control`).
 4. Daqui, `ListAgents` para encontrar a sessão e `SendMessage` para lhe falar. Primeira mensagem: o objetivo, o que
