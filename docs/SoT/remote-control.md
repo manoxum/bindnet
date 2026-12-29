@@ -612,6 +612,22 @@ senha que o outro computador definiu para este.
 - Sem PIN nem senha do outro lado, com um Bindnet antigo, com um celular, ou cancelado: não se repõe.
 - O PIN trava a reabertura automática; não muda o que o acordo já deixa fazer à mão.
 
+## Voltar a perguntar ao retomar
+
+**Em construção e desligado** (`panel_config.session_resume` diferente de `on`): só o computador visitado já o sabe
+no backend; o agente, o programa, o celular e os painéis ainda não. Liga-se quando todos souberem autorizar.
+
+- Uma sessão fica autorizada quando o acordo fica ativo (aceitar, pedir, PIN ou senha), ao repor, ou com
+  «Autorizar» (`POST /api/remote-control/nodes/{id}/session/authorize`; `lock` bloqueia).
+- Por nó (`GET`/`PUT …/nodes/{id}/session`): retomar sem perguntar até `0` (nunca), `2` (omissão) ou `15` minutos
+  de falha, e voltar a perguntar ao fim de `reaskHours` (`0` = nunca). A regra e os casos para as três linguagens
+  estão em `remotecontrol/resume/` (`testdata/vectors.json`).
+- As autorizações vivem só em memória: o backend que reinicia volta a perguntar. «Encerrar tudo» tranca todos.
+- O agente recebe em cada nó `session` (`authorizedAt`, `0` = trancado; `resumeMinutes`, `reaskHours`, `epoch`) e
+  diz `gated` no estado; o PIN ou a senha que receber entra por `POST /api/remote-control/agent/unlock`, como prova
+  ligada à chave do acordo, com as tentativas erradas e o bloqueio de sempre (o PIN só perto).
+- As pastas partilhadas daqui recusam-se enquanto o nó está trancado.
+
 ## Três sessões por emparelhamento
 
 O emparelhamento é a relação de confiança (chaves), sem prazo: dura até alguém o revogar. Por cima

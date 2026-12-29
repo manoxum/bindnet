@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Voltar a perguntar ao retomar uma sessão: fase 1, desligada (2026-12-29)
+
+- O backend guarda por nó a escolha (nunca, 2 ou 15 minutos; voltar a perguntar ao fim de umas horas), as autorizações em memória, e as rotas para autorizar, bloquear e destrancar com o PIN ou a senha; as pastas partilhadas respeitam-no.
+- Nada muda ainda para quem usa: a regra só liga quando o agente, o celular e os painéis a souberem.
+- Compatibilidade: entre nós sem mudanças. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Os navegadores deixam de tremer com a janela «Ver ecrã» focada (2026-12-29)
 
 - No Linux, a área de transferência lê-se só pelo `xclip` quando há XWayland: o `wl-paste`, usado como segunda tentativa, abre no GNOME uma janela que rouba o foco e punha a janela «Ver ecrã» a pedi-la sem parar.
