@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-29: janela solta, registo das recusas e corrida na largada no Windows. Sem impacto no protocolo entre nós;
+  `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-29: voltar a perguntar ao retomar, fase 2 (agente). Campo opcional `boot` no `HELLO`; um computador visitado
   usa o `gate` que os celulares já usam e aceita `UNLOCK` (mensagens que já existiam). Um nó antigo ignora o `boot` e,
   visitando um novo com a regra ligada, pede o PIN como a um celular. Desligada, nada muda. `MIN_COMPATIBLE` mantido

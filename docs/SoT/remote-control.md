@@ -385,8 +385,8 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
   **só passa para o próprio nó que tem o botão premido**, nunca para um terceiro, e nunca com várias pessoas a
   controlar. Esse nó já controla e vê o ecrã: não ganha nada que não tivesse. Se não se souber de quem é o arrasto,
   não passa. Quem está sentado no computador continua a levar janelas para qualquer vizinho.
-- Cada arrasto que não passa deixa a razão no `agent.log` (linhas `janela:`, só textos fixos, sem títulos nem
-  caminhos). Se o destino já vê o ecrã da origem («Ver ecrã» ou monitor extra), a janela não passa e o painel diz
+- Cada arrasto que não passa deixa a razão no `agent.log` (linhas `janela:`, sem títulos nem caminhos): onde estava
+  o cursor e, sempre que muda, as bordas que recebem e o que falta a cada nó ligado (nome e os três requisitos). Se o destino já vê o ecrã da origem («Ver ecrã» ou monitor extra), a janela não passa e o painel diz
   porquê.
 - O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
   destino (por fazer); macOS fica para depois.

@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+## Janela solta: o registo diz porque não passou (2026-12-29)
+
+- Cada largada recusada diz onde estava o cursor; as bordas que recebem janelas dizem, por nó ligado, o que falta.
+- Windows: largar na borda e continuar a mexer já não perde o arrasto sem registo. Compilado (`cargo check`), por ensaiar.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Controlo atrás de um telefone: o canal passa a abrir (2026-12-29)
 
 - A ponte usa também as ligações que o Docker mostra com o endereço interno (contadas como gateway).
@@ -8,6 +13,10 @@
 - O agente do Windows rebentava ao arrancar (0xC0000005) com o Rust 1.101, que entrou sozinho pela
   imagem `rust:1`. O compilador fica fixo no 1.100.1.
 - O backend regista, quando muda, porque se tenta ou não o canal de cada computador com sessão.
+- «Estender» passa a «Parar» enquanto o outro é monitor extra: desliga-o e o rato volta a atravessar a borda.
+- Fechar o monitor extra retira logo o ecrã virtual: o rato voltava a ficar preso nele até reiniciar.
+- O Enter confirma a senha ou o PIN nas janelas do Linux e do Windows.
+- Uma quebra de ligação até 15 s já não mata a janela «Ver ecrã» nem o monitor extra: retoma sozinha.
 - O monitor extra num computador GNOME volta a ter imagem (dois formatos seguidos na captura).
 - Atraso ainda não medido de ponta a ponta na imagem.
 
