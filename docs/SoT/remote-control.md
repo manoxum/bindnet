@@ -460,8 +460,9 @@ O limite de 50 MB e de 5 % de CPU do projeto **ainda não se cumpre** no destino
   com a seta), a placa gráfica converte para NV12 e o Media Foundation codifica em H.264, na placa
   ou, se ela não souber, no processador (`src/screen/win/`). Pede Windows 10 1903 ou posterior; as
   edições N precisam do «Media Feature Pack»; no Windows 10 o sistema mostra um contorno amarelo no
-  que está a ser captado. O **som, a câmara e o microfone** ainda pedem o GStreamer (MSVC, 64
-  bits): sem ele a imagem sai, sem som. As teclas presas repetem-se e largam-se ao sair.
+  que está a ser captado. O som deste computador capta-se pelo WASAPI e comprime-se em Opus no
+  próprio agente (`src/sound/win/`). A **câmara, o microfone e o tocar do som de outro nó** ainda
+  pedem o GStreamer (MSVC, 64 bits). As teclas presas repetem-se e largam-se ao sair.
 - **macOS 13 ou posterior** (Intel e Apple): `CGEvent` para o rato e o teclado, ScreenCaptureKit
   e VideoToolbox para a imagem, e o som do sistema, sem instalar mais nada. Pede «Acessibilidade»
   e, para mostrar o ecrã ou enviar o som, «Gravação do ecrã»; sem elas diz o que falta. É ligado a

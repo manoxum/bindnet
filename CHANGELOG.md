@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### O som do Windows sai sem o GStreamer (2026-12-29)
+
+- O som do ecrã de um Windows passa a ser captado pelo próprio sistema (WASAPI) e comprimido em Opus dentro do agente. A câmara, o microfone e o som vindo de outro nó ainda pedem o GStreamer.
+- Compatibilidade: o mesmo Opus de 5 ms, sem rotas nem mensagens novas. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Arrastar uma janela com um só rato (2026-12-29)
 
 - Quem controla outro computador já pode arrastar lá uma janela até à borda e trazê-la para o seu. Só passa para quem a arrasta.
