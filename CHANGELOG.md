@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Colar numa pasta partilhada por um Windows (2026-12-29)
+
+- Uma pasta partilhada com «pode alterar» deixa de aparecer como só de leitura quando o Windows lhe pôs esse atributo (acontece nas pastas do OneDrive). Quem decide a escrita continua a ser a partilha.
+- Compatibilidade: sem rotas nem campos novos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### O som do Windows sai sem o GStreamer (2026-12-29)
 
 - O som do ecrã de um Windows passa a ser captado pelo próprio sistema (WASAPI) e comprimido em Opus dentro do agente. A câmara, o microfone e o som vindo de outro nó ainda pedem o GStreamer.
