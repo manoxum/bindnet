@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## O painel deixa de voltar ao topo (2026-12-29)
+
+- Cada atualização refazia a página e o foco passava ao topo, levando a vista. Corrigido na janela do Linux e no painel web.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Janela solta: o registo diz porque não passou (2026-12-29)
 
 - Cada largada recusada diz onde estava o cursor; as bordas que recebem janelas dizem, por nó ligado, o que falta.
