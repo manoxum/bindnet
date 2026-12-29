@@ -324,6 +324,29 @@ pode controlar este computador.
 **Por provar em máquinas reais:** copiar e colar entre dois computadores, em Linux (GNOME) e em Windows, e o atraso
 do rato e do teclado enquanto um lote segue. Há só testes automáticos, com a área de transferência simulada.
 
+## Largar ficheiros na borda
+
+**Implementado com testes automáticos, ainda não experimentado em máquinas reais.**
+
+Arrastar ficheiros ou pastas do gestor de ficheiros até uma borda que dá para um computador que este controla faz
+aparecer uma faixa com o nome dele; ao largar lá, seguem e guardam-se **logo nas Transferências** do destino, sem
+pedir para aceitar. Nunca se substitui o que existe («nome (2)»); no Windows mantêm a marca «vindo da Internet».
+
+- Pede o interruptor «Copiar e colar ficheiros» nos dois lados. Desligado cá, a faixa diz porquê; desligado lá, o
+  destino recusa e avisa-se. Vai pelo mesmo lote de copiar e colar, com os mesmos limites (500, 512 MB, 16 níveis,
+  32 MB em canais lentos, sem ficheiros especiais), mais o campo `dropped`, só a quem anuncia `drops` no `HELLO`.
+- O destino só o aceita de quem o controla (um pedido dele não basta). Por isso há faixa só na direção em que se
+  controla, e um arrasto feito à distância, no computador controlado, ainda não é apanhado. A regra de quem arrasta é
+  a das janelas: o de um nó nunca vai para um terceiro.
+- A largada não toca na área de transferência e o lote tem lugar próprio: copiar e colar não o interrompe.
+- Com um botão premido, a borda que dá para quem recebe **deixa de levar o rato** para lá (abre a faixa, também num
+  arrasto que não seja de ficheiros; fecha-se sozinha). Sem botão premido nada muda.
+- **GNOME** (precisa da extensão `bindnet-window@bindnet` carregada): ao bater na borda o rato atravessa como sempre
+  e, em paralelo, a extensão diz se o botão está premido; se estiver, o rato volta e a faixa (GTK 4, no Python do
+  sistema) é posta pela extensão. **Windows**: o gancho do rato já existente vê o botão premido nesse instante; a
+  faixa é uma janela nativa que recebe `WM_DROPFILES`.
+- Em repouso não há janela nem relógio, e nada se faz no movimento do rato.
+
 ## Largar ficheiros numa janela
 
 Arrastar ficheiros para a janela «Ver ecrã», o monitor extra ou a janela solta envia-os para o nó dessa janela. Não

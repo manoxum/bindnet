@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+## A roda deixa de mexer na velocidade do ponteiro (2026-12-29)
+
+- Na janela do Linux a barra só se puxa à mão; a roda rola a página. Corrigido também o erro a cada clique na barra.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Largar ficheiros na borda para o outro computador (2026-12-29)
+
+- Arrastar ficheiros até à borda abre uma faixa com o nome do outro computador; ao largar, guardam-se nas
+  Transferências dele sem substituir nada. Pede «Copiar e colar ficheiros» nos dois lados.
+- Só na direção em que se controla. No GNOME é preciso a extensão nova, carregada no início de sessão seguinte.
+- Só testes automáticos; por ensaiar em máquinas reais.
+- Compatibilidade: capacidade `drops` e campo opcional `dropped`, só para quem os anuncia. `MIN_COMPATIBLE` mantido em
+  `v1.0.1.0`.
 ## O painel deixa de voltar ao topo (2026-12-29)
 
 - Cada atualização refazia a página e o foco passava ao topo, levando a vista. Corrigido na janela do Linux e no painel web.

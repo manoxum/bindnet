@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-29: largar ficheiros na borda. Capacidade nova `can.drops` no `HELLO` e campo opcional `dropped` no lote de
+  ficheiros, enviado só a quem a anuncia: um nó antigo não recebe nada disto. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-29: janela solta, registo das recusas e corrida na largada no Windows. Sem impacto no protocolo entre nós;
   `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-29: voltar a perguntar ao retomar, fase 2 (agente). Campo opcional `boot` no `HELLO`; um computador visitado
