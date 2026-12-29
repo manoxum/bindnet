@@ -255,6 +255,11 @@ App Android aberto: 450 MB e 80 a 90 % de um núcleo; em segundo plano: 162 MB (
   hotspot, dava-o como parado e o backend religava-o em ciclo. Confirmar sempre volumes e sockets no compose.
 - **25 ms pela internet** é impossível com o par fora do país: só a distância custa ~47 ms.
 
+## Lista de correções pedidas (2026-12-29)
+
+- **Print Screen:** a captura de ecrã não fica copiada na área de transferência. Por confirmar em que computador e se é com o controlo remoto ativo.
+- **Tecla presa:** um «c» ficou a repetir neste computador e só parou ao fechar o Bindnet. Causa por encontrar.
+
 ## Próximos passos
 
 0. **Bindnet nas Finanças** (confirmar a instalação e corrigir a queda do agente), depois o APK no telefone e o

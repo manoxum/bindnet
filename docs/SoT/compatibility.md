@@ -360,3 +360,5 @@ alteração parece alheia à rede:
 - Emparelhar nas janelas nativas (2026-12-29): rotas do painel já existentes; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Telefone pelo «Endereço P2P» (2026-12-29): só acrescentos ao `bindnet-meet/1` e ao QR; um computador anterior ignora o telefone neste caminho. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Atravessar o arrasto de ficheiros (2026-12-29): capacidade `carries`, campo opcional `carried` no lote e moldura nova `CARRY` (73), só para quem os anuncia; um nó antigo fica com o largar na borda. No mesmo trabalho: um largar de tecla ou botão já não se perde numa janela solta recusada (só local). Sem quebra; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

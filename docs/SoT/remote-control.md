@@ -347,6 +347,30 @@ pedir para aceitar. Nunca se substitui o que existe («nome (2)»); no Windows m
   faixa é uma janela nativa que recebe `WM_DROPFILES`.
 - Em repouso não há janela nem relógio, e nada se faz no movimento do rato.
 
+## Atravessar o arrasto para o outro ecrã
+
+**Testes automáticos com sistema a fingir; nada disto foi experimentado em máquinas reais.**
+
+Na faixa, largar continua a guardar nas Transferências. Empurrar o arrasto até ao extremo do ecrã **leva-o** para o
+outro computador, onde se larga na pasta apontada (gestor de ficheiros ou ambiente de trabalho), sem pedir para aceitar.
+
+1. A faixa lê os caminhos à entrada (GTK com `preload`; Windows com `IDropTarget`). O extremo só conta depois de o
+   ponteiro ter estado uns píxeis para dentro (a faixa abre com ele já encostado), e só com o botão principal. Então os
+   ficheiros seguem (`Clip::carried`, só a quem anuncia `carries`; esperam em `remote-drops`) e o arrasto local é
+   cancelado com Escape. No GNOME só se a extensão carregada disser que o sabe fazer (`carries` na resposta a `held`).
+2. A pessoa continua a empurrar, com o botão premido. Atravessado o rato, e só se o sistema ainda vir o botão
+   premido, segue `CARRY` (73): `1` e o número do lote. Sem atravessar em 5 s desiste-se (`0` e o número).
+3. O destino, com o lote e o `CARRY` do mesmo número (por qualquer ordem), põe uma janela mínima debaixo do cursor.
+   Enquanto ela se prepara o ponteiro do nó não mexe, e só se carrega se o cursor estiver mesmo por cima dela
+   (Windows `WindowFromPoint`; GNOME a extensão). Começa um arrasto **só de cópia** (`SHDoDragDrop`; `Gtk.DragSource`).
+4. O largar do nó larga logo no destino, sem passar pela vez entre controladores. Antes de os ficheiros chegarem:
+   desiste-se, com aviso no registo. Escape, saída do nó, queda, perda de controlo ou o interruptor desligado: Escape
+   **antes** de largar o botão no destino, e nada se copia. No Windows um gancho de `panic` larga o botão.
+
+As regras de largar na borda valem todas. Um lote cancelado apaga-se logo; um largado apaga-se 10 minutos depois
+(o programa de destino ainda o pode estar a copiar) ou no arranque seguinte. Um lote nunca é arrastado por um gesto
+que não seja o dele.
+
 ## Largar ficheiros numa janela
 
 Arrastar ficheiros para a janela «Ver ecrã», o monitor extra ou a janela solta envia-os para o nó dessa janela. Não

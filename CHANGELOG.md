@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+## Atravessar o arrasto de ficheiros para o outro ecrã (2026-12-29)
+
+- Empurrar até ao extremo do ecrã leva o arrasto para o outro computador, para o largar na pasta apontada.
+- Só testes automáticos; por ensaiar em máquinas reais. No GNOME pede a extensão nova (início de sessão seguinte).
+- Compatibilidade: `carries`, `carried` e `CARRY`, só para quem os anuncia. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Teclas presas (2026-12-29)
+
+- Um largar recusado pela janela solta passa sempre; o registo avisa quando um nó tem algo premido há mais de 10 s.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Ensaio do destino do arrasto no Windows (2026-12-29)
 
 - O agente ganha `drag-probe <relatório>`: arrasta um ficheiro temporário para uma janela do Explorador aberta numa
