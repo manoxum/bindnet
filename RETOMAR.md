@@ -32,7 +32,53 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
-### Onde parámos (2026-12-28, 21 h): ficheiros, janelas entre computadores e privacidade
+### Onde parámos (2026-12-29, madrugada): por fechar
+
+Tudo em commits locais no `main`; **nada foi enviado** (push só quando o utilizador pedir).
+
+**1. Bindnet no computador Windows das Finanças (prioridade)**
+- O agente remoto caía em ciclo (`0xc0000005`, a cada 3 a 4 s). **Causa desconhecida.**
+- O agente passou a registar no `agent.log` as linhas `arranque:` e `falha: código … deslocamento …`.
+- Um instalador de diagnóstico rebentou o programa ao arrancar (rotas `/api/pairing/` em conflito); corrigido e
+  testado. O Linux tinha a mesma falha e está reinstalado e a correr.
+- O instalador corrigido (SHA-256 `4e1b612e…738b511b`) falhou à primeira por o pedido de administrador ter expirado.
+  A segunda tentativa foi aceite pelo AnyDesk por volta das 04 h. **O resultado não foi confirmado** (a sessão Claude
+  de lá ficou desligada).
+- A seguir: confirmar que o programa abre, ler as linhas `arranque:`/`falha:`, corrigir a queda. Um instalador
+  novo já leva o emparelhamento pela internet.
+
+**2. Telefone emparelhar pela internet (implementado, não instalado)**
+- Causa da falha com as Finanças: o telefone estava noutra rede e não havia gateway.
+- Falta instalar o APK novo no telefone de ensaio e ter os computadores atualizados; ensaiar em redes reais.
+- Falta a revisão de segurança deste caminho. Com NAT restritivo, a partir de um endereço novo pode ser preciso
+  colar o endereço do telefone no computador. Ver o ecrã e controlar por este caminho não está feito.
+
+**3. Retomar sessão com senha/PIN (regra desligada: `panel_config.session_resume`)**
+- Feitas as fases 1 (backend e migration) e 2 (agente).
+- Faltam: 3 programa de computador (passar `session` ao agente, encaminhar o desbloqueio, fechar o agente quando
+  muda a época ou o backend não responde), 4 Android, 5 painéis, 6 documentação e testes. A partilha só de pastas
+  ainda não mede as pausas.
+
+**4. Feito e ainda por experimentar em máquinas reais**
+- Menu «⋮» e ecrã de emparelhamento nas janelas nativas Linux e Windows.
+
+**5. Medições e testes**
+- Latência e consumo das entregas de 2026-12-28/29: **não medidos**, portanto nada aprovado.
+- Teste Rust `quic::rhythm` a falhar (8,8 ms de fila, limite 8 ms).
+
+**6. Pedidos em fila, não começados**
+- Arrastar janela entre Linux e Windows (provar a causa primeiro) e arrastar ficheiro pela borda.
+- Analisar os ramos não juntados (tabela abaixo), um a um.
+- Partilha: #4 aspeto das janelas nativas, #5 menos texto e ícones, #9 «juntar» em todas as plataformas.
+- Painel web a mostrar «3 serviços parados»; erro no `speed.py`; `OwnHub.kt` acima de 150 linhas;
+  juntar ao `main` o commit de documentação `b768e20` feito pela outra sessão.
+- Chat mensageiro no Bindnet (web, Linux, Android, Windows), se houver margem.
+- Nome único por utilizador (nickname): **adiado** pelo utilizador; não pode depender de nada gerado nem pago.
+
+**Regras acrescentadas:** um só subagente (Sonnet, esforço médio) e nunca sem ser pedido; perguntas ao utilizador
+em questionário; vídeo sempre nativo, sem GStreamer; no Windows só pelo instalador.
+
+### Antes (2026-12-28, 21 h): ficheiros, janelas entre computadores e privacidade
 
 Instalado em Linux (GNOME) e Windows a partir do `main`. Não se abriram tarefas novas; retomar pelas falhas abaixo.
 
@@ -211,7 +257,8 @@ App Android aberto: 450 MB e 80 a 90 % de um núcleo; em segundo plano: 162 MB (
 
 ## Próximos passos
 
-0. **Falhas do arrasto** descritas acima (janela pela borda; ficheiro pela borda).
+0. **Bindnet nas Finanças** (confirmar a instalação e corrigir a queda do agente), depois o APK no telefone e o
+   emparelhamento pela internet. Só então as **falhas do arrasto** (janela pela borda; ficheiro pela borda).
 1. **Ensaio com vários computadores**, na rede local e por internet, com o guião
    `docs/reports/2026-12-27-p2p-testes.md`. Corrigir primeiro o que falhar aí.
 2. **Latência:** medir o p95 por meio com dois aparelhos, em repouso e com carga; terminar `wip/rede`; recriar o
@@ -227,6 +274,7 @@ App Android aberto: 450 MB e 80 a 90 % de um núcleo; em segundo plano: 162 MB (
 - Apagar as chaves privadas antigas dos emparelhamentos ativos (irreversível).
 - Recriar o hotspot com 802.11n.
 - Licença do Bindnet face ao WinFsp.
+- Ordem proposta acima: espera pelo «sim» do utilizador antes de começar.
 
 ## Como trabalhar
 
