@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+### Pastas: explorar ou montar, e mudar uma partilha já feita (2026-12-29)
+
+- Aceitar uma pasta deixa de a montar: escolhe-se explorar no navegador (sem instalar nada) ou montar, na pasta de sempre ou numa vazia à escolha.
+- O dono muda «pode alterar», gateway e prazo de uma partilha já feita, nas janelas, no painel e no celular.
+- A listagem mostra quem vê cada pasta e, por ícones, o que pode fazer. A janela do Windows aceita na página Pastas e cria links públicos.
+- Corrige a página local do programa, que importava um ficheiro inexistente (`files/links.js`).
+- O instalador do Windows fica preparado para trazer o WinFsp, desligado até haver licença.
+- Compatibilidade: mensagem nova `terms` e rota `POST /api/folders/{id}/terms`; um Bindnet anterior responde 400: alargar direitos falha com aviso, retirá-los vale no dono. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ### Telefone e orbe (2026-12-29)
 
 - Partilhar um ficheiro de outra app com o ecrã «acrescentar computador» aberto volta ao computador já ligado, em vez de pedir para ligar um.

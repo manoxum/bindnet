@@ -9,7 +9,7 @@ dos serviços, do controle e do ecrã.
 | | Partilhar uma pasta sua | Ver a pasta de outro nó | Experimentado |
 | --- | --- | --- | --- |
 | Linux | sim | sim, por FUSE, em `~/Bindnet-pastas/<nó>/<pasta>` | ensaios com duas pastas na mesma máquina |
-| Windows | sim | sim, com o [WinFsp](#windows-winfsp) instalado pela pessoa | só compilado; a tradução dos pedidos tem ensaios |
+| Windows | sim | sim, com o [WinFsp](#windows-winfsp) | só compilado; a tradução dos pedidos tem ensaios |
 | macOS | sim | sim, por [NFSv3 num socket local](#macos-nfsv3-num-socket-local) | só compilado; o servidor NFS tem ensaios pelo protocolo |
 | Android | sim, para o computador emparelhado, pelo seletor de pastas do Android | sim, na app Ficheiros e no seletor de documentos; rede local, internet direta ou gateway (ver [o celular](#7-o-celular)) | ensaios dos dois lados contra o programa de computador, não num aparelho |
 
@@ -19,6 +19,24 @@ aparece em lado nenhum. O programa do dono já responde a `tree` e `blocks`, pen
 A cache, o por-enviar, as tentativas de novo e os conflitos são os mesmos nos três sistemas
 (`internal/folders/link`); só muda a camada que os mostra ao sistema (`internal/folders/mount`).
 
+## Aceitar: explorar ou montar
+
+Aceitar **não monta**. Quem aceita escolhe:
+
+- **Explorar** — o programa do computador abre no navegador a sua página local (`/explore.html`, só com a
+  sessão da janela): ver, guardar, enviar, criar pasta, mudar o nome e apagar, conforme a partilha. Não precisa
+  de WinFsp nem de montagem. O painel web pede-o ao programa (`POST /api/folders/choose?place=explore:<id>`)
+  e abre no computador do Bindnet. O descarregado vai sempre como anexo, nunca interpretado pela página.
+- **Montar** — na pasta de sempre ou numa vazia à escolha.
+
+No celular, a pasta aceite abre-se na app Ficheiros; não há montagem.
+
+## Mudar uma partilha já feita
+
+O dono muda «pode alterar», o gateway e o prazo (`POST /api/folders/{id}/terms`, mensagem `terms` entre nós;
+no celular, «Ajustar»). O que tira direitos vale logo, com as ligações cortadas; o que os dá só vale depois de
+o outro saber. Um Bindnet anterior responde 400 a `terms`: alargar falha com aviso para o atualizar.
+
 ## Onde aparece
 
 Por omissão em `~/Bindnet-pastas/<nó>/<pasta>`. A pessoa pode escolher outro sítio por partilha
@@ -26,6 +44,10 @@ Por omissão em `~/Bindnet-pastas/<nó>/<pasta>`. A pessoa pode escolher outro s
 tocar no que este computador partilha, e vazio ou inexistente. Se deixar de servir, volta ao sítio de
 sempre. No sítio escolhido nada se apaga ao sair. O painel web só pede que se escolha no computador
 (`POST /api/folders/choose?place=<id>`).
+
+Na listagem, cada pasta partilhada mostra por baixo quem a vê (cada nó e, se houver, «qualquer pessoa com o
+link») e ícones do que cada um pode fazer. O link público cria-se nas janelas de Linux e Windows e na página
+local.
 
 ## Juntar pastas dentro de uma partilhada (Linux)
 
@@ -52,10 +74,14 @@ programa só partilha.
   sem o alterar **só** se o programa for distribuído com uma licença livre, mostrar na interface e na
   documentação «WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos» com o endereço
   <https://github.com/winfsp/winfsp>, e não for distribuído com software proprietário.
-- **O Bindnet não tem hoje ficheiro de licença**, por isso a exceção não se aplica a quem o distribuir. O
-  Bindnet não inclui o instalador: se o WinFsp faltar, diz onde o obter (<https://winfsp.dev/rel/>). Antes de
-  distribuir o programa com esta função é preciso escolher uma licença livre ou comprar a licença comercial do
-  WinFsp. **Decisão por tomar.**
+- **O Bindnet não tem hoje ficheiro de licença**, por isso a exceção não se aplica a quem o distribuir.
+  **Decisão por tomar**: escolher uma licença livre ou comprar a licença comercial do WinFsp (a exceção também
+  exclui distribuição junto com software proprietário: conferir o `vc_redist` e o instalador KaxaFirme).
+- O instalador já sabe trazê-lo: WinFsp 2.2.26323 (`winfsp-2.2.26323.msi` do GitHub, SHA-256
+  `36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19`). **Desligado** até à decisão: só entra no
+  pacote com `BINDNET_BUNDLE_WINFSP=1` em `scripts/windows-payload.{sh,ps1}`. A instalação confere o SHA-256 e a
+  assinatura Authenticode antes de o instalar em silêncio; um WinFsp já instalado fica como está. Sem ele,
+  explora-se mas não se monta.
 - WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos — <https://github.com/winfsp/winfsp>
 - A pasta aparece com permissões só para quem iniciou sessão. Nomes que o Windows não aceita (`: * ? " < > |`,
   ponto ou espaço no fim, nomes reservados) não se mostram.

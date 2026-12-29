@@ -27,6 +27,14 @@ fetch "$cache/postgres.jar" "$PG_URL" "$PG_SHA"
 fetch "$cache/nginx.zip" "$NGINX_URL" "$NGINX_SHA"
 fetch "$cache/vc_redist.x64.exe" "$VC_URL" "$VC_SHA"
 
+# O WinFsp (GPLv3 com excecao para software livre) so entra quando o Bindnet tiver uma licenca livre
+# (docs/SoT/folders.md): ate la, BINDNET_BUNDLE_WINFSP fica por definir.
+WINFSP_URL=https://github.com/winfsp/winfsp/releases/download/v2.2/winfsp-2.2.26323.msi
+WINFSP_SHA=36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19
+if [ "${BINDNET_BUNDLE_WINFSP:-}" = 1 ]; then
+  fetch "$cache/winfsp.msi" "$WINFSP_URL" "$WINFSP_SHA"
+fi
+
 log "a preparar o PostgreSQL e o nginx"
 mkdir -p "$stage/app/postgres" "$stage/app/nginx/conf" "$stage/jar"
 unzip -q "$cache/postgres.jar" -d "$stage/jar"
@@ -35,6 +43,7 @@ unzip -q "$cache/nginx.zip" -d "$stage/nginx"
 cp "$stage"/nginx/nginx-*/nginx.exe "$stage/app/nginx/"
 cp "$stage"/nginx/nginx-*/conf/mime.types "$stage/app/nginx/conf/"
 cp "$cache/vc_redist.x64.exe" "$stage/app/"
+[ "${BINDNET_BUNDLE_WINFSP:-}" != 1 ] || cp "$cache/winfsp.msi" "$stage/app/"
 # O OpenSSL do nginx le este, vazio, em vez do caminho de C:\ com que foi compilado.
 echo "# Bindnet" > "$stage/app/nginx/conf/openssl.cnf"
 
