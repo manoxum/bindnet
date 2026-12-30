@@ -505,17 +505,34 @@ viu limite de velocidade por aparelho nem redirecionamento para portal. Nada dis
 O filtro por MAC está desligado mas em modo «só permitidos» com entradas antigas: ligá-lo cortaria os outros
 aparelhos. Só uma sessão Telnet de cada vez.
 
-## Clientes do router geridos pelo computador (2026-12-30, pedido, a implementar)
+## Clientes do router geridos pelo computador (2026-12-30, recusado)
 
-Os aparelhos do router passam pelo computador Linux, que aplica as regras do hotspot. Desvio **escolhido pelo
-utilizador: anúncio ARP** (o computador apresenta-se como router aos aparelhos geridos); se cair, voltam sozinhos ao
-router. Configurável:
+Desenho original: o computador apresentar-se por **anúncio ARP** como gateway aos aparelhos escolhidos do router, com
+NAT pela mesma porta. **Recusado**: isso é, por definição, ARP spoofing/man-in-the-middle sobre aparelhos que não são
+só meus (há um router real a meio e aparelhos de terceiros a passarem a responder a mim em vez de a ele), mesmo só na
+rede do utilizador e com todos os cuidados de reposição desenhados. Não foi implementado nada. Caminho seguido em
+vez disso: o conector Telnet ao próprio router (fase 2, abaixo) e o hotspot por cabo já existente (`HOTSPOT_LINK=wired`),
+nenhum dos dois finge ser quem não é.
 
-- **Só com o Bindnet:** o router bloqueia a saída direta (o computador faz NAT); sem Bindnet não há internet.
-- **Com passagem:** sem Bindnet, os aparelhos usam o router com as regras dele.
+## Conector Telnet do router (Huawei) — fase 2 de [docs/SoT/router.md](docs/SoT/router.md) (2026-12-30, implementado)
 
-Desligado por omissão; só em rede própria; escolhe-se que aparelhos entram (começar por um). IPv6 não pode furar o
-controlo no modo restrito. Nada se liga na rede real sem o utilizador mandar.
+`bindnet-backend/internal/routerconn` (genérico) e `internal/routerconn/huawei` (família Huawei): liga por Telnet,
+uma sessão de cada vez, só com comandos fechados (sem shell livre) — listar clientes (`display dhcp server user all`
++ `display wifi associate`), ler/alterar o filtro por MAC (`lan mac filter`, `add|del wifi filter mac`), cortar/repor
+por IP (`firewall rule add|delete`). `EnableAllowListMode` só liga o modo "só permitidos" se as entradas atuais
+baterem exatamente com as que o chamador leu antes (protege do caso já visto: entradas antigas no filtro). A senha
+cifra-se com uma chave própria gerada em `DATA_DIR/router.key` (nunca na base, nunca em variável de ambiente nem no
+repositório — mesmo padrão de `internal/auth/secondstep/vault`, chave dedicada a este uso, sem reaproveitar a da CA
+da malha). Nunca aparece em log nem em erro (`redact`). Tabela `router_credentials` (migração
+`20261230230600_router_credentials`), incluída na cópia de segurança (a senha cifrada só volta a abrir nesta
+máquina, mesma troca do segredo do código temporário).
+
+Ensaiado só com um router Telnet falso (`faketelnet_test.go`), nunca o router real: login certo/errado, as 3
+operações de leitura/escrita, `EnableAllowListMode` a aceitar e a recusar, erros nunca com a senha. **Por confirmar
+antes de ligar a um router verdadeiro**: a sintaxe exata dos comandos e o formato das respostas (prompts,
+cabeçalhos) — o que se tem vem da sessão partilhada por `screen` acima, não de uma captura completa; os parsers
+(`huawei/parse.go`) são o melhor palpite a partir disso. Rotas do painel e frontend ainda por fazer — combinado para
+depois do conector passar nos ensaios.
 
 ## Funções novas pedidas (2026-12-30), por desenhar
 

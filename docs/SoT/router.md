@@ -54,8 +54,15 @@ fechado de operações: listar clientes, cortar e repor um MAC, limitar velocida
 
 | Família | Interface | O que dá |
 |---|---|---|
+| Huawei (GPON, menu Telnet) | Telnet, uma sessão de cada vez, senha cifrada (`internal/routerconn`) | clientes (`display dhcp server user all` + `display wifi associate`), filtro por MAC (`lan mac filter`, `add/del wifi filter mac`), corte/reposição por IP (`firewall rule add/delete`); sem limite de velocidade por aparelho nem portal, não vistos no firmware |
 | OpenWrt | `ubus` por HTTPS (`rpcd`) ou SSH com chave | clientes, corte por MAC (`fw4`), limites (`sqm`/`tc`), portal com openNDS e autenticação externa (pacote a instalar no router) |
 | MikroTik (RouterOS 7) | API REST por HTTPS | clientes, Hotspot com página de entrada externa, filas por cliente, listas de endereços |
+
+Huawei: implementado em `bindnet-backend/internal/routerconn/huawei`, ensaiado só com um router Telnet falso (nunca
+o real); liga o filtro em modo "só permitidos" apenas se as entradas atuais do router baterem com as que o chamador
+já leu (reconfirmação, nunca automático). A sintaxe exata dos comandos e o formato das respostas vêm de uma sessão
+Telnet vista uma vez, partilhada por `screen` (ver WORKSTATE.md), não de uma captura completa documentada: por
+confirmar antes de ligar a um router real. Nunca se tenta ligar o filtro por MAC em "só permitidos" às cegas.
 
 Não é possível: routers de operadora e a maior parte dos de casa, sem API estável e documentada
 (para esses fica a modalidade por cabo); automatizar a página web de administração, que muda com o
