@@ -419,7 +419,7 @@ Regra do utilizador (2026-12-30), a seguir em cada sessão; substitui os limites
 - **Instalar no Windows** pede-se ao Claude de lá pelo Remote Control (ligado nos dois lados), com o que instalar, o
   que não alterar e o que reportar. O coordenador não corre comandos lá. Ver [docs/remote-work.md](docs/remote-work.md).
 
-## Guardião de latência, segurança e consumo (papel do próximo co-dev livre)
+## Guardião (papel do próximo co-dev livre)
 
 Pedido do utilizador (2026-12-30): assim que um co-dev acabar o que tem, passa a ser o **Guardião**: analisa e melhora o mais fundamental,
 por esta ordem de cuidado:
