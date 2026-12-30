@@ -403,6 +403,9 @@ Regra do utilizador (2026-12-30), a seguir em cada sessão; substitui os limites
 |---|---|---|---|
 | **Coordenador** (a sessão neste Linux) | 1 | o da sessão | planeia, reparte, confere, grava no `main`, fala com o utilizador |
 | **Co-dev 1 a 3** | 3 | Sonnet, médio | as tarefas mais complexas |
+
+**Nota técnica (2026-12-30):** "Guardião" é só o nome do papel; a ferramenta de agentes só os endereça pelo
+identificador (`agentId`), que muda sempre que um agente é parado e recriado. Ver o identificador atual no estado da sessão.
 | **Auxiliar** | 1 | Haiku, médio | **todas as compilações e reinstalações** (ver «Ciclo de entrega») e as tarefas simples (procurar, ler registos, verificações) |
 
 - **Coordenador e co-dev** ficam com correções, implementação, desenho e arquitetura; compilar para instalar e reinstalar
