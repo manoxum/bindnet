@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-30: o instalador do Windows passa a trazer o WinFsp; sem impacto no protocolo entre nós
+  (`MIN_COMPATIBLE` mantido em `v1.0.1.0`).
 - 2026-12-30: registos no agente para diagnosticar o rato que não passa; sem impacto no protocolo entre nós
   (`MIN_COMPATIBLE` mantido em `v1.0.1.0`).
 - 2026-12-30: junção dos ramos no `main` (túneis: janelas anunciadas menores com várias ligações; sondagem de caminho

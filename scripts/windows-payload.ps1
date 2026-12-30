@@ -47,8 +47,8 @@ try {
   Fetch (Join-Path $cache 'nginx.zip') $NGINX_URL $NGINX_SHA
   Fetch (Join-Path $cache 'vc_redist.x64.exe') $VC_URL $VC_SHA
 
-  # So com uma licenca livre escolhida (docs/SoT/folders.md): $env:BINDNET_BUNDLE_WINFSP = '1'.
-  if ($env:BINDNET_BUNDLE_WINFSP -eq '1') {
+  # Vai no pacote; BINDNET_BUNDLE_WINFSP=0 deixa-o de fora. Licenca: docs/SoT/folders.md.
+  if ($env:BINDNET_BUNDLE_WINFSP -ne '0') {
     Fetch (Join-Path $cache 'winfsp.msi') 'https://github.com/winfsp/winfsp/releases/download/v2.2/winfsp-2.2.26323.msi' '36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19'
   }
 
@@ -64,7 +64,7 @@ try {
   Copy-Item "$nginxDir\nginx.exe" "$stage\app\nginx\"
   Copy-Item "$nginxDir\conf\mime.types" "$stage\app\nginx\conf\"
   Copy-Item (Join-Path $cache 'vc_redist.x64.exe') "$stage\app\"
-  if ($env:BINDNET_BUNDLE_WINFSP -eq '1') { Copy-Item (Join-Path $cache 'winfsp.msi') "$stage\app\" }
+  if ($env:BINDNET_BUNDLE_WINFSP -ne '0') { Copy-Item (Join-Path $cache 'winfsp.msi') "$stage\app\" }
   # O OpenSSL do nginx le este ficheiro, vazio, em vez do caminho de C:\ com que foi compilado.
   Set-Content -Encoding ascii "$stage\app\nginx\conf\openssl.cnf" '# Bindnet'
 

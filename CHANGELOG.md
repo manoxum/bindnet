@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## WinFsp no instalador do Windows (2026-12-30)
+
+- O instalador traz e instala o WinFsp, para montar pastas sem passos à parte. A licença tem de ficar decidida antes de o distribuir a terceiros (`docs/SoT/folders.md`).
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Registos do rato entre computadores (2026-12-30)
 
 - O agente regista porque o rato não passa ou volta, sem teclas nem endereços. Só diagnóstico.

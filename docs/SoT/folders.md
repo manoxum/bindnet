@@ -77,11 +77,11 @@ programa só partilha.
 - **O Bindnet não tem hoje ficheiro de licença**, por isso a exceção não se aplica a quem o distribuir.
   **Decisão por tomar**: escolher uma licença livre ou comprar a licença comercial do WinFsp (a exceção também
   exclui distribuição junto com software proprietário: conferir o `vc_redist` e o instalador KaxaFirme).
-- O instalador já sabe trazê-lo: WinFsp 2.2.26323 (`winfsp-2.2.26323.msi` do GitHub, SHA-256
-  `36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19`). **Desligado** até à decisão: só entra no
-  pacote com `BINDNET_BUNDLE_WINFSP=1` em `scripts/windows-payload.{sh,ps1}`. A instalação confere o SHA-256 e a
-  assinatura Authenticode antes de o instalar em silêncio; um WinFsp já instalado fica como está. Sem ele,
-  explora-se mas não se monta.
+- O instalador traz o WinFsp 2.2.26323 (`winfsp-2.2.26323.msi` do GitHub, SHA-256
+  `36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19`), por pedido do dono a 2026-12-30.
+  `BINDNET_BUNDLE_WINFSP=0` em `scripts/windows-payload.{sh,ps1}` deixa-o de fora. A instalação confere o SHA-256
+  e a assinatura Authenticode antes de o instalar em silêncio; um WinFsp já instalado fica como está. A decisão da
+  licença, acima, continua por tomar antes de distribuir o instalador a terceiros.
 - WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos — <https://github.com/winfsp/winfsp>
 - A pasta aparece com permissões só para quem iniciou sessão. Nomes que o Windows não aceita (`: * ? " < > |`,
   ponto ou espaço no fim, nomes reservados) não se mostram.
