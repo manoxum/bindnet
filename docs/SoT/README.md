@@ -13,6 +13,7 @@ correspondente na mesma alteração.
 | [hotspot-uplink.md](hotspot-uplink.md) | fonte de internet e modo AP |
 | [hotspot-concurrency.md](hotspot-concurrency.md) | coexistência de AP e estação Wi-Fi |
 | [hotspot-recovery.md](hotspot-recovery.md) | encerramento, watchdog e auto-recuperação |
+| [router.md](router.md) | clientes de um router validados pelo Bindnet, por fases |
 | [hotspot-control.md](hotspot-control.md) | comandos do painel para iniciar, parar e recuperar rede |
 | [hotspot-clients.md](hotspot-clients.md) | dispositivos, vouchers, portal cativo e avisos |
 | [lan-tools.md](lan-tools.md) | estatísticas de consumo e partilha de ficheiros |
