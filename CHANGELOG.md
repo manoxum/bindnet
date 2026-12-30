@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## Voltar a ligar depois de mudar de rede (2026-12-30)
+
+- Os agentes marcam de novo no segundo seguinte a uma mudança de rede ou à perda de um canal (antes, até 10 s; a internet direta, até 10 minutos).
+- O backend volta a procurar pelo gateway com 5, 10, 20 e 40 s de espera antes de chegar ao minuto (antes, sempre 1 minuto ou mais, até 8).
+- Os registos passam a dizer porque não se procura pela internet (acordo aberto com o PIN) e porque o computador deixou de poder ser controlado.
+- Compatibilidade: só muda o ritmo de cada lado; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Android: pedidos dos outros computadores (2026-12-30)
 
 - Se um computador emparelhado que não está em uso pedir a câmara, o microfone ou entrar com o PIN, o telefone avisa. Nada muda sem o toque em «Aceitar e mudar», que passa a usar esse computador, com os serviços e a VPN.

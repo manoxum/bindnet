@@ -917,9 +917,12 @@ Escolhe-se ao emparelhar e muda-se depois, no painel, na janela do computador e 
   apresentação são as de sempre, de ponta a ponta: o backend só leva bytes. Abre-se com uma
   sessão ativa que aceite `gateway` ou `p2p` (num celular, também quando os serviços aceitam
   `p2p`); fecha em até 2 s se deixar de ser aceite ou se mudar o que pode levar. Só se tenta
-  sem nenhum outro canal; quando só há `p2p`, cada tentativa falhada dobra a espera, de 1 até
-  8 minutos, e volta a tentar-se logo que o canal direto cai. Onde o backend não chega ao
-  agente (Docker Desktop no Windows) não há este meio.
+  sem nenhum outro canal; cada tentativa falhada dobra a espera a partir de 5 s, até 1 minuto
+  (até 5 minutos quando só há `p2p`), e volta a tentar-se logo que os canais caem. Os agentes
+  marcam a rede local de novo, e voltam à internet direta, no segundo seguinte a uma mudança
+  de rede ou à perda de um canal. Um acordo aberto com o PIN nunca passa por aqui (o registo
+  do backend di-lo). Onde o backend não chega ao agente (Docker Desktop no Windows) não há
+  este meio.
 - **Atrás de um NAT**: quando o outro computador não é alcançável (ligado, por exemplo, por USB
   a um celular que está no hotspot deste) e já abriu ligações em espera até cá, o backend faz a
   mesma ponte por uma delas, sem precisar de gateway. Para os agentes o meio continua a ser

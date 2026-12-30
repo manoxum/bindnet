@@ -420,3 +420,4 @@ alteração parece alheia à rede:
 
 - Teclas presas e aviso do «Estender» (2026-12-30): só o comportamento de cada lado, sem molduras nem campos novos. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Aviso de pedidos dos outros computadores (2026-12-30): o Android consulta `devices`, `control` e `display` de cada um, rotas já existentes; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Voltar a ligar depois de mudar de rede (2026-12-30): só muda o ritmo das marcações e os registos. Sem molduras nem rotas novas; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
