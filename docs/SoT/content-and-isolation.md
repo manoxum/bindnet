@@ -126,13 +126,34 @@ precedência device→perfil, igual aos limites — ver
 - **Categorias** (`hotspot_content_categories` + `_category_domains`) são
   populadas de **blocklists públicas** (The Block List Project +
   StevenBlack, formato hosts) por um job de sync no backend
-  (`StartContentBlocklistSyncLoop`, 1x/dia + gatilho manual), ou são
+  (`internal/hotspot/content/blocklists`, pacote `StartSyncLoop`), ou são
   **embutidas** (sem `source_urls`, domínios semeados pela migration —
   ex.: `app_stores`, `doh_bypass`). Categorias semeadas: `ads`, `adult`,
   `gambling`, `social`, `app_stores`, `doh_bypass`, `torrent`, `piracy`,
   `cryptomining`, `drugs`, `scam`, `malware`, `fakenews`. Evita cadastrar
   site por site (ex.: bloquear `+18`/ads/lojas de apps/torrent). Algumas
   listas são enormes (ex.: `malware` ~2,6M domínios).
+  - **Só descarrega a lista de uma categoria em uso** — referenciada por
+    uma regra `category` de algum plano, ou pelo filtro geral
+    (`dns_global_filter`) ligado com essa categoria em `blockCategories`.
+    Uma categoria sem uso guarda o que já tinha, mas não volta a
+    descarregar-se sozinha (`ContentCategoriesToSync`). Passar a usá-la
+    (nova regra, ligar o filtro geral com ela) acorda o sync já
+    (`blocklists.Wake`), mesmo fora do ciclo diário — senão o filtro
+    ficava sem efeito em silêncio até à próxima volta.
+  - A descarga é **em fluxo** (`ReplaceCategoryDomains`): os domínios vão
+    direto para uma tabela temporária à medida que chegam, nunca inteiros
+    na memória do backend (listas de milhões de linhas), e só no fim se
+    troca pelo conteúdo definitivo (diff, não `DELETE`+`INSERT` cego).
+    Uma descarga vazia ou que falhe **não apaga** a lista já gravada.
+  - Uma categoria com domínios (`ready`, `domainCount > 0`) está pronta
+    para proteger; uma em uso mas ainda sem domínios (primeira vez, ou a
+    descarga ainda a decorrer) não está — o painel mostra "ainda não
+    protege" em vez de a dar como ativa, para o operador nunca pensar que
+    uma lista escolhida já está a bloquear sem estar.
+  - Sem gatilho manual nem mudança de uso, uma categoria em uso e já
+    pronta só volta a descarregar-se depois de passar o intervalo
+    (`refreshAfter`, 20 h).
 - **Bloqueio de domínio é feito no `dns-provider`** (pacote `blocklist`):
   o backend publica o mapa IP→plano dos clientes ao vivo em
   `hotspot_content_client_bindings` (canal Postgres); o `dns-provider` carrega planos/regras + os domínios
