@@ -513,48 +513,24 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
   passa como antes. **Por experimentar em máquinas reais.**
 - **Faixa lateral na origem:** enquanto a janela está solta, uma pega na borda direita do ecrã abre um painel com a
   miniatura ao vivo, «Desvincular» (como puxá-la de volta: o visor do outro fecha-se) e «Fechar» (pede à aplicação
-  que feche). Uma janela de cada vez. Os gestos presos à janela não saem dela. A janela **continua à vista** na
-  origem: os gestos são injetados no sítio onde ela está, por isso escondê-la pede um ensaio próprio (no GNOME,
-  minimizada deixa de desenhar). **Por experimentar em máquinas reais.**
+  que feche). Uma janela de cada vez. Os gestos presos à janela não saem dela. A janela fica no sítio, tapada pela
+  cortina (abaixo), porque os gestos são injetados onde ela está. **Por experimentar em máquinas reais.**
 - O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
   destino (por fazer); macOS fica para depois.
 
-### Esconder a janela na origem (desenho, por implementar)
+### Cortina na origem
 
-Via pedida: um ecrã virtual oculto, um para todas as janelas espelhadas, para onde a janela vai e de onde volta.
-Windows e Linux avançam a par: nenhuma fase se fecha num sem se fechar no outro.
+Enquanto a janela está espelhada, uma tampa opaca com moldura vermelha cobre-a e diz para onde foi («Espelhada em
+…»). A janela não sai do sítio: os cliques passam pela tampa e a captura, que é só da janela, não a apanha. Acompanha
+mover, redimensionar e ecrã inteiro, esconde-se noutra área de trabalho e sai quando a sessão acaba, a ligação cai, a
+extensão é desligada ou o agente morre. Igual em Linux e Windows.
 
-| Fase | Linux (GNOME) | Windows |
-| --- | --- | --- |
-| 1. Criar o ecrã | `RecordVirtual` do Mutter, como no monitor extra | controlador de [windows-virtual-monitor.md](windows-virtual-monitor.md): compilar, assinar para ensaio, instalar |
-| 2. Mover e repor | a extensão guarda monitor, posição, tamanho, área de trabalho e estado | o agente guarda o `WINDOWPLACEMENT` em disco |
-| 3. Rato e teclado | barreira na borda e ponteiro dos gestos levado ao ecrã | gancho do rato que já existe |
-| 4. Recuperação | agente, canal ou ecrã perdidos, sessão bloqueada | agente, canal ou controlador perdidos; arranque |
-| 5. Instalador e medição | ensaio num GNOME sem ecrã; latência e memória | pacote assinado no instalador; latência e memória |
-
-A fase 1 está **bloqueada no Windows** (controlador nunca compilado; falta o ambiente de compilação e a autorização do
-certificado de ensaio), por isso o Linux também não a passa.
-
-Por resolver antes de fazer:
-
-- rato e teclado são um só: enquanto o outro mexe na janela escondida, o ponteiro e o foco de quem está sentado vão
-  para lá, e o que escrever entra nela;
-- no GNOME 50, mudar a disposição dos ecrãs depois de um virtual sair derruba a sessão (`layout/intact.rs`): criar e
-  retirar o ecrã a cada uso deixa a grelha sem arrumar e é um risco;
-- o ecrã tem de encostar a um real: nessa borda o rato deixa de atravessar para o nó vizinho;
-- o sistema mostra o monitor nas definições e pode abrir lá janelas novas.
-
-**Outras vias no Windows sem compilar o nosso controlador** (por ensaiar num Windows):
-
-- levar o Virtual Display Driver (VirtualDrivers), já assinado, dentro do instalador: dá um ecrã virtual, com os
-  defeitos que o levaram a ser posto de parte em 2026-12-28 (canal aberto a qualquer utilizador, não retira o último
-  monitor, reinicia a cada mudança);
-- esconder a própria janela (transparência quase total com `SetLayeredWindowAttributes`): sem controlador, mas não
-  está confirmado que a captura da janela continue a ter imagem, e programas com janela própria podem recusar.
-
-**Alternativa mais barata (cortina):** a janela fica onde está, com uma tampa opaca por cima que deixa passar cliques
-e não entra na captura. Esconde o conteúdo nos dois sistemas, sem ecrã virtual nem controlador, mas não liberta o
-espaço.
+- Esconde o que está na janela, não liberta o espaço, e quem está sentado consegue clicar através dela.
+- Menus e diálogos da aplicação podem aparecer por cima por instantes; a miniatura da faixa lateral e as vistas do
+  sistema (Atividades, Alt+Tab) continuam a mostrar o conteúdo.
+- Um ecrã virtual oculto foi posto de parte (2026-12-30): um só rato e teclado, o risco de derrubar o GNOME 50 e, no
+  Windows, um controlador por compilar e assinar.
+- **Linux:** ensaiado num GNOME 50 sem ecrã. **Windows:** só compilado.
 
 ### Origem no GNOME
 

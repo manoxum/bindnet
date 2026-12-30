@@ -422,3 +422,4 @@ alteração parece alheia à rede:
 - Aviso de pedidos dos outros computadores (2026-12-30): o Android consulta `devices`, `control` e `display` de cada um, rotas já existentes; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Voltar a ligar depois de mudar de rede (2026-12-30): só muda o ritmo das marcações e os registos. Sem molduras nem rotas novas; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Arrasto de ficheiros num computador controlado (2026-12-30): só o comportamento de cada lado, sem molduras nem campos novos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Cortina da janela espelhada (2026-12-30): a ordem `watch` entre o agente e a extensão do GNOME ganha `name`; a extensão anterior ignora-o e não põe cortina. Nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## Cortina sobre a janela espelhada (2026-12-30)
+
+- No Linux e no Windows, enquanto uma janela está espelhada noutro computador fica tapada na origem, com o aviso de para onde foi. Os cliques passam e a imagem que o outro recebe não a inclui.
+- Compatibilidade: nada muda entre computadores. No Linux, o agente e a extensão atualizam-se juntos (a extensão nova carrega no início de sessão seguinte). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Arrastar ficheiros entre computadores (2026-12-30)
 
 - Linux controlado: arrastar um ficheiro de volta ao computador que controla já o leva (como no Windows controlado).
