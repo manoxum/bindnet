@@ -417,6 +417,23 @@ Regra do utilizador (2026-12-30), a seguir em cada sessão; substitui os limites
 - **Instalar no Windows** pede-se ao Claude de lá pelo Remote Control (ligado nos dois lados), com o que instalar, o
   que não alterar e o que reportar. O coordenador não corre comandos lá. Ver [docs/remote-work.md](docs/remote-work.md).
 
+## Ciclo de entrega (co-dev → instalação)
+
+Regra do utilizador (2026-12-30). Repete-se enquanto houver pendentes:
+
+1. **Entrega:** quando um co-dev acaba, o coordenador confere (diff, testes), grava no `main` sem push e
+   **passa-lhe logo a tarefa seguinte** deste ficheiro, num território que ninguém esteja a alterar.
+2. **Instalar o que foi entregue**, uma compilação de cada vez, nos quatro destinos que a entrega tocar:
+
+| Destino | Quando | Como |
+|---|---|---|
+| **Docker** (aqui) | backend, painel, migration, worker | etiquetar a imagem em uso (`docker tag … bindnet-previous-<serviço>:<data>`), `docker compose build <serviço>`, `docker compose up -d --no-deps <serviço>`; vigiar 45 s (painel 200, registo do backend sem «religado automaticamente»). Nunca o hotspot nem o DNS sem pedir |
+| **Linux** | agente ou programa | `kaxf bin build remote-agent`, depois `kaxf bin install desktop --build --reinstall`; reabrir com `gtk-launch kxf-bindnet-desktop` |
+| **Windows** | agente, programa, painel, backend | `git bundle` de cada repositório mudado numa pasta nova da partilha, com os sha256, e pedido ao Claude de lá pelo Remote Control; o instalador e o UAC são de lá |
+| **Android** | app | `./release.sh` no `services/bindnet-android` (substitui o APK que o backend distribui; o APK é gravado no submódulo do backend) (antes, `kaxf bin build phone-direct` se mudou a biblioteca), `adb install -r`; o APK do QR vem do backend reconstruído. Design e animações não mudam |
+
+3. **Registar** no «Estado» o que ficou instalado onde, e o que só se prova em máquinas reais.
+
 ## Como trabalhar
 
 - **Outro computador:** `git pull --recurse-submodules`, `git submodule update --init --recursive` e
