@@ -401,9 +401,11 @@ pedir para aceitar. Nunca se substitui o que existe («nome (2)»); no Windows m
 - Em repouso não há janela nem relógio, e nada se faz no movimento do rato.
 - O destino diz no `HELLO` se tem o interruptor ligado para este nó (`takes_files`, opcional): desligado lá, a faixa
   diz porquê em vez de prometer o envio.
-- Com o rato de outro computador a arrastar num Windows controlado, a faixa abre na borda por onde
-  ele entrou (o gancho não vê o que é injetado: pede-a quem injeta). Serve para largar nela, sem
-  atravessar; o destino tem de aceitar, como sempre, quem o controla. Num Linux controlado não há faixa.
+- Com o rato de outro computador a arrastar num computador controlado, a faixa (ou a travessia por
+  referência) abre na borda por onde ele entrou, no Windows e no Linux; o destino tem de aceitar, como sempre,
+  quem o controla. Como o rato injetado não passa por nenhuma barreira, no Windows pede-a quem injeta; no Linux
+  conta-se o caminho do ponteiro (uma soma por movimento) e, com o botão principal premido na borda de entrada,
+  pergunta-se à extensão. Num monitor extra ainda não. A apanhar, o ponteiro mostra «copiar», não «proibido».
 - Largar confirma-se com um aviso do sistema nos dois lados; um envio que falhe também. Um arrasto
   sem ficheiros no disco (de dentro de um ZIP, de um telefone, de um anexo) mostra o proibido e, no
   Windows, a faixa diz porquê.
@@ -516,6 +518,43 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
   minimizada deixa de desenhar). **Por experimentar em máquinas reais.**
 - O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
   destino (por fazer); macOS fica para depois.
+
+### Esconder a janela na origem (desenho, por implementar)
+
+Via pedida: um ecrã virtual oculto, um para todas as janelas espelhadas, para onde a janela vai e de onde volta.
+Windows e Linux avançam a par: nenhuma fase se fecha num sem se fechar no outro.
+
+| Fase | Linux (GNOME) | Windows |
+| --- | --- | --- |
+| 1. Criar o ecrã | `RecordVirtual` do Mutter, como no monitor extra | controlador de [windows-virtual-monitor.md](windows-virtual-monitor.md): compilar, assinar para ensaio, instalar |
+| 2. Mover e repor | a extensão guarda monitor, posição, tamanho, área de trabalho e estado | o agente guarda o `WINDOWPLACEMENT` em disco |
+| 3. Rato e teclado | barreira na borda e ponteiro dos gestos levado ao ecrã | gancho do rato que já existe |
+| 4. Recuperação | agente, canal ou ecrã perdidos, sessão bloqueada | agente, canal ou controlador perdidos; arranque |
+| 5. Instalador e medição | ensaio num GNOME sem ecrã; latência e memória | pacote assinado no instalador; latência e memória |
+
+A fase 1 está **bloqueada no Windows** (controlador nunca compilado; falta o ambiente de compilação e a autorização do
+certificado de ensaio), por isso o Linux também não a passa.
+
+Por resolver antes de fazer:
+
+- rato e teclado são um só: enquanto o outro mexe na janela escondida, o ponteiro e o foco de quem está sentado vão
+  para lá, e o que escrever entra nela;
+- no GNOME 50, mudar a disposição dos ecrãs depois de um virtual sair derruba a sessão (`layout/intact.rs`): criar e
+  retirar o ecrã a cada uso deixa a grelha sem arrumar e é um risco;
+- o ecrã tem de encostar a um real: nessa borda o rato deixa de atravessar para o nó vizinho;
+- o sistema mostra o monitor nas definições e pode abrir lá janelas novas.
+
+**Outras vias no Windows sem compilar o nosso controlador** (por ensaiar num Windows):
+
+- levar o Virtual Display Driver (VirtualDrivers), já assinado, dentro do instalador: dá um ecrã virtual, com os
+  defeitos que o levaram a ser posto de parte em 2026-12-28 (canal aberto a qualquer utilizador, não retira o último
+  monitor, reinicia a cada mudança);
+- esconder a própria janela (transparência quase total com `SetLayeredWindowAttributes`): sem controlador, mas não
+  está confirmado que a captura da janela continue a ter imagem, e programas com janela própria podem recusar.
+
+**Alternativa mais barata (cortina):** a janela fica onde está, com uma tampa opaca por cima que deixa passar cliques
+e não entra na captura. Esconde o conteúdo nos dois sistemas, sem ecrã virtual nem controlador, mas não liberta o
+espaço.
 
 ### Origem no GNOME
 

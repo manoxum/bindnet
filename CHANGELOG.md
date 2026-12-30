@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## Arrastar ficheiros entre computadores (2026-12-30)
+
+- Linux controlado: arrastar um ficheiro de volta ao computador que controla já o leva (como no Windows controlado).
+- Windows: a apanhar o arrasto na borda, o ponteiro mostra «copiar» em vez do sinal de proibido (como no Linux).
+- Compatibilidade: só o comportamento de cada lado; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Voltar a ligar depois de mudar de rede (2026-12-30)
 
 - Os agentes marcam de novo no segundo seguinte a uma mudança de rede ou à perda de um canal (antes, até 10 s; a internet direta, até 10 minutos).
