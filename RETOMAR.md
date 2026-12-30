@@ -171,7 +171,7 @@ Tudo em commits locais no `main`; **nada foi enviado** (push só quando o utiliz
 - Chat mensageiro no Bindnet (web, Linux, Android, Windows), se houver margem.
 - Nome único por utilizador (nickname): **adiado** pelo utilizador; não pode depender de nada gerado nem pago.
 
-**Regras acrescentadas:** um só subagente (Sonnet, esforço médio) e nunca sem ser pedido; perguntas ao utilizador
+**Regras acrescentadas:** subagentes como em «Fluxo de trabalho com subagentes»; perguntas ao utilizador
 em questionário; vídeo sempre nativo, sem GStreamer; no Windows só pelo instalador.
 
 ### Antes (2026-12-28, 21 h): ficheiros, janelas entre computadores e privacidade
@@ -386,6 +386,25 @@ Falhou a 2026-12-30: o Windows ficou horas na versão antiga por o coordenador n
 
 Estratégia completa em [docs/remote-work.md](docs/remote-work.md): dois Claude ligados pelo Remote Control, o remoto
 executa, o AnyDesk só para o primeiro contacto e cliques de confirmação. Ler antes de tocar no outro computador.
+
+## Fluxo de trabalho com subagentes
+
+Regra do utilizador (2026-12-30), a seguir em cada sessão; substitui os limites anteriores.
+
+| Papel | Máximo | Modelo e esforço | O que faz |
+|---|---|---|---|
+| **Coordenador** (a sessão neste Linux) | 1 | o da sessão | planeia, reparte, confere, grava no `main`, fala com o utilizador |
+| **Co-dev 1 a 3** | 3 | Sonnet, médio | as tarefas mais complexas |
+| **Auxiliar** | 1 | Haiku, médio | as tarefas mais simples (procurar, ler registos, documentação, verificações) |
+
+- **Só se criam quando forem precisos**, um de cada vez; nunca para uma tarefa que o coordenador resolve em poucos passos.
+- **São sempre os mesmos:** depois de criado, cada um recebe o trabalho seguinte por `SendMessage`. Não se cria e mata
+  um agente por tarefa. Noutra sessão os identificadores mudam, mas os papéis e os limites são os mesmos.
+- Trabalho novo vai **primeiro para quem estiver ocioso**, respeitando a complexidade.
+- Cada um fica com um território de ficheiros próprio; não editar nem compilar por cima de uma compilação em curso
+  (vale «compilar uma coisa de cada vez»).
+- **Instalar no Windows** pede-se ao Claude de lá pelo Remote Control (ligado nos dois lados), com o que instalar, o
+  que não alterar e o que reportar. O coordenador não corre comandos lá. Ver [docs/remote-work.md](docs/remote-work.md).
 
 ## Como trabalhar
 
