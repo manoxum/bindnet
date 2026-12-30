@@ -447,6 +447,12 @@ não seja o Guardião.
 - Área própria em `blob_data`, tabela `trace_copies` (migração), referência em `BackupRef` gerada antes de gravar a
   linha; fora das cópias de segurança. Sem cifra própria; ficheiros apagados da biblioteca não entram.
 
+## Gestão do hotspot no painel nativo (2026-12-30, em curso)
+
+O painel nativo do Bindnet (Linux e Windows, em paridade) passa a fazer a gestão básica do hotspot: estado, ligar e
+desligar (com confirmação, porque corta a rede a quem está ligado), nome e senha da rede e dispositivos ligados. Usa
+as rotas do backend que o painel web já usa. Nos ensaios nunca se liga nem desliga o hotspot real.
+
 ## Funções novas pedidas (2026-12-30), por desenhar
 
 Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
