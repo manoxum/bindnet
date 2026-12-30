@@ -386,11 +386,10 @@ sentido Linux → Windows; (c) uma janela a passar de verdade; só depois o rest
 
 ## Trabalhar noutro computador
 
-**Utilizador ausente e Windows à espera (regra dele, 2026-12-30):** se o utilizador autorizou a instalação, o
-coordenador **entra pelo AnyDesk, lança o instalador e aprova o pedido de administrador** ele próprio, sem esperar.
-Vale também quando o Claude de lá se recusa a lançar: pede-se-lhe só que compile (ou compila-se pelo AnyDesk) e o
-resto faz-se daqui (`scripts/anydesk/`). Continua a não se aprovar pedidos de permissão do Claude nem escrever senhas.
-Falhou a 2026-12-30: o Windows ficou horas na versão antiga por o coordenador não o ter feito.
+**Utilizador ausente e Windows à espera (2026-12-30, corrigida):** o Claude do Windows recusou aprovar o UAC pelo
+AnyDesk, mesmo autorizado pelo utilizador, por entender que é aprovar um pedido de permissão em nome dele. Fica assim:
+o instalador compila-se e fica pronto, sem lançar; só se lança e aprova o UAC quando o utilizador estiver à frente
+daquele ecrã para o confirmar. Regra anterior (coordenador aprova pelo AnyDesk) revogada.
 
 
 Estratégia completa em [docs/remote-work.md](docs/remote-work.md): dois Claude ligados pelo Remote Control, o remoto
