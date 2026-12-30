@@ -240,3 +240,9 @@ mão e o app só a usa para `adb_enabled`.
   pelo Bindnet só sai do servidor com sessão do painel e até ser confirmada; vê-la também fica registado.
 - O Google Drive usa o scope `drive.file`: o Bindnet só vê os ficheiros
   que ele próprio criou, nunca o resto do Drive.
+
+## Telefone com vários computadores: pedidos de quem não está em uso
+
+Aos outros computadores o telefone só pergunta se há um pedido, com a chave e os endereços de cada um. Não responde,
+não confere provas de PIN nem gasta tentativas. Passar a usar o que pede exige o toque em «Aceitar e mudar», com o
+ecrã desbloqueado, numa atividade não exportada: outra app não consegue mudar o computador em uso.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## Android: pedidos dos outros computadores (2026-12-30)
+
+- Se um computador emparelhado que não está em uso pedir a câmara, o microfone ou entrar com o PIN, o telefone avisa. Nada muda sem o toque em «Aceitar e mudar», que passa a usar esse computador, com os serviços e a VPN.
+- O telefone pergunta de 20 em 20 s (três pedidos curtos por computador), só com a ligação ligada ou o app à vista, sem ligação aberta.
+- Compatibilidade: rotas que já existiam. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Teclas presas e aviso do «Estender» no telefone (2026-12-30)
 
 - Uma tecla largada sem canal deixa de ser anunciada como premida no canal seguinte, o que a voltava a carregar no outro computador.

@@ -419,3 +419,4 @@ alteração parece alheia à rede:
 - Chamadas de pastas sem espera (2026-12-30): `?wait=0` opcional em `folders/calls`, fora da assinatura; sem ele tudo como antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Teclas presas e aviso do «Estender» (2026-12-30): só o comportamento de cada lado, sem molduras nem campos novos. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Aviso de pedidos dos outros computadores (2026-12-30): o Android consulta `devices`, `control` e `display` de cada um, rotas já existentes; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
