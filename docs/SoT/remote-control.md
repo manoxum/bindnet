@@ -150,7 +150,7 @@ gateway (ver «Internet direta» e «Meios de cada sessão»).
 | 16 HELD | códigos premidos (u16 cada): repõe o estado ao mudar de canal |
 | 17 TEXT | texto UTF-8 a escrever |
 | 20 CLIPBOARD | texto UTF-8 (máx. 1 MiB) / 21 pedido, sem dados |
-| 30 OFFER | JSON `id`, `name`, `size` / 31 ANSWER JSON `id`, `error` |
+| 30 OFFER | JSON `id`, `name`, `size` e, na área de transferência, `clip` (`batch`, `entry`, `dropped`, `carried`, `image`) / 31 ANSWER JSON `id`, `error` |
 | 32 CHUNK | id (u32), posição (u64), bytes / 33 ACK id, posição |
 | 34 END | JSON `id`, `error` |
 | 40 VIEW | JSON `width` (máx.), `fps`, `audio`: começa ou muda a imagem / 41 VIEW_STOP |
@@ -298,6 +298,17 @@ web, ou na secção do nó no painel do programa. Se o outro recusar os ficheiro
 uma vez até haver um envio que corra bem (o agente conta-o ao programa com `refused`). Ao atravessar a borda para um nó vai o
 que está copiado aqui; ao voltar, pede-se o dele. Só se aceita o que se pediu há pouco ou o que vem de um nó que
 pode controlar este computador.
+
+**Imagens** (Print Screen, «copiar imagem»), só entre computadores Linux e Windows que anunciem `copies_images` no
+`HELLO`; um nó antigo não as recebe. Seguem o interruptor do texto, «Copiar e colar juntos», nos dois computadores,
+e a mesma regra de quem as pode pôr aqui. Vão quando o que está copiado não é texto nem ficheiros.
+
+- Sempre em PNG, até 32 MiB e 64 milhões de píxeis, numa só parte (`clip.image`) pelos blocos confirmados dos
+  ficheiros, que cedem a vez ao rato e ao teclado. Fica em memória; não se grava em disco.
+- A mesma imagem não se repete nem volta a quem a enviou.
+- **Linux**: `image/png` por `xclip` ou `wl-clipboard`. **Windows**: o formato «PNG» ou, sem ele (a tecla Print
+  Screen só deixa um mapa de bits), o mapa de bits convertido; ao colar ficam os dois. **macOS e celular**: não há.
+- Por provar em máquinas reais, sobretudo o PowerShell no Windows.
 
 **Ficheiros**, só entre computadores Linux e Windows que anunciem `copies_files`; os outros recebem texto.
 

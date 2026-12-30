@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## Imagem copiada entre computadores (2026-12-30)
+
+- Uma captura de ecrã ou imagem copiada num computador cola-se no outro, em Linux e Windows, com o interruptor «Copiar e colar juntos».
+- Compatibilidade: campo opcional no aperto de mão; um nó antigo não recebe imagens. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## WinFsp no instalador do Windows (2026-12-30)
 
 - O instalador traz o WinFsp e instala-o se faltar ou atualiza-o se for antigo, para montar pastas sem passos à parte. A licença tem de ficar decidida antes de o distribuir a terceiros (`docs/SoT/folders.md`).
