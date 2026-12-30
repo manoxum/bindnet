@@ -458,6 +458,12 @@ as rotas do backend que o painel web já usa. Nos ensaios nunca se liga nem desl
 omissão e dada no painel; pelo caminho autenticado do emparelhamento. Quem pede por cima do próprio hotspot é avisado
 de que o desligar o deixa sem ligação.
 
+## Monitor físico remoto como 2.º ecrã (2026-12-30, em desenho)
+
+Escolha do utilizador: um monitor físico inteiro do outro computador (o HDMI) aparece em ecrã inteiro num lado do
+portátil de quem controla, como se estivesse ligado a ele; rato, ficheiros e janelas passam pela borda nos dois
+sentidos. O monitor continua ligado lá. Linux e Windows em paridade.
+
 ## Funções novas pedidas (2026-12-30), por desenhar
 
 Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
