@@ -190,3 +190,22 @@ pode lançar programas para o responder:
   últimas linhas de log que o painel mostra;
 - as contagens do `iptables` são lidas uma vez por ciclo de amostragem (prazo de
   500 ms, invalidadas quando o `worker` altera regras).
+
+## Gestão pelo celular emparelhado (`/api/mesh/pairing/{id}/hotspot`)
+
+- O app Android (Ferramentas, «Hotspot») mostra o estado, liga e desliga, muda o nome e a senha
+  da rede e lista os dispositivos ligados do computador emparelhado
+  (`services/bindnet-backend/internal/hotspot/phone`).
+- **Permissão própria por celular, desligada por omissão**, dada no painel web na página do nó
+  («Hotspot no celular», `GET`/`PUT /api/mesh/pairings/{id}/hotspot`, tabela
+  `mesh_mobile_hotspot`). Sem ela o celular só recebe `allowed: false`; desemparelhar apaga-a.
+- Os pedidos vão assinados pelo emparelhamento e **só pela ligação direta**: o gateway abre o TLS
+  a meio. O app nem os tenta por lá e o computador recusa-os.
+- A senha só vai a pedido («Mostrar senha»). Ficam na auditoria, com o nome do celular e nunca
+  com a senha: permissão dada ou tirada, ligar, desligar, rede alterada e senha mostrada.
+- Desligar a partir do próprio hotspot exige confirmação (`confirmSelfCut`, senão 409), e o app
+  avisa que não o poderá voltar a ligar dali.
+- Mudar a rede com o hotspot desligado só grava. Por cabo não há nome nem senha.
+- Ligar, desligar e aplicar são os mesmos do painel (`lifecycle/actions.go`).
+- Compatibilidade: só rotas e tabela novas. Contra um computador antigo o app pede que se atualize.
+- **Por experimentar com o hotspot verdadeiro**: os ensaios usam um computador a fingir.
