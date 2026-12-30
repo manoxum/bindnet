@@ -183,29 +183,24 @@ Instalado em Linux (GNOME) e Windows a partir do `main`. Não se abriram tarefas
 
 ### Tarefa: decidir o destino de cada ramo não juntado
 
-Analisar **minuciosamente, um a um**, e decidir com o utilizador, ramo a ramo: **corrigir, completar e juntar**, ou
-**destruir**. Nada se junta nem se apaga sem essa análise; apagar um ramo (local ou remoto) pede confirmação.
-Para cada um: o que traz, o que o `main` já faz por outro caminho (comparar o código, não só o título), testes,
-conflitos e risco de desfazer o que funciona. Contagem de 2026-12-28 (`git merge-tree` contra o `main`):
+Analisar **minuciosamente, um a um**, e decidir com o utilizador: **corrigir, completar e juntar**, ou **destruir**.
+Nada se junta nem se apaga sem essa análise; apagar um ramo (local ou remoto) pede confirmação.
 
-| Ramo | Repositório (conflitos) | Do que trata | Primeira impressão, por confirmar |
-|---|---|---|---|
-| `wip/rede` | remote (2) | caminho morto e cortes de fluxo | trabalho próprio; um teste bloqueia e outro falha |
-| `wip/tunel-gateway` | android (0) | túnel cifrado pelo gateway | trabalho próprio; teste do túnel falha |
-| `wip/base-embutida` | raiz (2), backend (4) | SQLite em vez de PostgreSQL | a meio; ver a avaliação de persistência |
-| `wip/janela-leve` | desktop (0) | janela Python mais leve | confirmar desenho e animações |
-| `join` | remote (2) | corte no nó pesado | parece o mesmo que `wip/rede` |
-| `security` | android (0) | túnel pelo gateway | parece o mesmo que `wip/tunel-gateway` |
-| `database` | raiz (2), backend (4) | base embutida | parece o mesmo que `wip/base-embutida` |
-| `resources` | desktop (0) | janela sem Vulkan | parece o mesmo que `wip/janela-leve` |
-| `resources-fase1` | raiz (4), backend (1) | memória do PostgreSQL e do CloverDB | provavelmente já no `main` |
-| `latency` | android (13), remote (19) | gestos na troca de canal | provavelmente refeito no `main` |
-| `canais-final` | android (6), remote (8) | tipo de conteúdo por canal | provavelmente refeito no `main` |
-| `cursores-final` | android (8), desktop (6), frontend (3), migration (1) | vários cursores | provavelmente refeito no `main` |
-| `ui-channels` | frontend (76) | redesenho antigo do painel | provavelmente ultrapassado |
+Estado em 2026-12-30:
 
-Há também muitas pastas de trabalho (`git worktree list`) em pastas temporárias de sessões antigas, quase todas em
-ramos já juntos. Uma (`final`, na raiz) tem quatro ficheiros alterados por gravar: ver antes de retirar qualquer uma.
+- **Juntos no `main`, mantendo o conteúdo do `main` (já refeitos):** raiz `origin/daniel-dck/windows-local` e
+  `resources-fase1`; backend `resources-fase1`; desktop `origin/daniel-dck/windows-firewall` e `cursores-final`;
+  migration `cursores-final`; frontend `cursores-final` e `ui-channels`; android `latency`, `canais-final` e
+  `cursores-final`; remote `latency` e `canais-final`.
+- **Juntos com código novo:**
+  - desktop `resources` (janela do GNOME sem Vulkan): falta confirmar o desenho com a janela à vista.
+  - remote `join`, o mesmo que `origin/wip/rede` (commit `32a5f84`): três ensaios corrigidos;
+    `many_connections_share_every_link` falhou uma vez em quatro corridas; `a_full_network_keeps_a_short_queue`
+    já falhava antes.
+- **Por decidir e juntar:** android `security` (= `origin/wip/tunel-gateway`); base embutida (`database` e
+  `origin/wip/base-embutida`, na raiz e no backend). Ver «Guardado em ramos» abaixo.
+- Há pastas de trabalho (`git worktree list`) em pastas temporárias; uma (`final`, na raiz) tem quatro ficheiros
+  alterados por gravar: ver antes de retirar qualquer uma.
 
 **Onde estão as análises** (só neste computador; `docs/research/` está no `.gitignore` porque descrevem pontos fracos):
 arquitetura atual, referências de integração entre computadores e alternativas ao PostgreSQL. Guiões dos ensaios da
@@ -277,14 +272,14 @@ janela solta: `~/bindnet-ensaios/janela-solta/`.
 - Não se cortam transferências já a decorrer na rede local quando se retira o acesso; as ligações abertas, sim.
 - Android 8 e 9 sem TLS 1.3: a rede local falha.
 
-### Guardado em ramos, fora do `main`
+### Guardado em ramos, fora do `main` (2026-12-30)
+
+Ainda sem juntar (nada apagado, nada enviado):
 
 | Ramo | Repositórios | O que é | O que falta |
 |---|---|---|---|
-| `wip/rede` | remote | saída de um caminho morto em ~1 s, cortes de fluxo no nó mais pesado | `a_dead_way_is_left_in_about_a_second` bloqueia e `a_passing_error_does_not_end_batching` falha; correr com `timeout` |
-| `wip/tunel-gateway` | android | túnel cifrado do app pelo gateway (`/sealed`) | `GatewaySealTest`: `internal_error` no TLS interior, causa por apurar |
-| `wip/base-embutida` | raiz, backend | SQLite no lugar do PostgreSQL, desligado por omissão | repetir tempos de escrita com carga baixa, passar os domínios para ficheiro, migrar área a área. Relatório em `docs/reports/2026-12-27-base-embutida.md` do ramo |
-| `wip/janela-leve` | desktop | janela Python com menos ~9 MB | confirmar que o desenho e as animações não mudam |
+| `wip/tunel-gateway` (= `security`) | android | túnel cifrado do app pelo gateway (`/sealed`) | `GatewaySealTest`: `internal_error` no TLS interior, causa por apurar |
+| `wip/base-embutida` (= `database`) | raiz, backend | SQLite no lugar do PostgreSQL, desligado por omissão | repetir tempos de escrita com carga baixa, passar os domínios para ficheiro, migrar área a área. Relatório em `docs/reports/2026-12-27-base-embutida.md` do ramo |
 
 Estes ramos partiram de versões anteriores: juntar primeiro o `main` a cada um.
 
