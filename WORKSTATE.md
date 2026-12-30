@@ -637,3 +637,25 @@ Testes (sem base de dados; `model.ShowsMeshMap`, `mesh.UsesMesh`) e o teste de p
 (`engine/mobile_test.go`, precisa de `BINDNET_TEST_DATABASE_URL_A`) passaram. `npm run build` do frontend falhou só
 pelos módulos `@xterm/*` em falta (pré-existente, nada a ver com isto). `MIN_COMPATIBLE` mantido em `v1.0.1.0`: nada
 muda nas mensagens entre nós.
+
+## Router do cliente: rotas do painel e interface (2026-12-30)
+
+Fase 2 de `docs/SoT/router.md` ganhou as rotas e a interface que faltavam depois do conector Huawei em si. Backend:
+pacote novo `internal/routerconn/panel` (`GET`/`PUT /api/router/credentials`, `GET /api/router/clients`,
+`GET /api/router/mac-filter`, `POST /api/router/mac-filter/entries`, `POST /api/router/mac-filter/enable-allow`,
+`POST /api/router/block`), ligado em `cmd/backend/features.go`. `PUT /api/router/credentials` aceita cada campo em
+separado (`host`, `port`, `username`, `password`) — ausente mantém o atual, só a senha vazia é que mantinha antes;
+na primeira configuração todos são obrigatórios. `huawei.Client`/`FilterState` ganharam tags JSON (minúsculas) para
+a rota os servir.
+
+Frontend: página «Router» no espaço Rede (`src/pages/network/Router.tsx`), `src/lib/router/*` (tipos e
+consultas/mutações TanStack Query) e `src/components/router/*` — cartão de credenciais com diálogo, tabela de
+clientes ao vivo (corte/reposição por IP com `ConfirmDialog`, acrescentar ao filtro) e o cartão do filtro por MAC,
+que mostra a lista exata de MACs antes de pedir confirmação visual para ligar "só os permitidos" — o backend ainda
+relê o router e recusa se a lista já não bater (nunca às cegas, dos dois lados).
+
+Testado: `go build`/`go vet`/`go test ./...` no backend (testes novos: `mergeCredentials` e o mapeamento de erros
+HTTP, sem base de dados nem Telnet real); `gofmt` limpo; limites do `AGENTS.md` conferidos. `npm run build` do
+frontend sem erros nos ficheiros tocados (falha só nos módulos `@xterm/*` em falta, pré-existente). Não usado contra
+um router real — só a família Huawei, com a sintaxe de comandos ainda por confirmar (ver `router.md`).
+`MIN_COMPATIBLE` mantido em `v1.0.1.0`: rotas só painel↔backend, nunca mensagens entre nós.

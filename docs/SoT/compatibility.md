@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-30: Rotas do painel para o router do cliente (fase 2, `/api/router/*`: credenciais, clientes, filtro por
+  MAC, bloqueio por firewall) e a página correspondente no frontend. Só painel↔backend, nunca mensagens entre nós.
+  `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-30: Mapa completo da malha com interruptor próprio por celular (`offer_mesh`, opcional, segue `offer_all`
   quando ausente). Só muda o painel e a decisão do backend; nada de novo em mensagens entre nós. `MIN_COMPATIBLE`
   mantido em `v1.0.1.0`.

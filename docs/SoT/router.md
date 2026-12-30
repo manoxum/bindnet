@@ -64,6 +64,16 @@ já leu (reconfirmação, nunca automático). A sintaxe exata dos comandos e o f
 Telnet vista uma vez, partilhada por `screen` (ver WORKSTATE.md), não de uma captura completa documentada: por
 confirmar antes de ligar a um router real. Nunca se tenta ligar o filtro por MAC em "só permitidos" às cegas.
 
+Rotas do painel (`internal/routerconn/panel`, atrás de `auth.RequireSession`): `GET`/`PUT /api/router/credentials`
+(senha nunca volta; campo ausente no `PUT` mantém o atual), `GET /api/router/clients`, `GET /api/router/mac-filter`,
+`POST /api/router/mac-filter/entries` (uma entrada), `POST /api/router/mac-filter/enable-allow` (corpo
+`expectedEntries`, repassado direto a `EnableAllowListMode` - a confirmação é o próprio backend reler o router e
+recusar se mudou) e `POST /api/router/block` (corte/reposição por IP). Frontend em `bindnet-frontend`, página
+«Router» (espaço Rede): `src/pages/network/Router.tsx` e `src/components/router/*` - cartão de credenciais, tabela
+de clientes ao vivo e o cartão do filtro, que mostra a lista exata de MACs antes de pedir confirmação visual para
+ligar "só os permitidos". Sem desligar o modo nem limite de velocidade: o conector ainda não os tem (ver tabela
+acima).
+
 Não é possível: routers de operadora e a maior parte dos de casa, sem API estável e documentada
 (para esses fica a modalidade por cabo); automatizar a página web de administração, que muda com o
 firmware; validar aparelhos que o router não distingue (atrás de outro NAT).
