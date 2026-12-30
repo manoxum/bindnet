@@ -404,6 +404,17 @@ sentido Linux → Windows; (c) uma janela a passar de verdade; só depois o rest
 
 ## Trabalhar noutro computador
 
+**Canais ativos com máquinas remotas (2026-12-30, à noite):**
+
+| Sessão | Máquina | Como se fala | Âmbito |
+|---|---|---|---|
+| "Bindnet agent logs analysis" | Windows do Daniel Financas | Remote Control (`bridge:session_01PvQji8GZd1xJDxiuCx8XBS`) | já com a 30z instalada; compila e instala pelo instalador, nunca aprova UAC sozinha |
+| "Agente auxiliar Window Casa" | Windows de casa | Remote Control (`bridge:session_01PvQji5TFiX5MMWhW3KdaYW`) | a clonar o repositório (`C:\Users\costa\workspace\bindnet`); só segue o que o utilizador lhe confirmar diretamente, nunca por mensagem de outra sessão; sem pasta partilhada própria ainda — combinado usar a mesma de Daniel Financas (`Bindnet-pastas/Daniel Financas/Bind2/`) |
+
+As duas recusam aprovar UAC ou lançar o instalador em nome do utilizador, mesmo autorizadas — está certo, é a regra
+abaixo. `git bundle` novo em curso (2026-12-30, quase meia-noite) em
+`bindnet-2026-12-30-casa/` (raiz + 6 submódulos), para a máquina de casa apanhar o estado atual do `main` (sem push).
+
 **Utilizador ausente e Windows à espera (2026-12-30, corrigida):** o Claude do Windows recusou aprovar o UAC pelo
 AnyDesk, mesmo autorizado pelo utilizador, por entender que é aprovar um pedido de permissão em nome dele. Fica assim:
 o instalador compila-se e fica pronto, sem lançar; só se lança e aprova o UAC quando o utilizador estiver à frente
