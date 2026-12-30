@@ -481,6 +481,13 @@ isso não pode ficar atrás do Bindnet. Não se entrou nele.
 próprio entra por Telnet e vê-se que comandos o firmware dá (clientes, filtro por MAC, limite de velocidade, DHCP e
 DNS); só depois se decide o desenho. A senha nunca passa por quem desenvolve nem fica em registos.
 
+**Consulta por Telnet (2026-12-30, só leitura; o utilizador entrou e a sessão foi partilhada por `screen`):** GPON.
+Há: aparelhos ligados (`display dhcp server user all`, `display wifi associate`), filtro por MAC (`lan mac filter …`,
+`add wifi filter`), regras de firewall (`firewall rule add|delete`), DHCP (`dhcp server pool …`) e DNS estático. Não se
+viu limite de velocidade por aparelho nem redirecionamento para portal. Nada disto foi ainda experimentado a alterar.
+O filtro por MAC está desligado mas em modo «só permitidos» com entradas antigas: ligá-lo cortaria os outros
+aparelhos. Só uma sessão Telnet de cada vez.
+
 ## Funções novas pedidas (2026-12-30), por desenhar
 
 Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
