@@ -86,10 +86,28 @@ A CA local fica nas raízes de confiança do sistema e nos navegadores de quem i
 
 O `adb` (Android SDK platform-tools 37.0.4, SHA-256 fixado em `scripts/payload-common.sh` e
 `scripts/windows-payload.ps1`) vai dentro dos instaladores de Windows e Linux, numa pasta `platform-tools` ao
-lado do programa de computador. O programa acrescenta-a ao fim do `PATH` do agente: um `adb` que a pessoa já
-tenha continua a ser o usado. `BINDNET_BUNDLE_ADB=0` deixa-o de fora. **Licença por decidir antes de distribuir
-a terceiros:** o binário da Google vem sob a licença do Android SDK, que limita a redistribuição (o código do
-adb é Apache 2.0). O macOS ainda não o traz.
+lado do programa de computador. O programa de computador instalado sozinho (alvo `desktop`) leva-o dentro do
+próprio executável (`scripts/desktop-tools.sh`, etiqueta `bundleadb`) e extrai-o para a sua pasta de
+definições; não há o de Linux arm64, que a Google não publica. O programa acrescenta-o ao fim do `PATH` do
+agente: um `adb` que a pessoa já tenha continua a ser o usado. `BINDNET_BUNDLE_ADB=0` deixa-o de fora.
+
+No macOS o caminho está feito (instalador e programa sozinho), mas **o `adb` ainda não vai**: falta fixar em
+`ADB_DARWIN_SHA` o SHA-256 de `platform-tools_r37.0.4-darwin.zip`
+(<https://dl.google.com/android/repository/>).
+
+**Licença por decidir antes de distribuir a terceiros** (inclui publicar uma versão do alvo `desktop`): o
+binário da Google vem sob a
+[licença do Android SDK](https://developer.android.com/studio/terms), cuja secção 3.4 não permite copiar nem
+redistribuir o SDK ou partes dele, salvo o que as licenças de código aberto de terceiros exijam; o código do
+adb é Apache 2.0 e compilá-lo a partir da fonte é a alternativa.
+
+### USB no Linux
+
+O instalador grava `/etc/udev/rules.d/70-bindnet-android.rules`, que dá à sessão local ativa (`uaccess`) só a
+interface do adb (`ff4201`, presente apenas com a depuração USB ligada), e a desinstalação retira-a. O
+programa instalado sozinho não tem administrador e usa as regras da distribuição. No Windows o `adb` precisa
+de um controlador WinUSB para essa interface: muitos telefones pedem-no ao próprio Windows; os outros precisam
+do controlador do fabricante ou do «Google USB Driver», que o Bindnet não traz.
 
 ### Limites
 

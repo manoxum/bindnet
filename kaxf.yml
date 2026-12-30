@@ -196,6 +196,10 @@ bin:
       prepare:
       - &remote-agent [docker, build, --output, internal/remote/bin, ../bindnet-remote]
       - &native-window [docker, build, --output, internal/window/bin, native-window/windows]
+      # O adb dentro do proprio programa, que se instala sozinho (BINDNET_BUNDLE_ADB=0 deixa-o de fora).
+      - [bash, ../../scripts/desktop-tools.sh]
+      tags:
+      - bundleadb
       platforms:
       - linux-amd64
       - linux-arm64

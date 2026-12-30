@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Instalador: o adb passa a ir também na app `desktop` sozinha (no macOS falta fixar o SHA), e o instalador Linux grava e retira a regra udev. Compatibilidade: sem impacto no protocolo entre nós.
 - Uma tecla deixa de ficar a repetir depois de uma troca de canal, e a captura feita aqui já não é substituída pela área de transferência antiga do outro. Compatibilidade: sem mudança de protocolo.
 - Rasto auditável: o backend passa a registar o que entra e sai (auditoria do painel, escritas, ficheiros, recusas, túneis, hotspot e cópias), sem conteúdo nem segredos. Compatibilidade: sem impacto no protocolo entre nós.
 - Sessão única entre computadores: entrar com senha ou PIN abre o controlo e o ecrã externo, e encerrar um encerra o outro. Deixa de se pedir a senha outra vez ao «Ver ecrã» depois de usar o outro como ecrã. Compatibilidade: sem mudança de protocolo; `MIN_COMPATIBLE` continua `v1.0.1.0`.
