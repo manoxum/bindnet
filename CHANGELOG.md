@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Listas de bloqueio: só se descarregam as que algum plano ou filtro usa (uma lista posta em uso vem logo, e até chegar o painel diz que ainda não protege), e a sincronização gasta menos memória. Compatibilidade: sem impacto no protocolo entre nós.
 - Janela espelhada: manter uma tecla premida no visor já não faz saltar o ponteiro de quem está sentado na origem. Compatibilidade: sem mudança de protocolo.
 - Cópia temporária recuperável (desligada por omissão): guarda por pouco tempo o que passa pelo backend; ligar e recuperar só no painel, com a senha outra vez. Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` continua `v1.0.1.0`.
 - Janela espelhada escondida na origem: os cliques de quem está sentado passam para o que está por baixo (Linux e Windows). Por confirmar em computadores reais. Compatibilidade: sem impacto no protocolo entre nós.
