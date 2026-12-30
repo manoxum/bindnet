@@ -406,8 +406,10 @@ Regra do utilizador (2026-12-30), a seguir em cada sessão; substitui os limites
 |---|---|---|---|
 | **Coordenador** (a sessão neste Linux) | 1 | o da sessão | planeia, reparte, confere, grava no `main`, fala com o utilizador |
 | **Co-dev 1 a 3** | 3 | Sonnet, médio | as tarefas mais complexas |
-| **Auxiliar** | 1 | Haiku, médio | as tarefas mais simples (procurar, ler registos, documentação, verificações) |
+| **Auxiliar** | 1 | Haiku, médio | **todas as compilações e reinstalações** (ver «Ciclo de entrega») e as tarefas simples (procurar, ler registos, verificações) |
 
+- **Coordenador e co-dev** ficam com correções, implementação, desenho e arquitetura; compilar para instalar e reinstalar
+  é do auxiliar, um destino de cada vez. Os co-dev só compilam para testar o que escrevem.
 - **Só se criam quando forem precisos**, um de cada vez; nunca para uma tarefa que o coordenador resolve em poucos passos.
 - **São sempre os mesmos:** depois de criado, cada um recebe o trabalho seguinte por `SendMessage`. Não se cria e mata
   um agente por tarefa. Noutra sessão os identificadores mudam, mas os papéis e os limites são os mesmos.
