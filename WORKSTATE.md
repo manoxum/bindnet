@@ -92,8 +92,10 @@ No Linux, a extensão do GNOME nova só carrega depois de **terminar a sessão e
    O caminho por Wi-Fi 2,4 GHz tem picos; canal 1 e 11 sem diferença; 5 GHz sem AP nesta placa.
 6. Instalador: sem `adb` no macOS e na app `desktop` sozinha; controlador USB e regras `udev` não incluídos;
    controlador de ecrã virtual por instalar. Licenças do `adb` e do WinFsp por decidir antes de distribuir.
-7. Router: fases 2 (OpenWrt, MikroTik) e 3 (Windows) só desenhadas; fase 1 por ensaiar num router real.
-8. Cópia temporária recuperável e rasto auditável (`mesh_trace`) por completar.
+7. Router: fase 2 Huawei feita (conector + rotas do painel + interface), por confirmar num router real; OpenWrt,
+   MikroTik e fase 3 (Windows) só desenhadas; fase 1 por ensaiar num router real.
+8. Rasto auditável (`mesh_trace`) por completar - quase nada regista lá ainda (a cópia temporária recuperável já
+   está feita, ver secção própria mais abaixo).
 9. ~~Testes instáveis~~ (corrigidos a 2026-12-30 à noite).
 
 **Decidido:** câmara, microfone ou PIN de um computador que não está em uso: o telefone avisa e só muda com
@@ -147,10 +149,10 @@ migrações `mesh_session_policy` e `mesh_trace` aplicadas. O painel web já nã
 4. **Rasto auditável**: nada entra nem sai sem registo. Feita a base (`mesh_trace`, `GET /api/trace`, 180 dias por
    omissão, ajustável); **quase nada ainda regista lá**. Guardar nomes, IP, MAC e o que se puder colher; nunca
    conteúdo, senhas, teclas nem texto copiado.
-5. **Cópia temporária recuperável** dos ficheiros que entram e saem (extra, menos importante): desligada por
-   omissão, prazo curto, filtros por tamanho e extensão; ligar e recuperar **só no web**.
+5. ~~Cópia temporária recuperável~~ dos ficheiros que entram e saem: feita (ver secção própria mais abaixo).
 6. **Router do cliente**: fase 1 (hotspot por cabo no Linux) feita e por ensaiar num router real, com confirmação do
-   utilizador; fases 2 (comandar o router) e 3 (Windows) em [docs/SoT/router.md](docs/SoT/router.md).
+   utilizador; fase 2 Huawei feita (conector + rotas + interface), por confirmar num router real; OpenWrt, MikroTik
+   e fase 3 (Windows) em [docs/SoT/router.md](docs/SoT/router.md).
 
 **Por confirmar ou sem causa**
 - Rato a voltar ao início na borda (um caminho corrigido, causa não provada).
@@ -466,17 +468,25 @@ por esta ordem de cuidado:
 Começa por medir (limites em «Regras do utilizador»), propõe por ordem de ganho e só muda o que puder medir antes e
 depois. O que mexer no modelo de segurança ou numa máquina real é proposta, não alteração.
 
-## Cópia temporária recuperável (aprovada, por implementar)
+## Cópia temporária recuperável (já implementada - conferida a 2026-12-30)
 
-Decisão do utilizador (2026-12-30): chega guardar o que passa pelo backend (receção de outros nós e do telefone,
-envios e descargas do painel); o envio direto entre agentes fica de fora. Entrega-se ao próximo co-dev livre que
-não seja o Guardião.
+A secção abaixo ficou desatualizada: ao reler o código antes de a desenhar de novo, confirmei que esta
+funcionalidade já está feita, ponta a ponta, tal como a decisão do utilizador pedia. Nada por fazer aqui; registo
+só para tirar a entrada de "por implementar" e o ponto 8/5 das listas acima.
 
-- Desligada por omissão. Ligar e recuperar só no painel, a pedir outra vez a senha ou o segundo passo, e fica no rasto.
-- Valores iniciais, ajustáveis: 24 h (máximo 7 dias), 50 MB por ficheiro, 1 GB no total (sai o mais antigo), lista
-  de extensões permitidas ou excluídas. Texto copiado nunca se guarda.
-- Área própria em `blob_data`, tabela `trace_copies` (migração), referência em `BackupRef` gerada antes de gravar a
-  linha; fora das cópias de segurança. Sem cifra própria; ficheiros apagados da biblioteca não entram.
+- Backend: pacote `internal/tracecopies` (`settings.go`, `keep.go`, `prune.go`, `store.go`, `routes.go`). Desligada
+  por omissão; valores iniciais 24 h/50 MB/1 GB, ajustáveis até 168 h (7 dias)/128 MB/100 GB; filtro de extensões
+  `all`/`only`/`except`. Liga-se em `cmd/backend/features.go` (`tracecopies.New` + `fileService.SetKeeper`).
+- Só o que passa pelo backend: `internal/files/peers/receive.go` (receção doutros nós e do telefone),
+  `internal/files/peers/deliver.go` e `panel_routes.go` (envios/descargas do painel) chamam `Store.Keep`. O envio
+  direto entre agentes (`bindnet-remote`) não passa por aqui - fica de fora, como decidido.
+- Ligar, mudar limites, apagar tudo e recuperar pedem o segundo passo (`secondstep.Proof`, rotas
+  `PUT/POST /api/trace/copies/...`); só desligar não pede. Tudo fica no rasto auditável (`audit.Record`).
+- Tabela `trace_copies` + `trace_copy_config` (migração `20261230210000_trace_copies`), fora da lista de cópias de
+  segurança (`internal/backup/archive/tables.go` diz explicitamente porquê: "não sobrevive a um restauro"). Sem
+  cifra própria, como decidido.
+- Frontend: `src/components/files/copies/{TraceCopies,CopySettingsFields,CopyList,ProofGate}.tsx`, página
+  `src/pages/files/Transfers.tsx`.
 
 ## Gestão do hotspot no painel nativo (2026-12-30, em curso)
 
