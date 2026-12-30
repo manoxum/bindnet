@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Depois de passar uma janela ou ficheiros, a borda já não fica presa: um arrasto cujo fim nunca chegou, uma faixa que ficou marcada como aberta ou um botão que o Windows julgava premido deixam de impedir o rato de passar; no GNOME, um arrasto de janela interrompido volta a armar as bordas.
 - Porta de transferência (Linux e Windows): ao arrastar um ficheiro ou uma janela, aparece na borda do lado do vizinho um meio círculo com o nome dele, e só o que lá entra passa; no resto da borda o sistema continua a mudar de área de trabalho e a encostar janelas. No outro computador aparece a outra metade. No GNOME é preciso voltar a iniciar a sessão.
 - Compatibilidade: nada muda no protocolo entre computadores; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
