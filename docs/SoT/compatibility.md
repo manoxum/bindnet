@@ -423,3 +423,5 @@ alteração parece alheia à rede:
 - Voltar a ligar depois de mudar de rede (2026-12-30): só muda o ritmo das marcações e os registos. Sem molduras nem rotas novas; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Arrasto de ficheiros num computador controlado (2026-12-30): só o comportamento de cada lado, sem molduras nem campos novos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Cortina da janela espelhada (2026-12-30): a ordem `watch` entre o agente e a extensão do GNOME ganha `name`; a extensão anterior ignora-o e não põe cortina. Nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Mapa completo da malha (2026-12-30): rotas novas `GET /api/mesh/map` (painel) e `GET /api/mesh/pairing/{id}/map` (assinada). Um nó anterior responde 404: aparece, sem contar os seus. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Paragens do rádio (2026-12-30): só o ritmo de envio de cada lado, sem molduras nem campos novos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

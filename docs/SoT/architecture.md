@@ -25,3 +25,21 @@ comportamentos de cada componente estão nos documentos temáticos do
 
 O submódulo [bin/](../../bin/README.md) é transversal e reutilizável. Ele não é
 uma camada de domínio do Bindnet; o seu contrato reside em `bin/SoT/`.
+
+## Mapa completo
+
+«Ver tudo» (painel web, programa do Linux e do Windows, app) mostra este nó ao centro e, em anéis, quem está a um
+ou mais saltos. Quem junta é o `backend` (`internal/netmap`), **só enquanto alguém o tem aberto**: pergunta aos
+computadores emparelhados, que perguntam aos deles, e guarda a resposta 10 segundos. Nada corre em segundo plano
+nem passa pelo caminho da imagem, do som ou do controle.
+
+- **O que circula:** nome, tipo (computador ou celular), quem está ligado a quem, canal, tempo e se responde. Nunca
+  endereços, serviços, chaves nem a impressão digital (os ids são um resumo dela).
+- **Quem pode perguntar:** um computador com emparelhamento ativo, com o pedido assinado, e um celular a quem o dono
+  libertou tudo (a mesma regra dos nós da malha).
+- **Quem conta:** um computador com a malha sem enviar (`MESH_MODE` `receive` ou `off`) só diz quem é; continua a
+  aparecer no mapa de quem está emparelhado com ele, e um vizinho dele que envie conta a ligação entre os dois. Os
+  celulares só aparecem aos outros quando se mostram na malha.
+- **Limites:** 4 saltos, 64 nós, 160 ligações; quem já vai ser perguntado não se pergunta outra vez.
+- **Canal e tempo:** os que o programa de computador de cada nó já está a medir; sem sessão aberta a ligação aparece
+  sem eles. Nada se sonda para o mapa.

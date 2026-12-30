@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## Imagem com o Wi-Fi a parar (2026-12-30)
+
+- Uma paragem curta do rádio já não faz encolher o que se põe em trânsito na imagem, nos ficheiros e nos serviços: numa bancada a imitar essas paragens, o que está à vista fica mais recente. O rato e o teclado não mudam.
+- Compatibilidade: cada lado só muda o que envia; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+## Mapa completo da malha (2026-12-30)
+
+- «Ver tudo» no painel web (mapa dos nós), no programa do Linux e do Windows (página Ecrãs) e no app (Nós): todos os nós a que a malha chega, até 4 saltos, com o canal, o tempo e o estado de cada ligação quando se conhecem.
+- Compatibilidade: aditivo (rota nova entre nós). Um computador anterior aparece no mapa mas não conta o que há para lá dele. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Cortina sobre a janela espelhada (2026-12-30)
 
 - No Linux e no Windows, enquanto uma janela está espelhada noutro computador fica tapada na origem, com o aviso de para onde foi. Os cliques passam e a imagem que o outro recebe não a inclui.

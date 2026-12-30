@@ -199,6 +199,8 @@ HELLO é a primeira moldura dos dois lados. Tipos desconhecidos ignoram-se.
   (`p2p/src/near` no agente; o app usa-o pela `libbindnet_p2p.so`). Quem ligou por TCP propõe (`UDP_OFFER`, só a quem
   anunciou `udp`) com a porta e a chave feita para esse canal; o outro responde (`UDP_ANSWER`). As duas seguem pelo TCP
   autenticado e qualquer outra chave é recusada. Sem resposta, tudo continua por TCP. O cabo por adb só leva TCP.
+- **Uma paragem do rádio não conta como fila**: uma demora de repente acima de 30 ms só faz encolher o que está em
+  trânsito se a volta seguinte também a vir (`quic/rhythm/light.rs`). Medido só na bancada (`udp/bench/air/stall.rs`).
 - **Um soluço não recomeça a imagem**: as que chegam juntas descodificam-se todas, que é rápido. Só uma fila de dois
   segundos pede imagem nova, e na janela do computador com metade das imagens por segundo e pedidos cada vez mais espaçados.
 - **Ficheiros** entre agentes (até 128 MB), em blocos confirmados um a um, por isso
