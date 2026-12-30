@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-30: aviso de atualização. Capacidade opcional `away` e moldura `AWAY` (77), enviada só a quem a anunciou.
+  `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-30: alteração de um acordo em vigor. Campo opcional `replaces` no pedido e `kept` na resposta; sem eles
   (um lado antigo) o pedido substitui o acordo, como antes. «Repor a sessão» passa a ser por nó, só local; a rota
   `PUT /api/remote-control/restore` passa a `…/restore/{id}` (painel do mesmo pacote). `MIN_COMPATIBLE` mantido em

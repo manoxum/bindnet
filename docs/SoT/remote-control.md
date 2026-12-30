@@ -851,6 +851,24 @@ responde `kept`; o que vigora continua até aceitar. Aceitar substitui o acordo;
 proposta; encerrar o acordo apaga as duas. Reduzir continua a valer logo, sem perguntar. Com um Bindnet antigo de
 um dos lados, o pedido substitui o acordo como antes. Celulares não mudam.
 
+## Atualizar sem derrubar
+
+**Hoje.** O instalador anuncia-se (ficheiro `updating`), o agente avisa os outros (`AWAY`, só a quem disse `away`) e
+só depois se fecham os programas: do outro lado lê-se que este está a atualizar. A janela já aberta espera até
+5 minutos e volta sozinha. A primeira atualização a partir de uma versão antiga ainda não avisa.
+
+**Proposta, por fases** (a decidir):
+
+1. **Fechar só no fim.** Descompactar e preparar tudo com o programa a correr e fechá-lo só para a troca. No Linux
+   e no macOS basta mudar a ordem (a troca já é por renomeação); no Windows os ficheiros em uso pedem pastas lado a
+   lado. A falta passa de minutos a segundos.
+2. **Passar o testemunho.** O agente novo arranca com o antigo ainda ligado, abre canais novos, e só então o antigo
+   sai; a janela mantém o último quadro. Pede que portas, permissão do sistema e placa de som se possam passar.
+3. **Guardião da ligação.** Um processo pequeno e estável fica com os canais, as chaves e a permissão do sistema; o
+   agente substitui-se por baixo dele. É a única que não corta nada, e a mais cara.
+
+Em qualquer fase, o que recria o hotspot ou o gateway corta a rede por eles e não se esconde.
+
 ## Voltar a perguntar ao retomar
 
 **Em construção e desligado** (`panel_config.session_resume` diferente de `on`): o backend e o agente já o sabem;
