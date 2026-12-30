@@ -819,9 +819,11 @@ validade escolhida e sem «ver o ecrã».
 
 ## Repor a sessão
 
-Com «Repor a sessão» ligado em **Ecrãs**, um computador que volta a ligar-se pode recuperar o monitor extra e a
-janela «Ver ecrã» que este tinha aberto. **Nada reabre sozinho**: o painel pede, em qualquer separador, o PIN ou a
-senha que o outro computador definiu para este.
+Enquanto a sessão durar, o que um computador abriu volta quando o outro se liga de novo ou quando este programa
+reinicia: o monitor extra e a janela «Ver ecrã». A janela aberta fica à espera sem prazo e fecha-se com a sessão.
+
+Com «Repor a sessão» ligado em **Ecrãs**, depois de reiniciar ou de uma queda o que não ficou numa janela à espera
+só reabre com o PIN: o painel pede, em qualquer separador, o PIN ou a senha que o outro computador definiu para este.
 
 - O agente guarda o que abriu (`restore.json`) e, quando o nó volta, diz `awaitingPin`. O controle pela borda não
   entra nisto: é da grelha e do acordo, e volta como sempre.
