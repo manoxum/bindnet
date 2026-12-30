@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Windows: se a faixa de ficheiros da borda ficar 1,5 s sem nenhum arrasto lá dentro (um botão que o Windows dá como premido sem estar), fecha-se e o rato volta a passar; o registo diz porquê. Compatibilidade: só muda o computador Windows; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Windows: largar um botão enquanto o rato está no outro computador já não o deixa «premido» no Windows; era o que fazia a borda deixar de levar o rato depois de um arrasto. Compatibilidade: só muda o computador Windows; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Depois de passar uma janela ou ficheiros, a borda já não fica presa: um arrasto cujo fim nunca chegou, uma faixa que ficou marcada como aberta ou um botão que o Windows julgava premido deixam de impedir o rato de passar; no GNOME, um arrasto de janela interrompido volta a armar as bordas.
 - Porta de transferência (Linux e Windows): ao arrastar um ficheiro ou uma janela, aparece na borda do lado do vizinho um meio círculo com o nome dele, e só o que lá entra passa; no resto da borda o sistema continua a mudar de área de trabalho e a encostar janelas. No outro computador aparece a outra metade. No GNOME é preciso voltar a iniciar a sessão.
