@@ -13,6 +13,10 @@ VERSION="$(tr -d '[:space:]' < VERSION)"
 export VERSION
 
 log() { printf '[native-payload] %s\n' "$*"; }
+# shellcheck source=payload-common.sh
+source scripts/payload-common.sh
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/bindnet-linux"
+mkdir -p "$cache"
 compose() { docker compose --project-name bindnet-native-build --env-file .env.example -f docker-compose.assets.build.yml "$@"; }
 
 log "a construir as imagens da versao ${VERSION}"
@@ -31,6 +35,9 @@ log "a compilar o programa de computador"
 docker build -q --output internal/remote/bin ../bindnet-remote >/dev/null
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOWORK=off go build -trimpath \
   -ldflags "-s -w -X main.version=${VERSION}" -o "${work}/bindnet-desktop" ./cmd/bindnet-desktop
+mkdir -p "${work}/platform-tools"
+(cd ../.. && platform_tools linux "$cache" "$work")
 output=internal/installer/linux/payload/bindnet.tar.zst
-go run ./cmd/native-payload -compose "${config}" -desktop "${work}/bindnet-desktop" -output "${output}"
+go run ./cmd/native-payload -compose "${config}" -desktop "${work}/bindnet-desktop" \
+  -tools "${work}/platform-tools" -output "${output}"
 log "pronto: $(du -h "${output}" | cut -f1)"

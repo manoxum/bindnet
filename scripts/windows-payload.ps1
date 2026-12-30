@@ -68,6 +68,16 @@ try {
   # O OpenSSL do nginx le este ficheiro, vazio, em vez do caminho de C:\ com que foi compilado.
   Set-Content -Encoding ascii "$stage\app\nginx\conf\openssl.cnf" '# Bindnet'
 
+  # O adb vai dentro do programa de computador; BINDNET_BUNDLE_ADB=0 deixa-o de fora. Licenca: docs/SoT/native.md.
+  if ($env:BINDNET_BUNDLE_ADB -ne '0') {
+    $adb = 'platform-tools_r37.0.4-win.zip'
+    Fetch (Join-Path $cache $adb) "https://dl.google.com/android/repository/$adb" '03970b47fa3fa4115287c1ed1a47226bbee4d7af467abf42b31ddcdbac02722a'
+    Expand-Archive (Join-Path $cache $adb) "$stage\adb"
+    New-Item -ItemType Directory -Force "$stage\app\desktop\platform-tools" | Out-Null
+    $from = "$stage\adb\platform-tools"
+    Copy-Item "$from\adb.exe", "$from\*.dll", "$from\NOTICE.txt", "$from\source.properties" "$stage\app\desktop\platform-tools\"
+  }
+
   function GoBuild([string]$module, [string]$pkg, [string]$out, [string]$ldflags = '-s -w') {
     Log "a compilar $(Split-Path -Leaf $out) (windows-amd64)"
     Push-Location $module

@@ -159,6 +159,7 @@ gateway (ver «Internet direta» e «Meios de cada sessão»).
 | 32 CHUNK | id (u32), posição (u64), bytes / 33 ACK id, posição |
 | 34 END | JSON `id`, `error` |
 | 74 DEBUG_SET | JSON `id` (u64), `on`: ligar ou desligar a depuração do celular, só a quem anunciou `adb` / 75 DEBUG_ANSWER JSON `id`, `result` (`done`, `asking`, `refused`, `expired`, `unavailable`) |
+| 76 WINDOW_MOVE | JSON `to` (o `boot` do `HELLO` do computador de destino): quem mostra uma janela solta pede à origem que a passe a outro, só a quem anunciou `window_moves` |
 | 40 VIEW | JSON `width` (máx.), `fps`, `audio`: começa ou muda a imagem / 41 VIEW_STOP |
 | 42 VIEW_INFO | JSON `width`, `height`, `error` |
 | 43 VIDEO | marcas (u8: 1 = imagem-chave), instante µs (u64), H.264 Annex B de uma imagem |
@@ -471,6 +472,15 @@ As regras de largar na borda valem todas. Um lote cancelado apaga-se logo; um la
 (o programa de destino ainda o pode estar a copiar) ou no arranque seguinte. Um lote nunca é arrastado por um gesto
 que não seja o dele.
 
+### Ir e voltar sem largar (arrasto começado no computador controlado)
+
+Trazidos para casa os ficheiros arrastados no computador controlado, voltar lá com o botão ainda premido recomeça o
+arrasto lá, com os mesmos ficheiros e um botão injetado; pode-se largar ou trazê-los de novo, as vezes que se quiser.
+Nada é enviado nem copiado antes de largar. Usa o `CARRY` 1 com o número da oferta, só a quem anuncia
+`drag_resumes`; com um par antigo, voltar desiste, como antes. O arrasto recomeçado oferece só copiar. Cobre
+ficheiros e este sentido; o arrasto começado no computador de quem controla e as janelas ainda desistem ao voltar.
+Linux e Windows. **Por experimentar em máquinas reais.**
+
 ## Largar ficheiros numa janela
 
 Arrastar ficheiros para a janela «Ver ecrã», o monitor extra ou a janela solta envia-os para o nó dessa janela. Não
@@ -550,6 +560,25 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
   cortina (abaixo), porque os gestos são injetados onde ela está. **Por experimentar em máquinas reais.**
 - O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
   destino (por fazer); macOS fica para depois.
+
+### Mudar o espelho: o visor nunca é espelhado
+
+Arrastar o visor de uma janela é mover o espelho. O visor leva no título uma marca que não se vê (U+2063), e nenhum
+visor (nem «Ver ecrã», nem o monitor extra) passa a ser uma janela espelhada.
+
+- **Para a origem:** o visor fecha-se e a janela volta a ver-se lá, sem cortina. Funciona com origens antigas.
+- **Para um terceiro:** o visor pede à origem (`WINDOW_MOVE`, 76). A imagem segue sempre direta da origem para o
+  destino; quem pediu não reencaminha nada nem ganha direito nenhum. O anterior só se desliga quando o destino pede a
+  imagem; sem isso em 20 s, o espelho fica onde estava. A origem tem de estar ligada ao destino.
+- **Autorização na origem:** se o acordo já deixa o destino controlá-la e ver o ecrã, passa sem perguntar. Senão,
+  pergunta-se à pessoa sentada na origem, em vermelho, com o nome do computador, o que passará a ver e controlar,
+  «Recusar» por defeito e 20 s para responder (sem resposta recusa). Enquanto a pergunta está à vista, os gestos que
+  chegam de outros nós não contam. Recusado, o mesmo destino não volta a perguntar durante 30 s.
+- **Empréstimo:** aceite, vale só para aquela janela e enquanto durar o espelho (`granted` em `WINDOW_OPEN`, só a
+  quem anunciou `window_borrows`). Dá só os gestos presos à janela: nada de ecrã, borda, ficheiros ou área de
+  transferência, e nada fica no acordo. Fica no histórico como «janela emprestada».
+- Com uma origem sem `window_moves`, o visor diz que é preciso atualizá-la. A pergunta usa o `zenity` no Linux (sem
+  ele a resposta é não) e uma janela própria no Windows. **Por experimentar em máquinas reais.**
 
 ### Cortina na origem
 

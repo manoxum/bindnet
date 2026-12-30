@@ -102,7 +102,8 @@ programa só partilha.
   `36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19`), por pedido do dono a 2026-12-30.
   `BINDNET_BUNDLE_WINFSP=0` em `scripts/windows-payload.{sh,ps1}` deixa-o de fora. A instalação confere o SHA-256
   e a assinatura Authenticode antes de o instalar em silêncio. O instalador verifica a versão que já lá está:
-  instala se faltar, atualiza se for mais antiga e não mexe numa igual, mais nova ou que não saiba ler. A decisão da
+  instala se faltar, atualiza se for mais antiga e não mexe numa igual, mais nova ou que não saiba ler. O que ele
+  próprio instalou fica anotado em `HKLM\SOFTWARE\Bindnet` e sai na desinstalação. A decisão da
   licença, acima, continua por tomar antes de distribuir o instalador a terceiros.
 - WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos — <https://github.com/winfsp/winfsp>
 - A pasta aparece com permissões só para quem iniciou sessão. Nomes que o Windows não aceita (`: * ? " < > |`,

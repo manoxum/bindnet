@@ -76,6 +76,20 @@ A CA local fica nas raízes de confiança do sistema e nos navegadores de quem i
   de todos terem parado, para o PostgreSQL fechar sem recuperação.
 - `uninstall` guarda os dados e, num terminal, pergunta se os apaga; `uninstall --purge` apaga-os. Retirar o atalho
   pelo KaxaFirme também retira os serviços (os dados ficam).
+- Saem também, de cada conta, o arranque com a sessão, o ícone, a extensão do GNOME, a autorização e a CA
+  nos navegadores (só a desta instalação), o que o programa volta a criar (agente, registos, perfil da janela),
+  o `adb` do instalador e a ligação `bindnet-dns` do NetworkManager. Ficam as definições e a sessão no
+  porta-chaves; com `--purge` saem as definições de cada conta (a sessão só quando é o KaxaFirme a pedir, que
+  corre como a pessoa). Os ficheiros recebidos ficam sempre.
+
+### adb incluído
+
+O `adb` (Android SDK platform-tools 37.0.4, SHA-256 fixado em `scripts/payload-common.sh` e
+`scripts/windows-payload.ps1`) vai dentro dos instaladores de Windows e Linux, numa pasta `platform-tools` ao
+lado do programa de computador. O programa acrescenta-a ao fim do `PATH` do agente: um `adb` que a pessoa já
+tenha continua a ser o usado. `BINDNET_BUNDLE_ADB=0` deixa-o de fora. **Licença por decidir antes de distribuir
+a terceiros:** o binário da Google vem sob a licença do Android SDK, que limita a redistribuição (o código do
+adb é Apache 2.0). O macOS ainda não o traz.
 
 ### Limites
 
@@ -132,8 +146,18 @@ substitui o outro no menu Iniciar.
 | `C:\Program Files\Bindnet` | programa e serviços; substituídos em cada atualização |
 | `C:\ProgramData\Bindnet` | senhas (`settings.env`), base de dados, certificados, ficheiros e registos (`logs`) |
 
-`bindnet-native.exe uninstall` (como administrador) retira o serviço e mantém os dados;
-`uninstall --purge` apaga-os. Desinstalar pelo KaxaFirme também retira o serviço (os dados ficam).
+O Bindnet instalado sem o KaxaFirme fica em «Aplicações instaladas», e desinstalar daí chega: pede a
+autorização de administrador sozinho. `bindnet-native.exe uninstall` faz o mesmo; os dados ficam, e
+`uninstall --purge` apaga-os. Desinstalar pelo KaxaFirme também retira o serviço (os dados ficam), e nesse
+caso o Bindnet não junta outra entrada.
+
+Saem os serviços, as regras NRPT, as regras da firewall (as do Bindnet e as que o Windows criou para os
+programas dele), as entradas do `hosts`, a CA local, o arranque com a sessão, o WinFsp que o próprio Bindnet
+instalou (fica se já cá estava, se foi atualizado por outro ou se outro programa lá tem um serviço) e a pasta
+do programa. De cada conta saem sempre o agente, os registos e a janela em `%APPDATA%\bindnet-desktop`.
+Quem desinstala sem o KaxaFirme é perguntado se apaga também os dados («Não» vem escolhido): com sim, ou com
+`--purge`, saem `C:\ProgramData\Bindnet`, a pasta `%APPDATA%\bindnet-desktop` de cada conta e a sessão no Gestor
+de Credenciais de quem desinstala. Ficam sempre os ficheiros recebidos e o Microsoft Visual C++, que é partilhado.
 
 A instalação e a remoção pelo KaxaFirme não têm configuração no `kaxf.yml`: o programa traz a marca
 `kxf-self-service/v1` (`cmd/bindnet-native/kxf.go`) e responde a `kxf-setup` e `kxf-remove`. Exige um `kaxf`

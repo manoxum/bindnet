@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Arrasto de ficheiros começado no computador controlado (Linux e Windows): depois de os trazer para casa, voltar lá sem largar recomeça o arrasto lá, as vezes que for preciso; nada é copiado antes de largar.
+- Compatibilidade: capacidade nova `drag_resumes` no `HELLO`; com um par antigo o comportamento é o de antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Janela espelhada (Linux e Windows): arrastar o visor já não cria um espelho do espelho. Largado para o lado da origem, o espelho termina; para um terceiro computador, a origem passa a transmitir-lhe diretamente e desliga o anterior. Sem acordo que o cubra, a pessoa na origem recebe um aviso em vermelho e tem 20 s para aceitar; o acesso vale só para aquela janela e só enquanto durar o espelho.
+- Compatibilidade: moldura nova `WINDOW_MOVE` (76) e campos `window_moves`, `window_borrows`, `granted` e `gone`, todos opcionais e só para quem os anuncia; com uma origem antiga o espelho não muda e o visor diz porquê. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+## Desinstalar sem deixar nada para trás (2026-12-30)
+
+- No Windows, o Bindnet instalado sem o KaxaFirme aparece em «Aplicações instaladas» e desinstala-se daí. Saem também o WinFsp que ele próprio instalou, as regras da firewall que o Windows criou para os programas dele, o arranque com a sessão e a pasta do programa.
+- No Linux, saem também o arranque e o ícone de cada conta, a CA nos navegadores e a ligação `bindnet-dns` do NetworkManager.
+- Os instaladores sem Docker (Windows e Linux) passam a trazer o `adb` (platform-tools 37.0.4): não é preciso instalar nada à parte. Quem já tem o seu continua a usá-lo. `BINDNET_BUNDLE_ADB=0` deixa-o de fora; a licença tem de ficar decidida antes de distribuir a terceiros.
+- Saem também o que o programa volta a criar em cada conta (o agente, os registos, o perfil da janela) e o `adb` que ficou a correr.
+- Os dados, as definições e a sessão só saem se a pessoa o pedir (no Windows é perguntado, com «Não» escolhido); os ficheiros recebidos ficam sempre.
+- Compatibilidade: só muda a instalação e a remoção; nada no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 - Windows: se a faixa de ficheiros da borda ficar 1,5 s sem nenhum arrasto lá dentro (um botão que o Windows dá como premido sem estar), fecha-se e o rato volta a passar; o registo diz porquê. Compatibilidade: só muda o computador Windows; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Windows: largar um botão enquanto o rato está no outro computador já não o deixa «premido» no Windows; era o que fazia a borda deixar de levar o rato depois de um arrasto. Compatibilidade: só muda o computador Windows; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Depois de passar uma janela ou ficheiros, a borda já não fica presa: um arrasto cujo fim nunca chegou, uma faixa que ficou marcada como aberta ou um botão que o Windows julgava premido deixam de impedir o rato de passar; no GNOME, um arrasto de janela interrompido volta a armar as bordas.

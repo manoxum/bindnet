@@ -16,6 +16,29 @@ VERSION="$(tr -d '[:space:]' < VERSION)"
 MIN_COMPATIBLE="$(sed -n 's/.*BINDNET_MIN_COMPATIBLE: ${MIN_COMPATIBLE:-\(v[0-9.]*\)}.*/\1/p' docker-compose.services.yml | head -1)"
 [ -n "$MIN_COMPATIBLE" ] || { log "MIN_COMPATIBLE nao encontrado"; exit 1; }
 
+# platform_tools <win|linux> <cache> <pasta do programa de computador>: o adb vai dentro do
+# instalador, ao lado do programa. BINDNET_BUNDLE_ADB=0 deixa-o de fora. Antes de distribuir a
+# terceiros, ver a licenca do Android SDK (docs/SoT/native.md).
+ADB_VERSION=37.0.4
+platform_tools() {
+  [ "${BINDNET_BUNDLE_ADB:-1}" != 0 ] || return 0
+  local sha zip="platform-tools_r$ADB_VERSION-$1.zip" from="$2/platform-tools-$1" to="$3/platform-tools"
+  case "$1" in
+    win) sha=03970b47fa3fa4115287c1ed1a47226bbee4d7af467abf42b31ddcdbac02722a ;;
+    linux) sha=dc3b78d8707b2163a510bc6a4715315e7735df71282d5112544fceeb96ad9ec8 ;;
+  esac
+  fetch "$2/$zip" "https://dl.google.com/android/repository/$zip" "$sha"
+  rm -rf "$from"
+  unzip -q "$2/$zip" -d "$from"
+  mkdir -p "$to"
+  cp "$from/platform-tools/NOTICE.txt" "$from/platform-tools/source.properties" "$to/"
+  case "$1" in
+    win) cp "$from"/platform-tools/adb.exe "$from"/platform-tools/*.dll "$to/" ;;
+    linux) cp -r "$from"/platform-tools/adb "$from"/platform-tools/lib64 "$to/" ;;
+  esac
+  rm -rf "$from"
+}
+
 # go_build <os> <arch> <modulo> <pacote> <saida> [ldflags] [tags]
 go_build() {
   log "a compilar $(basename "$5") ($1-$2)"
