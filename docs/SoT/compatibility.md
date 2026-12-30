@@ -390,3 +390,9 @@ alteração parece alheia à rede:
   Um nó antigo mostra-o assim, sem outro efeito. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Pens e discos USB (2026-12-30): campo opcional `removable` na oferta de `POST /api/mesh/pairing/{id}/folders` e coluna `mesh_folders.removable`. Um nó antigo ignora-o e mostra uma oferta normal, por aceitar à mão; um nó novo não monta sozinho o que vem de um antigo. Sem quebra; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Botão para ver PIN e senha ao escrever (2026-12-30): só interface. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Repor tentativas de PIN e senha (2026-12-30): rota local `POST /api/remote-control/nodes/{id}/password/reset` e campo opcional `lockedUntil` no estado. Nada muda no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- PIN perto pelo mesmo IP público (2026-12-30): o pedido de sessão com senha ganha os campos opcionais `pin` e `publicAddress`. Um nó antigo ignora-os, e um pedido sem eles fica como antes (o PIN conta como tentativa). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

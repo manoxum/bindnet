@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+## PIN de quem está perto, e sem contar o que não se verifica (2026-12-30)
+
+- Entrar com o PIN aceita o mesmo IP público como «perto», também quando o Docker esconde a origem. Um PIN recusado por estar longe já não conta como tentativa e diz porquê.
+- Compatibilidade: dois campos opcionais no pedido (`pin`, `publicAddress`), que um Bindnet anterior ignora. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Repor as tentativas de quem ficou bloqueado (2026-12-30)
+
+- Quem erra o PIN ou a senha demasiadas vezes continua bloqueado 15 minutos, mas o dono pode repor as tentativas: no painel (bloqueio do computador) e no app (bloqueio do celular). Nunca pelo nó bloqueado nem enquanto ele o controla.
+- Compatibilidade: rota local nova e campo opcional `lockedUntil`; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Ver o PIN e a senha ao escrever (2026-12-30)
+
+- Os campos de PIN e senha do painel, da janela do Windows e do app têm um botão para ver o que se escreve. Onde se define uma senha, uma barra mostra o nível e o que falta (só orientação). As senhas guardadas continuam sem se poderem ler.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Abrir as pastas (2026-12-30)
 
 - No Windows, «Abrir a pasta» volta a mostrar o Explorador; as pastas que este computador partilha também se abrem pela janela.

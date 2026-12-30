@@ -615,6 +615,18 @@ eles, o pedido continua a ser aprovado à mão.
   nunca a senha. Pela rede vai uma prova ligada ao pedido (`proof`), que não serve
   para outro nem reabre um controle encerrado.
 - 5 erros, de PIN ou de senha, bloqueiam os dois 15 minutos e avisam o dono.
+- **Perto, ao entrar com o PIN**: rede local, USB ou Bluetooth, **ou o mesmo IP público** (STUN do painel;
+  desligado, só conta o resto). Nunca pelo gateway nem por um fio. Quando a ligação mostra a origem, é essa que
+  conta. Quando só mostra a ponte dos contentores (o agente entrega em `127.0.0.1:443`, e o Docker esconde a
+  origem), a ponte não vale por si: conta o `publicAddress` que o pedido declara. **Risco assumido**: um nó
+  emparelhado e comprometido pode mentir nesse campo e experimentar PIN de longe; travam-no os 5 erros em 15
+  minutos, com aviso ao dono. A «reposição da sessão» continua a só aceitar a senha nesse caso.
+- Um pedido que diz trazer um PIN (`pin`) e não está perto recusa-se sem verificar nada («este PC não o vê como
+  perto; use a senha») e **não conta** como tentativa. O bloqueio que o celular aplica ainda não faz isto.
+- O dono pode repor as tentativas sem esperar: no painel do computador (`POST
+  /api/remote-control/nodes/{id}/password/reset`, só com sessão de administrador, com auditoria) e, para o bloqueio
+  que o celular aplica, no app. Nunca há rota entre nós para isto, e é recusado enquanto o nó bloqueado controla
+  quem repõe.
 - Retirar ou mudar a senha não encerra um controle já ativo: encerre-o à parte.
 - A tabela entra na cópia de segurança.
 
