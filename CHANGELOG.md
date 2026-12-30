@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Porta de transferência (Linux e Windows): ao arrastar um ficheiro ou uma janela, aparece na borda do lado do vizinho um meio círculo com o nome dele, e só o que lá entra passa; no resto da borda o sistema continua a mudar de área de trabalho e a encostar janelas. No outro computador aparece a outra metade. No GNOME é preciso voltar a iniciar a sessão.
+- Compatibilidade: nada muda no protocolo entre computadores; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+## Roda numa janela espelhada (2026-12-30)
+
+- A roda de quem vê a janela faz-se no sítio que apontou, mesmo que quem está na origem tenha entretanto mexido no seu rato (antes ia para o que estivesse debaixo do ponteiro, ou perdia-se). Linux e Windows.
+- Compatibilidade: nada muda no protocolo; basta atualizar o computador de origem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Manter uma tecla premida (2026-12-30)
 
 - A controlar um computador Linux, manter uma tecla premida já não é tomado por outra pessoa a mexer: a repetição não se cancela e o ponteiro não volta à origem.

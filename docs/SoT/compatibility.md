@@ -427,3 +427,5 @@ alteração parece alheia à rede:
 - Paragens do rádio (2026-12-30): só o ritmo de envio de cada lado, sem molduras nem campos novos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Miniatura do arrasto (2026-12-30): `previews` no `HELLO` e `CARRY` 7, só a quem os anuncia; a extensão antiga ignora a ordem `preview`. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Tecla premida (2026-12-30): `HELLO` ganha `confirms_held`; quem o diz repete o `HELD` enquanto tem algo premido e o destino larga sem confirmação. Uma versão anterior ignora o campo, e o `HELD` repetido não lhe muda nada. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Porta de transferência (2026-12-30): ordens locais `doors` e avisos `doors`/`drag` entre o agente e a extensão do GNOME; a extensão antiga ignora-os e a borda toda passa. Nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Roda na janela espelhada (2026-12-30): só o computador de origem muda o que faz com o `SCROLL`; nada no protocolo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

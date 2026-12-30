@@ -368,6 +368,23 @@ e a mesma regra de quem as pode pôr aqui. Vão quando o que está copiado não 
 **Por provar em máquinas reais:** copiar e colar entre dois computadores, em Linux (GNOME) e em Windows, e o atraso
 do rato e do teclado enquanto um lote segue. Há só testes automáticos, com a área de transferência simulada.
 
+## Porta de transferência
+
+Com um arrasto (ficheiro ou janela) e um vizinho, a borda do lado dele mostra um meio círculo com o nome do destino, ao
+meio (240 px ao longo da borda, 120 para dentro). **Só o que entra na porta passa**; no resto da borda vale o que o
+sistema faz (mudar de área de trabalho, mosaico, encostar). Ao chegar ao outro computador aparece a outra metade, à
+mesma altura relativa. Sem arrasto, o ponteiro passa pela borda toda, como antes.
+
+- GNOME (`extension/door`): o arrasto de ficheiros vê-se pelo ícone que o segue (sem relógio em repouso); enquanto
+  dura, a barreira da captura encolhe à porta. Dentro dela, `actionMoveWindow` (usado por extensões como o Desktop
+  Cube) e o mosaico do `tiling-assistant` não atuam, e o mosaico do próprio GNOME desfaz-se. A extensão confirma com
+  `{"e":"doors"}`: a de uma sessão antiga não o faz e a borda toda continua a passar.
+- Windows (`appwindow/windows/portal`): fio próprio; um arrasto de ficheiros reconhece-se pela janela `SysDragImage`
+  ou por um ponteiro fora do comum. O Aero Snap desliga-se só enquanto uma janela está dentro da porta.
+- Um arrasto que o sistema não dá a ver (sem ícone, XWayland) porta-se como antes.
+- **Por experimentar:** o Windows inteiro; em GNOME, a barreira de pressão do Desktop Cube e as barreiras encolhidas
+  numa sessão real.
+
 ## Largar ficheiros na borda
 
 **Entre dois nós que dizem `ghost`, a travessia é por referência** (só ensaiada em testes e num GNOME isolado):
