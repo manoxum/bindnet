@@ -462,6 +462,9 @@ pacotes). Falta ver o que o vídeo e o som fazem numa rede assim (Guardião).
 
 ## Ciclo de entrega (co-dev → instalação)
 
+**Sem esperar por pedido** (utilizador, 2026-12-30): tudo o que um co-dev ou o coordenador implementa vai logo para o
+auxiliar, que instala em Docker, Linux, Windows e Android, conforme o que a entrega tocar.
+
 Regra do utilizador (2026-12-30). Repete-se enquanto houver pendentes:
 
 1. **Entrega:** quando um co-dev acaba, o coordenador confere (diff, testes), grava no `main` sem push e
