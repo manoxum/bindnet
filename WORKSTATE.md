@@ -34,6 +34,16 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
+### 2026-12-30, quase meia-noite: projeção travada resolvida; "Projetar" em curso
+
+Causa: a reposição automática (depois de reiniciar o Bindnet) só sabia repor Estender e Ver ecrã,
+nunca soube nada sobre projetar um monitor — corrigido e gravado (bindnet-remote `923b662`,
+bindnet-desktop `ebafa14`). O que ficou preso no monitor do utilizador era só uma aba de "Ver
+ecrã" aberta à mão, sem visor nativo a correr: basta reabrir e pôr em ecrã inteiro, nada para
+instalar. "Projetar neste monitor" (1ª entrega do BindScreen) já tem Rust, Go e as grelhas Linux
+e Windows feitos e testados; falta o botão no painel web, a seguir no co-dev 2, depois a estética
+da barra do visor, e só depois o arrastar+confirmação (BindScreen completo).
+
 ### 2026-12-30, 23h30: Windows instalado (30z)
 
 Instalador compilado pelo Claude do Windows, UAC aprovado pelo utilizador no ecrã às 23:07. bindnet-desktop e
