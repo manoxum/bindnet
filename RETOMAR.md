@@ -488,6 +488,18 @@ viu limite de velocidade por aparelho nem redirecionamento para portal. Nada dis
 O filtro por MAC está desligado mas em modo «só permitidos» com entradas antigas: ligá-lo cortaria os outros
 aparelhos. Só uma sessão Telnet de cada vez.
 
+## Clientes do router geridos pelo computador (2026-12-30, pedido, a implementar)
+
+Os aparelhos do router passam pelo computador Linux, que aplica as regras do hotspot. Desvio **escolhido pelo
+utilizador: anúncio ARP** (o computador apresenta-se como router aos aparelhos geridos); se cair, voltam sozinhos ao
+router. Configurável:
+
+- **Só com o Bindnet:** o router bloqueia a saída direta (o computador faz NAT); sem Bindnet não há internet.
+- **Com passagem:** sem Bindnet, os aparelhos usam o router com as regras dele.
+
+Desligado por omissão; só em rede própria; escolhe-se que aparelhos entram (começar por um). IPv6 não pode furar o
+controlo no modo restrito. Nada se liga na rede real sem o utilizador mandar.
+
 ## Funções novas pedidas (2026-12-30), por desenhar
 
 Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
