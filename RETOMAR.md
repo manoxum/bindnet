@@ -419,6 +419,18 @@ Regra do utilizador (2026-12-30), a seguir em cada sessão; substitui os limites
 - **Instalar no Windows** pede-se ao Claude de lá pelo Remote Control (ligado nos dois lados), com o que instalar, o
   que não alterar e o que reportar. O coordenador não corre comandos lá. Ver [docs/remote-work.md](docs/remote-work.md).
 
+## Tarefa para o próximo co-dev livre: latência, segurança e consumo
+
+Pedido do utilizador (2026-12-30): assim que um co-dev acabar o que tem, analisa e melhora o mais fundamental,
+por esta ordem de cuidado:
+
+1. **Latência:** a menor possível sem comprometer a segurança.
+2. **Segurança:** a maior possível sem comprometer a latência.
+3. **Consumo** (processador, memória, disco e rede): o menor possível sem comprometer as duas anteriores.
+
+Começa por medir (limites em «Regras do utilizador»), propõe por ordem de ganho e só muda o que puder medir antes e
+depois. O que mexer no modelo de segurança ou numa máquina real é proposta, não alteração.
+
 ## Ciclo de entrega (co-dev → instalação)
 
 Regra do utilizador (2026-12-30). Repete-se enquanto houver pendentes:
