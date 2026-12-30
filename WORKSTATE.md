@@ -583,6 +583,18 @@ Só registo da necessidade; antes de implementar, combinar o alcance com o utili
 - **Gravação de ecrã.**
 - **Meet:** reuniões dentro do Bindnet.
 
+## Consumo medido (2026-12-30, Guardião)
+
+`BINDNET_SECONDS=20 python3 scripts/resources/check.py`: total 224 MB (limite 50 MB), processador 2,5 % de pico
+(dentro do limite de 5 %, sem problema aí). Por item: programa Go 56,0 MB (**nunca medido antes, maior item**),
+PostgreSQL 52,8 MB, backend 23,7 MB, nginx 16,4 MB, agente Rust 13,1 MB, os três `newt` juntos 31,9 MB
+(12,3+11,6+8,0), dns-provider 10,9 MB, worker 9,7 MB, hotspot 5,4 MB, frontend 2,7 MB, gateway 1,4 MB.
+
+Propostas por ordem de ganho, nenhuma implementada (mudam arquitetura ou pedem decisão): (1) perfilar o programa Go,
+nunca medido, maior item sozinho; (2) terminar `wip/base-embutida` (SQLite em vez de PostgreSQL, ~35 MB, já
+autorizado); (3) juntar os três `newt` num só (~20 MB, já pedido no WORKSTATE); backend/nginx já perto do esperado,
+sem proposta nova.
+
 ## Cortes de imagem e som (2026-12-30): corrigido na bancada, por instalar e confirmar
 
 Causa: Wi-Fi local (até 40 % de reenvios) e, por cabo, perdas na internet de casa (22,5 % numa amostra). O Guardião
