@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## Depuração do celular pelo Bindnet (2026-12-30)
+
+- Liga-se e desliga-se a depuração (adb) do celular no app e no painel. Ligar pede a confirmação no celular e só vale pela rede local ou pelo cabo; desligar vale sempre.
+- Compatibilidade: campo opcional no aperto de mão e duas mensagens novas, só entre quem as anuncia. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Montar em qualquer pasta ou numa letra, no Windows (2026-12-30)
 
 - Uma pasta recebida pode aparecer fora da pasta pessoal (menos nas do Windows e dos programas) ou numa letra de unidade livre.

@@ -194,6 +194,10 @@ outros: aparecem em Serviços se o acordo for «Tudo» ou incluir o nome.
 - **Sessões** (Início): o que este celular fez com o computador e «Encerrar tudo», que funciona sem rede e se
   entrega depois; regras em [remote-control.md](remote-control.md). O registo fica só no celular.
 
+A depuração (adb) liga-se e desliga-se no app, no ecrã do computador emparelhado, depois de dada uma vez a autorização a partir de um
+computador: `adb shell pm grant com.bindnet.node android.permission.WRITE_SECURE_SETTINGS` (perde-se ao desinstalar).
+O computador só a pode pedir com «Deixar o computador pedir a depuração» ligado (ver `remote-control.md`).
+
 ## Placas do celular
 
 **Ferramentas → Câmara no PC** (ou o ecrã do nó → Placas do celular) empresta a câmara e o microfone ao computador. Cada um liga-se à

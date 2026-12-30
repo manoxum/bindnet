@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-30: depuração do celular pedida pelo computador. Campo opcional `adb` no `HELLO` do celular e molduras
+  novas 74 e 75, enviadas só a quem o anunciou; um lado antigo não recebe nada disto. `MIN_COMPATIBLE` mantido em
+  `v1.0.1.0`.
 - 2026-12-30: no Windows, pastas montadas fora da pasta pessoal ou numa letra de unidade; só local, sem impacto no
   protocolo entre nós (`MIN_COMPATIBLE` mantido em `v1.0.1.0`).
 - 2026-12-30: imagem copiada entre computadores. Capacidade nova `can.copies_images` no `HELLO` e campo opcional

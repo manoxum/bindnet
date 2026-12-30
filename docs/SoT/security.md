@@ -199,6 +199,13 @@ decorrer vai até ao fim.
 - `GET /api/folders/stream/{ticket}` não pede sessão: vale o bilhete, aleatório de 128 bits, de uma só vez e de
   10 s, dado a quem já a tinha.
 
+## Depuração do celular pedida pelo computador
+
+Quem tem adb autorizado controla o celular, por isso ligar a depuração (ver `remote-control.md`) está desligado por
+omissão, só vale pela rede local ou pelo cabo, é aceite no próprio celular com o bloqueio do aparelho e não admite
+toques do computador enquanto o pedido espera. Desligar vale sempre. A autorização `WRITE_SECURE_SETTINGS` é dada à
+mão e o app só a usa para `adb_enabled`.
+
 ## Cópias de segurança
 
 - Um token de integração (`bnet_`) emite certificados e, desde a API v2, publica

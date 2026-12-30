@@ -153,6 +153,7 @@ gateway (ver «Internet direta» e «Meios de cada sessão»).
 | 30 OFFER | JSON `id`, `name`, `size` e, na área de transferência, `clip` (`batch`, `entry`, `dropped`, `carried`, `image`) / 31 ANSWER JSON `id`, `error` |
 | 32 CHUNK | id (u32), posição (u64), bytes / 33 ACK id, posição |
 | 34 END | JSON `id`, `error` |
+| 74 DEBUG_SET | JSON `id` (u64), `on`: ligar ou desligar a depuração do celular, só a quem anunciou `adb` / 75 DEBUG_ANSWER JSON `id`, `result` (`done`, `asking`, `refused`, `expired`, `unavailable`) |
 | 40 VIEW | JSON `width` (máx.), `fps`, `audio`: começa ou muda a imagem / 41 VIEW_STOP |
 | 42 VIEW_INFO | JSON `width`, `height`, `error` |
 | 43 VIDEO | marcas (u8: 1 = imagem-chave), instante µs (u64), H.264 Annex B de uma imagem |
@@ -288,6 +289,24 @@ computador prefere o adb (rato e teclado completos).
   projeção e continua a partilhar. Sem dados é «deixa de me enviar o teu ecrã».
 - Enquanto se partilha há uma notificação fixa com «Parar»; revogar o acordo corta logo.
 - Tudo isto está **por confirmar em aparelho real**.
+
+## Depuração do celular (adb)
+
+No painel («Celular») e no próprio celular liga-se e desliga-se a depuração do Android (`adb_enabled`). A depuração
+sem fios do Android não é ligada por aqui.
+
+- O celular só a anuncia (`adb` no `HELLO`, «on» ou «off») com o acordo de controle ativo no sentido certo, o
+  interruptor «Deixar o computador pedir a depuração» (desligado por omissão) e a autorização
+  `WRITE_SECURE_SETTINGS`, dada uma vez por `adb shell pm grant`.
+- **Ligar** só vale por um canal da rede local ou do cabo: nunca pela internet (direta ou gateway), por Bluetooth
+  nem por um túnel. O agente escolhe um desses canais e o celular confere por onde a moldura chegou. Pede a entrada
+  do Bindnet aberta, e a pessoa aceita no próprio celular, com o bloqueio do aparelho. O pedido cai aos 30 segundos,
+  um de cada vez, e depois de uma recusa há um minuto de espera. Com um pedido à espera, o computador não toca em nada.
+- **Desligar** vale sempre, por qualquer meio e sem perguntar.
+- O painel pede por `PUT /api/remote-control/nodes/{id}/debug` `{"on":bool}`, com sessão e registo de auditoria; o
+  pedido vai ao agente em `debugAsk` (`at`, `on`) durante 30 segundos. O estado volta em `debug` (`on`, `state`).
+- Desligar a depuração pode fechar a porta do adb por Wi-Fi (`5555`), que não volta sozinha ao religar (visto num
+  TCL com Android 11): conta o estado mostrado, não a porta.
 
 ## Área de transferência
 
