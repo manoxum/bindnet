@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rasto auditável: passa a registar os avisos enviados para fora, a porta SSH local, a Internet direta e o que o ciclo de sincronização vê nos acordos, sem conteúdo nem segredos. Compatibilidade: sem impacto no protocolo entre nós.
 - Atualizar: quem tenta abrir o ecrã de um computador que está a instalar passa a ler isso mesmo, e a janela aberta diz que volta sozinha. Compatibilidade: capacidade nova `away` no `HELLO` e moldura `AWAY` (77), só a quem a anuncia; `MIN_COMPATIBLE` continua `v1.0.1.0`.
 - Acordos nos detalhes do nó, em três separadores (proposta enviada, em vigor, proposta recebida); «Repor a sessão», quem pode usar este computador, o PIN e as senhas saem da página Ecrãs. «Repor a sessão» passa a ser por nó, desligado até se escolher em cada um. Pedir mais acesso deixa de tirar o acordo em vigor enquanto o outro não responde. Compatibilidade: campos opcionais; `MIN_COMPATIBLE` continua `v1.0.1.0`.
 - Instalador: o adb passa a ir também na app `desktop` sozinha (no macOS falta fixar o SHA), e o instalador Linux grava e retira a regra udev. Compatibilidade: sem impacto no protocolo entre nós.
