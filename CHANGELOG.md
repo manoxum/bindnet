@@ -756,7 +756,7 @@ Compatibilidade: sem mudança de protocolo; MIN_COMPATIBLE continua v1.0.1.0.
 
 ### Emparelhamento por código, canais do controle e VPN a pedido (2026-12-27)
 
-- **Versão para ensaio com vários computadores: atualize todos os computadores e o app.** Por medir em aparelhos; ver [DEVLOG.md](DEVLOG.md).
+- **Versão para ensaio com vários computadores: atualize todos os computadores e o app.** Por medir em aparelhos; ver [WORKSTATE.md](WORKSTATE.md).
 - **Emparelhar passa a mostrar o mesmo código nos dois lados**; só depois de confirmado se trocam chaves, e o QR vale uma vez. Com um Bindnet ou app antigo não se consegue emparelhar de novo; os emparelhamentos que já existem continuam.
 - **O app novo não abre os serviços pelo Pangolin**: enquanto não houver túnel cifrado até ao computador, recusa em vez de deixar o servidor ler. Funciona na rede local e pela internet direta.
 - Controle: um canal por meio, gestos confirmados e repetidos sem duplicar, e ligação nova entre canais sem perder toques. A porta do cabo só aceita quem prova a chave.

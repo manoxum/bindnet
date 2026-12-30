@@ -1,4 +1,4 @@
-# Devlog: latência, segurança e consumo
+# Workstate: latência, segurança e consumo
 
 Ponto de partida para a próxima sessão. Ler primeiro [AGENTS.md](AGENTS.md) e depois este ficheiro; não é
 preciso o histórico da conversa. Atualizar as secções «Estado» e «Próximos passos» no fim de cada sessão.
