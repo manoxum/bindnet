@@ -826,7 +826,8 @@ casos:
    reiniciar, o agente reabre-a (`restore.json` guarda o que estava aberto e quando foi visto).
 2. **«Repor a sessão» ligado em Ecrãs e o outro perto**, passado esse prazo: o agente diz `awaitingPin`, o backend
    pergunta ao outro, sem prova (`POST /api/mesh/pairing/{id}/restore`), e com `ready` ou `nosecret` carimba
-   `restoreApproved`. De longe (`far`) ou com o PIN bloqueado por tentativas (`locked`) nada volta sozinho.
+   `restoreApproved`. O computador visto é então avisado (o pedido leva `restored`) e fica registo de auditoria.
+   De longe (`far`) ou com o PIN bloqueado por tentativas (`locked`) nada volta sozinho.
 
 - **Perto** é a rede local, USB ou Bluetooth, **ou o mesmo IP público** (servidor STUN do painel; desligado, só
   conta o resto). Com CGNAT, hotéis ou cafés o mesmo IP público não prova que estejam no mesmo sítio; a identidade
