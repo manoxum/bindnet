@@ -453,6 +453,11 @@ O painel nativo do Bindnet (Linux e Windows, em paridade) passa a fazer a gestã
 desligar (com confirmação, porque corta a rede a quem está ligado), nome e senha da rede e dispositivos ligados. Usa
 as rotas do backend que o painel web já usa. Nos ensaios nunca se liga nem desliga o hotspot real.
 
+**Também no telefone** (app Android): o mesmo, sobre o hotspot do computador emparelhado, no desenho já aprovado
+(sem mudar ecrãs nem animações existentes). O computador só obedece a um telefone com permissão própria, desligada por
+omissão e dada no painel; pelo caminho autenticado do emparelhamento. Quem pede por cima do próprio hotspot é avisado
+de que o desligar o deixa sem ligação.
+
 ## Funções novas pedidas (2026-12-30), por desenhar
 
 Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
