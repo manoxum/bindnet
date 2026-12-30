@@ -2,8 +2,20 @@
 
 ## Unreleased
 
+- Visor: o SPS passa a indicar que não há reordenação quando falta, para o descodificador não reter imagens. Compatibilidade: sem impacto no protocolo entre nós.
+
+### Janela espelhada: escondida na origem, sem mexer o rato (2026-12-30)
+
+A janela espelhada sai do ecrã da origem em vez de ficar tapada a negro (se o sistema não deixar ou a
+imagem escurecer, fica a cortina). Passar o rato por cima no destino já não mexe o ponteiro da origem.
+O visor deixa de reter a primeira imagem. Por confirmar em computadores reais.
+
+Compatibilidade: sem mudança de protocolo; MIN_COMPATIBLE continua v1.0.1.0.
+
 - Arrasto de ficheiros começado no computador controlado (Linux e Windows): depois de os trazer para casa, voltar lá sem largar recomeça o arrasto lá, as vezes que for preciso; nada é copiado antes de largar.
 - Compatibilidade: capacidade nova `drag_resumes` no `HELLO`; com um par antigo o comportamento é o de antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Visor de uma janela espelhada (Linux e Windows): na barra de tarefas e no Alt+Tab passa a ter o ícone da aplicação de origem, com o do Bindnet no canto, em vez do genérico.
+- Compatibilidade: capacidade nova `window_icons` e campo opcional `icon` em `VIEW_INFO`; com uma origem antiga fica o ícone do Bindnet. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Janela espelhada (Linux e Windows): arrastar o visor já não cria um espelho do espelho. Largado para o lado da origem, o espelho termina; para um terceiro computador, a origem passa a transmitir-lhe diretamente e desliga o anterior. Sem acordo que o cubra, a pessoa na origem recebe um aviso em vermelho e tem 20 s para aceitar; o acesso vale só para aquela janela e só enquanto durar o espelho.
 - Compatibilidade: moldura nova `WINDOW_MOVE` (76) e campos `window_moves`, `window_borrows`, `granted` e `gone`, todos opcionais e só para quem os anuncia; com uma origem antiga o espelho não muda e o visor diz porquê. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 

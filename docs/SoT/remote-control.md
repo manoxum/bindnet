@@ -580,6 +580,15 @@ visor (nem «Ver ecrã», nem o monitor extra) passa a ser uma janela espelhada.
 - Com uma origem sem `window_moves`, o visor diz que é preciso atualizá-la. A pergunta usa o `zenity` no Linux (sem
   ele a resposta é não) e uma janela própria no Windows. **Por experimentar em máquinas reais.**
 
+### Ícone do visor
+
+O visor de uma janela mostra na barra de tarefas o ícone da aplicação de origem com o do Bindnet pequeno no canto;
+sem o de origem (origem antiga, ou canal só de Bluetooth), o do Bindnet. A origem manda-o uma vez por visor, num
+`VIEW_INFO` (`icon`, 48 × 48 em base64), só a quem anuncia `window_icons`; o destino confere o tamanho, compõe-no e
+entrega-o ao visor como PNG. No GNOME em Wayland o visor próprio cria, enquanto está aberto, uma entrada de
+aplicação escondida com esse ícone; no Windows o agente dá à janela o ícone e uma identidade própria na barra. Com
+o visor no navegador em Linux só muda o ícone da página. **Por experimentar em máquinas reais.**
+
 ### Cortina na origem
 
 Enquanto a janela está espelhada, uma tampa opaca com moldura vermelha cobre-a e diz para onde foi («Espelhada em
