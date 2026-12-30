@@ -465,6 +465,12 @@ esse lugar é o desse computador e não um monitor local, com tudo o que ele per
 e janelas pela passagem nos dois sentidos, área de transferência, som. Liga-se e desliga-se, devolvendo o monitor ao
 portátil. Linux e Windows em paridade.
 
+**Confirmado pelo utilizador.** Passagem pelo visor em ecrã inteiro no HDMI (a captura de entrada do GNOME só faz
+bordas exteriores). Por esta ordem: (1) «Projetar neste monitor», ligar e desligar, com a célula do HDMI na grelha a
+passar a ser do outro computador (visor nativo; mexe em `bindnet-remote/src/screen/`); (2) ficheiro largado onde se
+aponta; (3) ficheiros de lá para o portátil; (4) janelas nos dois sentidos. Sem código já se pode experimentar «Ver
+ecrã» em ecrã inteiro no HDMI, sem «Interagir»; não foi provado.
+
 ## Funções novas pedidas (2026-12-30), por desenhar
 
 Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
