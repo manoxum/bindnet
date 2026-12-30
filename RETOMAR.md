@@ -50,6 +50,9 @@ ligar ou desligar o hotspot, aprovar pedidos de permissão do Claude, escrever s
 | 7 | Tecla presa; aviso de «estender» no telefone; textos das janelas nativas | a seguir |
 | 8 | Router fases 2 (OpenWrt, MikroTik) e 3 (Windows) | depois da fase 1 |
 
+**Por decidir com o utilizador:** câmara, microfone, PIN e sessões pedidos por um computador que não está em uso. Proposta:
+o telefone avisa «o computador B pede…» e, ao aceitar, muda para ele (arrasta VPN e serviços).
+
 Instalações: ao fim de cada bloco, Docker, Linux, telefone e Windows. Nada foi ainda experimentado à mão em
 máquinas reais desde o arrasto real: dizer sempre o que só foi compilado.
 

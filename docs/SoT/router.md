@@ -25,8 +25,13 @@ Recusas (o DHCP nunca é servido):
 - não se conseguiu verificar (sem `udhcpc`, sonda sem resposta clara).
 
 Sem cabo, o serviço espera e nada serve. Sempre que o cabo volta, a porta é sondada de novo antes
-de servir, e a sonda repete-se a cada 30 s: se aparecer outro DHCP, deixa de servir. Uma recusa
-fica até o cabo sair ou o serviço ser reiniciado, e o painel mostra-a.
+de servir: 35 s depois do cabo (um switch com STP não passa pacotes antes) e a cada 30 s enquanto
+serve. Uma recusa fica até o hotspot ser desligado e ligado de novo, o painel mostra-a e a porta
+volta ao NetworkManager.
+
+Também recusadas: porta numa ponte, bond ou VLAN, com ligação activa no NetworkManager (PPPoE,
+endereço fixo) ou quando a sub-rede do hotspot já existe noutra interface. A porta só sai do
+NetworkManager em memória: um reinício devolve-a.
 
 Fail-closed: o que entra pela porta e nenhuma regra aceitou (saída escolhida ou VPN) é descartado
 no fim do `FORWARD`; o IPv6 é desligado na porta enquanto o serviço está no ar.

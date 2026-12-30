@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## Android: avisos em cada computador emparelhado (2026-12-30)
+
+- Os avisos do telefone chegam a cada computador emparelhado que os tenha ligados, e não só ao que está em uso. O interruptor e a lista de apps escolhem-se por computador (com esse computador em uso no telefone).
+- Aos computadores que não estão em uso pergunta-se de 30 em 30 s se há respostas, só pelos endereços deles e sem ligação aberta.
+- Compatibilidade: nada muda no protocolo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+## Router do cliente: correções da revisão da fase 1 (2026-12-30)
+
+- A porta só sai do NetworkManager em memória (um reinício devolve-a), nunca se tiver uma ligação activa, e volta a ele ao parar ou numa recusa.
+- Recusadas portas em ponte, bond ou VLAN e uma sub-rede do hotspot já usada noutra interface; espera-se 35 s depois do cabo antes de servir, e uma recusa só se levanta desligando e ligando o hotspot.
+
 ## Histórico de transferências (2026-12-30)
 
 - O painel web tem a página «Histórico» (em Ficheiros), com o que este computador enviou e recebeu, a seta do sentido, o outro computador, o tamanho e o resultado. Nas janelas, o que se larga na borda passa a aparecer nos recentes, e cada linha leva a seta.

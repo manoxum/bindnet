@@ -414,3 +414,5 @@ alteração parece alheia à rede:
 - Hotspot por cabo (2026-12-30): chaves `HOTSPOT_LINK` e `LAN_INTERFACE` na tabela existente, sem migração; um `worker` anterior ignoraria a ligação por cabo e tentaria o Wi-Fi, por isso `backend`, `worker` e `hotspot` atualizam-se juntos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Histórico de transferências (2026-12-30): rota local `POST /api/trace/transfers` e campos `name`, `items` e `size` na ordem interna entre o agente e o programa. Nada muda entre nós; um Bindnet anterior não tem a rota e só não regista. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Avisos do telefone por computador (2026-12-30): mesmas rotas; só o Android muda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
