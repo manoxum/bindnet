@@ -118,6 +118,11 @@ pede a sessão se ainda não existir; arrastar move ou troca.
 - A mesma grelha existe no painel web, na janela nativa do Linux
   (`bindnet-desktop/internal/window/native/linux`) e do Windows (`bindnet-desktop/native-window/windows`) e na janela web (`panel/static/grid`).
 
+**Seta de quem é controlado.** No Windows e no GNOME, desde o primeiro gesto remoto até não haver ninguém
+dentro, a seta do sistema é a da pessoa pintada no verde do Bindnet; as outras formas ficam. No GNOME é a extensão
+que troca o tema do cursor por `bindnet-pointer` (só a seta, herda o resto) e o repõe quando o agente larga o
+socket, quando é desligada e no arranque seguinte.
+
 ## Ligação entre agentes
 
 Porta **8533/TCP**; canal **22** RFCOMM no Bluetooth. Os dois lados tentam ligar.
@@ -361,6 +366,15 @@ a faixa apanha os caminhos sem se ver e nunca aceita o largar, o arrasto de cá 
 o rato atravessa. Nada se envia até se largar o rótulo que segue o ponteiro; a pasta é o ambiente de trabalho,
 a janela do Explorador (e a subpasta apontada) ou a do Ficheiros do GNOME (só a pasta da janela), senão
 Transferências. Escape ou voltar atrás desiste (num GNOME que recebe com o próprio rato, só voltando atrás).
+A referência diz onde vai cair e, parada cerca de 0,7 s sobre uma janela que não está à frente, traz essa janela para
+a frente (só janelas visíveis em parte; as tapadas por inteiro, com Alt+Tab, sem largar o botão). No GNOME mostra o
+ícone do tipo de ficheiro. Largados sobre outra aplicação, os ficheiros guardam-se nas Transferências e arrastam-se
+de lá para ela com um arrasto verdadeiro (só cópia, com o botão injetado, sempre solto no fim). Só se faz depois de
+largar de facto, com os mesmos acordos e permissões, até 15 s depois, com o ponteiro parado no sítio, a mesma janela
+por baixo e nenhum botão premido; nunca em janelas de administrador nem com o ecrã bloqueado; o Escape cancela. Se
+não se puder ou a aplicação recusar, ficam nas Transferências. No GNOME pede a permissão do sistema para mexer neste
+computador e a extensão nova carregada. Voltar com a referência para o computador que controla não exige que este se deixe controlar.
+Cada travessia que não acontece deixa a razão no `agent.log` (linhas `atravessar ficheiros:`, só textos fixos).
 O que se segue vale para as versões sem `ghost`.
 
 **Implementado com testes automáticos, ainda não experimentado em máquinas reais.**

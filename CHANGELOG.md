@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased
+
+## Seta verde no Linux controlado (2026-12-30)
+
+- No GNOME, enquanto outro computador controla este, a seta passa a verde como no Windows e volta à da pessoa quando ele sai, ao desligar ou se o programa fechar. Precisa da extensão do GNOME desta versão: carrega depois de terminar a sessão e voltar a entrar.
+- Compatibilidade: só muda o que este computador faz; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Grelha de ecrãs igual em todo o lado (2026-12-30)
+
+- As janelas Windows e Linux mostram os ecrãs como o painel web: cores e ponto por estado, os mesmos textos, violeta com «⇄» nos dois sentidos e anel azul na escolhida. No app, o computador mostra o mesmo estado no mapa e na lista de nós.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Arrastar ficheiros entre computadores (2026-12-30)
+
+- Um arrasto de um computador controlado de volta para quem controla já não é recusado quando este não se deixa controlar. A referência diz onde vai cair, traz à frente a janela onde se pára e, no GNOME, mostra o ícone do tipo de ficheiro. Cada travessia que falha deixa a razão no registo do agente.
+- Largar em cima de uma aplicação entrega-lhe os ficheiros com um arrasto verdadeiro; a cópia fica nas Transferências.
+- Compatibilidade: só muda o que cada computador faz; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Listagem das pastas mais limpa (2026-12-30)
+
+- O que o outro pode fazer passa a texto na segunda linha, em vez de ícones soltos; cada linha tem um só «⋮», e a pasta deste computador o botão «Abrir». Janelas Linux e Windows e páginas locais.
+- Compatibilidade: só interface, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## PIN de quem está perto, e sem contar o que não se verifica (2026-12-30)
 
 - Entrar com o PIN aceita o mesmo IP público como «perto», também quando o Docker esconde a origem. Um PIN recusado por estar longe já não conta como tentativa e diz porquê.

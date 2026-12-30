@@ -396,3 +396,11 @@ alteração parece alheia à rede:
 - Repor tentativas de PIN e senha (2026-12-30): rota local `POST /api/remote-control/nodes/{id}/password/reset` e campo opcional `lockedUntil` no estado. Nada muda no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - PIN perto pelo mesmo IP público (2026-12-30): o pedido de sessão com senha ganha os campos opcionais `pin` e `publicAddress`. Um nó antigo ignora-os, e um pedido sem eles fica como antes (o PIN conta como tentativa). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Listagem das pastas (2026-12-30): só interface. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Arrasto de ficheiros, registos e referência (2026-12-30): sem moldura nem campo novo; a referência que dá a volta deixa de exigir que quem controla se deixe controlar, decisão local de quem a recebe. Um nó antigo comporta-se como antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Arrasto verdadeiro para aplicações (2026-12-30): só o destino decide e faz; nada novo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Grelha de ecrãs nas janelas e no app, e seta verde no GNOME controlado (2026-12-30): só interface e uma ordem local entre o agente e a extensão. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
