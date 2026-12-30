@@ -34,31 +34,41 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
-### Fila em curso (2026-12-30, utilizador ausente: «continuar tudo»)
+### Fecho de 2026-12-30 (ler primeiro)
 
-Autorizado: implementar o que está aqui e o que foi discutido na sessão, instalar em todas as plataformas, mandar o
-Claude do Windows instalar e confirmar o pedido de administrador pelo AnyDesk; telefone por adb Wi-Fi.
-(Ver a regra em «Trabalhar noutro computador»: não ficar parado à espera.)
-**Continua a não se fazer:** push, merge de ramos parados, apagar ramos ou chaves, mexer na Ethernet/DNS/rota,
-ligar ou desligar o hotspot, aprovar pedidos de permissão do Claude, escrever senhas.
+Instalado no fim do dia em Docker, Linux e telefone; Windows com a mesma versão enviada para instalar. Tudo com commit
+e push. **Quase nada foi experimentado à mão**: o que abaixo diz «feito» está compilado e testado em automático.
+No Linux, a extensão do GNOME nova só carrega depois de **terminar a sessão e voltar a entrar**.
 
-| # | Trabalho | Quem |
-|---|---|---|
-| 1 | Faixa lateral de janelas espelhadas | co-developer 2 |
-| 2 | Arrasto de ficheiros com o Windows como origem (causa pelo `agent.log`) e miniatura | co-developer 2 |
-| 3 | Router: `docs/SoT/router.md` e fase 1 (porta com fio em Linux) | co-developer 1 |
-| 4 | Vários computadores no telefone: PIN, câmara e microfone, avisos, pastas | co-developer 1 |
-| 5 | Histórico de transferências dos dois lados | a seguir |
-| 6 | Rasto auditável (`mesh_trace`) e, depois, cópia temporária recuperável | a seguir |
-| 7 | Tecla presa; aviso de «estender» no telefone; textos das janelas nativas | a seguir |
-| 8 | Router fases 2 (OpenWrt, MikroTik) e 3 (Windows) | depois da fase 1 |
+**Feito hoje, por experimentar nas máquinas**
+- Porta de transferência (meia-lua) para ficheiros e janelas; fora dela a borda é do sistema.
+- Espelho: arrastar o visor para a origem termina-o; para um terceiro nó, a origem autoriza (aviso vermelho) e envia direto.
+- Janela escondida na origem (Linux: fica fora do ecrã mas na captura; Windows: alfa 1, com volta à cortina).
+- Passar o rato no visor já não mexe o ponteiro da origem; a roda chega à janela; ícone da app com distintivo.
+- Arrasto de ficheiros começado no nó controlado volta «carregado» a casa e recomeça lá.
+- Rato preso no Windows depois de transferências; tecla mantida premida; miniaturas novas; mapa «Ver tudo».
+- Instalador com `adb` e WinFsp dentro; desinstalador remove o que o Bindnet criou.
 
-**Decidido (2026-12-30):** quando um computador que não está em uso pede câmara, microfone ou entrada com o PIN, o
-telefone avisa «B pede…» e só com o toque em «Aceitar e mudar» passa a usá-lo (VPN e serviços incluídos). Feito no
-Android, só compilado: falta experimentar em aparelhos. Pedidos de controle sem PIN de outro computador não avisam.
+**Falta, por ordem**
+1. Ensaiar em máquinas reais a lista acima; no Windows procurar no `agent.log` `janela: escondida`, `escureceu`,
+   `sem imagens depois de esconder` e as recusas na borda.
+2. Janela escondida: cliques locais caem nela (propor encolher ou pôr a um canto); opção «rato completo» no visor;
+   visor dizer no ecrã porque não há imagem e detetar imagem toda negra; redimensionar no Windows pode voltar à
+   cortina; porque a origem Windows não mostrava a cortina.
+3. Ponteiro «carregado»: falta quando o arrasto começa no computador de quem controla, e para janelas (fase 2, pede
+   ensaios na máquina).
+4. Android: arrasto de ficheiros telefone ↔ computador (aprovado, **depois** do computador, sem mudar o design).
+5. Latência e fluidez: medir no visor (imagens/s, intervalos, idade, descodificar/desenhar) e no envio; a 25 Mbit/s a
+   qualidade cai por `Pace::overrun` baixar com uma só janela (experimentar exigir duas seguidas, na `udp::bench`).
+   O caminho por Wi-Fi 2,4 GHz tem picos; canal 1 e 11 sem diferença; 5 GHz sem AP nesta placa.
+6. Instalador: sem `adb` no macOS e na app `desktop` sozinha; controlador USB e regras `udev` não incluídos;
+   controlador de ecrã virtual por instalar. Licenças do `adb` e do WinFsp por decidir antes de distribuir.
+7. Router: fases 2 (OpenWrt, MikroTik) e 3 (Windows) só desenhadas; fase 1 por ensaiar num router real.
+8. Cópia temporária recuperável e rasto auditável (`mesh_trace`) por completar.
+9. Testes instáveis: `tunnel::many_connections_share_every_link`, `devices::reserve::it_never_waits_for_who_records`.
 
-Instalações: ao fim de cada bloco, Docker, Linux, telefone e Windows. Nada foi ainda experimentado à mão em
-máquinas reais desde o arrasto real: dizer sempre o que só foi compilado.
+**Decidido:** câmara, microfone ou PIN de um computador que não está em uso: o telefone avisa e só muda com
+«Aceitar e mudar». Sessão com PIN fica «só perto». Windows e Linux evoluem em pé de igualdade.
 
 ### Onde parámos (2026-12-29, noite): arrasto ensaiado em máquinas reais
 
