@@ -43,7 +43,7 @@ Commits no `main`, **por enviar** (push só a pedido). O Windows recebe-os por `
   o outro. Testado em automático; **por experimentar**. Para o ensaio: encerrar a sessão e entrar uma vez com a senha.
 - O visor diz quando não chega imagem ou chega toda preta (a janela nativa do Linux só diz a primeira).
 - Os dois testes instáveis do ponto 9 estão corrigidos (oito corridas completas seguidas).
-- **Por decidir:** em «Pedir e esperar», um só «Aceitar» deve dar controlo e ecrã externo? Hoje são dois pedidos.
+- **Decidido:** em «Pedir e esperar» continuam dois pedidos, um para o controlo e outro para o ecrã externo.
 
 ### Fecho de 2026-12-30, tarde
 
