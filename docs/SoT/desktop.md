@@ -60,6 +60,13 @@ de aplicação e, por fim, o navegador normal. No macOS não há ícone na bande
 programa termina quando a janela fecha. O programa de macOS leva o agente de controle remoto
 (macOS 13 ou posterior), ainda não experimentado num Mac real.
 
+## Hotspot na janela nativa
+
+Em **Definições**, no Linux e no Windows, com sessão iniciada: estado, ligar e desligar (com confirmação), nome da rede,
+«Mostrar senha», mudar nome e senha e os dispositivos ligados. Usa as rotas `/api/hotspot/*` que o painel web já usa
+(`internal/hotspot`); a senha só se pede quando a pessoa a quer ver ou mudar. Com o hotspot desligado, guardar não o
+liga; por cabo, o nome e a senha mudam-se no router. A janela web local (macOS) não a tem.
+
 ## Instalar e gerar
 
 - O agente (`services/bindnet-remote`) é compilado em Docker por `kaxf bin build desktop` (ou
