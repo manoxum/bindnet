@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+## Ramos consolidados no main: rede e janela (2026-12-30)
+
+- Os túneis repartem a memória pelas ligações que trazem dados e só o nó que mais guarda as perde; um caminho calado é sondado ao fim de cerca de um segundo.
+- A janela do GNOME arranca sem Vulkan, para gastar menos memória. Falta confirmar o desenho com ela à vista.
+- Os ramos já refeitos no `main` ficam registados como juntos, sem mudar código.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Estratégia de trabalho remoto documentada (2026-12-29)
 
 - `docs/remote-work.md`. Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
