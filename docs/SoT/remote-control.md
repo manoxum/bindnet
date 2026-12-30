@@ -261,7 +261,9 @@ e a ligação continua, sem quem a usa dar por isso.
 10 s nos dos serviços). Sem resposta há 0,5 s perde a vez para outro, mesmo com teclas
 premidas, que o novo canal repõe. A imagem recomeça logo por uma completa, sem baixar
 a qualidade; por Bluetooth começa em 1 Mbit/s. Uma tecla tocada nesse meio segundo pode
-perder-se.
+perder-se. O que se larga nunca fica para trás: sem canal deixa de ser anunciado como premido no
+seguinte, e quem é controlado larga tudo se o outro deixar de responder por todos os canais
+durante 1 a 2 s (o `HELD` do canal seguinte repõe o que ainda estiver premido).
 
 ## Celular pelo app
 

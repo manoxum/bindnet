@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## Teclas presas e aviso do «Estender» no telefone (2026-12-30)
+
+- Uma tecla largada sem canal deixa de ser anunciada como premida no canal seguinte, o que a voltava a carregar no outro computador.
+- Um largar já não se perde na fila de várias pessoas, na janela solta nem numa falha do sistema a injetar (repete-se).
+- Se o outro computador deixar de responder por todos os canais com teclas ou botões premidos, largam-se ao fim de 1 a 2 s.
+- «Estender» para o telefone mostra no computador que está à espera de o telefone abrir o monitor extra.
+- Compatibilidade: nada muda nas molduras; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Android: pastas do telefone em cada computador emparelhado (2026-12-30)
 
 - As pastas que o telefone partilha com um computador continuam a servir quando outro está em uso. Cada computador só chega às suas, com a chave dele.
