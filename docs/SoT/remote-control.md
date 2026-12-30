@@ -498,6 +498,15 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
 - Cada arrasto que não passa deixa a razão no `agent.log` (linhas `janela:`, sem títulos nem caminhos): onde estava
   o cursor e, sempre que muda, as bordas que recebem e o que falta a cada nó ligado (nome e os três requisitos). Se o destino já vê o ecrã da origem («Ver ecrã» ou monitor extra), a janela não passa e o painel diz
   porquê.
+- **Contorno em vez de largar na borda:** se o destino anuncia `window_ghost` (e a referência dos ficheiros), a janela
+  arrastada que empurra essa borda fica no sítio (o agente cancela o arrasto com Escape), o rato passa com o botão
+  premido e um contorno proporcional segue o ponteiro; só ao largar é que a origem apanha a janela e envia
+  `WINDOW_OPEN`. Usa o caminho da referência: `CARRY` (73) tipo 5 (mostrar o contorno) e 6 (devolvê-lo a quem levou a
+  janela com o rato dele), com o lote, largura e altura em milésimos do ecrã (u16) e o título; `SEND` e o cancelar
+  são os da referência. Os acordos são os de sempre, vistos dos dois lados: no sentido origem → destino o destino tem
+  ainda de poder controlar a origem e ver o ecrã. O visor aparece onde o contorno foi largado (no GNOME move-o a
+  extensão, que no GNOME é também quem avisa que o ponteiro parou na borda). Com um nó sem `window_ghost`, a janela
+  passa como antes. **Por experimentar em máquinas reais.**
 - O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
   destino (por fazer); macOS fica para depois.
 

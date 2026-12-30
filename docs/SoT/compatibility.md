@@ -404,3 +404,7 @@ alteração parece alheia à rede:
 - Arrasto verdadeiro para aplicações (2026-12-30): só o destino decide e faz; nada novo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Grelha de ecrãs nas janelas e no app, e seta verde no GNOME controlado (2026-12-30): só interface e uma ordem local entre o agente e a extensão. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Arrasto de janela como esqueleto (2026-12-30): tipos 5 e 6 da moldura `CARRY` e campo `window_ghost` no `HELLO`, só para quem o anuncia; com um nó anterior a janela continua a passar ao ser largada na borda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Vários computadores no app, canal nos mapas e validade dos serviços por defeito (2026-12-30): envio pela rota já existente e valor inicial de um seletor; nada novo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

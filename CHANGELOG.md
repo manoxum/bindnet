@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## Todos os computadores no celular, e o canal no mapa (2026-12-30)
+
+- O painel deixa de abrir sozinho a configuração do hotspot num computador sem placa Wi-Fi.
+  Compatibilidade: sem impacto entre nós; `MIN_COMPATIBLE` mantido.
+- No app, os computadores emparelhados (até 5) aparecem todos no mapa «Nós», cada um com o seu estado, e são destinos de envio em Ficheiros, na partilha do Android, na câmara e nas gravações. Enviar para o que não está em uso vai pelos canais e pela chave dele, sem trocar o computador em uso.
+- Nos mapas do painel web e do app, o canal em uso (cabo, rede local, Bluetooth, internet direta ou gateway) e os ms ficam junto à linha. Sem canal conhecido nada é inventado.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Os serviços valem enquanto durar o emparelhamento (2026-12-30)
+
+- A escolha «Os serviços valem por» (e «Válido por», ao editar) passa a vir em «Enquanto durar o emparelhamento» no painel, nas janelas e nas páginas locais. As outras durações continuam disponíveis; os acordos já feitos não mudam.
+- Compatibilidade: só o valor inicial do seletor; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## A janela atravessa como um contorno (2026-12-30)
+
+- Ao arrastar uma janela até à borda de um computador que a pode mostrar, ela fica no sítio, o rato passa solto e um contorno do tamanho proporcional segue o ponteiro; onde for largado é onde a janela aparece. Precisa de os dois computadores se deixarem controlar e ver (ou de o arrasto ser feito de volta por quem controla). No GNOME, a extensão desta versão carrega depois de terminar a sessão e voltar a entrar.
+- Compatibilidade: acréscimo (tipos 5 e 6 de `CARRY`, `window_ghost` no `HELLO`); com um Bindnet anterior a janela passa como antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Seta verde no Linux controlado (2026-12-30)
 
 - No GNOME, enquanto outro computador controla este, a seta passa a verde como no Windows e volta à da pessoa quando ele sai, ao desligar ou se o programa fechar. Precisa da extensão do GNOME desta versão: carrega depois de terminar a sessão e voltar a entrar.

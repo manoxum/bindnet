@@ -22,6 +22,11 @@ por emparelhamento, verificado por `auth_request`), também na LAN; o
 emparelhamento é mútuo e revogável a qualquer momento por qualquer lado
 ([pairing.md](pairing.md)).
 
+Os serviços aceites num emparelhamento valem, por defeito, enquanto ele durar (2026-12-30): o outro fica com
+acesso até ser desemparelhado, a menos que se escolha um prazo. Um celular com vários computadores fala com cada
+um só com a chave desse emparelhamento; aos que não estão em uso pergunta o estado e envia ficheiros pelos canais
+deles, nunca pelo túnel do computador em uso.
+
 O controle remoto ([remote-control.md](remote-control.md)) dá a outro nó o rato, o
 teclado e, se acordado, o ecrã. Exige um acordo próprio, com chave própria e fim
 próprio, além do emparelhamento. O agente atende na porta 8533 com chave efémera
