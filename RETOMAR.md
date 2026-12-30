@@ -28,6 +28,7 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 - Pode mudar-se de linguagem, biblioteca ou imagem se o ganho for medido. Criptografia só de bibliotecas auditadas.
 - Trocar o PostgreSQL está autorizado (SQLite aceite se os números o justificarem), com cópia e volta atrás.
 - **Paridade Windows e Linux:** evoluem em pé de igualdade; nada se dá por entregue só num deles.
+- **Windows só pelo instalador:** lá só se instala, mede e envia registos; ajustes e ferramentas auxiliares vão dentro do instalador; o desinstalador remove tudo sozinho.
 - Compilar e testar uma coisa de cada vez e com prioridade baixa: o computador está a ser usado.
 - No telefone por adb: medir, ligar e desligar Wi-Fi e USB por momentos, sempre com reposição do estado.
 
