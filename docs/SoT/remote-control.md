@@ -830,7 +830,7 @@ casos:
 
 1. **Falha até 5 minutos**, seja por onde for que o outro volte: a janela aberta fica à espera e, depois de o programa
    reiniciar, o agente reabre-a (`restore.json` guarda o que estava aberto e quando foi visto).
-2. **«Repor a sessão» ligado em Ecrãs e o outro perto**, passado esse prazo: o agente diz `awaitingPin`, o backend
+2. **«Repor a sessão» ligado no acordo desse nó (detalhes do nó) e o outro perto**, passado esse prazo: o agente diz `awaitingPin`, o backend
    pergunta ao outro, sem prova (`POST /api/mesh/pairing/{id}/restore`), e com `ready` ou `nosecret` carimba
    `restoreApproved`. O computador visto é então avisado (o pedido leva `restored`) e fica registo de auditoria.
    De longe (`far`) ou com o PIN bloqueado por tentativas (`locked`) nada volta sozinho.
@@ -839,6 +839,17 @@ casos:
   conta o resto). Com CGNAT, hotéis ou cafés o mesmo IP público não prova que estejam no mesmo sítio; a identidade
   continua garantida pelas chaves do emparelhamento.
 - Fechar a janela à mão, encerrar ou revogar a sessão apaga o que havia para repor. Celulares abrem-se à mão.
+
+## Acordos nos detalhes do nó
+
+«Rever os acordos» abre três separadores e começa em **Em vigor**; à esquerda a proposta **Enviada**, à direita a
+**Recebida**. Em vigor junta o que é só desse nó: os acordos de controle e de ecrã, o que ele pode fazer neste
+computador, o PIN e as senhas e «Repor a sessão». A página Ecrãs fica com a grelha, os pedidos e o histórico.
+
+Uma alteração que alarga um acordo ativo **não o tira**: o pedido leva `replaces`, o outro guarda-o à parte e
+responde `kept`; o que vigora continua até aceitar. Aceitar substitui o acordo; recusar ou cancelar apaga só a
+proposta; encerrar o acordo apaga as duas. Reduzir continua a valer logo, sem perguntar. Com um Bindnet antigo de
+um dos lados, o pedido substitui o acordo como antes. Celulares não mudam.
 
 ## Voltar a perguntar ao retomar
 

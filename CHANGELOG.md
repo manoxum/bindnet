@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Acordos nos detalhes do nó, em três separadores (proposta enviada, em vigor, proposta recebida); «Repor a sessão», quem pode usar este computador, o PIN e as senhas saem da página Ecrãs. «Repor a sessão» passa a ser por nó, desligado até se escolher em cada um. Pedir mais acesso deixa de tirar o acordo em vigor enquanto o outro não responde. Compatibilidade: campos opcionais; `MIN_COMPATIBLE` continua `v1.0.1.0`.
 - Instalador: o adb passa a ir também na app `desktop` sozinha (no macOS falta fixar o SHA), e o instalador Linux grava e retira a regra udev. Compatibilidade: sem impacto no protocolo entre nós.
 - Uma tecla deixa de ficar a repetir depois de uma troca de canal, e a captura feita aqui já não é substituída pela área de transferência antiga do outro. Compatibilidade: sem mudança de protocolo.
 - Rasto auditável: o backend passa a registar o que entra e sai (auditoria do painel, escritas, ficheiros, recusas, túneis, hotspot e cópias), sem conteúdo nem segredos. Compatibilidade: sem impacto no protocolo entre nós.

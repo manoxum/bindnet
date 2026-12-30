@@ -434,6 +434,10 @@ Regra do utilizador (2026-12-30). Repete-se enquanto houver pendentes:
 | **Windows** | agente, programa, painel, backend | `git bundle` de cada repositório mudado numa pasta nova da partilha, com os sha256, e **pedido ao nosso Claude do Windows** pelo Remote Control, que instala pelo instalador; o coordenador não instala lá |
 | **Android** | app | **quem instala é o auxiliar** (Haiku), aqui, por **adb via Wi-Fi** no TCL que aparecer em `adb devices`: `./release.sh` no `services/bindnet-android` (antes, `kaxf bin build phone-direct` se mudou a biblioteca; substitui o APK que o backend distribui), `adb -s <o TCL por Wi-Fi> install -r`; repor o estado do telefone. Design e animações não mudam |
 
+**Antes de fechar o Bindnet do Windows** (2026-12-30): perguntar ao utilizador se pode confirmar o UAC naquele
+ecrã. O computador está noutro sítio; fechado o programa e sem ninguém para confirmar, perde-se o acesso a ele.
+Sem essa confirmação, compila-se e deixa-se o instalador pronto, sem o lançar.
+
 3. **Registar** no «Estado» o que ficou instalado onde, e o que só se prova em máquinas reais.
 
 ## Como trabalhar
