@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Vídeo e som aguentam mais perdas sem cortar (limiar de reação mais alto, mais redundância no som só quando há perdas). Compatibilidade: sem impacto no protocolo entre nós.
 - Janelas nativas (Linux e Windows): gestão do hotspot em Definições (estado, ligar, desligar, nome e senha, dispositivos). Compatibilidade: sem alteração; usa rotas que o backend já tinha; `MIN_COMPATIBLE` mantém-se.
 - O app Android gere o hotspot do computador emparelhado (estado, ligar, desligar, nome e senha, dispositivos), só com permissão dada no painel, desligada por omissão, e nunca pelo gateway. Compatibilidade: só rotas e tabela novas; `MIN_COMPATIBLE` mantém-se; com um computador antigo o app pede para o atualizar.
 - Windows: redimensionar uma janela espelhada escondida já não a faz voltar à cortina; o registo passa a mostrar o estado da cortina. Por confirmar numa máquina Windows. Compatibilidade: sem impacto no protocolo entre nós.

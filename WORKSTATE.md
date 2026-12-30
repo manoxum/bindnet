@@ -507,11 +507,15 @@ Só registo da necessidade; antes de implementar, combinar o alcance com o utili
 - **Gravação de ecrã.**
 - **Meet:** reuniões dentro do Bindnet.
 
-## Cortes de imagem e som (2026-12-30): em aberto
+## Cortes de imagem e som (2026-12-30): corrigido na bancada, por instalar e confirmar
 
-Ao ver o ecrã remoto há cortes. Por Wi-Fi, até ao router: 40 ms em média e picos de 149 ms; por cabo, 0,6 ms, e os
-cortes **melhoraram mas não pararam**. Por cabo, até à internet: 22 % de pacotes perdidos e mais de 127 ms (40
-pacotes). Falta ver o que o vídeo e o som fazem numa rede assim (Guardião).
+Causa: Wi-Fi local (até 40 % de reenvios) e, por cabo, perdas na internet de casa (22,5 % numa amostra). O Guardião
+baixou o limiar de reação a perdas do vídeo (de 20 % para um terço) e subiu a redundância do som quando há perdas (2
+para 3 cópias). Na bancada, a 140 ms e 20 % de perdas: imagens/s de 13-16 para 46; atraso mediano de ~900 para 340 ms.
+Rede boa fica igual. **Por instalar no Windows** (a imagem e o som vêm de lá) e confirmar com o utilizador.
+
+Propostas ainda não implementadas: avisar na janela do ecrã quando a ligação está fraca; avisar quando o hotspot
+partilha o rádio com a ligação à internet.
 
 ## Ciclo de entrega (co-dev → instalação)
 
