@@ -177,7 +177,7 @@ Tudo em commits locais no `main`; **nada foi enviado** (push só quando o utiliz
 - Arrastar janela entre Linux e Windows (provar a causa primeiro) e arrastar ficheiro pela borda.
 - Analisar os ramos não juntados (tabela abaixo), um a um.
 - Partilha: #4 aspeto das janelas nativas, #5 menos texto e ícones, #9 «juntar» em todas as plataformas.
-- Erro no `speed.py`; `OwnHub.kt` acima de 150 linhas;
+-
   juntar ao `main` o commit de documentação `b768e20` feito pela outra sessão.
 - Chat mensageiro no Bindnet (web, Linux, Android, Windows), se houver margem.
 - Nome único por utilizador (nickname): **adiado** pelo utilizador; não pode depender de nada gerado nem pago.
@@ -316,7 +316,6 @@ janela solta: `~/bindnet-ensaios/janela-solta/`.
 - O app novo não abre serviços pelo gateway: falta o túnel cifrado (`wip/tunel-gateway`). O backend recusa em
   `internal/pairing/access/credential.go`; quando o túnel existir, retirar essa exceção para celulares.
 - O teste `a_full_network_keeps_a_short_queue` (agente) falha: 8,8 ms de fila numa rede de 6 Mbit/s, limite 8 ms.
-- `TestLooksLocal` (programa) bloqueia cerca de 1 em 16 vezes e deixa uma montagem presa.
 - Um ficheiro vazio que já existia não recupera se o programa do dono recomeçar a meio da escrita.
 - Não se cortam transferências já a decorrer na rede local quando se retira o acesso; as ligações abertas, sim.
 - Android 8 e 9 sem TLS 1.3: a rede local falha.
@@ -418,6 +417,12 @@ Regra do utilizador (2026-12-30), a seguir em cada sessão; substitui os limites
   (vale «compilar uma coisa de cada vez»).
 - **Instalar no Windows** pede-se ao Claude de lá pelo Remote Control (ligado nos dois lados), com o que instalar, o
   que não alterar e o que reportar. O coordenador não corre comandos lá. Ver [docs/remote-work.md](docs/remote-work.md).
+
+## Ritmo de envio: medido e não mudado (2026-12-30)
+
+Exigir duas janelas curtas em `Pace::overrun`: numa rede simulada de 25 Mbit/s com paragens, o débito passa de 10
+para 18 Mbit/s, mas o atraso da imagem p50 passa de 10 para 21 ms. Não se gravou: não se ganha nitidez à custa de
+latência.
 
 ## Guardião (papel do próximo co-dev livre)
 
