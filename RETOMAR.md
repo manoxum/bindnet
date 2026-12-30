@@ -103,8 +103,8 @@ migrações `mesh_session_policy` e `mesh_trace` aplicadas. O painel web já nã
    conteúdo, senhas, teclas nem texto copiado.
 5. **Cópia temporária recuperável** dos ficheiros que entram e saem (extra, menos importante): desligada por
    omissão, prazo curto, filtros por tamanho e extensão; ligar e recuperar **só no web**.
-6. **Router do cliente** (só conversado): recomendada a caixa Bindnet como gateway com o router em modo de ponto de
-   acesso; falta saber o modelo e o que quer limitar, e confirmar se o hotspot pode entregar a rede por cabo.
+6. **Router do cliente**: fase 1 (hotspot por cabo no Linux) feita e por ensaiar num router real, com confirmação do
+   utilizador; fases 2 (comandar o router) e 3 (Windows) em [docs/SoT/router.md](docs/SoT/router.md).
 
 **Por confirmar ou sem causa**
 - Rato a voltar ao início na borda (um caminho corrigido, causa não provada).

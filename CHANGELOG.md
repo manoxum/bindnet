@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## Histórico de transferências (2026-12-30)
+
+- O painel web tem a página «Histórico» (em Ficheiros), com o que este computador enviou e recebeu, a seta do sentido, o outro computador, o tamanho e o resultado. Nas janelas, o que se larga na borda passa a aparecer nos recentes, e cada linha leva a seta.
+- Cada envio ou receção que acaba fica no rasto (`mesh_trace`): só nomes e medidas, nunca o conteúdo. Ainda não regista a área de transferência de ficheiros entre computadores.
+- Compatibilidade: rota local nova (`POST /api/trace/transfers`, só com a sessão) e campos novos entre o agente e o programa; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Router do cliente, fase 1: hotspot por cabo no Linux (2026-12-30)
+
+- Um router em modo ponto de acesso, ligado por cabo a uma porta do computador, passa a ter os clientes validados pelo Bindnet como no hotspot: portal, limites, saldo e bloqueios. Escolhe-se no painel, em Hotspot, Interfaces.
+- A porta que dá internet ao computador nunca é usada; nada é servido numa porta onde já há DHCP ou gateway.
+- Compatibilidade: duas chaves novas de configuração (`HOTSPOT_LINK`, `LAN_INTERFACE`), com o Wi-Fi por omissão; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+## Faixa lateral da janela espelhada (2026-12-30)
+
+- No computador de origem, enquanto uma janela está no outro, há uma pega na borda direita do ecrã (Windows e GNOME) que abre um painel com a miniatura ao vivo e os botões «Desvincular» (volta a ser só daqui) e «Fechar» (pede à aplicação que feche, como o «X»). A janela continua à vista na origem; escondê-la fica para depois.
+- Compatibilidade: só muda o que o computador de origem mostra; nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Todos os computadores no celular, e o canal no mapa (2026-12-30)
 
 - O painel deixa de abrir sozinho a configuração do hotspot num computador sem placa Wi-Fi.

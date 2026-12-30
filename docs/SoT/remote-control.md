@@ -507,6 +507,11 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
   ainda de poder controlar a origem e ver o ecrã. O visor aparece onde o contorno foi largado (no GNOME move-o a
   extensão, que no GNOME é também quem avisa que o ponteiro parou na borda). Com um nó sem `window_ghost`, a janela
   passa como antes. **Por experimentar em máquinas reais.**
+- **Faixa lateral na origem:** enquanto a janela está solta, uma pega na borda direita do ecrã abre um painel com a
+  miniatura ao vivo, «Desvincular» (como puxá-la de volta: o visor do outro fecha-se) e «Fechar» (pede à aplicação
+  que feche). Uma janela de cada vez. Os gestos presos à janela não saem dela. A janela **continua à vista** na
+  origem: os gestos são injetados no sítio onde ela está, por isso escondê-la pede um ensaio próprio (no GNOME,
+  minimizada deixa de desenhar). **Por experimentar em máquinas reais.**
 - O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
   destino (por fazer); macOS fica para depois.
 
@@ -1204,6 +1209,18 @@ como antes**, sem árbitro nem cursores desenhados.
 
 O celular sai do ecrã de projeção quando ela acaba no computador: o agente envia `VIEW_STOP` ao fechar o monitor
 extra, e o app confirma também pelo acordo, se a mensagem se perder (`core/control/Projection.kt`).
+
+## Histórico de transferências
+
+Cada computador guarda o que enviou e recebeu, no rasto auditável (`mesh_trace`, canal `files`, o mesmo prazo do
+rasto). Regista o programa do computador quando um envio ou descarga da fila acaba (bem, falhado ou cancelado) e
+quando o que se largou na borda chega ou falha: sentido, primeiro nome, quantos, bytes, o outro computador e o
+resultado. **Nunca o conteúdo.** A rota (`POST /api/trace/transfers`) exige a sessão do painel e fixa no servidor o
+canal, a origem, o utilizador e o endereço. Lê-se no painel web, em «Histórico» (`GET /api/trace?channel=files`); as
+janelas mostram só os recentes, com a seta do sentido.
+
+Por fazer: a área de transferência de ficheiros entre computadores e o que só passa pelo celular sem a fila deste
+computador não ficam registados; um registo que falhe (Bindnet parado, sem sessão) não se repete.
 
 ## Histórico de sessões
 

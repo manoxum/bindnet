@@ -408,3 +408,9 @@ alteração parece alheia à rede:
 - Arrasto de janela como esqueleto (2026-12-30): tipos 5 e 6 da moldura `CARRY` e campo `window_ghost` no `HELLO`, só para quem o anuncia; com um nó anterior a janela continua a passar ao ser largada na borda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Vários computadores no app, canal nos mapas e validade dos serviços por defeito (2026-12-30): envio pela rota já existente e valor inicial de um seletor; nada novo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Faixa lateral da janela espelhada (2026-12-30): só a origem a mostra, com uma ordem local entre a extensão do GNOME e o agente. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Hotspot por cabo (2026-12-30): chaves `HOTSPOT_LINK` e `LAN_INTERFACE` na tabela existente, sem migração; um `worker` anterior ignoraria a ligação por cabo e tentaria o Wi-Fi, por isso `backend`, `worker` e `hotspot` atualizam-se juntos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Histórico de transferências (2026-12-30): rota local `POST /api/trace/transfers` e campos `name`, `items` e `size` na ordem interna entre o agente e o programa. Nada muda entre nós; um Bindnet anterior não tem a rota e só não regista. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

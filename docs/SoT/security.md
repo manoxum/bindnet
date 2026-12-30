@@ -68,6 +68,14 @@ Somente `services/bindnet-worker` tem capacidades equivalentes a root no host. N
 operações privilegiadas devem ser rotas específicas, validadas e mínimas;
 nunca disponibilize execução arbitrária por API.
 
+## Hotspot por cabo
+
+A porta escolhida só é usada se for Ethernet física, sem rota por omissão nem endereço de outra
+rede, e se ninguém responder ao DHCP nela ([router.md](router.md)). Em dúvida não se serve nada. O
+`worker` faz as primeiras recusas antes de tirar a porta ao NetworkManager; o serviço `hotspot`
+repete-as e sonda o DHCP, porque um cabo mal ligado poria um segundo DHCP na rede de casa. A porta só
+sai do NetworkManager em memória, nunca se tiver ligação activa, e volta a ele ao parar ou numa recusa.
+
 ## Assistente do primeiro arranque
 
 Quem reclamar um Bindnet por configurar fica dono dele, por isso só **este computador** o pode fazer:
