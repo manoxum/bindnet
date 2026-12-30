@@ -36,6 +36,7 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 Autorizado: implementar o que está aqui e o que foi discutido na sessão, instalar em todas as plataformas, mandar o
 Claude do Windows instalar e confirmar o pedido de administrador pelo AnyDesk; telefone por adb Wi-Fi.
+(Ver a regra em «Trabalhar noutro computador»: não ficar parado à espera.)
 **Continua a não se fazer:** push, merge de ramos parados, apagar ramos ou chaves, mexer na Ethernet/DNS/rota,
 ligar ou desligar o hotspot, aprovar pedidos de permissão do Claude, escrever senhas.
 
@@ -50,8 +51,9 @@ ligar ou desligar o hotspot, aprovar pedidos de permissão do Claude, escrever s
 | 7 | Tecla presa; aviso de «estender» no telefone; textos das janelas nativas | a seguir |
 | 8 | Router fases 2 (OpenWrt, MikroTik) e 3 (Windows) | depois da fase 1 |
 
-**Por decidir com o utilizador:** câmara, microfone, PIN e sessões pedidos por um computador que não está em uso. Proposta:
-o telefone avisa «o computador B pede…» e, ao aceitar, muda para ele (arrasta VPN e serviços).
+**Decidido (2026-12-30):** quando um computador que não está em uso pede câmara, microfone ou entrada com o PIN, o
+telefone avisa «B pede…» e só com o toque em «Aceitar e mudar» passa a usá-lo (VPN e serviços incluídos). Feito no
+Android, só compilado: falta experimentar em aparelhos. Pedidos de controle sem PIN de outro computador não avisam.
 
 Instalações: ao fim de cada bloco, Docker, Linux, telefone e Windows. Nada foi ainda experimentado à mão em
 máquinas reais desde o arrasto real: dizer sempre o que só foi compilado.
@@ -362,6 +364,13 @@ sentido Linux → Windows; (c) uma janela a passar de verdade; só depois o rest
 - Ordem proposta acima: espera pelo «sim» do utilizador antes de começar.
 
 ## Trabalhar noutro computador
+
+**Utilizador ausente e Windows à espera (regra dele, 2026-12-30):** se o utilizador autorizou a instalação, o
+coordenador **entra pelo AnyDesk, lança o instalador e aprova o pedido de administrador** ele próprio, sem esperar.
+Vale também quando o Claude de lá se recusa a lançar: pede-se-lhe só que compile (ou compila-se pelo AnyDesk) e o
+resto faz-se daqui (`scripts/anydesk/`). Continua a não se aprovar pedidos de permissão do Claude nem escrever senhas.
+Falhou a 2026-12-30: o Windows ficou horas na versão antiga por o coordenador não o ter feito.
+
 
 Estratégia completa em [docs/remote-work.md](docs/remote-work.md): dois Claude ligados pelo Remote Control, o remoto
 executa, o AnyDesk só para o primeiro contacto e cliques de confirmação. Ler antes de tocar no outro computador.
