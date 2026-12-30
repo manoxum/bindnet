@@ -819,24 +819,19 @@ validade escolhida e sem «ver o ecrã».
 
 ## Repor a sessão
 
-Enquanto a sessão durar, o que um computador abriu volta quando o outro se liga de novo ou quando este programa
-reinicia: o monitor extra e a janela «Ver ecrã». A janela aberta fica à espera sem prazo e fecha-se com a sessão.
+O que um computador abriu (o monitor extra e a janela «Ver ecrã») volta sozinho, só com a sessão ainda ativa, em dois
+casos:
 
-Com «Repor a sessão» ligado em **Ecrãs**, depois de reiniciar ou de uma queda o que não ficou numa janela à espera
-só reabre com o PIN: o painel pede, em qualquer separador, o PIN ou a senha que o outro computador definiu para este.
+1. **Falha até 5 minutos**, seja por onde for que o outro volte: a janela aberta fica à espera e, depois de o programa
+   reiniciar, o agente reabre-a (`restore.json` guarda o que estava aberto e quando foi visto).
+2. **«Repor a sessão» ligado em Ecrãs e o outro perto**, passado esse prazo: o agente diz `awaitingPin`, o backend
+   pergunta ao outro, sem prova (`POST /api/mesh/pairing/{id}/restore`), e com `ready` ou `nosecret` carimba
+   `restoreApproved`. De longe (`far`) ou com o PIN bloqueado por tentativas (`locked`) nada volta sozinho.
 
-- O agente guarda o que abriu (`restore.json`) e, quando o nó volta, diz `awaitingPin`. O controle pela borda não
-  entra nisto: é da grelha e do acordo, e volta como sempre.
-- O backend daqui pergunta ao outro, sem prova, se vale a pena pedir o PIN (`POST /api/mesh/pairing/{id}/restore`):
-  responde `far`, `nosecret`, `locked` ou `ready`. De longe não se mostra nada.
-- A resposta da pessoa sai como prova (`remotecontrol/proof`, assunto `restore:…`); o PIN nunca vai na rede nem se
-  guarda. O outro confere-a com as tentativas erradas e o bloqueio de sempre, só com uma sessão ativa, e avisa quem
-  lá está. Só depois de um «sim» assinado o agente recebe o carimbo `restoreApproved` e reabre, uma vez.
 - **Perto** é a rede local, USB ou Bluetooth, **ou o mesmo IP público** (servidor STUN do painel; desligado, só
-  conta o resto). Quando a ligação mostra o endereço de quem pede, é esse que conta, com PIN ou senha; pelo gateway
-  ou por um fio só há o que o outro diz de si, e aí **só vale a senha** (um PIN curto cairia por tentativas).
-- Sem PIN nem senha do outro lado, com um Bindnet antigo, com um celular, ou cancelado: não se repõe.
-- O PIN trava a reabertura automática; não muda o que o acordo já deixa fazer à mão.
+  conta o resto). Com CGNAT, hotéis ou cafés o mesmo IP público não prova que estejam no mesmo sítio; a identidade
+  continua garantida pelas chaves do emparelhamento.
+- Fechar a janela à mão, encerrar ou revogar a sessão apaga o que havia para repor. Celulares abrem-se à mão.
 
 ## Voltar a perguntar ao retomar
 
