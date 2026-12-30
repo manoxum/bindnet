@@ -34,7 +34,18 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
-### Fecho de 2026-12-30 (ler primeiro)
+### 2026-12-30, noite (ler primeiro)
+
+Commits no `main`, **por enviar** (push só a pedido). O Windows recebe-os por `git bundle` na pasta partilhada
+(`bindnet-2026-12-30w`); a instalação de lá foi pedida ao Claude remoto, por confirmar.
+
+- **Sessão única entre computadores:** com senha ou PIN abrem-se o controlo e o ecrã externo, e encerrar um encerra
+  o outro. Testado em automático; **por experimentar**. Para o ensaio: encerrar a sessão e entrar uma vez com a senha.
+- O visor diz quando não chega imagem ou chega toda preta (a janela nativa do Linux só diz a primeira).
+- Os dois testes instáveis do ponto 9 estão corrigidos (oito corridas completas seguidas).
+- **Por decidir:** em «Pedir e esperar», um só «Aceitar» deve dar controlo e ecrã externo? Hoje são dois pedidos.
+
+### Fecho de 2026-12-30, tarde
 
 Instalado no fim do dia em Docker, Linux e telefone; Windows com a mesma versão enviada para instalar. Tudo com commit
 e push. **Quase nada foi experimentado à mão**: o que abaixo diz «feito» está compilado e testado em automático.
@@ -53,7 +64,7 @@ No Linux, a extensão do GNOME nova só carrega depois de **terminar a sessão e
 1. Ensaiar em máquinas reais a lista acima; no Windows procurar no `agent.log` `janela: escondida`, `escureceu`,
    `sem imagens depois de esconder` e as recusas na borda.
 2. Janela escondida: cliques locais caem nela (propor encolher ou pôr a um canto); opção «rato completo» no visor;
-   visor dizer no ecrã porque não há imagem e detetar imagem toda negra; redimensionar no Windows pode voltar à
+   redimensionar no Windows pode voltar à
    cortina; porque a origem Windows não mostrava a cortina.
 3. Ponteiro «carregado»: falta quando o arrasto começa no computador de quem controla, e para janelas (fase 2, pede
    ensaios na máquina).
@@ -65,7 +76,7 @@ No Linux, a extensão do GNOME nova só carrega depois de **terminar a sessão e
    controlador de ecrã virtual por instalar. Licenças do `adb` e do WinFsp por decidir antes de distribuir.
 7. Router: fases 2 (OpenWrt, MikroTik) e 3 (Windows) só desenhadas; fase 1 por ensaiar num router real.
 8. Cópia temporária recuperável e rasto auditável (`mesh_trace`) por completar.
-9. Testes instáveis: `tunnel::many_connections_share_every_link`, `devices::reserve::it_never_waits_for_who_records`.
+9. ~~Testes instáveis~~ (corrigidos a 2026-12-30 à noite).
 
 **Decidido:** câmara, microfone ou PIN de um computador que não está em uso: o telefone avisa e só muda com
 «Aceitar e mudar». Sessão com PIN fica «só perto». Windows e Linux evoluem em pé de igualdade.
