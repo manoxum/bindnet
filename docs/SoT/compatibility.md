@@ -425,3 +425,5 @@ alteração parece alheia à rede:
 - Cortina da janela espelhada (2026-12-30): a ordem `watch` entre o agente e a extensão do GNOME ganha `name`; a extensão anterior ignora-o e não põe cortina. Nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Mapa completo da malha (2026-12-30): rotas novas `GET /api/mesh/map` (painel) e `GET /api/mesh/pairing/{id}/map` (assinada). Um nó anterior responde 404: aparece, sem contar os seus. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Paragens do rádio (2026-12-30): só o ritmo de envio de cada lado, sem molduras nem campos novos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Miniatura do arrasto (2026-12-30): `previews` no `HELLO` e `CARRY` 7, só a quem os anuncia; a extensão antiga ignora a ordem `preview`. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Tecla premida (2026-12-30): `HELLO` ganha `confirms_held`; quem o diz repete o `HELD` enquanto tem algo premido e o destino larga sem confirmação. Uma versão anterior ignora o campo, e o `HELD` repetido não lhe muda nada. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## Manter uma tecla premida (2026-12-30)
+
+- A controlar um computador Linux, manter uma tecla premida já não é tomado por outra pessoa a mexer: a repetição não se cancela e o ponteiro não volta à origem.
+- Uma tecla só é dada como presa quando quem controla deixa de a confirmar; soltá-la não mexe no ponteiro nem no foco.
+- Compatibilidade: aditivo (capacidade `confirms_held`; usa o `HELD` que já existia). Com uma versão anterior fica a regra antiga. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+## Miniatura do que se arrasta (2026-12-30)
+
+- No Linux e no Windows, o que segue o ponteiro passa a ser um cartão com a miniatura ou o ícone do tipo, o nome, quantos são e de que computador vêm; uma janela mostra um esqueleto do seu tamanho, com o título e o ícone da aplicação.
+- A miniatura (até 96 px) só segue depois de o arrasto estar no outro computador, uma vez, sem passar à frente dos gestos; não segue por Bluetooth.
+- Compatibilidade: aditivo (`previews` no `HELLO`, `CARRY` 7). Com um computador anterior fica o ícone do tipo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Imagem com o Wi-Fi a parar (2026-12-30)
 
 - Uma paragem curta do rádio já não faz encolher o que se põe em trânsito na imagem, nos ficheiros e nos serviços: numa bancada a imitar essas paragens, o que está à vista fica mais recente. O rato e o teclado não mudam.

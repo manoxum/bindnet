@@ -264,8 +264,13 @@ e a ligação continua, sem quem a usa dar por isso.
 premidas, que o novo canal repõe. A imagem recomeça logo por uma completa, sem baixar
 a qualidade; por Bluetooth começa em 1 Mbit/s. Uma tecla tocada nesse meio segundo pode
 perder-se. O que se larga nunca fica para trás: sem canal deixa de ser anunciado como premido no
-seguinte, e quem é controlado larga tudo se o outro deixar de responder por todos os canais
-durante 1 a 2 s (o `HELD` do canal seguinte repõe o que ainda estiver premido).
+seguinte, e quem é controlado larga o que estiver premido quando a origem deixa de o confirmar.
+
+**Tecla presa**: só está presa a tecla que o destino continua a introduzir e a origem já não manda. Quem controla,
+enquanto tiver teclas ou botões premidos, repete o `HELD` a cada 0,4 s (poucos octetos; sem nada premido não sai
+nada). Sem confirmação durante 1,5 s, o destino solta o que estava premido. Uma tecla confirmada dura o tempo que
+for. Largar assim só solta: o ponteiro não volta a casa, ninguém sai da sala e o foco não muda. De uma origem
+anterior, que não confirma, mantém-se a regra antiga: larga-se se todos os canais ficarem calados durante 1 a 2 s.
 
 ## Celular pelo app
 
@@ -415,6 +420,15 @@ pedir para aceitar. Nunca se substitui o que existe («nome (2)»); no Windows m
   sistema julgasse premido trazia o rato de volta a cada passagem.
 - Na captura direta do GNOME, barreiras novas esperam que o rato volte: desligar a captura com ele noutro nó
   puxava-o para casa.
+
+## O que se vê a seguir o ponteiro
+
+- Ficheiros: cartão com a miniatura (imagem, ou a que o gestor de ficheiros já fez) ou o ícone do tipo, o nome,
+  quantos mais, o computador de origem e onde vai cair. Janelas: esqueleto proporcional ao monitor do destino, com o
+  título e o ícone da aplicação. Claro ou escuro como o sistema (`card.js` no GNOME, `dropzone/ghost` no Windows).
+- A miniatura vai em `CARRY` (73) tipo 7: lote, largura e altura (`u16`, 1 a 96) e os píxeis RGBA, só a quem anuncia
+  `previews`. Gera-se à parte (`src/preview`), segue uma vez, na fila dos ficheiros, **só depois de o arrasto estar no
+  outro computador** (antes de se largar, é o único conteúdo que sai) e nunca por Bluetooth.
 
 ## Atravessar o arrasto para o outro ecrã
 
@@ -1196,6 +1210,8 @@ como antes**, sem árbitro nem cursores desenhados.
 - **A pessoa sentada tem prioridade**: ao mexer no rato ou no teclado, o que os outros tinham premido larga-se e
   ninguém age durante 0,8 s. No GNOME sabe-se pelo tempo sem atividade (`org.gnome.Mutter.IdleMonitor`, a cada
   0,1 s), descontando o que o próprio agente injetou; só se pergunta com duas ou mais pessoas a controlar. No
+  Linux, o sistema repete sozinho uma tecla injetada e conta a repetição como atividade: enquanto um nó tiver uma
+  tecla dessas premida, a pessoa sentada não é detetada (senão mandava-se o ponteiro a casa a meio da escrita). No
   Windows usa-se `GetLastInputInfo` e no macOS o relógio de eventos do Quartz (nenhum experimentado). Noutros ambientes não
   se deteta.
 - **Uma captura e uma codificação** (`screen/cast`) para todos os que pedem a mesma largura, fps e débito. Quem
