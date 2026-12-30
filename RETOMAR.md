@@ -471,6 +471,12 @@ passar a ser do outro computador (visor nativo; mexe em `bindnet-remote/src/scre
 aponta; (3) ficheiros de lá para o portátil; (4) janelas nos dois sentidos. Sem código já se pode experimentar «Ver
 ecrã» em ecrã inteiro no HDMI, sem «Interagir»; não foi provado.
 
+## Router de casa do utilizador (avaliado 2026-12-30, só leitura)
+
+Gateway doméstico Huawei: da rede local só respondem o DNS e o Telnet (com pedido de senha); sem página web nem API
+alcançáveis. Não é comandável pela fase 2 de [docs/SoT/router.md](docs/SoT/router.md), e é a entrada da internet, por
+isso não pode ficar atrás do Bindnet. Não se entrou nele.
+
 ## Funções novas pedidas (2026-12-30), por desenhar
 
 Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
