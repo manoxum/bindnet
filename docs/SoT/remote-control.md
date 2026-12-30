@@ -602,7 +602,11 @@ Enquanto a janela está espelhada, uma tampa opaca com moldura vermelha cobre-a 
 mover, redimensionar e ecrã inteiro, esconde-se noutra área de trabalho e sai quando a sessão acaba, a ligação cai, a
 extensão é desligada ou o agente morre. Igual em Linux e Windows.
 
-- Esconde o que está na janela, não liberta o espaço, e quem está sentado consegue clicar através dela.
+- Esconde o que está na janela e não liberta o espaço. Quem está sentado clica através da cortina na própria
+  janela. Com a janela escondida de verdade, o rato dele passa para o que está por baixo, e ela só o apanha no
+  instante em que o outro computador lá clica, roda a roda ou arrasta (no Linux o efeito deixa de se poder apanhar;
+  no Windows leva `WS_EX_TRANSPARENT`). Não se move nem encolhe. O teclado de quem está sentado continua a ir para
+  ela se for a que tem o foco, até clicar noutra. **Por experimentar em máquinas reais.**
 - Menus e diálogos da aplicação podem aparecer por cima por instantes; a miniatura da faixa lateral e as vistas do
   sistema (Atividades, Alt+Tab) continuam a mostrar o conteúdo.
 - Um ecrã virtual oculto foi posto de parte (2026-12-30): um só rato e teclado, o risco de derrubar o GNOME 50 e, no

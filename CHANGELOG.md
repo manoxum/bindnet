@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Janela espelhada escondida na origem: os cliques de quem está sentado passam para o que está por baixo (Linux e Windows). Por confirmar em computadores reais. Compatibilidade: sem impacto no protocolo entre nós.
 - Disco: a sincronização das listas de bloqueio escreve só o que mudou (num teste com 500 mil domínios, de 260 MB de registo da base para zero) e os sinais de vida deixam de encher o rasto. Compatibilidade: sem impacto no protocolo entre nós.
 - Rasto auditável: passa a registar os avisos enviados para fora, a porta SSH local, a Internet direta e o que o ciclo de sincronização vê nos acordos, sem conteúdo nem segredos. Compatibilidade: sem impacto no protocolo entre nós.
 - Atualizar: quem tenta abrir o ecrã de um computador que está a instalar passa a ler isso mesmo, e a janela aberta diz que volta sozinha. Compatibilidade: capacidade nova `away` no `HELLO` e moldura `AWAY` (77), só a quem a anuncia; `MIN_COMPATIBLE` continua `v1.0.1.0`.
