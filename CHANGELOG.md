@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## Abrir as pastas (2026-12-30)
+
+- No Windows, «Abrir a pasta» volta a mostrar o Explorador; as pastas que este computador partilha também se abrem pela janela.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Pens e discos USB entre computadores (2026-12-30)
 
 - Uma unidade removível partilha-se com os computadores emparelhados (perguntar, automático ou só manual), aparece lá montada e sai quando é retirada. Linux e Windows.
