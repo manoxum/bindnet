@@ -34,6 +34,14 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
+### 2026-12-30, 23h30: Windows instalado (30z)
+
+Instalador compilado pelo Claude do Windows, UAC aprovado pelo utilizador no ecrã às 23:07. bindnet-desktop e
+bindnet-remote arrancaram (23:07:22 e 23:07:26), localhost 200, sem avisos de consentimento pendentes. No agent.log,
+«canal gateway fechou por fim de ficheiro inesperado» quatro vezes entre 23:07 e 23:20 (por confirmar se é a mesma
+causa dos cortes, já corrigida, ou algo à parte); sem linhas de janela escondida ou cortina nesse intervalo (normal,
+se não houve projeção nesse tempo).
+
 ### 2026-12-30, noite (ler primeiro)
 
 Commits no `main`, **por enviar** (push só a pedido). O Windows recebe-os por `git bundle` na pasta partilhada
