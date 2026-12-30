@@ -458,12 +458,12 @@ as rotas do backend que o painel web já usa. Nos ensaios nunca se liga nem desl
 omissão e dada no painel; pelo caminho autenticado do emparelhamento. Quem pede por cima do próprio hotspot é avisado
 de que o desligar o deixa sem ligação.
 
-## Monitor físico remoto como ecrã externo (2026-12-30, em desenho)
+## Monitor físico daqui como ecrã de outro computador (2026-12-30, em desenho)
 
-Um monitor físico inteiro do outro computador (o HDMI) passa a ser um **ecrã externo como os outros** da grelha, e não
-uma extensão do ambiente de trabalho do portátil de quem controla: tem o seu lugar na grelha, mostra-se como os
-restantes ecrãs externos, e rato, ficheiros e janelas passam pela borda nos dois sentidos. O monitor continua ligado
-lá. Linux e Windows em paridade.
+O monitor HDMI ligado **ao portátil** passa a mostrar o ecrã do outro computador (ex.: o das Finanças) e, na grelha,
+esse lugar é o desse computador e não um monitor local, com tudo o que ele permite: rato e teclado, arrastar ficheiros
+e janelas pela passagem nos dois sentidos, área de transferência, som. Liga-se e desliga-se, devolvendo o monitor ao
+portátil. Linux e Windows em paridade.
 
 ## Funções novas pedidas (2026-12-30), por desenhar
 
