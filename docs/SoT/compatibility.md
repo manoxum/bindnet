@@ -387,3 +387,5 @@ alteração parece alheia à rede:
 
 - **Ícone na referência (2026-12-29).** No texto dos tipos 2 e 4 de `CARRY`, o nome de uma pasta leva `/` no fim.
   Um nó antigo mostra-o assim, sem outro efeito. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- Pens e discos USB (2026-12-30): campo opcional `removable` na oferta de `POST /api/mesh/pairing/{id}/folders` e coluna `mesh_folders.removable`. Um nó antigo ignora-o e mostra uma oferta normal, por aceitar à mão; um nó novo não monta sozinho o que vem de um antigo. Sem quebra; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

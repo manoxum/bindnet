@@ -50,6 +50,26 @@ Na listagem, cada pasta partilhada mostra por baixo quem a vê (cada nó e, se h
 link») e ícones do que cada um pode fazer. O link público cria-se nas janelas de Linux e Windows e na página
 local.
 
+## Pens e discos USB (unidades removíveis)
+
+São pastas partilhadas como as outras, com a raiz da unidade. O código está em
+`bindnet-desktop/internal/folders/removable`.
+
+- **O que conta**: no Linux, o que está montado em `/media` ou `/run/media`, num disco por USB ou de suporte
+  removível; no Windows, letras removíveis ou de discos ligados por USB. Nunca o disco do sistema nem os
+  internos. No macOS ainda não se reconhecem. O guard só deixa partilhar uma raiz se for a de uma destas.
+- **Modo** (nas definições): «Perguntar» (por omissão; um aviso, e partilha-se na página das pastas, com a
+  opção «Sempre para esta unidade»), «Automático» (com os computadores escolhidos, ou com o único
+  emparelhado) e «Só manual». Só computadores emparelhados diretamente: nunca celulares, links ou gateway.
+- **Do outro lado**: a oferta leva `removable`; o programa aceita-a sozinho (menos em «Só manual», onde fica à
+  espera) e monta-a: no Linux em `~/Bindnet-pastas/<nó>/<nome>`, no Windows numa letra livre a partir de `Z:`.
+  Lê e altera.
+- **Retirar ou ejetar**: a partilha acaba. No Linux o aviso de desmontagem do GNOME (gvfs) larga os ficheiros
+  antes de desmontar; no Windows é o pedido de remoção do dispositivo. Um `umount` num terminal não avisa e
+  responde que está ocupada: pare primeiro a partilha. Depois de «Parar», só volta a pedido.
+- **Lembrar**: o «sempre» guarda o número do sistema de ficheiros em `drives.json`, na pasta do programa neste
+  computador. Quem copiar esse número para outra unidade é tratado como ela.
+
 ## Juntar pastas dentro de uma partilhada (Linux)
 
 `mount --bind` de uma pasta da pessoa em `<partilhada>/<nome>`, por um auxiliar que o `pkexec` corre como
@@ -163,7 +183,7 @@ Programa → backend → canal direto (rede local ou internet direta) → backen
 
 - Só se abre pela raiz (`os.Root`): `..`, ligações simbólicas para fora e trocas a meio não saem da pasta.
 - Nunca passam setuid, setgid nem sticky. Só leitura é imposta pelo dono, não por quem recebe.
-- **Nunca se partilham**: o disco, a pasta pessoal inteira, as do sistema, as de configuração (tudo o que na
+- **Nunca se partilham** (salvo a raiz de uma unidade removível, acima): o disco, a pasta pessoal inteira, as do sistema, as de configuração (tudo o que na
   pasta pessoal começa por ponto), as de chaves e a instalação do Bindnet. Dentro de uma pasta partilhada, os
   pastas `.ssh` e `.gnupg` não aparecem, nem por um nome alternativo (curto do Windows, outras maiúsculas).
   Um `.env` ou uma chave com outro nome aparecem, com aviso ao partilhar.

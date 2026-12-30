@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## Pens e discos USB entre computadores (2026-12-30)
+
+- Uma unidade removível partilha-se com os computadores emparelhados (perguntar, automático ou só manual), aparece lá montada e sai quando é retirada. Linux e Windows.
+- Compatibilidade: campo opcional `removable` na oferta de pasta e coluna nova em `mesh_folders`; um Bindnet anterior mostra uma oferta normal. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Depuração do celular pelo Bindnet (2026-12-30)
 
 - Liga-se e desliga-se a depuração (adb) do celular no app e no painel. Ligar pede a confirmação no celular e só vale pela rede local ou pelo cabo; desligar vale sempre.
