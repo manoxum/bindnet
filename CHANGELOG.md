@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rasto auditável: o backend passa a registar o que entra e sai (auditoria do painel, escritas, ficheiros, recusas, túneis, hotspot e cópias), sem conteúdo nem segredos. Compatibilidade: sem impacto no protocolo entre nós.
 - Sessão única entre computadores: entrar com senha ou PIN abre o controlo e o ecrã externo, e encerrar um encerra o outro. Deixa de se pedir a senha outra vez ao «Ver ecrã» depois de usar o outro como ecrã. Compatibilidade: sem mudança de protocolo; `MIN_COMPATIBLE` continua `v1.0.1.0`.
 - Repor a sessão: até 5 minutos de falha (queda ou reinstalação) o ecrã volta sozinho; passado esse prazo, só com «Repor a sessão» ligado e o outro perto, já sem pedir o PIN. Compatibilidade: sem mudança de protocolo; `MIN_COMPATIBLE` continua `v1.0.1.0`.
 - Som: sem nenhuma saída de som neste computador, a placa do outro deixa de existir enquanto se vê o ecrã dele (o som voltava para ele) e o painel avisa. Compatibilidade: sem impacto no protocolo entre nós.
