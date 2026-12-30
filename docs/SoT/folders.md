@@ -368,6 +368,10 @@ computador aparece como as outras, em `~/Bindnet-pastas/<celular>/<pasta>`.
 - `GET /api/mesh/pairing/{id}/folders/calls` (assinado, só para um celular): espera até 10 s que o computador
   queira abrir uma pasta e responde `{"calls":["<shareId>"]}`. O app só pergunta enquanto tiver uma partilha
   aceite.
+  Com `?wait=0` responde logo (a chamada continua pendente): o celular usa-o, de 6 em 6 s e só pelos endereços
+  deles, com os computadores que não estão em uso e com quem tem pastas suas, para não lhes ficar com um pedido
+  preso. Cada computador só abre as pastas que lhe foram partilhadas, com a chave dele; a internet direta só com o
+  que está em uso. Um Bindnet anterior ignora o parâmetro e segura o pedido até 10 s.
 - O celular abre então a mesma rota dos bytes, `GET /_bindnet/pairing/{id}/folder/{shareId}`, e é ele o servidor TLS
   e HTTP/2 (pontos 3 a 5). `409` quer dizer que já ninguém está à espera; `421` e `410` como no outro sentido.
 - Diferenças do ponto 5: não há `tree`, `blocks` nem lixo (respondem com erro); a hora e as permissões não se

@@ -416,3 +416,4 @@ alteração parece alheia à rede:
 - Histórico de transferências (2026-12-30): rota local `POST /api/trace/transfers` e campos `name`, `items` e `size` na ordem interna entre o agente e o programa. Nada muda entre nós; um Bindnet anterior não tem a rota e só não regista. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - Avisos do telefone por computador (2026-12-30): mesmas rotas; só o Android muda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Chamadas de pastas sem espera (2026-12-30): `?wait=0` opcional em `folders/calls`, fora da assinatura; sem ele tudo como antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## Android: pastas do telefone em cada computador emparelhado (2026-12-30)
+
+- As pastas que o telefone partilha com um computador continuam a servir quando outro está em uso. Cada computador só chega às suas, com a chave dele.
+- Aos que não estão em uso o telefone pergunta de 6 em 6 s se querem abrir uma pasta, sem pedido preso (`?wait=0`), e de 30 em 30 s o que aceitaram ou acabaram. Pela internet direta só o computador em uso.
+- Compatibilidade: parâmetro novo e opcional; um Bindnet anterior ignora-o e segura o pedido até 10 s, e um app anterior não o envia. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 ## Android: avisos em cada computador emparelhado (2026-12-30)
 
 - Os avisos do telefone chegam a cada computador emparelhado que os tenha ligados, e não só ao que está em uso. O interruptor e a lista de apps escolhem-se por computador (com esse computador em uso no telefone).
