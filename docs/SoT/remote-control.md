@@ -925,6 +925,13 @@ e esperar**. O sentido e a duração escolhem-se só ao emparelhar e repetem-se 
 nada combinado, valem enquanto durar o emparelhamento. Quem aceita um pedido aceita-o como
 veio, ou só desta vez.
 
+**Uma sessão só entre computadores** (`remotecontrol/together.go`): o que a senha ou o PIN abrem, abre-se
+nos dois tipos (controlo e ecrã externo), e encerrar ou cancelar um encerra o outro, de qualquer lado.
+A mesma credencial já abria qualquer deles; uma senha sem «ver o ecrã» continua a não mostrar o ecrã do
+outro. Recusar um pedido recebido recusa só esse. Com «Pedir e esperar» cada tipo é pedido e aceite à
+parte, porque quem aceita só dá o que leu. Com celulares nada muda. Um Bindnet antigo recebe os dois
+pedidos como sempre e encerra um de cada vez.
+
 Num acordo ativo que já dá tudo não há nada a escolher: só «Encerrar». «Entrar» aparece se falta
 usar o outro nó, ver o ecrã dele, ou se foi aberto com PIN. Usa
 `POST /api/remote-control/nodes/{id}/adjust` (e em `/api/external-display/…`) com os termos novos:

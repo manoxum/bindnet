@@ -434,3 +434,5 @@ alteração parece alheia à rede:
 - Ir e voltar com o arrasto (2026-12-30): capacidade `drag_resumes` no `HELLO` e o `CARRY` 1 já existente com o número de uma oferta, só enviado a quem a anunciou. Novo com antigo, nos dois sentidos, voltar desiste como antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Ícone do visor (2026-12-30): capacidade `window_icons` no `HELLO` e campo `icon` num `VIEW_INFO`, só enviado a quem a anunciou. Com um par antigo, o visor fica com o ícone do Bindnet ou o de sempre. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-30: janela espelhada escondida na origem (ordens `hold`/`back` à extensão do GNOME, ignoradas por uma antiga); sem mudança de protocolo entre nós.
+- Sessão única (2026-12-30): quem pede envia as duas mensagens que já existiam (`control` e `display`); nada de novo no protocolo. Com um par antigo, o pedido abre os dois como sempre, mas o fim vindo dele só encerra um tipo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- Avisos do visor (2026-12-30): só a janela local; sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

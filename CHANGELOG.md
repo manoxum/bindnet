@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sessão única entre computadores: entrar com senha ou PIN abre o controlo e o ecrã externo, e encerrar um encerra o outro. Deixa de se pedir a senha outra vez ao «Ver ecrã» depois de usar o outro como ecrã. Compatibilidade: sem mudança de protocolo; `MIN_COMPATIBLE` continua `v1.0.1.0`.
+- Visor: diz quando não chega imagem e quando a que chega é toda preta. Compatibilidade: sem impacto no protocolo entre nós.
 - Visor: o SPS passa a indicar que não há reordenação quando falta, para o descodificador não reter imagens. Compatibilidade: sem impacto no protocolo entre nós.
 
 ### Janela espelhada: escondida na origem, sem mexer o rato (2026-12-30)
