@@ -431,6 +431,18 @@ por esta ordem de cuidado:
 Começa por medir (limites em «Regras do utilizador»), propõe por ordem de ganho e só muda o que puder medir antes e
 depois. O que mexer no modelo de segurança ou numa máquina real é proposta, não alteração.
 
+## Cópia temporária recuperável (aprovada, por implementar)
+
+Decisão do utilizador (2026-12-30): chega guardar o que passa pelo backend (receção de outros nós e do telefone,
+envios e descargas do painel); o envio direto entre agentes fica de fora. Entrega-se ao próximo co-dev livre que
+não seja o Guardião.
+
+- Desligada por omissão. Ligar e recuperar só no painel, a pedir outra vez a senha ou o segundo passo, e fica no rasto.
+- Valores iniciais, ajustáveis: 24 h (máximo 7 dias), 50 MB por ficheiro, 1 GB no total (sai o mais antigo), lista
+  de extensões permitidas ou excluídas. Texto copiado nunca se guarda.
+- Área própria em `blob_data`, tabela `trace_copies` (migração), referência em `BackupRef` gerada antes de gravar a
+  linha; fora das cópias de segurança. Sem cifra própria; ficheiros apagados da biblioteca não entram.
+
 ## Ciclo de entrega (co-dev → instalação)
 
 Regra do utilizador (2026-12-30). Repete-se enquanto houver pendentes:
