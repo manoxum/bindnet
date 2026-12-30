@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Janela espelhada: manter uma tecla premida no visor já não faz saltar o ponteiro de quem está sentado na origem. Compatibilidade: sem mudança de protocolo.
 - Cópia temporária recuperável (desligada por omissão): guarda por pouco tempo o que passa pelo backend; ligar e recuperar só no painel, com a senha outra vez. Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` continua `v1.0.1.0`.
 - Janela espelhada escondida na origem: os cliques de quem está sentado passam para o que está por baixo (Linux e Windows). Por confirmar em computadores reais. Compatibilidade: sem impacto no protocolo entre nós.
 - Disco: a sincronização das listas de bloqueio escreve só o que mudou (num teste com 500 mil domínios, de 260 MB de registo da base para zero) e os sinais de vida deixam de encher o rasto. Compatibilidade: sem impacto no protocolo entre nós.
