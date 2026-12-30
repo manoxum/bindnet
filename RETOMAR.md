@@ -447,6 +447,13 @@ não seja o Guardião.
 - Área própria em `blob_data`, tabela `trace_copies` (migração), referência em `BackupRef` gerada antes de gravar a
   linha; fora das cópias de segurança. Sem cifra própria; ficheiros apagados da biblioteca não entram.
 
+## Funções novas pedidas (2026-12-30), por desenhar
+
+Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
+
+- **Gravação de ecrã.**
+- **Meet:** reuniões dentro do Bindnet.
+
 ## Ciclo de entrega (co-dev → instalação)
 
 Regra do utilizador (2026-12-30). Repete-se enquanto houver pendentes:
