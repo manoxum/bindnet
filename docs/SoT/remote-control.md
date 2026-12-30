@@ -152,7 +152,7 @@ gateway (ver «Internet direta» e «Meios de cada sessão»).
 | 12 MOTION | dx, dy (f32, píxeis) |
 | 13 BUTTON / 15 KEY | código evdev (u16), premido (u8) |
 | 14 SCROLL | dx, dy (i32, 120 = um passo; positivo desce/direita) |
-| 16 HELD | códigos premidos (u16 cada): repõe o estado ao mudar de canal |
+| 16 HELD | códigos premidos (u16 cada): larga o que já não vem; só repõe modificadores e botões |
 | 17 TEXT | texto UTF-8 a escrever |
 | 20 CLIPBOARD | texto UTF-8 (máx. 1 MiB) / 21 pedido, sem dados |
 | 30 OFFER | JSON `id`, `name`, `size` e, na área de transferência, `clip` (`batch`, `entry`, `dropped`, `carried`, `image`) / 31 ANSWER JSON `id`, `error` |
@@ -262,10 +262,12 @@ e a ligação continua, sem quem a usa dar por isso.
 
 **Trocar de canal sem se notar**: um canal em uso mede-se a cada 200 ms (parado, 1 s;
 10 s nos dos serviços). Sem resposta há 0,5 s perde a vez para outro, mesmo com teclas
-premidas, que o novo canal repõe. A imagem recomeça logo por uma completa, sem baixar
+premidas; o novo canal repõe os modificadores e os botões. A imagem recomeça logo por uma completa, sem baixar
 a qualidade; por Bluetooth começa em 1 Mbit/s. Uma tecla tocada nesse meio segundo pode
 perder-se. O que se larga nunca fica para trás: sem canal deixa de ser anunciado como premido no
 seguinte, e quem é controlado larga o que estiver premido quando a origem deixa de o confirmar.
+Um `HELD` nunca volta a premir uma tecla que se repete (letras, setas, Apagar): um estado velho de quem controla
+deixava-a a repetir sem parar. Quem a mantinha premida e a perdeu numa troca de canal tem de a premir outra vez.
 
 **Tecla presa**: só está presa a tecla que o destino continua a introduzir e a origem já não manda. Quem controla,
 enquanto tiver teclas ou botões premidos, repete o `HELD` a cada 0,4 s (poucos octetos; sem nada premido não sai
@@ -332,6 +334,10 @@ web, ou na secção do nó no painel do programa. Se o outro recusar os ficheiro
 uma vez até haver um envio que corra bem (o agente conta-o ao programa com `refused`). Ao atravessar a borda para um nó vai o
 que está copiado aqui; ao voltar, pede-se o dele. Só se aceita o que se pediu há pouco ou o que vem de um nó que
 pode controlar este computador.
+
+A resposta a um pedido nosso, texto ou imagem, só se escreve se o que está copiado aqui for o mesmo de quando se
+pediu, e nunca quando entretanto se mandou algo mais novo ou a nossa imagem ainda ia a caminho: um Print Screen
+feito à espera da resposta não se perde. O que quem controla este computador manda sem se pedir escreve-se logo.
 
 **Imagens** (Print Screen, «copiar imagem»), só entre computadores Linux e Windows que anunciem `copies_images` no
 `HELLO`; um nó antigo não as recebe. Seguem o interruptor do texto, «Copiar e colar juntos», nos dois computadores,
