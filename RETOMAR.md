@@ -429,8 +429,8 @@ Regra do utilizador (2026-12-30). Repete-se enquanto houver pendentes:
 |---|---|---|
 | **Docker** (aqui) | backend, painel, migration, worker | etiquetar a imagem em uso (`docker tag … bindnet-previous-<serviço>:<data>`), `docker compose build <serviço>`, `docker compose up -d --no-deps <serviço>`; vigiar 45 s (painel 200, registo do backend sem «religado automaticamente»). Nunca o hotspot nem o DNS sem pedir |
 | **Linux** | agente ou programa | `kaxf bin build remote-agent`, depois `kaxf bin install desktop --build --reinstall`; reabrir com `gtk-launch kxf-bindnet-desktop` |
-| **Windows** | agente, programa, painel, backend | `git bundle` de cada repositório mudado numa pasta nova da partilha, com os sha256, e pedido ao Claude de lá pelo Remote Control; o instalador e o UAC são de lá |
-| **Android** | app | `./release.sh` no `services/bindnet-android` (substitui o APK que o backend distribui; o APK é gravado no submódulo do backend) (antes, `kaxf bin build phone-direct` se mudou a biblioteca), `adb install -r`; o APK do QR vem do backend reconstruído. Design e animações não mudam |
+| **Windows** | agente, programa, painel, backend | `git bundle` de cada repositório mudado numa pasta nova da partilha, com os sha256, e **pedido ao nosso Claude do Windows** pelo Remote Control, que instala pelo instalador; o coordenador não instala lá |
+| **Android** | app | **quem instala é o auxiliar** (Haiku), aqui, por **adb via Wi-Fi** no TCL que aparecer em `adb devices`: `./release.sh` no `services/bindnet-android` (antes, `kaxf bin build phone-direct` se mudou a biblioteca; substitui o APK que o backend distribui), `adb -s <o TCL por Wi-Fi> install -r`; repor o estado do telefone. Design e animações não mudam |
 
 3. **Registar** no «Estado» o que ficou instalado onde, e o que só se prova em máquinas reais.
 
