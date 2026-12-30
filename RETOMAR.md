@@ -32,6 +32,27 @@ nativas, e estas metas em simultâneo. Uma meta só se dá por cumprida **com me
 
 ## Estado
 
+### Fila em curso (2026-12-30, utilizador ausente: «continuar tudo»)
+
+Autorizado: implementar o que está aqui e o que foi discutido na sessão, instalar em todas as plataformas, mandar o
+Claude do Windows instalar e confirmar o pedido de administrador pelo AnyDesk; telefone por adb Wi-Fi.
+**Continua a não se fazer:** push, merge de ramos parados, apagar ramos ou chaves, mexer na Ethernet/DNS/rota,
+ligar ou desligar o hotspot, aprovar pedidos de permissão do Claude, escrever senhas.
+
+| # | Trabalho | Quem |
+|---|---|---|
+| 1 | Faixa lateral de janelas espelhadas | co-developer 2 |
+| 2 | Arrasto de ficheiros com o Windows como origem (causa pelo `agent.log`) e miniatura | co-developer 2 |
+| 3 | Router: `docs/SoT/router.md` e fase 1 (porta com fio em Linux) | co-developer 1 |
+| 4 | Vários computadores no telefone: PIN, câmara e microfone, avisos, pastas | co-developer 1 |
+| 5 | Histórico de transferências dos dois lados | a seguir |
+| 6 | Rasto auditável (`mesh_trace`) e, depois, cópia temporária recuperável | a seguir |
+| 7 | Tecla presa; aviso de «estender» no telefone; textos das janelas nativas | a seguir |
+| 8 | Router fases 2 (OpenWrt, MikroTik) e 3 (Windows) | depois da fase 1 |
+
+Instalações: ao fim de cada bloco, Docker, Linux, telefone e Windows. Nada foi ainda experimentado à mão em
+máquinas reais desde o arrasto real: dizer sempre o que só foi compilado.
+
 ### Onde parámos (2026-12-29, noite): arrasto ensaiado em máquinas reais
 
 Tudo com commit no `main`. Enviado (push) até ao arrasto na borda da tarde; **os commits seguintes estão por enviar**.
