@@ -470,6 +470,24 @@ passar a ser do outro computador (visor nativo; mexe em `bindnet-remote/src/scre
 aponta; (3) ficheiros de lá para o portátil; (4) janelas nos dois sentidos. Sem código já se pode experimentar «Ver
 ecrã» em ecrã inteiro no HDMI, sem «Interagir»; não foi provado.
 
+## BindScreen: arrastar um ecrã remoto para um monitor físico (2026-12-30, pedido)
+
+Generaliza a entrega acima: em vez de só um botão, **arrastar o ladrilho de um nó (ou de um dos seus ecrãs) para
+cima do ladrilho de um monitor físico deste nó**, na grelha. Em todos os painéis e plataformas que têm grelha (painel
+web, janela nativa Linux, janela nativa Windows).
+
+Condições:
+- Só se este nó tiver **mais do que um** ecrã físico ligado (nunca ficar sem nenhum).
+- **Confirmação de segurança:** ao soltar, aparece uma modal de confirmação **nos ecrãs físicos deste nó que não
+  são o alvo do bind** (os que continuam seus), pedindo para confirmar que ainda se consegue usar o nó por ali. Só
+  depois de confirmar em pelo menos um desses outros ecrãs é que o bind se aplica. (Por confirmar com o utilizador:
+  é esta a leitura certa da modal "em cada ecrã de nó".)
+- Soltar fora de um monitor físico, ou um nó sem ecrã físico a mais, não faz nada (sem erro ruidoso).
+
+Reaproveita a mesma mecânica de «Projetar neste monitor» (a entrega do co-dev 2 em curso): o arrastar é só outra
+forma de chegar ao mesmo `Ask::Project`. Nome da funcionalidade: **BindScreen**.
+
+
 ## Router de casa do utilizador (avaliado 2026-12-30, só leitura)
 
 Gateway doméstico Huawei: da rede local só respondem o DNS e o Telnet (com pedido de senha); sem página web nem API
