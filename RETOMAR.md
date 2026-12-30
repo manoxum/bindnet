@@ -454,11 +454,11 @@ Só registo da necessidade; antes de implementar, combinar o alcance com o utili
 - **Gravação de ecrã.**
 - **Meet:** reuniões dentro do Bindnet.
 
-## Cortes de imagem e som (2026-12-30): era o Wi-Fi local
+## Cortes de imagem e som (2026-12-30): em aberto
 
-Ao ver o ecrã remoto havia cortes. Por Wi-Fi, até ao router: 40 ms em média e picos de 149 ms; por cabo, 0,6 ms, e
-os cortes pararam. O hotspot usava a mesma placa (causa possível, não provada). Em aberto: o que o Bindnet pode
-fazer numa rede assim, ou avisar.
+Ao ver o ecrã remoto há cortes. Por Wi-Fi, até ao router: 40 ms em média e picos de 149 ms; por cabo, 0,6 ms, e os
+cortes **melhoraram mas não pararam**. Por cabo, até à internet: 22 % de pacotes perdidos e mais de 127 ms (40
+pacotes). Falta ver o que o vídeo e o som fazem numa rede assim (Guardião).
 
 ## Ciclo de entrega (co-dev → instalação)
 
