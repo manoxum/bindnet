@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## Montar em qualquer pasta ou numa letra, no Windows (2026-12-30)
+
+- Uma pasta recebida pode aparecer fora da pasta pessoal (menos nas do Windows e dos programas) ou numa letra de unidade livre.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Imagem copiada entre computadores (2026-12-30)
 
 - Uma captura de ecrã ou imagem copiada num computador cola-se no outro, em Linux e Windows, com o interruptor «Copiar e colar juntos».

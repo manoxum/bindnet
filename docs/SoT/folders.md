@@ -41,7 +41,8 @@ o outro saber. Um Bindnet anterior responde 400 a `terms`: alargar falha com avi
 
 Por omissão em `~/Bindnet-pastas/<nó>/<pasta>`. A pessoa pode escolher outro sítio por partilha
 (guardado em `spots.json`, só neste computador): dentro da pasta pessoal, fora de pastas escondidas, sem
-tocar no que este computador partilha, e vazio ou inexistente. Se deixar de servir, volta ao sítio de
+tocar no que este computador partilha, e vazio ou inexistente. No Windows serve também qualquer pasta vazia
+fora das do Windows e dos programas, ou uma letra de unidade livre (`D:` a `Z:`). Se deixar de servir, volta ao sítio de
 sempre. No sítio escolhido nada se apaga ao sair. O painel web só pede que se escolha no computador
 (`POST /api/folders/choose?place=<id>`).
 
