@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-30: bancada sintética do atraso do som (bindnet-remote), só código de teste, sem mudança de comportamento. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-30: Rotas do painel para o router do cliente (fase 2, `/api/router/*`: credenciais, clientes, filtro por
   MAC, bloqueio por firewall) e a página correspondente no frontend. Só painel↔backend, nunca mensagens entre nós.
   `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

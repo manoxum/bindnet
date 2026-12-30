@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Medição do atraso do som isolada do resto (bancada sintética, sem hardware nem rede): o processamento Opus é desprezível (p95 0,31 ms); confirma que o atraso sentido vem da moldura de 5 ms e da rede. Nada mudou no comportamento. Compatibilidade: só código de teste; `MIN_COMPATIBLE` mantém-se.
 - Mapa completo da malha, no celular: ver o mapa deixa de estar sempre preso a "Tudo o que este computador resolve" — passa a ter interruptor próprio no painel (ficha do celular), com quem já tinha "Tudo" a continuar a ver sem mexer em nada. O painel também diz, no texto de "Tudo", que isso também dá o mapa por omissão. Compatibilidade: coluna nova `offer_mesh` em `mesh_pairings`, opcional (NULL segue o comportamento anterior); sem campo novo em nenhuma mensagem entre nós; `MIN_COMPATIBLE` mantém-se.
 - Conector Telnet para o router Huawei de casa (fase 2 do router do cliente): lista clientes, filtro por MAC e bloqueio por firewall, com credenciais cifradas e uma sessão de cada vez. Agora com rotas do painel (`/api/router/*`) e página «Router» (Rede): dados de acesso, clientes ao vivo, corte/reposição por IP e o filtro por MAC, com confirmação visual (lista exata de MACs mostrada antes de ligar o modo "só os permitidos" — o backend recusa se o router já não bater com ela). Compatibilidade: rotas novas só painel↔backend, nunca entre nós; `MIN_COMPATIBLE` mantém-se.
 - Vídeo e som aguentam mais perdas sem cortar (limiar de reação mais alto, mais redundância no som só quando há perdas). Compatibilidade: sem impacto no protocolo entre nós.
