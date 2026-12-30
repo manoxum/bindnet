@@ -181,6 +181,23 @@ sudo sh -c 'set -a; . /etc/bindnet/services/backend.env; POSTGRES_HOST=10.91.0.1
 
 `status` em vez de `reset` só mostra o que está ligado. Não é preciso reiniciar nada.
 
+## Cópias temporárias recuperáveis
+
+Desligadas por omissão. Em **Histórico** (`/transfers`), ligar, alterar, apagar ou recuperar pede outra vez a senha do
+painel (e o segundo passo, se estiver ligado) e fica no rasto; desligar não pede e deixa as cópias até expirarem.
+Valores iniciais: 24 h (máximo 7 dias), 50 MB por ficheiro (máximo 128), 1 GB no total (sai a mais antiga) e todas as
+extensões, com lista só das permitidas ou das excluídas.
+
+Guarda-se o que o backend recebe de outros nós e do telefone, o que se carrega no painel ou numa caixa de receção, o
+que se envia e o que se descarrega. **Nunca o texto copiado.** Não entram o envio direto entre agentes, as
+transferências em fluxo de uma aba do painel nem as partilhas da pasta do servidor. Apagar um ficheiro não cria cópia;
+uma cópia já feita fica até expirar.
+
+A cópia é um segundo nome do mesmo ficheiro em `blob_data` (`bindnet-trace/`): o envio não lê nem grava o conteúdo
+outra vez, e só ocupa disco depois de o original ser apagado. Não tem cifra própria e fica fora das cópias de segurança
+(tabelas `trace_copies` e `trace_copy_config`). A linha do rasto guarda a referência em `BackupRef`, gerada antes de a
+linha ser gravada; a cópia expira, a linha fica.
+
 ## Áreas de trabalho e navegação
 
 - O menu está agrupado por área: **Geral** (Dashboard), **Rede local**,
