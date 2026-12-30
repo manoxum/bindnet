@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Windows: redimensionar uma janela espelhada escondida já não a faz voltar à cortina; o registo passa a mostrar o estado da cortina. Por confirmar numa máquina Windows. Compatibilidade: sem impacto no protocolo entre nós.
 - Listas de bloqueio: só se descarregam as que algum plano ou filtro usa (uma lista posta em uso vem logo, e até chegar o painel diz que ainda não protege), e a sincronização gasta menos memória. Compatibilidade: sem impacto no protocolo entre nós.
 - Janela espelhada: manter uma tecla premida no visor já não faz saltar o ponteiro de quem está sentado na origem. Compatibilidade: sem mudança de protocolo.
 - Cópia temporária recuperável (desligada por omissão): guarda por pouco tempo o que passa pelo backend; ligar e recuperar só no painel, com a senha outra vez. Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` continua `v1.0.1.0`.
