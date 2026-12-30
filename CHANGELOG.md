@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+## Registos do rato entre computadores (2026-12-30)
+
+- O agente regista porque o rato não passa ou volta, sem teclas nem endereços. Só diagnóstico.
+- Compatibilidade: sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 ## Ramos consolidados no main: rede e janela (2026-12-30)
 
 - Os túneis repartem a memória pelas ligações que trazem dados e só o nó que mais guarda as perde; um caminho calado é sondado ao fim de cerca de um segundo.

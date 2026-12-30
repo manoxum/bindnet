@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-30: registos no agente para diagnosticar o rato que não passa; sem impacto no protocolo entre nós
+  (`MIN_COMPATIBLE` mantido em `v1.0.1.0`).
 - 2026-12-30: junção dos ramos no `main` (túneis: janelas anunciadas menores com várias ligações; sondagem de caminho
   morto). Sem mensagens novas entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-29: base do rasto auditável (tabela `mesh_trace` e rotas `/api/trace`, só com sessão do painel). Sem impacto no
