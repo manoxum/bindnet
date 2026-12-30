@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Mapa completo da malha, no celular: ver o mapa deixa de estar sempre preso a "Tudo o que este computador resolve" — passa a ter interruptor próprio no painel (ficha do celular), com quem já tinha "Tudo" a continuar a ver sem mexer em nada. O painel também diz, no texto de "Tudo", que isso também dá o mapa por omissão. Compatibilidade: coluna nova `offer_mesh` em `mesh_pairings`, opcional (NULL segue o comportamento anterior); sem campo novo em nenhuma mensagem entre nós; `MIN_COMPATIBLE` mantém-se.
 - Conector Telnet para o router Huawei de casa (fase 2 do router do cliente): lista clientes, filtro por MAC e bloqueio por firewall, com credenciais cifradas e uma sessão de cada vez. Sem rotas do painel ainda. Compatibilidade: pacote novo, sem rotas HTTP; `MIN_COMPATIBLE` mantém-se.
 - Vídeo e som aguentam mais perdas sem cortar (limiar de reação mais alto, mais redundância no som só quando há perdas). Compatibilidade: sem impacto no protocolo entre nós.
 - Janelas nativas (Linux e Windows): gestão do hotspot em Definições (estado, ligar, desligar, nome e senha, dispositivos). Compatibilidade: sem alteração; usa rotas que o backend já tinha; `MIN_COMPATIBLE` mantém-se.

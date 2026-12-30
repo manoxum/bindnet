@@ -608,3 +608,21 @@ Sem essa confirmação, compila-se e deixa-se o instalador pronto, sem o lançar
 - **Consumo:** `python3 scripts/resources/check.py` (reprova acima de 50 MB ou 5 %).
 - **Latência:** só vale com o computador calmo (carga abaixo de 4). Medir antes e depois.
 - **Não publicar** endereços MAC, nomes de redes, IP, senhas nem dados pessoais em código, testes ou documentos.
+
+## Mapa completo no telefone (2026-12-30, corrigido)
+
+Causa: `Ver tudo` exigia `OfferAll` ("Tudo o que este computador resolve"), e o painel nunca disse que essa opção
+também dava o mapa — quem escolhia só alguns nomes (prudência normal) perdia o mapa sem perceber porquê.
+
+Corrigido nos dois lados combinados: (a) campo novo `OfferMesh` em `Pairing` (migração
+`20261230231500_mesh_pairing_offer_mesh`, coluna `offer_mesh` opcional), `mesh.UsesMesh` passa a olhar para
+`ShowsMeshMap()` (`OfferMesh` se definido, senão `OfferAll` — quem já tinha "Tudo" continua a ver o mapa sem fazer
+nada); interruptor próprio «Este celular vê o Mapa completo da malha» em `MobileShareDialog.tsx`, por trás da rota
+já existente `PUT /api/mesh/pairings/{id}/offer` (campo novo `offerMesh`, opcional). (b) Texto em
+`MobileServicesFields.tsx` ("Tudo...") a avisar que também dá o mapa por omissão. Nada mudou no app Android (nem
+rota nem design): o `GET /{id}/map` já existia e já estava bem encaminhado pelo nginx; a app só lê o resultado.
+
+Testes (sem base de dados; `model.ShowsMeshMap`, `mesh.UsesMesh`) e o teste de ponta a ponta já existente
+(`engine/mobile_test.go`, precisa de `BINDNET_TEST_DATABASE_URL_A`) passaram. `npm run build` do frontend falhou só
+pelos módulos `@xterm/*` em falta (pré-existente, nada a ver com isto). `MIN_COMPATIBLE` mantido em `v1.0.1.0`: nada
+muda nas mensagens entre nós.
