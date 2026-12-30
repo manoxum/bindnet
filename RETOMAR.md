@@ -177,8 +177,7 @@ Tudo em commits locais no `main`; **nada foi enviado** (push só quando o utiliz
 - Arrastar janela entre Linux e Windows (provar a causa primeiro) e arrastar ficheiro pela borda.
 - Analisar os ramos não juntados (tabela abaixo), um a um.
 - Partilha: #4 aspeto das janelas nativas, #5 menos texto e ícones, #9 «juntar» em todas as plataformas.
--
-  juntar ao `main` o commit de documentação `b768e20` feito pela outra sessão.
+- Juntar ao `main` o commit de documentação `b768e20` feito pela outra sessão.
 - Chat mensageiro no Bindnet (web, Linux, Android, Windows), se houver margem.
 - Nome único por utilizador (nickname): **adiado** pelo utilizador; não pode depender de nada gerado nem pago.
 
