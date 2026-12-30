@@ -477,6 +477,10 @@ Gateway doméstico Huawei: da rede local só respondem o DNS e o Telnet (com ped
 alcançáveis. Não é comandável pela fase 2 de [docs/SoT/router.md](docs/SoT/router.md), e é a entrada da internet, por
 isso não pode ficar atrás do Bindnet. Não se entrou nele.
 
+**Objetivo do utilizador:** controlá-lo como o hotspot (quem acede, limites, perfis e o resto). Primeiro passo: ele
+próprio entra por Telnet e vê-se que comandos o firmware dá (clientes, filtro por MAC, limite de velocidade, DHCP e
+DNS); só depois se decide o desenho. A senha nunca passa por quem desenvolve nem fica em registos.
+
 ## Funções novas pedidas (2026-12-30), por desenhar
 
 Só registo da necessidade; antes de implementar, combinar o alcance com o utilizador.
