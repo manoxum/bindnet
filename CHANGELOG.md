@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Zona de largar do Windows refeita (`bindnet-remote`): nasce já registada quando o círculo «Enviar para» aparece e só
+  sai com ele. Se o arrasto não entrar nela, o rato fica na borda até se soltar o botão. Compatibilidade: o protocolo
+  não muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Porta do Windows que deixava de receber ficheiros (`bindnet-remote`): quando não se abria a zona de largar, ela
   ficava marcada como aberta e não voltava a ser pedida. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em
   `v1.0.1.0`.
