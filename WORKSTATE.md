@@ -1533,7 +1533,8 @@ Levantar o bloqueio de «um só monitor» (`hub/screens/project.rs`, `project_mo
 
 Ponto de partida: desenho «salvaguarda de autoprojeção → contagem de 5 min» (acima); a espera de 300 s já existe
 em `hub/resume.rs`/`restore.rs`. O bloqueio só se levanta no mesmo lançamento que traz as saídas, nunca antes.
-A decidir ao implementar: com um só ecrã tapado e a ligação boa, quem está nesse computador não tem saída local.
+3. **Saída local, mesmo com a ligação boa** (aprovada pelo utilizador em 2026-12-31): o computador projetado
+encerra a projeção por si, por exemplo mantendo uma tecla premida, com a indicação visível ao começar.
 
 Também pendente: área de transferência no «Ver ecrã» (A → B → C), em curso; ligar dois Windows em redes
 diferentes, a testar com o «Endereço P2P».
