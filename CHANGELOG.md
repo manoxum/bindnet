@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- «Desfazer espelho de janelas» (`bindnet-desktop` e `bindnet-remote`): item na bandeja e botão no início da janela
+  nativa e do painel local. Quem tem a janela volta a tê-la, quem a mostra fecha o visor, o que ia a atravessar cai
+  e o rato volta a casa. A janela também volta sozinha quando o outro lado recusa o visor, não o abre em 10 s (eram
+  20 s) ou a captura acaba.
+- Atravessar para um computador Linux (`bindnet-remote`): o GNOME só ficava a saber-se capaz de mostrar a referência
+  depois de o rato dele bater numa borda; até lá recusava-se o esqueleto de janela («extensão do GNOME antiga?») e
+  a volta dos ficheiros. Passa a perguntar-se assim que a extensão liga. A origem do arrasto deixa de rebentar sem o
+  `python3-gi-cairo`.
+- Proporção do visor de uma janela (`bindnet-remote`): a origem passa a dizer o tamanho da janela e o visor (GTK e
+  navegador) abre e mantém-se nessa proporção, também depois de redimensionado.
+  Compatibilidade dos três: sem moldura nem campo novo (`VIEW_STOP` e `width`/`height` do `VIEW_INFO` já existiam);
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Área de transferência em cadeia (`bindnet-remote`): com A a usar B e B a ver o ecrã de C, o que se copia em C
   (texto, imagem, ficheiros) passa a chegar a A quando o ponteiro sai de B, e o que A leva para B segue para C.
   Um pedido passa a valer 30 s (eram 5 s no texto e 10 s em ficheiros e imagem).

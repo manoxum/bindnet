@@ -588,6 +588,16 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
 - O que depende do sistema de origem está atrás de `src/appwindow/system.rs`: Windows e GNOME 50. Android é só
   destino (por fazer); macOS fica para depois.
 
+### Desfazer o espelho
+
+«Desfazer espelho de janelas» (bandeja e início da janela, em qualquer dos lados) é a saída de emergência e não
+depende de o outro lado responder: a origem repõe a janela e manda fechar o visor; o destino fecha o visor e envia
+`VIEW_STOP`; o que ia a atravessar cai e o rato volta a casa. Sozinha, a janela volta quando o destino recusa o visor
+ou ele não abre (`VIEW_STOP`), quando não pede a imagem em 10 s, quando a ligação ou o acordo acabam e quando a
+captura termina.
+
+O visor tem a proporção da janela de origem (`width`/`height` do `VIEW_INFO`; no navegador, o tamanho da imagem).
+
 ### Mudar o espelho: o visor nunca é espelhado
 
 Arrastar o visor de uma janela é mover o espelho. O visor leva no título uma marca que não se vê (U+2063), e nenhum
