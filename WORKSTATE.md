@@ -1532,6 +1532,11 @@ Falta saber em que sistema foi cada caso. Ponto de partida: como a mudança da �
 Screen, Início e outras teclas ou combinações. O sistema do computador que mostra a projeção fica com elas.
 Relacionado: o «Print Screen» da lista de correções de 2026-12-29.
 
+**Defeitos 1 e 2 corrigidos no código (2026-12-31), por instalar e experimentar.** Experimentar: captura com a
+ferramenta nativa e com o Flameshot, em projeção e em «Ver ecrã», nos dois sentidos; na projeção, Print Screen,
+tecla Windows/Super e Alt+Tab (no GNOME, aceitar a pergunta dos atalhos), e sair com Esc 3 s e Alt+F4. Ver
+«Teclas do sistema na projeção» em `docs/SoT/remote-control.md`.
+
 Também pendente: ligar dois Windows em redes diferentes, a testar com o «Endereço P2P».
 
 ## Registo: instalação das 12:32 no Daniel Financas veio do 31b (2026-12-31)
@@ -1545,3 +1550,34 @@ gerou é o "31b": `bindnet-native-v1.0.1.0-windows-amd64-installer.exe` tem SHA-
 Daniel Financas confirmou para o pacote "instalador-31b". O "31a" não corresponde a nenhum
 ficheiro aqui gerado; não instalou do lado dele (sem processo nem log), consistente com não ser
 este build. Checkout do `.kxf.json`: `11113908f6908eac`.
+
+## Segunda ronda de testes do utilizador (2026-12-31, tarde)
+
+**Funciona:** aviso de 5 minutos ao cair a ligação e saída manual; painel de parar e voltar a iniciar; desfazer o
+espelho de janelas; proporção da janela espelhada; o «Daniel Financas» leva e traz o seu ecrã e o do Linux; som.
+
+**Falha ou a melhorar:**
+
+- Do Linux para o «Daniel Financas» não se atravessa: nem o rato passa (causa por provar; o Homex está na grelha
+  entre os dois).
+- Arrastar ficheiros pelo gate é instável: umas vezes resulta, outras não, com comportamentos estranhos.
+- O aviso de queda da projeção é feio e fica em baixo: pô-lo ao centro, com letra maior e mais forte e desenho moderno.
+
+**Adiado pelo utilizador:** a saída automática no fim dos 5 minutos.
+
+**Por testar, ele vai informar:** silenciar o som da projeção pela bandeja; recuperação da captura no Windows quando a
+placa gráfica reinicia; router Huawei num aparelho real; partilha a partir do Android; e os restantes pontos.
+
+## Painel de testes na web (pedido a 2026-12-31; só registado, o utilizador inicia-o na próxima sessão)
+
+Página no painel web (`bindnet-frontend` + `bindnet-backend`):
+
+- Lista **todos** os pontos deste ficheiro, cada um com o estado; o estado é atualizado à medida que se implementa.
+- Ao testar, o utilizador regista o resultado: **Funciona**, **Parcial** ou **Não funciona**.
+- Parcial e Não funciona permitem descrever o problema em texto e anexar ficheiros por colar, arrastar e largar ou
+  seletor de ficheiros.
+- Gera um Markdown do estado para entregar ao coordenador.
+
+Sugestões do coordenador, por confirmar com o utilizador: catálogo num ficheiro versionado; resultados e anexos em
+ficheiros em `DATA_DIR/testboard/` (sem tabelas novas enquanto durar a migração para SQLite); só administrador;
+desligado por omissão (`BINDNET_TESTBOARD=on`), por ser ferramenta interna.
