@@ -1,78 +1,82 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bindnet: como dois computadores se encontram</title>
+<title>Bindnet: como um computador conhece o outro</title>
 <style>
-:root{--bg:#0b1020;--card:#141b30;--line:#2a3558;--text:#eef2ff;--dim:#93a0c4;--a:#5eead4;--b:#a5b4fc;--stun:#fbbf24;--gw:#f472b6;--ok:#4ade80;--no:#fb7185}
+:root{--bg:#0b1020;--card:#141b30;--line:#2a3558;--text:#eef2ff;--dim:#93a0c4;--a:#5eead4;--b:#a5b4fc;--ok:#4ade80}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1b2547,var(--bg));color:var(--text);font:16px/1.5 system-ui,sans-serif;min-height:100vh;padding:24px}
-main{max-width:1060px;margin:0 auto}h1{font-size:28px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 18px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
-button.on{background:var(--text);color:var(--bg);font-weight:700}
-.stage{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px}svg{width:100%;height:auto;display:block}
-.node rect{fill:#0f1630;stroke-width:2;rx:16}.node text{fill:var(--text);text-anchor:middle;font-size:17px;font-weight:700}.node text.s{fill:var(--dim);font-size:13px;font-weight:400}
-.wire{stroke:var(--line);stroke-width:2;fill:none;stroke-dasharray:4 8}.wire.lit{stroke-width:4;stroke-dasharray:10 8;animation:flow .7s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-18}}.pkt text{font-size:13px;fill:#0b1020;font-weight:700;text-anchor:middle}
-.know{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.know section{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--a);border-radius:14px;padding:12px 16px}.know section+section{border-top-color:var(--b)}
-.know h3{margin:0 0 6px;font-size:16px}.know div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 8px;border-radius:8px;color:var(--dim)}.know b{font-family:ui-monospace,monospace;color:var(--text)}.know div.new{animation:got 1.6s ease-out;background:#4ade8026}
-@keyframes got{0%{background:var(--ok);transform:scale(1.04)}}
-.say{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:14px;padding:16px 20px;min-height:104px}
-.say h2{margin:0 0 4px;font-size:19px}.say div{color:var(--dim)}.dots{display:flex;gap:6px;margin-top:12px}.dots i{height:6px;flex:1;border-radius:3px;background:var(--line);cursor:pointer}.dots i.on{background:var(--a)}
-.tag{opacity:0;transition:opacity .4s;font-size:13px;text-anchor:middle;font-weight:700}.tag.on{opacity:1}
-@media (prefers-reduced-motion:reduce){.wire.lit{animation:none}}
+main{max-width:1060px;margin:0 auto}h1{font-size:28px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}button.on{background:var(--text);color:var(--bg);font-weight:700}
+.say,.stage,.know section{background:var(--card);border:1px solid var(--line);border-radius:16px}.say{border-left:6px solid var(--a);padding:14px 20px;min-height:118px}.say h2{margin:0 0 4px;font-size:20px}.say div{color:var(--dim)}
+.stage{margin:12px 0;padding:8px}svg{width:100%;height:auto;display:block}
+.node rect{fill:#0f1630;stroke-width:2}.node text{fill:var(--text);text-anchor:middle;font-size:17px;font-weight:700}.node text.s{fill:var(--dim);font-size:13px;font-weight:400}
+.net{fill:#ffffff08;stroke:var(--line);stroke-dasharray:6 6}.netname{fill:var(--dim);font-size:14px}.wire{stroke-width:3;stroke-dasharray:10 8;animation:flow .7s linear infinite;opacity:.55}@keyframes flow{to{stroke-dashoffset:-18}}
+.ring{fill:none;stroke:var(--a);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite;opacity:0}@keyframes ping{from{transform:scale(.2);opacity:.9}to{transform:scale(1);opacity:0}}
+.pkt text{font-size:13px;fill:#0b1020;font-weight:700;text-anchor:middle}
+.know{display:grid;grid-template-columns:1fr 1fr;gap:12px}.know section{padding:12px 16px;border-top:4px solid var(--a)}.know section+section{border-top-color:var(--b)}.know h3{margin:0 0 6px;font-size:16px}
+.know ul{padding:0;margin:0}.know li{list-style:none;padding:3px 8px;border-radius:8px}.know li.new{animation:got 1.8s ease-out both}@keyframes got{from{background:var(--ok);color:var(--bg)}}
+.dots{display:flex;gap:6px;margin:12px 0}.dots i{height:8px;flex:1;border-radius:4px;background:var(--line);cursor:pointer}.dots i.on{background:var(--a)}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.wire,.ring{animation:none}}@media (max-width:640px){.know{grid-template-columns:1fr}}
 </style></head><body><main>
-<h1>Como dois computadores se encontram</h1>
-<p class="sub">O STUN só diz a cada um o seu endereço. Quem o faz chegar ao outro és tu (colando-o) ou, se quiseres, o gateway de um dos computadores. Não há servidor central. Os endereços deste desenho são de exemplo.</p>
+<h1>Como um computador conhece o outro</h1>
+<p class="sub">Há um radar na rede à tua volta. Pela internet não há radar nem lista de pessoas: alguém tem de dar o endereço. Endereços e códigos são de exemplo.</p>
 <div class="bar" id="modes"></div>
-<div class="stage"><svg viewBox="0 0 1000 500" role="img" aria-label="Fluxo da ligação entre dois computadores">
-<path class="wire" id="as" d="M160 250 C160 90 300 70 430 70"/><path class="wire" id="bs" d="M840 250 C840 90 700 70 570 70"/>
-<path class="wire" id="ag" d="M160 310 C160 400 180 445 230 445"/><path class="wire" id="bg" d="M840 310 C840 445 640 445 420 445"/>
-<path class="wire" id="ab" d="M270 280 L730 280"/><path class="wire" id="ha" d="M270 215 C420 150 580 150 730 215"/>
-<g class="node"><rect x="420" y="30" width="160" height="80" stroke="var(--stun)"/><text x="500" y="65">Servidor STUN</text><text class="s" x="500" y="88">«que endereço vês?»</text></g>
-<g class="node" id="gwn"><rect x="230" y="405" width="190" height="80" stroke="var(--a)" stroke-dasharray="7 5"/><text x="325" y="440">Gateway de A</text><text class="s" x="325" y="463">opcional · Pangolin de A</text></g>
-<g class="node"><rect x="50" y="250" width="220" height="62" stroke="var(--a)"/><text x="160" y="277">Computador A</text><text class="s" x="160" y="298">atrás do router de A</text></g>
-<g class="node"><rect x="730" y="250" width="220" height="62" stroke="var(--b)"/><text x="840" y="277">Computador B</text><text class="s" x="840" y="298">atrás do router de B</text></g>
-<text class="tag" id="tm" x="500" y="260" fill="var(--ok)"></text><g id="pkts"></g></svg></div>
-<div class="know"><section><h3>O que o Computador A sabe</h3><div id="am">o seu endereço público <b>?</b></div><div id="ao">o endereço de B <b>?</b></div></section>
-<section><h3>O que o Computador B sabe</h3><div id="bm">o seu endereço público <b>?</b></div><div id="bo">o endereço de A <b>?</b></div></section></div>
-<div class="say"><h2 id="title"></h2><div id="text"></div></div><div class="dots" id="dots"></div>
-<div class="bar" style="margin-top:12px"><button id="prev">◀ Anterior</button><button id="play">❚❚ Pausa</button><button id="next">Seguinte ▶</button></div>
+<div class="say"><h2 id="title"></h2><div id="text"></div></div>
+<div class="stage"><svg viewBox="0 0 1000 420" role="img" aria-label="Animação da descoberta entre computadores"><g id="scene"></g><g id="pkts"></g></svg></div>
+<div class="know"><section><h3>O que o Computador A sabe</h3><ul id="ka"></ul></section><section><h3>O que o Computador B sabe</h3><ul id="kb"></ul></section></div>
+<div class="dots" id="dots"></div>
+<div class="bar"><button id="prev">◀ Anterior</button><button id="play">❚❚ Pausa</button><button id="next">Seguinte ▶</button></div>
+<table><tr><th>Onde está o outro</th><th>Como o ficas a conhecer</th><th>Automático?</th></tr>
+<tr><td>Na mesma rede, cabo USB ou Bluetooth</td><td>Radar (busca na rede)</td><td>Sim, se ele tiver a «Localização» ligada</td></tr>
+<tr><td>Atrás de um router ligado à tua rede</td><td>É ele que se anuncia a ti</td><td>Sim</td></tr>
+<tr><td>Longe, pela internet</td><td>Escreves o endereço do gateway dele, ou o «Endereço P2P»</td><td><b>Não</b>, mesmo que ele esteja publicado</td></tr></table>
 </main><script>
-const $=id=>document.getElementById(id),C={a:'#5eead4',b:'#a5b4fc',s:'#fbbf24',g:'#f472b6',ok:'#4ade80',no:'#fb7185'};
-// Um envio: [fio, texto, cor, ao contrário?, atraso, morre a meio?]
-const A='203.0.113.7:41002',B='198.51.100.23:52110',VAL={am:A,ao:B,bm:B,bo:A};
-const ask=[['as','que endereço vês?','a'],['as',A,'s',1,1500,0,'am'],['bs','que endereço vês?','b',0,600],['bs',B,'s',1,2100,0,'bm']];
-const stun={t:'1. Cada um pergunta o seu endereço',d:'O computador só conhece o endereço dentro de casa. O servidor STUN responde com o endereço com que o vê na internet. Cada um fica a saber o SEU, não o do outro.',f:ask};
-const punch={t:'Abrem caminho ao mesmo tempo',d:'Os dois enviam um para o outro. O primeiro pacote costuma ser recusado pelo router de lá, mas a saída deixa a porta aberta para a resposta.',f:[['ab','olá?','a',0,0,1],['ab','olá?','b',1,350,1],['ab','olá!','a',0,1700],['ab','olá!','b',1,2000]]};
-const direct={t:'Ligação direta e autenticada',d:'Cada um confere que é mesmo o par com quem emparelhou (certificado e chaves). Imagem, som, rato e ficheiros vão de A para B. O STUN já não entra.',f:[0,1,2,3,4,5].map(i=>['ab',i%2?'som':'imagem',i%2?'b':'a',i%2,i*420]),m:'ligação direta, cifrada'};
-const MODES={'Sem gateway (o normal)':[stun,
-{t:'2. Uma pessoa leva o endereço',d:'O painel mostra o «Endereço P2P» de cada computador. A pessoa copia o de B (por mensagem, por exemplo) e cola-o em A. Se o router de B não deixar entrar, cola também o de A em B.',f:[['ha','B = '+B+' (copiar e colar)','b',1,0,0,'ao'],['ha','A = '+A+' (se for preciso)','a',0,2200,0,'bo']]},
-{...punch,t:'3. '+punch.t},
-{t:'4. Emparelhar e comparar o código',d:'Na primeira vez, um pede, o outro aceita e as duas pessoas comparam o mesmo código. O endereço sozinho não dá acesso a nada.',f:[['ab','pedido','a'],['ab','código 4821','b',1,1400],['ab','aceite','ok',0,2600]]},{...direct,t:'5. '+direct.t}],
-'Com gateway (opcional)':[stun,
-{t:'2. A envia o seu endereço a B',d:'Só se A tiver publicado o seu gateway (é opcional; B não precisa de ter nenhum). B aprendeu o endereço dele no emparelhamento e liga-se a ele. A mete o seu endereço num envelope cifrado, que passa pelo gateway de A sem ser lido. É assim que B descobre onde está A.',f:[['ag','A = '+A,'a'],['bg','A = '+A,'a',1,1400,0,'bo']]},
-{t:'3. B envia o seu endereço a A',d:'O mesmo no sentido contrário: agora A descobre onde está B. Só a partir daqui cada um tem o endereço do outro.',f:[['bg','B = '+B,'b'],['ag','B = '+B,'b',1,1400,0,'ao']]},
-{...punch,t:'4. '+punch.t},{...direct,t:'5. '+direct.t}],
-'Quando o direto falha':[stun,{t:'2. Trocam os endereços',d:'Como no caminho normal, pelo gateway: A fica com o endereço de B e B com o de A.',f:[['ag','A = '+A,'a'],['bg','A = '+A,'a',1,1400,0,'bo'],['bg','B = '+B,'b',0,300],['ag','B = '+B,'b',1,1700,0,'ao']]},
-{...punch,t:'3. Tentam, mas o router recusa',d:'Alguns routers (ou redes de operadora) mudam a porta conforme o destino: o endereço que o STUN viu não serve para o outro.',f:[['ab','olá?','a',0,0,1],['ab','olá?','b',1,500,1],['ab','olá?','a',0,1500,1],['ab','olá?','b',1,2000,1]],m:'não passa',bad:1},
-{t:'4. Segue pelo gateway, se houver',d:'Com o gateway de A (ou de B) publicado, a sessão passa por ele, cifrada entre os dois, com mais atraso. Se nenhum dos dois tiver gateway, neste caso não há ligação.',f:[0,1,2,3].flatMap(i=>[['ag','dados','a',0,i*700],['bg','dados','a',1,i*700+800]]),m:'pelo gateway'}]};
-let mode='Sem gateway (o normal)',step=0,playing=true,clock=0,last=0;
-const R=520/1; const LEN=1300;
-function learn(k,yes,fresh){const d=$(k),b=d.querySelector('b');b.textContent=yes?VAL[k]:'?';d.classList.toggle('new',!!fresh)}
-function show(){const list=MODES[mode],s=list[step];$('title').textContent=s.t;$('text').textContent=s.d;clock=0;$('pkts').innerHTML='';
- document.querySelectorAll('.wire').forEach(w=>{const used=s.f.find(f=>f[0]===w.id);w.classList.toggle('lit',!!used);w.style.stroke=used?(s.bad?C.no:C[used[2]]):''});
- const known=new Set(list.slice(0,step).flatMap(p=>p.f.map(f=>f[6]).filter(Boolean)));Object.keys(VAL).forEach(k=>learn(k,known.has(k)));$('tm').textContent=s.m||'';$('tm').setAttribute('fill',s.bad?C.no:C.ok);$('tm').classList.toggle('on',!!s.m);
- $('gwn').style.opacity=mode.startsWith('Sem')?0:1;
- s.f.forEach(f=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g'),w=f[1].length*7.4+22;g.setAttribute('class','pkt');g.innerHTML=`<rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="${C[f[2]]}"/><text y="5">${f[1]}</text>`;g.style.opacity=0;g.f=f;$('pkts').append(g)});
- [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<=step));}
-function build(){$('dots').innerHTML='';MODES[mode].forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>{step=i;show()};$('dots').append(d)});
- [...$('modes').children].forEach(b=>b.classList.toggle('on',b.textContent===mode));step=0;show()}
+const $=id=>document.getElementById(id),C={a:'#5eead4',b:'#a5b4fc',s:'#fbbf24',g:'#f472b6',ok:'#4ade80',no:'#fb7185',d:'#93a0c4'};
+const N={A:[150,240,'Computador A','o teu','a'],B:[850,240,'Computador B','do outro','b'],S:[500,60,'Servidor STUN','«que endereço vês?»','s'],G:[500,365,'Gateway de B','opcional · Pangolin de B','g'],P:[500,240,'Pessoas','mensagem, telefone…','d'],X:[500,105,'Outro aparelho','impressora, TV…','d'],R:[500,240,'Router de B','só deixa sair','d']};
+// p: envios [de, para, texto, cor, atraso ms, falha?]   k: frases que ficam a saber [quem, frase]
+const step=(t,d,o={})=>({t,d,n:['A','B'],p:[],k:[],...o});
+const pair=n=>[step(n+'. A pede para emparelhar','Encontrar não dá acesso a nada. A tem de pedir, e o pedido leva a identidade e a chave de A.',{p:[['A','B','pedido de A','a',0]],k:[['b','A quer emparelhar']]}),
+step((n+1)+'. As duas pessoas comparam o código','Os dois ecrãs mostram o mesmo código de 6 dígitos. Só se aceita se for igual.',{p:[['A','B','código 482 193','a',0],['B','A','código 482 193','b',0]],k:[['a','o código é 482 193'],['b','o código é 482 193']]}),
+step((n+2)+'. B aceita: agora conhecem-se','Só depois de aceite é que cada um recebe o resto: os outros caminhos do outro (rede local, gateway, se houver) e o certificado. Ficam guardados.',{p:[['B','A','aceite + caminhos de B','ok',0],['A','B','caminhos de A','ok',900]],k:[['a','as chaves e os caminhos de B'],['b','as chaves e os caminhos de A']]})];
+const MODES={
+'1. Mesma rede (radar)':[
+step('1. No início, ninguém conhece ninguém','Os dois estão na mesma rede, mas A não sabe o endereço de B.',{net:1}),
+step('2. A varre a rede','Ao abrir a busca, A bate à porta 8531 de todos os endereços da sua rede, muitos de cada vez, durante poucos segundos. Só as redes físicas: cabo, Wi-Fi, USB e Bluetooth. VPN e redes virtuais ficam de fora.',{net:1,n:['A','B','X'],radar:'A',p:[['A','X','és um Bindnet?','a',0,1],['A','B','és um Bindnet?','a',600]]}),
+step('3. Só um Bindnet visível responde','Com a «Localização» ligada, B responde com o seu nome e o seu ID de 12 algarismos. Desligada, fica calado e não aparece.',{net:1,p:[['B','A','sou B · ID 4821 0937 5512','b',0]],k:[['a','há um B aqui: nome, ID e endereço na rede']]}),...pair(4)],
+'2. Atrás de outro router':[
+step('1. A não consegue chegar a B','B está atrás de um router (ou de um telefone em hotspot). O radar de A não passa por ele.',{n:['A','R','B'],radar:'A',p:[['A','R','és um Bindnet?','a',0,1]]}),
+step('2. É B que se anuncia','B procura nas redes acima da sua e apresenta-se a A. Como foi B a abrir a ligação, o router deixa passar a resposta.',{n:['A','R','B'],p:[['B','R','sou B, estou aqui','b',0],['R','A','sou B, estou aqui','b',1300]],k:[['a','há um B: anunciou-se']]}),
+step('3. O pedido segue por essa ligação','A pede o emparelhamento pelo caminho que B abriu. Daqui em diante é sempre B quem liga para A. O código compara-se como no caso anterior.',{n:['A','R','B'],p:[['A','R','pedido de A','a',0],['R','B','pedido de A','a',1300]],k:[['b','A quer emparelhar']]})],
+'3. Longe, pela internet':[
+step('1. Não há radar na internet','B pode até estar publicado. A não tem como o ver: não existe uma lista de Bindnets, nem um servidor que troque um ID por um endereço.',{radar:'A',p:[['A','B','quem está aí?','a',0,1]]}),
+step('2. Cada um só descobre o seu próprio endereço','O STUN é um espelho: diz a cada um como é visto na internet. Não sabe quem procura quem.',{n:['A','S','B'],p:[['A','S','que endereço vês?','a',0],['S','A','203.0.113.7:41002','s',1400],['B','S','que endereço vês?','b',300],['S','B','198.51.100.23:52110','s',1700]],k:[['a','o meu: 203.0.113.7:41002'],['b','o meu: 198.51.100.23:52110']]}),
+step('3. Uma pessoa leva o endereço','Este é o passo que não é automático. A pessoa de B diz à de A o «Endereço P2P», e esta escreve-o no painel. Se B tiver publicado um gateway, diz antes o endereço do gateway: A liga-se lá e salta o passo 4.',{n:['A','P','B'],p:[['B','P','198.51.100.23:52110','b',0],['P','A','198.51.100.23:52110','b',1400]],k:[['a','B está em 198.51.100.23:52110']]}),
+step('4. Os dois abrem caminho','O normal é o router de B só deixar entrar quem B procurou. Por isso a pessoa de B cola também o endereço de A, e os dois enviam um para o outro.',{p:[['A','B','olá?','a',0,1],['B','A','olá?','b',600,1],['A','B','olá!','a',1700],['B','A','olá!','b',2000]],k:[['b','A está em 203.0.113.7:41002']]}),...pair(5)],
+'4. Já emparelhados':[
+step('1. Na mesma rede: encontram-se sozinhos','Já se conhecem pelas chaves. A ligação confirma a identidade dos dois antes de ser usada.',{net:1,radar:'A',p:[['A','B','és o B?','a',0],['B','A','sou, aqui está a prova','ok',1300]],k:[['a','B está aqui agora'],['b','A está aqui agora']]}),
+step('2. Longe, com gateway de B: automático','A guardou o endereço do gateway de B no emparelhamento. Liga-se lá sem ninguém colar nada, e podem combinar o caminho direto.',{n:['A','G','B'],p:[['B','G','túnel aberto','b',0],['A','G','o meu endereço de agora','a',500],['G','B','o meu endereço de agora','a',1800],['B','A','direto!','ok',3100]],k:[['a','o endereço atual de B'],['b','o endereço atual de A']]}),
+step('3. Longe, sem gateway','Os dois batem à porta um do outro no último endereço guardado. Se um endereço mudou e os dois routers são restritos, é preciso colar de novo.',{p:[['A','B','último endereço de B','a',0],['B','A','último endereço de A','b',500]],k:[['a','o último endereço de B'],['b','o último endereço de A']]})]};
+let mode=Object.keys(MODES)[0],at=0,playing=true,clock=0,last=0;
+const svg=(tag,a,html)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);if(html)e.innerHTML=html;return e};
+const known=(who,list)=>list.flatMap(s=>s.k).filter(k=>k[0]===who).map(k=>k[1]);
+function show(){const list=MODES[mode],s=list[at],g=$('scene');$('title').textContent=s.t;$('text').textContent=s.d;clock=0;g.innerHTML='';$('pkts').innerHTML='';
+ if(s.net)g.append(svg('rect',{class:'net',x:30,y:30,width:940,height:330,rx:24}),svg('text',{class:'netname',x:52,y:56},'a mesma rede (Wi-Fi, cabo, USB ou Bluetooth)'));
+ if(s.radar){const[x,y]=N[s.radar];[0,.8,1.6].forEach(d=>{const r=svg('circle',{class:'ring',cx:x,cy:y,r:300});r.style.animationDelay=d+'s';g.append(r)})}
+ const seen=new Set();s.p.forEach(([f,t,,c,,bad])=>{const id=[f,t].sort().join();if(seen.has(id))return;seen.add(id);g.append(svg('line',{class:'wire',x1:N[f][0],y1:N[f][1],x2:N[t][0],y2:N[t][1],stroke:C[bad?'no':c]}))});
+ s.n.forEach(k=>{const[x,y,name,note,c]=N[k];g.append(svg('g',{class:'node'},`<rect x="${x-100}" y="${y-34}" width="200" height="68" rx="16" stroke="${C[c]}"/><text x="${x}" y="${y-4}">${name}</text><text class="s" x="${x}" y="${y+18}">${note}</text>`))});
+ s.p.forEach((p,i)=>{const w=p[2].length*7.3+24,e=svg('g',{class:'pkt'},`<rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="${C[p[3]]}"/><text y="5">${p[2]}</text>`);e.p=p;e.shift=i%2?48:-48;e.style.opacity=0;$('pkts').append(e)});
+ for(const[who,id]of[['a','ka'],['b','kb']]){const before=known(who,list.slice(0,at)),all=[...before,...known(who,[s])];
+  $(id).innerHTML=all.length?all.map((t,i)=>`<li class="${i>=before.length?'new':''}">✓ ${t}</li>`).join(''):'<li>ainda nada sobre o outro</li>'}
+ [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<=at))}
+function build(){at=0;$('dots').innerHTML='';MODES[mode].forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>{at=i;show()};$('dots').append(d)});[...$('modes').children].forEach(b=>b.classList.toggle('on',b.textContent===mode));show()}
 Object.keys(MODES).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>{mode=k;build()};$('modes').append(b)});
-const go=d=>{const n=MODES[mode].length;step=(step+d+n)%n;show()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+const go=d=>{const n=MODES[mode].length;at=(at+d+n)%n;show()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'❚❚ Pausa':'▶ Continuar'};
 function frame(now){const dt=Math.min(now-(last||now),50);last=now;if(playing)clock+=dt;
- for(const g of $('pkts').children){const[id,,,back,delay=0,dies,teach]=g.f,t=(clock-delay)/LEN;const end=dies?.62:1;
-  if(teach&&t>=1&&!g.done){g.done=1;learn(teach,true,true)}
-  if(t<0||t>end+.25){g.style.opacity=0;continue}const k=Math.min(t,end),p=$(id),at=p.getPointAtLength((back?1-k:k)*p.getTotalLength());
-  g.setAttribute('transform',`translate(${at.x} ${at.y})`);g.style.opacity=t>end?Math.max(0,1-(t-end)*4):1;g.querySelector('rect').setAttribute('fill',dies&&t>=end?C.no:C[g.f[2]])}
- if(playing&&clock>Math.max(...MODES[mode][step].f.map(f=>f[4]||0))+LEN+2600)go(1);requestAnimationFrame(frame)}
+ for(const e of $('pkts').children){const[f,t,,,delay,bad]=e.p,u=(clock-delay)/1300,end=bad?.6:1;
+  if(u<0){e.style.opacity=0;continue}const k=.12+.76*Math.min(u,end);
+  e.setAttribute('transform',`translate(${N[f][0]+(N[t][0]-N[f][0])*k} ${N[f][1]+(N[t][1]-N[f][1])*k+e.shift})`);
+  e.style.opacity=u>end+.8?0:1;if(bad&&u>=end)e.querySelector('rect').setAttribute('fill',C.no)}
+ if(playing&&clock>Math.max(0,...MODES[mode][at].p.map(p=>p[4]))+7000)go(1);requestAnimationFrame(frame)}
 build();requestAnimationFrame(frame);
 </script></body></html>
