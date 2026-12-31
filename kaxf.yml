@@ -194,7 +194,7 @@ bin:
       # Antes de compilar: o agente de controle remoto (Rust) e a janela do Windows (C#/WPF),
       # que vão dentro do programa. Compilados em Docker.
       prepare:
-      - &remote-agent [docker, build, --output, internal/remote/bin, ../bindnet-remote]
+      - &remote-agent [docker, build, --output, internal/remote/binaries/bin, ../bindnet-remote]
       - &native-window [docker, build, --output, internal/window/bin, native-window/windows]
       # O adb dentro do proprio programa, que se instala sozinho (BINDNET_BUNDLE_ADB=0 deixa-o de fora).
       - [bash, ../../scripts/desktop-tools.sh]
