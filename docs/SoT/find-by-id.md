@@ -6,8 +6,9 @@ nosso: usa-se a DHT mainline do BitTorrent (BEP 5) como quadro de avisos, e o fu
 
 ## Interruptor
 
-- **Desligado por omissão.** Definições → Internet direta → «Encontrar pelo ID pela internet», com a frase:
-  «Quem souber o ID deste Bindnet passa a poder descobrir o seu IP público.»
+- **Desligado por omissão.** Configurações → Internet direta → «Encontrar pelo ID pela internet», com a frase:
+  «Quem souber o ID deste Bindnet passa a poder descobrir o seu IP público.» Também no diálogo «Pedir emparelhamento»
+  e no programa de computador (Linux e Windows: Definições, junto do ID). O app Android não o muda.
 - Tem de estar ligado **nos dois**: quem procura também publica o seu IP. Exige «Internet direta» (STUN) ligada.
 - Guardado em `panel_config.pairing_find_by_id`. Rotas (sessão): `GET /api/mesh/id` (`discoverable`) e
   `PUT /api/mesh/id`. Desligar fecha o socket da DHT; o que já foi publicado expira sozinho (até cerca de 30 min).

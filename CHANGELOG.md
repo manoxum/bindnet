@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- «Encontrar pelo ID pela internet» (`bindnet-desktop`, `bindnet-frontend`): o interruptor passa a estar na janela do
+  programa (Linux e Windows) e no pedido de emparelhamento. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em
+  `v1.0.1.0`.
 - UAC no Windows (`bindnet-remote`): um gesto recusado durante o ecrã seguro (UAC, bloqueio) já não tira o Windows da
   grelha dos outros nós; quando o ecrã sai, volta-se a entrar sem reiniciar o agente. Por confirmar num Windows real.
   Compatibilidade: o protocolo não muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
