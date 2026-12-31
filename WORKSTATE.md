@@ -1425,3 +1425,13 @@ sessão clicada (em vez de todos os que recebem som agora) - exigiria um campo n
 `hub` Rust, com medição de latência/qualidade do som, como manda o AGENTS.md; o interruptor global
 cobre o pedido central (mutar sem abrir painel) com código já testado. Sem impacto no protocolo
 entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+## Rasto auditável: VPN (2026-12-31)
+
+Terceiro e último item da lista "por fazer a seguir". DNS e hotspot já estavam cobertos ponta a
+ponta (confirmado por investigação, nada a fazer). Só faltava o liga/desliga automático dos
+contentores `vpn-egress`/`vpn-snx` por demanda (`internal/vpn/ondemand/service.go`'s `Ensure`,
+`reaper.go`'s `Reap`) - nunca tinha registo. `trace.go` novo: `reportStart`/`reportStop`, canal
+`vpn`, só a transição real de estado (nunca o ciclo de reconciliação do Steerer, que é uso normal,
+já coberto por `hotspot`/`vpn_server_used`). `go build/vet/test` e `gofmt` limpos. Rasto interno
+deste computador; `MIN_COMPATIBLE` mantido em `v1.0.1.0`. Fecha a lista de 2026-12-31.
