@@ -1593,3 +1593,16 @@ Página no painel web (`bindnet-frontend` + `bindnet-backend`):
 Sugestões do coordenador, por confirmar com o utilizador: catálogo num ficheiro versionado; resultados e anexos em
 ficheiros em `DATA_DIR/testboard/` (sem tabelas novas enquanto durar a migração para SQLite); só administrador;
 desligado por omissão (`BINDNET_TESTBOARD=on`), por ser ferramenta interna.
+
+## Saída do PostgreSQL: ponto de situação e o que ficou para depois (2026-12-31)
+
+**Regra do utilizador:** a migração tem de melhorar; se degradar, mantém-se o PostgreSQL.
+
+- Feito e desligado por omissão: `snx`, listas de bloqueio em ficheiro, configuração do hotspot em ficheiro e uma
+  primeira versão do `bindnet-migrate` (só recupera o `snx`). **Não ligar o SQLite** antes de a migração estar completa.
+- Por fazer: DNS (`dns.db` e instantâneo), restantes áreas do `backend` (cerca de 600 chamadas), retirada do CloverDB
+  e do PostgreSQL, e a remoção opcional do cluster antigo no `bindnet-migrate`.
+- **Adiado pelo utilizador:** melhorar a consulta DNS (sufixos sem alocar e um filtro de bits comum). No protótipo fica
+  cerca de 3 vezes mais rápida, e serve igualmente com PostgreSQL.
+- Antes de avançar: medir as escritas em simultâneo com carga real; nos ensaios antigos o SQLite era pior (3,2 contra
+  0,76 ms com 4 escritores).
