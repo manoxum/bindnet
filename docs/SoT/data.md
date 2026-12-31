@@ -81,6 +81,21 @@
   devolve-a, também confirmada. Passar de `on` a `off` sem `return` é recusado. As cópias
   `.bnbk` têm o mesmo formato nos dois casos e leem cada base num instante fixo, sem parar
   as escritas. Uma base escrita por uma versão mais nova é recusada.
+- **Listas de bloqueio em ficheiro (com a base embutida ligada):** as categorias com lista
+  pública (`source_urls`) deixam de se gravar na base e passam a um ficheiro por categoria
+  (`<categoria>.bnbl`) no volume `dns_blocklists` (`BINDNET_BLOCKLIST_DIR`), que o `backend`
+  escreve e o `dns-provider` só lê. O sal é sorteado uma vez por pasta (ficheiro `salt`) e é o mesmo em todos, para o DNS calcular um só
+  hash por nome. Formato: `BNBL\x01`, sal de 16 bytes, bits do índice,
+  número de entradas, índice de baldes e 4 bytes por domínio (do SHA-256 do sal com o
+  domínio), trocado por `rename`. É reconstruível: não entra nas cópias de segurança. As
+  categorias manuais e semeadas ficam na base. Um ficheiro danificado conta como lista em
+  falta: o `backend` volta a descarregá-la e o `dns-provider` mantém a que tinha (ou usa a
+  base). O `dns-provider` nunca troca uma lista lida de ficheiro por uma base vazia. Ao
+  desligar, os ficheiros ficam e cada um só se apaga depois de a lista da categoria estar
+  gravada na base. Só há ficheiros com `BINDNET_BLOCKLIST_DIR` declarada e com escrita; sem
+  isso as listas ficam na base e o arranque segue. **O `backend` e o `dns-provider` recriam-se
+  sempre juntos**: um `dns-provider` sem o volume continuaria a ler a base, que deixa de se
+  atualizar.
 - **Avisos com o painel fechado:** `push_config` (chave VAPID) e `push_subscriptions` (browsers inscritos,
   ligados a uma sessão do painel) vivem no Postgres e ficam fora das cópias de segurança.
 - **Meios de cada sessão:** `mesh_session_media`; a coluna `p2p_seeded` marca as linhas a que a internet direta

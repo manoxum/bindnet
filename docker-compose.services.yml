@@ -83,6 +83,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-bindnet}
       POSTGRES_REQUIRE_AUTH: ${POSTGRES_REQUIRE_AUTH:-}
       NGINX_CONFIG_PATH: /nginx-config
+      BINDNET_BLOCKLIST_DIR: /blocklists
       <<: *bindnet-compat
       DISCOVER_PORT: ${DISCOVER_PORT:-8531}
       BASE_DOMAIN: ${BASE_DOMAIN:-}
@@ -105,6 +106,7 @@ services:
       DNS_DEBUG_QUERIES: ${DNS_DEBUG_QUERIES:-false}
     volumes:
       - nginx_config:/nginx-config:ro
+      - dns_blocklists:/blocklists:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -189,6 +191,7 @@ services:
       # Base embutida (ver docs/SoT/data.md): off, on ou return. O ficheiro fica
       # em admin_data (/data/bindnet.db), que so o backend monta.
       BINDNET_EMBEDDED_STORE: ${BINDNET_EMBEDDED_STORE:-off}
+      BINDNET_BLOCKLIST_DIR: /blocklists
       POSTGRES_PORT: "5432"
       HOTSPOT_CREDIT_TRACE_RETENTION_DAYS: ${HOTSPOT_CREDIT_TRACE_RETENTION_DAYS:-180}
       # API privada do vpn-egress (ver docs/SoT/vpn.md). O IP tem de bater com o
@@ -220,6 +223,9 @@ services:
       - "127.0.0.1:${SETUP_PORT:-8532}:${SETUP_PORT:-8532}"
     volumes:
       - admin_data:/data
+      # Listas de bloqueio em ficheiro (base embutida ligada); o dns-provider
+      # so as le. O backend e o dns-provider recriam-se sempre juntos.
+      - dns_blocklists:/blocklists
       - cert_proxy_data:/certproxy-data:ro
       - nginx_config:/nginx-config
       - worker_ipc:/run/bindnet-admin
@@ -461,6 +467,7 @@ volumes:
   nginx_ui_data:
   cert_proxy_data:
   admin_data:
+  dns_blocklists:
   worker_ipc:
   vpn_egress_data:
   vpn_snx_data:
