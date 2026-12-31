@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Procura por ID que não encontrava o outro (`bindnet-backend`): o anúncio vai para mais nós da rede pública, porque
+  muitos o aceitam sem o guardar, e os endereços que alguns nós inventam já não contam nem ocupam lugares. As mensagens
+  dizem quando o outro ainda não se anunciou, quando está na mesma rede e quando é a rede que não deixa ligar. Os dois
+  lados precisam desta versão; por confirmar entre duas redes reais. Compatibilidade: chaves e apresentação iguais;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Procura por ID (`bindnet-backend`, `bindnet-frontend`): cada passo fica no registo (IP só com dois octetos) e na
   janela de espera; a mensagem final diz o último passo; volta a bater mais cedo nos mesmos endereços.
 - «Este telefone pode ligar o Encontrar pelo ID» (`bindnet-backend`, `bindnet-android`, `bindnet-migration`): permissão

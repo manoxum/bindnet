@@ -34,9 +34,22 @@ Duas chaves por ID: **presença** `SHA1("bindnet-dht-v1:"+ID)` e **batidas** `SH
 quem é procurado volta a eles 20 s depois. Assim as duas janelas de furo sobrepõem-se mesmo com anúncios antigos na
 chave (com 2 min de pausa nos dois lados podiam nunca coincidir).
 
+## O que a DHT real faz (medido em 2026-12-31)
+
+- **Nós que inventam.** Há nós que devolvem um IP novo ao acaso a cada pergunta, mesmo em chaves que ninguém usou (7 de
+  16 numa medição, 10 de 14 noutra). Batia-se a esses endereços (46 em 7 minutos, todos com a mesma porta), os 8 lugares
+  enchiam-se e o painel dizia «há endereços anunciados» sem o outro se ter anunciado. Agora só conta um endereço dito
+  por dois computadores da DHT ou lido duas vezes (`dht.Sightings`).
+- **Nós que aceitam e não guardam.** Dos 8 mais próximos que aceitavam um anúncio, muitas vezes nenhum o guardava: 3 de
+  16 anúncios nunca se liam, e são precisos dois (presença e batidas). Agora anuncia-se aos 24 mais próximos e lê-se até
+  aos 16 (`spread`, `closest`): 0 de 14 perdidos, 26 de 27 leituras certas, sempre em dois nós ou mais.
+
+Ambos os lados têm de ter esta versão: um anúncio feito por uma antiga continua a poder perder-se.
+
 ## Onde parou (diário e painel)
 
 O painel mostra o passo mais avançado: a publicar; o outro ainda não se anunciou; a tentar ligar; ninguém respondeu;
+o outro sai pelo mesmo IP público (usar o IP local);
 responde por outra porta (NAT simétrico); as mensagens só passam num sentido; apresentação recusada. No diário do
 backend, as linhas «pelo ID:» dizem cada passo dos dois lados (porta vista pelo STUN, nós que aceitaram o anúncio,
 candidatos, furo, apresentação), sem ID nem nomes e com o IP cortado a dois octetos. Para um encontro que não se dá,
@@ -92,7 +105,7 @@ dar o mesmo ID, senão o pedido cancela-se. Se, nos 6 s a seguir à primeira res
   2 minutos. Escolhem-se por ordem ao acaso, para o enchimento da chave não tapar sempre os mesmos.
 - Furo: uma batida de 41 octetos por segundo, 60 s de cada vez (repetido enquanto a procura durar). Um endereço falso publicado faz-nos enviar isso a
   terceiros: não há amplificação, e os tetos acima limitam o volume.
-- Consultas: 48 por procura na DHT, 4 de cada vez; respostas até 4 KB, 16 nós e 50 valores; só conta a resposta
+- Consultas: até 96 por procura na DHT (cerca de 60 na prática), 8 de cada vez; respostas até 4 KB, 16 nós e 50 valores; só conta a resposta
   com o número da transação e vinda do nó perguntado.
 
 ## O que isto **não** protege
