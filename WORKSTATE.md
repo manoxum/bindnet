@@ -260,9 +260,10 @@ erro específico de `play()` (a função nova com o corpo antigo: cria device+ca
 700 ms fixos e tenta de novo, sem limite de tentativas (o caso é raro e não cresce sozinho); outros erros continuam
 a propagar e a fechar a sessão como antes. `rooms`/`sent`/`start` sobrevivem às tentativas - a linha do tempo das
 imagens não recua. `cargo fmt/clippy/test` limpos (425 testes, 0 falhas); compilação cruzada dos 5 alvos via
-`docker build .` em curso/a confirmar. **Por testar numa máquina Windows real** (forçar o HRESULT numa build de
-ensaio, já que não dá para pedir ao controlador que reinicie a placa a propósito) e medir latência/qualidade
-antes/depois, como manda o `AGENTS.md` do `bindnet-remote` - nunca na máquina em uso real.
+`docker build .` confirmada (Linux amd64/arm64, Windows amd64, Darwin amd64/arm64, todos com saída). **Por
+testar numa máquina Windows real** (forçar o HRESULT numa build de ensaio, já que não dá para pedir ao
+controlador que reinicie a placa a propósito) e medir latência/qualidade antes/depois, como manda o
+`AGENTS.md` do `bindnet-remote` - nunca na máquina em uso real.
 
 **Compatibilidade:** recuperação interna ao fio de captura deste processo, sem tocar em `src/wire`/`src/ipc`/
 `src/tunnel`. **MIN_COMPATIBLE mantido**, sem impacto no protocolo entre nós.
@@ -1080,3 +1081,31 @@ meia certa, corrigida aqui:
 
 `go build`/`go vet`/`go test ./...` sem falhas; `gofmt` limpo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`: rasto
 interno, nada entre nós.
+
+## Android: "Partilhar" ficava preso dentro do Bindnet (2026-12-31, corrigido)
+
+Pedido pelo utilizador: ao partilhar algo de outra app com o Bindnet, deveria abrir como popup/diálogo e, ao
+submeter, voltar à app de origem - em vez disso ficava preso dentro do Bindnet depois de submeter.
+
+**Causa:** o `<intent-filter>` de `ACTION_SEND`/`ACTION_SEND_MULTIPLE` (`services/bindnet-android/app/src/main/AndroidManifest.xml`)
+estava na própria `MainActivity` (`singleTask`, o app inteiro) - partilhar trazia toda a app Bindnet para a
+frente, ocupando a tarefa de quem partilhou. A folha de escolha (`ShareSheet.kt`, já um `ModalBottomSheet`)
+abria dentro do ecrã principal (`NodeScreen`), e ao enviar (`sendShared()`) só fechava a folha e abria a aba
+"Ficheiros" do próprio Bindnet - nunca devolvia o ecrã a quem partilhou.
+
+**Correção:** novo `ShareTargetActivity` (`app/src/main/kotlin/com/bindnet/node/ShareTargetActivity.kt`), só
+para isto, com o mesmo padrão já usado por `ConsentActivity`/`SwitchActivity`/`DebugAskActivity` (tarefa
+própria: `taskAffinity=""`, `excludeFromRecents`, tema translúcido) - o intent-filter de partilha saiu da
+`MainActivity` e passou para aqui. Mostra só a `ShareSheet` já existente (reutilizada sem alterações - nada do
+fluxo de partilha em si mudou, como pedido) e fecha-se sozinha (`finish()`) assim que a folha fecha
+(`model.share(null)`, seja por enviar ou cancelar), devolvendo o ecrã a quem partilhou. `IncomingIntents.kt`
+perdeu o ramo `ACTION_SEND`/`ACTION_SEND_MULTIPLE` (já não chega à `MainActivity`) e ganhou `sharedFrom(intent)`
+pública, a mesma conversão que já havia, só exposta para o novo ecrã a usar.
+
+**Testado:** `./gradlew :core:test :app:lintDebug :app:assembleDebug` - BUILD SUCCESSFUL, sem avisos novos.
+**Por experimentar num aparelho real** (só aí se vê de facto a app de origem reaparecer) - não instalei nem
+abri nada num telemóvel ligado, por regra do `AGENTS.md` deste serviço.
+
+**Compatibilidade:** só roteamento de intent e UI dentro do aparelho - não toca em `core/`, em
+`/api/mesh/pairing/*`, na porta 8532, nem no formato do QR. `MIN_COMPATIBLE` mantido, sem impacto no protocolo
+entre nós.
