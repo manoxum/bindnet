@@ -1464,3 +1464,17 @@ de `core/peer/sealed/`, um pacote inteiro que só existe nesse ramo, como parte 
 próprio commit anterior (`5c1f2b0`). Não há como isolar só a correção do BouncyCastle: fundir
 exige primeiro terminar essa funcionalidade e reconciliá-la com o `main` atual. Decisão do
 utilizador: deixar para mais tarde, não abrir sessão dedicada agora.
+
+## Regressão causada por mim: autorização direta ao GNOME revogada (2026-12-31)
+
+Ao correr `kaxf bin uninstall` sem indicar um alvo (para limpar um lançador duplicado), isso correu
+a desinstalação completa no Linux, incluindo o alvo "native" - e `internal/installer/linux/payload.go`'s
+`Uninstall` chama **sempre** `gnome.RevokeHomes(homes)`, não só com `--purge`, para todas as contas da
+máquina. Isso apagou o ficheiro `gnome-direct-access` e a extensão do GNOME Shell, fazendo os portais
+voltarem a perguntar sempre (o que a correção de 2026-12-28, `062477a`, tinha resolvido). Corrigido
+relançando `kxf-setup` no binário instalado (`gnome.Offer`), que voltou a escrever o ficheiro e a
+reinstalar a extensão - exige terminar e voltar a iniciar sessão para a extensão contar.
+
+**Lição para o futuro: nunca correr `kaxf bin uninstall` sem indicar o alvo exato** - sem alvo, desinstala
+tudo, incluindo o "native", que revoga esta autorização para todas as contas da máquina, mesmo que o
+objetivo fosse só limpar um lançador de um alvo diferente.
