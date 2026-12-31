@@ -1323,3 +1323,36 @@ nesta continuação:
     `bindnet-remote`, por tocar em `src/wire`/transferência de ficheiros, com o outro lado podendo ser um
     app Android mais antigo) - isto é maior do que um ficheiro de UI mais uma função Rust, e fica para a
     próxima sessão com mais tempo para seguir esse caminho até ao fim antes de mexer em código.
+
+## Bug novo: reposicionar na grelha não reflete logo na navegação do rato (2026-12-31)
+
+O utilizador reposicionou o "Homex" na grelha (ficou junto deste computador) e disse que a navegação do rato
+entre ecrãs não acompanhou de imediato. Investiguei o caminho inteiro sem conseguir reproduzir nem confirmar
+um bug concreto:
+
+- `PUT /api/remote-control/nodes/{id}` (`bindnet-backend/internal/remotecontrol/layout.go`'s `SetLayout`) chama
+  `s.update(...)`, que já termina com `s.wake()` (`service.go:179`) - não falta nenhuma chamada, ao contrário
+  do que pensei a meio da investigação.
+- `WaitAgentNodes` (`agent.go`) acorda logo com `s.changed`, recalcula `tagOf(...)` (que inclui as posições) e
+  responde de imediato se mudou - não há um temporizador de 2s a atrasar por omissão (`agentRecheck` é só uma
+  rede de segurança).
+- O lado Go do `bindnet-desktop` (`internal/remote/agent.go`'s `Run`) já faz *long-poll* com o mesmo mecanismo,
+  e `setNodes`/`setMachine` já chamam `a.wake()` para acordar o envio ao agente Rust por IPC.
+- No agente Rust, `Hub::configure()` já atualiza `peer.node` com `peer.update(node)` e chama `self.arrange()`
+  logo a seguir, que chama `self.pilot.arrange(&mut self.peers, ...)`.
+- Em `Pilot::arrange()`, `announce()` só fica adiado (`later`) se já se estiver a controlar outro nó **e** os
+  **lados** (`edges.sides`) não tiverem mudado - mas mesmo saltando `announce()`, a navegação real em
+  `Pilot::travel()`/`leave_home()` chama `cells(peers)` **de novo, a cada movimento**, lendo sempre os dados
+  mais recentes de `peers` - não parece haver cache a apontar para o nó errado.
+
+**Não encontrei o bug no código lido.** Hipóteses por confirmar só com reprodução ao vivo (duas máquinas, uma
+projeção ou grelha ativa, e os `eprintln!` de depuração já existentes - `pilot/mod.rs:111` imprime as bordas
+sempre que mudam):
+- Pode ser só a demora normal do *long-poll* (até ~1-2s, não "imediato" mas também não "nunca").
+- Pode ser específico de quando o rato já está a controlar outro nó no momento da troca (`later=true`) e o
+  "aviso" de bordas fica mesmo adiado até o rato voltar a casa - o que seria esperado, mas talvez não óbvio
+  para quem está a testar.
+- Pode ser algo fora deste caminho (captura ao nível do sistema - X11/GNOME/Windows - com posições de borda
+  cacheadas lá, não aqui).
+
+Fica para a próxima sessão com acesso às duas máquinas ao vivo.
