@@ -1654,5 +1654,7 @@ tipos de ficheiro. Falhou com um `.db`; imagens e texto correm melhor. Janelas e
 ### Medição do SQLite (2026-12-31): pela regra, mantém-se o PostgreSQL
 
 Consulta DNS 2 a 4 vezes mais rápida (vale também com PostgreSQL), mas as escritas em simultâneo pioram com
-SQLite (4 escritores: 725 contra 5132 op/s; 32 escritores: p95 74,8 contra 3,14 ms). Por decidir pelo utilizador.
+SQLite (4 escritores: 725 contra 5132 op/s; 32 escritores: p95 74,8 contra 3,14 ms).
+**Decidido pelo utilizador (2026-12-31): manter o PostgreSQL.** A migração fica parada; o que já existe continua
+desligado por omissão.
 - [ ] Instalação limpa em Windows com o pacote reduzido (`initdb` e arranque).
