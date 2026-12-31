@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A trazer algo de outro computador, basta outra vez um empurrão curto para voltar (`bindnet-remote`): a folga nova da
+  borda só vale com o botão solto. Compatibilidade: só quem controla muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - O que se leva pela borda volta com o rato (`bindnet-remote`, `bindnet-desktop`): voltar sem largar mantém ficheiros ou
   janela no ponteiro, e só ao largar se decide; a porta do regresso é diferente. No Windows, a faixa que apanha o arrasto
   torna a perguntar e regista o que estava por baixo quando falha.
