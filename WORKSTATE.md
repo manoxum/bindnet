@@ -1620,3 +1620,16 @@ ficheiros). Com a carga a sair do **Windows** continua instável (correção do 
 - Voltar pelo mesmo gate sem soltar o botão continua a levar o que se levava: hoje a origem perde o ícone do ficheiro ou
   larga a janela. Ida e volta as vezes que for, até soltar o botão.
 - O gate mostra a direção: um efeito para sair e outro, claramente diferente, para voltar.
+
+## Arrastar ficheiros pelo gate: evidência do teste com o 31g (2026-12-31)
+
+Utilizador: as janelas passam sem grande problema; os ficheiros continuam difíceis, a partir do Windows e
+quando o Linux os vai buscar; no Linux viu uma regressão ligeira e passageira.
+
+- [ ] Homex: a faixa abre e está debaixo do ponteiro, mas o arrasto não lhe entra (falhou 15:25, 15:27:21, 15:31;
+      entrou 15:26:55 e 15:27:13). Causa por provar.
+- [ ] Homex: ao voltar com o ficheiro, «não foi possível começá-lo aqui» / «o clique injetado não chegou à
+      janela própria» (15:26:57 e 15:27:00).
+- [ ] Linux: «o rato não passou em 5 s» (15:26:19) e «o sítio mudou a meio: arrasto cancelado» (15:26:43);
+      ver se é a regressão que se notou.
+- [ ] Próximo instalador e Linux: levar a numeração das travessias no registo.
