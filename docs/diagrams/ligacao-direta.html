@@ -19,7 +19,7 @@ table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}td,th{b
 @media (prefers-reduced-motion:reduce){.wire,.ring{animation:none}}@media (max-width:640px){.know{grid-template-columns:1fr}}
 </style></head><body><main>
 <h1>Como um computador conhece o outro</h1>
-<p class="sub">Há um radar na rede à tua volta. Pela internet não há radar nem lista de pessoas: alguém tem de dar o endereço. Endereços e códigos são de exemplo.</p>
+<p class="sub">Há um radar na rede à tua volta. Pela internet não há radar: alguém dá o endereço, ou os dois ligam a procura pelo ID na rede pública. Endereços e códigos são de exemplo.</p>
 <div class="bar" id="modes"></div>
 <div class="say"><h2 id="title"></h2><div id="text"></div></div>
 <div class="stage"><svg viewBox="0 0 1000 420" role="img" aria-label="Animação da descoberta entre computadores"><g id="scene"></g><g id="pkts"></g></svg></div>
@@ -29,10 +29,10 @@ table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}td,th{b
 <table><tr><th>Onde está o outro</th><th>Como o ficas a conhecer</th><th>Automático?</th></tr>
 <tr><td>Na mesma rede, cabo USB ou Bluetooth</td><td>Radar (busca na rede)</td><td>Sim, se ele tiver a «Localização» ligada</td></tr>
 <tr><td>Atrás de um router ligado à tua rede</td><td>É ele que se anuncia a ti</td><td>Sim</td></tr>
-<tr><td>Longe, pela internet</td><td>Escreves o endereço do gateway dele, ou o «Endereço P2P»</td><td><b>Não</b>, mesmo que ele esteja publicado</td></tr></table>
+<tr><td>Longe, pela internet</td><td>Escreves o ID (procura pela rede pública), o endereço do gateway dele, ou o «Endereço P2P»</td><td>Pelo ID, só com a procura ligada nos dois; o outro tem sempre de aceitar</td></tr></table>
 </main><script>
 const $=id=>document.getElementById(id),C={a:'#5eead4',b:'#a5b4fc',s:'#fbbf24',g:'#f472b6',ok:'#4ade80',no:'#fb7185',d:'#93a0c4'};
-const N={A:[150,240,'Computador A','o teu','a'],B:[850,240,'Computador B','do outro','b'],S:[500,60,'Servidor STUN','«que endereço vês?»','s'],G:[500,365,'Gateway de B','opcional · Pangolin de B','g'],P:[500,240,'Pessoas','mensagem, telefone…','d'],X:[500,105,'Outro aparelho','impressora, TV…','d'],R:[500,240,'Router de B','só deixa sair','d']};
+const N={A:[150,240,'Computador A','o teu','a'],B:[850,240,'Computador B','do outro','b'],S:[500,60,'Servidor STUN','«que endereço vês?»','s'],G:[500,365,'Gateway de B','opcional · Pangolin de B','g'],P:[500,240,'Pessoas','mensagem, telefone…','d'],X:[500,105,'Outro aparelho','impressora, TV…','d'],R:[500,240,'Router de B','só deixa sair','d'],D:[500,365,'Rede pública (DHT)','não tem dono','g']};
 // p: envios [de, para, texto, cor, atraso ms, falha?]   k: frases que ficam a saber [quem, frase]
 const step=(t,d,o={})=>({t,d,n:['A','B'],p:[],k:[],...o});
 const pair=n=>[step(n+'. A pede para emparelhar','Encontrar não dá acesso a nada. A tem de pedir, e o pedido leva a identidade e a chave de A.',{p:[['A','B','pedido de A','a',0]],k:[['b','A quer emparelhar']]}),
@@ -48,11 +48,16 @@ step('1. A não consegue chegar a B','B está atrás de um router (ou de um tele
 step('2. É B que se anuncia','B procura nas redes acima da sua e apresenta-se a A. Como foi B a abrir a ligação, o router deixa passar a resposta.',{n:['A','R','B'],p:[['B','R','sou B, estou aqui','b',0],['R','A','sou B, estou aqui','b',1300]],k:[['a','há um B: anunciou-se']]}),
 step('3. O pedido segue por essa ligação','A pede o emparelhamento pelo caminho que B abriu. Daqui em diante é sempre B quem liga para A. O código compara-se como no caso anterior.',{n:['A','R','B'],p:[['A','R','pedido de A','a',0],['R','B','pedido de A','a',1300]],k:[['b','A quer emparelhar']]})],
 '3. Longe, pela internet':[
-step('1. Não há radar na internet','B pode até estar publicado. A não tem como o ver: não existe uma lista de Bindnets, nem um servidor que troque um ID por um endereço.',{radar:'A',p:[['A','B','quem está aí?','a',0,1]]}),
+step('1. Não há radar na internet','B pode até estar publicado. A não tem como o ver: não existe uma lista de Bindnets. Sem a procura pelo ID ligada (cenário 4), o ID não chega.',{radar:'A',p:[['A','B','quem está aí?','a',0,1]]}),
 step('2. Cada um só descobre o seu próprio endereço','O STUN é um espelho: diz a cada um como é visto na internet. Não sabe quem procura quem.',{n:['A','S','B'],p:[['A','S','que endereço vês?','a',0],['S','A','203.0.113.7:41002','s',1400],['B','S','que endereço vês?','b',300],['S','B','198.51.100.23:52110','s',1700]],k:[['a','o meu: 203.0.113.7:41002'],['b','o meu: 198.51.100.23:52110']]}),
 step('3. Uma pessoa leva o endereço','Este é o passo que não é automático. A pessoa de B diz à de A o «Endereço P2P», e esta escreve-o no painel. Se B tiver publicado um gateway, diz antes o endereço do gateway: A liga-se lá e salta o passo 4.',{n:['A','P','B'],p:[['B','P','198.51.100.23:52110','b',0],['P','A','198.51.100.23:52110','b',1400]],k:[['a','B está em 198.51.100.23:52110']]}),
 step('4. Os dois abrem caminho','O normal é o router de B só deixar entrar quem B procurou. Por isso a pessoa de B cola também o endereço de A, e os dois enviam um para o outro.',{p:[['A','B','olá?','a',0,1],['B','A','olá?','b',600,1],['A','B','olá!','a',1700],['B','A','olá!','b',2000]],k:[['b','A está em 203.0.113.7:41002']]}),...pair(5)],
-'4. Já emparelhados':[
+'4. Longe, pelo ID (rede pública)':[
+step('1. Os dois ligam a procura pelo ID','Está desligada por omissão: Definições → Internet direta, nos dois computadores. Ligada, quem souber o ID pode descobrir o IP público.',{n:['A','D','B'],k:[['a','o ID de B, que a pessoa de B lhe disse']]}),
+step('2. B deixa o seu endereço na rede pública','Guarda-o numa gaveta que se calcula a partir do ID dele. É a mesma rede que o BitTorrent usa: não há servidor nosso.',{n:['A','D','B'],p:[['B','D','ID de B: estou aqui','b',0]]}),
+step('3. A procura pelo ID e bate à porta','A lê o endereço na gaveta de B e deixa lá um recado com o seu próprio endereço, porque os dois têm de enviar um para o outro.',{n:['A','D','B'],p:[['A','D','onde está B?','a',0],['D','A','198.51.100.23:52110','g',1400],['A','D','recado: sou A','a',2800],['D','B','A procura-te','g',4200]],k:[['a','B está em 198.51.100.23:52110'],['b','A está em 203.0.113.7:41002']]}),
+step('4. Ligação direta e confirmação','Os dois abrem caminho. A só continua se a identidade de quem responde der o ID pedido. Algumas redes não deixam ligar diretamente.',{p:[['A','B','olá?','a',0],['B','A','olá!','b',800],['B','A','a minha identidade','ok',2200]],k:[['a','a identidade confere com o ID']]}),...pair(5)],
+'5. Já emparelhados':[
 step('1. Na mesma rede: encontram-se sozinhos','Já se conhecem pelas chaves. A ligação confirma a identidade dos dois antes de ser usada.',{net:1,radar:'A',p:[['A','B','és o B?','a',0],['B','A','sou, aqui está a prova','ok',1300]],k:[['a','B está aqui agora'],['b','A está aqui agora']]}),
 step('2. Longe, com gateway de B: automático','A guardou o endereço do gateway de B no emparelhamento. Liga-se lá sem ninguém colar nada, e podem combinar o caminho direto.',{n:['A','G','B'],p:[['B','G','túnel aberto','b',0],['A','G','o meu endereço de agora','a',500],['G','B','o meu endereço de agora','a',1800],['B','A','direto!','ok',3100]],k:[['a','o endereço atual de B'],['b','o endereço atual de A']]}),
 step('3. Longe, sem gateway','Os dois batem à porta um do outro no último endereço guardado. Se um endereço mudou e os dois routers são restritos, é preciso colar de novo.',{p:[['A','B','último endereço de B','a',0],['B','A','último endereço de A','b',500]],k:[['a','o último endereço de B'],['b','o último endereço de A']]})]};
