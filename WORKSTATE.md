@@ -31,6 +31,56 @@ segredos em claro na base (CA, senhas, vouchers) continuam problema **com qualqu
 depois de confirmado em máquinas reais. `MIN_COMPATIBLE` não muda: é persistência local, nunca atravessa o protocolo
 entre nós.
 
+### Fase 0 — implementada (2026-12-31)
+
+As três mudanças, desenhadas e aprovadas antes de mexer em código (ver histórico desta secção):
+
+1. **Amostragem do hotspot numa transação por ciclo**
+   (`bindnet-backend/internal/hotspot/usage/sampling/loop.go`, `device.go`): `sampleHotspotUsageOnce` abre uma
+   só `*sql.Tx` por tick (1s) e só a confirma no fim, em vez de cada escrita (velocidade, sessão, limites
+   efetivos) confirmar sozinha. Usei a interface `dbtx.Querier` que já existia em
+   `internal/hotspot/store/dbtx` (cumprida por `*sql.DB` e `*sql.Tx`) — **não criei uma nova**, já havia este
+   padrão em `credit/ledger` e `profilestore`, só faltava chegar à amostragem. Larguei a assinatura de
+   `trafficstore.RecordDeviceUsage/RecordGlobalUsage`, `sessionstore.IncrementConsumption`,
+   `profilestore.EffectiveDeviceLimits/DeviceProfileID/GetProfileLimits` e `limitstore.GetDeviceLimits` de
+   `*sql.DB` para `dbtx.Querier` (mudança que nunca quebra quem já as chama com `*sql.DB`, por ser mais
+   permissiva).
+   **Reduzi o alcance do desenho original**: `quota.ReconcileDevice/ClearStaleBlock`,
+   `timelimit.ReconcileDevice/ClearStaleBlock` e `credit.ReconcileDevice` ficaram de fora da transação
+   partilhada — só escrevem quando um limite é cruzado (bem mais raro que a cada segundo) e misturam chamada ao
+   `worker` (HTTP) com escrita (`credit/ledger.Debit` grava também no Mongo via `credittrace`) — juntar isso
+   a uma única transação Postgres era um risco bem maior que o ganho, fora do que foi pedido. Continuam a
+   escrever direto em `db *sql.DB`, como antes.
+   Medição: sem base descartável configurada nesta sessão (`BINDNET_TEST_DATABASE_URL` por definir) para medir
+   `pg_stat_database.xact_commit` ao vivo — fica por fazer no próximo arranque real. Contagem estática pelo
+   código: antes, cada dispositivo ligado por ciclo (1s) fazia pelo menos 3 confirmações avulsas (velocidade,
+   sessão, mais a leitura de limites) + 1 do global = até `3N+1` por segundo; depois, 1 só, com N dispositivos
+   ligados.
+2. **Rotas de descoberta só gravadas quando mudam**
+   (`bindnet-worker/dns/internal/discover/poll.go`, novo `persist.go`): `persistSnapshot` compara uma
+   impressão digital do conjunto de rotas (`fingerprintRoutes`, ordenada por domínio, **ignorando `LastSeen`**
+   de propósito — confirmei que quem decide "stale" usa sempre o snapshot em memória, nunca relê a base depois
+   do arranque, por isso ficar com `last_seen_at` um pouco atrasado na base é inofensivo no pior caso) com a
+   última gravada; só grava de novo se mudou, ou se já passaram 60s (`persistHeartbeat`, rede de segurança)
+   desde a última gravação. Testes novos sem base (`internal/discover/persist_test.go`): impressão digital
+   ignora `LastSeen` e a ordem de entrada, deteta mudança real, `shouldPersist` nos três casos.
+   Medição: antes, `DELETE`+reinserção da tabela inteira a cada 5s, sempre; depois, só quando muda — num Bindnet
+   parado (sem mudanças de rota), cai de 12 escritas/minuto para 1 (o heartbeat).
+3. **`.env` mínimo para o `dns-provider`** (`docker-compose.services.yml`): tirei o `env_file:` que injetava o
+   `.env.main` inteiro; `environment:` passa a listar só o que `bindnet-worker/dns` lê de verdade (levantado no
+   código: `POSTGRES_*`, `BASE_DOMAIN`, `DNS_LOCAL_TLDS`, `DOMAINS`, `DISCOVER_NODE_NAME`,
+   `DISCOVER_REMOTE_ROUTES` — importação única legada para `dns_config`, mantida por segurança —,
+   `HOST_SOURCE_CIDR`, `COREDNS_WAIT_TIMEOUT`, `GOGC`, mais o que já estava explícito). Confirmado com
+   `docker compose -f docker-compose.services.yml config` (só renderiza, não liga nada): no `.env.main` desta
+   instalação, isto tira do contentor `dns-provider` seis segredos de outros serviços que ele nunca lê —
+   `ADMIN_PASSWORD` (painel), `MONGO_PASSWORD`, `MINIO_ROOT_PASSWORD`, `REDIS_PASSWORD`, `VPN_EGRESS_TOKEN` e
+   `KXF_LOCAL_SIGN_TOKEN_BINDNET` (assinatura KaxaFirme) — sem mudar nenhum valor que ele de facto usa.
+
+`go build`/`go vet`/`go test ./...` sem falhas em `bindnet-backend` e em `bindnet-worker/dns`; `gofmt -l`
+limpo nos ficheiros tocados; limites do `AGENTS.md` conferidos nos dois repositórios (nenhuma violação nova).
+`MIN_COMPATIBLE` mantido em `v1.0.1.0`: nada disto muda uma mensagem entre nós — é só como e quando se escreve
+localmente.
+
 ## PRIORIDADE MÁXIMA (2026-12-31): "Parar" não para o Bindnet
 
 Relatado pelo utilizador com captura de ecrã: parou o Bindnet pela janela nativa ("Parado", botão "Iniciar" a
@@ -52,6 +102,65 @@ Entregue ao próximo co-dev livre como máxima prioridade: primeiro confirmar a 
 vivo e a responder? os outros nós têm um estado em cache que não expira? o hotspot Docker realmente para?), depois
 desenhar o "parar completo" e as paragens parciais, confirmar o desenho antes de implementar em todas as
 plataformas.
+
+### 2026-12-31: causa confirmada e corrigido (Linux, Windows, Docker, web local)
+
+**Causa exata:** `go a.remote.Run(ctx)` (`cmd/bindnet-desktop/app.go`) arranca uma vez com o `ctx` do programa
+inteiro, nunca com o da pilha; "Parar" só chamava `Stack.Control`/`native.Control` (Docker/systemd), que nunca
+tocam no agente Rust. Além disso `internal/remote/agent.go::Run()`, num erro de ligação genérico (exatamente o
+que acontece quando o backend para), nunca limpava `a.nodes`/`a.tunnels`/`a.sound` - por isso `supervise()` nunca
+via `any=false` e o processo nunca era fechado nem deixava de se relançar sozinho.
+
+**Correção:** quatro ações novas em `app.Service()` (`bindnet-desktop/cmd/bindnet-desktop/app.go`), chamadas pela
+mesma ação "service" que a UI já usava:
+- `halt` ("Parar", o botão existente): fecha a pilha **e** o agente Rust (`Agent.Halt()`,
+  `internal/remote/halt.go`), que larga o processo, esquece os acordos em cache e **persiste em disco**
+  (`remote-halted` na pasta do agente) para não voltar a arrancar sozinho nem depois de o `bindnet-desktop`
+  reiniciar - confirmado por teste (`TestHaltSurvivesARestart`, `internal/remote/remote_test.go`).
+- `remote-stop`: só `Agent.Halt()`, sem tocar na pilha.
+- `hotspot-stop`/`hotspot-start`: só o serviço `hotspot` (`Stack.ControlService`/`native.ControlService`), sem
+  tocar no resto.
+- `end-all-sessions`: nova mensagem IPC `Ask::EndAll` (Rust, `hub/end_all.rs`) que avisa cada par
+  (`VIEW_INFO{close:true}`, enquanto o canal ainda está aberto) antes de largar a ligação (`self.lose(id)`); não
+  muda nenhum acordo, uma sessão larga reconecta-se sozinha a seguir.
+
+Implementado em `bindnet-desktop` (Go) + `bindnet-remote` (Rust, revisto pelo Guardião antes de tocar em
+`hub/mod.rs`/`ipc/mod.rs`) + três UIs: Linux (`pages/settings/page.py`, `pages/start/stack.py`), Windows
+(`Settings.cs`, `Stack.cs`, compilado via Docker: sem avisos nem erros) e o painel local do programa
+(`internal/panel/static/service.js`, a "janela" que o Linux/Windows/macOS sem GTK mostra num browser).
+
+**Testado:** `go build/vet/test ./...` e `cargo fmt/clippy/test` limpos (425 testes Rust, 0 falhas); teste novo
+de persistência do `halted` através de um "reinício" simulado do `bindnet-desktop`; o binário Rust real,
+corrido à mão com uma configuração de ensaio e um `endAll`, aceita a mensagem sem cair e fecha de forma limpa ao
+fechar a entrada. **Não testado contra um Bindnet completo (Docker) de ensaio**: a única pilha Docker acessível
+agora é a do utilizador, a correr a sério (`bindnet-hotspot-1` etc. já no ar) - parar/ligar o hotspot mexe na
+placa Wi-Fi real e pede confirmação por regra (`AGENTS.md`), por isso `hotspot-stop`/`hotspot-start` ficam por
+confirmar numa pilha descartável antes de se dar o trabalho por fechado nessa parte.
+
+**Android fica de fora desta funcionalidade, de propósito:** o telemóvel nunca é o que corre "o Bindnet" desta
+máquina (Docker/systemd) - ele só liga-se como nó. Não há "Parar o Bindnet" para pedir no telefone; o que lá
+existe é sair da sessão ou desativar o emparelhamento, já coberto por outras funções.
+
+**Painel web (`bindnet-frontend`):** investigado e confirmado que não tem nem pode ter este botão - fala só com
+`/api` do backend central (multi-nó), e o backend nunca teve acesso ao `docker.sock` desta máquina nem corre
+nela com os privilégios para tal (`AGENTS.md`: "o backend nunca monta docker.sock"). Quem teria de parar a pilha
+desta máquina é sempre o `bindnet-desktop` local, por isso a peça "web" desta entrega é o painel local do
+programa (acima), não o `bindnet-frontend`.
+
+**Compatibilidade entre Bindnets:** `Ask::EndAll` é uma mensagem IPC local (programa ↔ seu próprio agente
+Rust, no mesmo computador) - nunca atravessa a rede nem o protocolo entre dois Bindnets. As quatro ações novas em
+`app.Service()` também são só locais (painel do programa ↔ o seu próprio backend, que já falava com ele).
+**MIN_COMPATIBLE mantido**, sem impacto no protocolo entre nós.
+
+**Interface revista (2026-12-31, à espera de confirmação):** a primeira versão pôs 4 ladrilhos lado a lado
+("Parar", "Só o remoto", "Só o hotspot", "Encerrar ligações") no cartão "Bindnet" das Definições/Settings - o
+utilizador achou que ficava feio/sobrecarregado, em todas as plataformas. Revertido para um só botão "Parar"
+(agora chamando `halt`, que já corrige o problema principal). Desenho proposto, por confirmar antes de tocar de
+novo na interface: o mesmo botão "Parar" abre um diálogo compacto com as 4 opções lá dentro (não 4 botões soltos)
+- `Adw.AlertDialog` (Linux) e um novo `Dialog.Choose` ao lado do `Dialog.Confirm` (Windows) já suportam várias
+respostas na mesma janela; o painel local do programa precisa de um pequeno helper novo em `dom.js`. As funções
+Go/Rust (`halt`, `remote-stop`, `hotspot-stop`/`hotspot-start`, `end-all-sessions`) já existem e só falta
+ligá-las ao diálogo novo.
 
 ## Objetivo
 

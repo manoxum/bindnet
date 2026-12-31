@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Migração da base de dados, Fase 0 (ganha já, sem trocar de motor): amostragem do hotspot com uma transação por ciclo em vez de uma confirmação avulsa por dispositivo por segundo; rotas de descoberta (`dns-provider`) só gravadas no Postgres quando mudam, com um reforço a cada 60s; `.env` do `dns-provider` reduzido ao que ele lê de verdade, tirando segredos de outros serviços que lá não faziam falta. Compatibilidade: persistência local, nunca o protocolo entre nós; `MIN_COMPATIBLE` mantém-se.
 - Rasto auditável: a retenção automática das cópias de segurança (`backup_pruned`) passa a registar quando apaga cópias antigas — o restauro já estava coberto (via `audit.Record` já existente); não há remoção manual no painel hoje, só a automática. Compatibilidade: só o rasto interno deste computador; `MIN_COMPATIBLE` mantém-se.
 - Rasto auditável: controle remoto, ecrã externo e câmara/micro do telefone passam a registar (acordo mudado, senha/PIN confirmado ou falhado, início e fim de sessão em uso) — era o maior buraco (nenhum registo ali). Nunca o que se fez na sessão (rato, teclado, imagem, som). Compatibilidade: só o rasto interno deste computador; `MIN_COMPATIBLE` mantém-se.
 - Medição do atraso do som isolada do resto (bancada sintética, sem hardware nem rede): o processamento Opus é desprezível (p95 0,31 ms); confirma que o atraso sentido vem da moldura de 5 ms e da rede. Nada mudou no comportamento. Compatibilidade: só código de teste; `MIN_COMPATIBLE` mantém-se.

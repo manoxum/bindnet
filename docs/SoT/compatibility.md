@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Migração da base de dados, Fase 0 (transação por ciclo na amostragem do hotspot, rotas de
+  descoberta só gravadas quando mudam, `.env` mínimo do `dns-provider`). Persistência local, nunca o protocolo
+  entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-31: Rasto auditável da retenção automática das cópias de segurança (`backup_pruned`, quando apaga
   cópias antigas). O restauro já estava coberto; não há remoção manual no painel. Só o rasto interno deste
   computador; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

@@ -71,13 +71,31 @@ services:
     image: ${DOCKERHUB:-zootakuxy}/private:bindnet-dns-provider-${STAGE:-main}-${VERSION:-latest}
     restart: unless-stopped
     network_mode: host
-    env_file:
-      - ${BINDNET_ENV_FILE:-.env.main}
+    # Sem env_file de proposito (Fase 0 da migracao, WORKSTATE.md): esta
+    # lista e tudo o que o binario dns-provider le do ambiente (os.Getenv/
+    # config.Getenv em bindnet-worker/dns) - nunca os segredos de outros
+    # servicos (Wi-Fi do hotspot, VPN, senha do admin) que vinham de borla
+    # com o .env.main inteiro.
     environment:
       POSTGRES_HOST: 10.91.0.10
+      POSTGRES_USER: ${POSTGRES_USER:-bindnet}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-bindnet}
+      POSTGRES_REQUIRE_AUTH: ${POSTGRES_REQUIRE_AUTH:-}
       NGINX_CONFIG_PATH: /nginx-config
       <<: *bindnet-compat
       DISCOVER_PORT: ${DISCOVER_PORT:-8531}
+      BASE_DOMAIN: ${BASE_DOMAIN:-}
+      # So importados uma vez para dns_config numa instalacao que ainda nao
+      # tinha essa tabela (ver store.ImportDNSConfigFromEnv); depois disso o
+      # ambiente deixa de ter efeito, o painel manda.
+      DNS_LOCAL_TLDS: ${DNS_LOCAL_TLDS:-}
+      DOMAINS: ${DOMAINS:-}
+      DISCOVER_NODE_NAME: ${DISCOVER_NODE_NAME:-}
+      DISCOVER_REMOTE_ROUTES: ${DISCOVER_REMOTE_ROUTES:-}
+      HOST_SOURCE_CIDR: ${HOST_SOURCE_CIDR:-}
+      COREDNS_WAIT_TIMEOUT: ${COREDNS_WAIT_TIMEOUT:-}
+      GOGC: ${GOGC:-}
       # Caminho no host da pasta das caixas de rececao, so para o painel o
       # mostrar (o backend escreve em /host-files, ver volumes).
       BINDNET_HOST_FILES_DIR: ${BINDNET_HOST_FILES_DIR:-${HOME:-/root}/Bindnet}
