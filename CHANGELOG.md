@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Arrastar ficheiros no Windows (`bindnet-remote`): o círculo da porta passa a receber o arrasto; a faixa só aparece
+  depois de registada como destino, volta a mostrar-se se nada entrar e espera mais antes de desistir; o clique que
+  retoma o arrasto traz primeiro a janela própria para debaixo do ponteiro. Compatibilidade: o protocolo não muda;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Arrastar pela borda (`bindnet-remote`): uma janela retomada no computador controlado volta outra vez; cada travessia
   leva número e tempo no registo, e cada recusa (faixa, clique que recomeça o arrasto, retoma, tamanho, contagem,
   leitura, disco, itens ignorados) diz o motivo, sem nomes. Falta provar porque o Windows por vezes não entrega o
