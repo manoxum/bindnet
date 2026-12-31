@@ -118,5 +118,33 @@ Com a base embutida ligada o `backend` publica em `hotspot_state` (que o `hotspo
 cada 2 s se mudou, e antes de cada arranque ou aplicação. O histórico de canais passa a um
 ficheiro no volume `hotspot_history`, semeado uma vez com o que havia na base. Sem o ficheiro
 publicado o `hotspot` espera, como esperava pela base. Ao voltar (`off` ou `return`) o
-`backend` apaga o publicado; o histórico aprendido entretanto não volta à base (só acelera a
-escolha do canal). O `backend` e o `hotspot` recriam-se sempre juntos.
+`backend` apaga o publicado e o `hotspot` apaga o seu histórico, para o voltar a semear da
+base quando se religar; o que aprendeu em `on` não volta à base (só acelera a escolha do
+canal). O `backend` e o `hotspot` recriam-se sempre juntos.
+
+### Recuperar os dados noutro ambiente (`bindnet-migrate`)
+
+Programa separado (`services/bindnet-backend/cmd/bindnet-migrate`, sem cgo) que liga a um
+PostgreSQL do Bindnet, **só em leitura**, e cria um `bindnet.db` com a mesma importação que o
+`backend` faz em `on`, conferida linha a linha e com verificação de integridade.
+
+```
+cd services/bindnet-backend
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o bindnet-migrate ./cmd/bindnet-migrate
+./bindnet-migrate --dsn-file ligacao.txt --out ./recuperado --dry-run
+./bindnet-migrate --dsn-file ligacao.txt --out ./recuperado
+```
+
+A ligação vem de `--dsn-file` ou de `BINDNET_MIGRATE_DSN`, nunca da linha de comando. A pasta
+e o ficheiro ficam só para quem corre o programa (no Windows, também SYSTEM e Administradores).
+Não escreve por cima de um `bindnet.db` sem `--overwrite`. Para o usar, com o `backend`
+parado, copie o ficheiro para a pasta de dados dele e arranque com `BINDNET_EMBEDDED_STORE=on`.
+
+**Limite atual:** só traz as áreas já convertidas (hoje, `snx`). O relatório lista como
+`DE FORA` cada tabela com dados que não passou; enquanto houver alguma, o PostgreSQL não se
+pode dispensar.
+
+**Remover o PostgreSQL legado (por fazer).** Será um passo à parte, nunca automático, que só
+aceita correr sem nenhuma tabela de fora e depois de verificação sem erros: primeiro guarda um
+dump e confere que se restaura, mostra o que vai apagar, exige confirmação escrita, avisa que
+não se desfaz e, num PostgreSQL partilhado, só oferece apagar a base e o utilizador do Bindnet.
