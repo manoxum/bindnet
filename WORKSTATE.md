@@ -1643,3 +1643,10 @@ tipos de ficheiro. Falhou com um `.db`; imagens e texto correm melhor. Janelas e
 - [ ] Qualquer tipo de ficheiro atravessa; cada recusa fica no registo com o motivo.
 - [ ] Janelas e ficheiros voltam pela borda sem largar, nos dois sentidos.
 - [ ] Efeito de retorno no Linux: confirmar depois de terminar e reiniciar a sessão do GNOME.
+
+### Registo do Homex às 16:00–16:02 (31h)
+
+- A faixa abre mas fecha ~1,8 s depois sem o arrasto lhe entrar, e o círculo continua visível: no vídeo, o
+  ficheiro fica sobre ele e quem o recebe é o ícone do ambiente de trabalho.
+- O clique que recomeça o arrasto cai no ambiente de trabalho (`SysListView32`), não na janela do Bindnet.
+- Às 16:01 o ponteiro voltou a casa por «alguém mexe neste computador» (provável AnyDesk, por provar).
