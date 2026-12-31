@@ -539,3 +539,5 @@ alteração parece alheia à rede:
 - 2026-12-31: Aceitar a volta do arrasto pela direção do movimento: sem molduras novas. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2026-12-31: Consulta de bloqueios e tamanho dos pacotes: nada muda entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Desmarcar a zona de largar que não se abriu (Windows): só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

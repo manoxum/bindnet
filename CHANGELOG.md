@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Porta do Windows que deixava de receber ficheiros (`bindnet-remote`): quando não se abria a zona de largar, ela
+  ficava marcada como aberta e não voltava a ser pedida. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em
+  `v1.0.1.0`.
 - Consulta de bloqueios 2 a 4 vezes mais rápida (`bindnet-worker`) e pacotes mais pequenos (`bindnet-desktop`,
   `bindnet-migration`, pacote de Windows). O pacote de Windows ainda não foi ensaiado numa instalação limpa.
   Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
