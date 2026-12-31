@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Arrastar pela borda (`bindnet-remote`): uma janela retomada no computador controlado volta outra vez; cada travessia
+  leva número e tempo no registo, e cada recusa (faixa, clique que recomeça o arrasto, retoma, tamanho, contagem,
+  leitura, disco, itens ignorados) diz o motivo, sem nomes. Falta provar porque o Windows por vezes não entrega o
+  arrasto à faixa. Compatibilidade: o protocolo não muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Painel de testes com a matriz das travessias entre Android, Linux e Windows (`docs/SoT/edge-crossing.md`). Sem
+  impacto no protocolo; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - A trazer algo de outro computador, basta outra vez um empurrão curto para voltar (`bindnet-remote`): a folga nova da
   borda só vale com o botão solto. Compatibilidade: só quem controla muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - O que se leva pela borda volta com o rato (`bindnet-remote`, `bindnet-desktop`): voltar sem largar mantém ficheiros ou

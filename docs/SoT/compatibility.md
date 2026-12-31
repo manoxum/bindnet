@@ -530,3 +530,6 @@ alteração parece alheia à rede:
 
 - 2026-12-31: Transporte de ida e volta pela borda: `window_resumes` é opcional e o regresso usa o `CARRY` existente.
   `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Registos e retorno da travessia pela borda (`bindnet-remote`): sem molduras nem campos novos.
+  `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
