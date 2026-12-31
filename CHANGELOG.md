@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Regresso pela borda (`bindnet-remote`): a porta mostra-o como regresso também quando o ficheiro é do outro
+  computador, e largar na pasta de origem já não cria uma cópia (os ficheiros da própria pessoa podem ser movidos,
+  como num arrasto normal). Compatibilidade: o protocolo não muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- «Instalar localmente» no Windows (`bindnet-backend`, `bindnet-desktop`, `bindnet-frontend`): o Bindnet pede
+  confirmação e o Windows autorização de administrador. Exige o instalador novo. Compatibilidade: rota nova
+  `GET /api/mesh/ca/known/{sha256}`; nada muda entre nós.
 - Zona de largar do Windows refeita (`bindnet-remote`): nasce já registada quando o círculo «Enviar para» aparece e só
   sai com ele. Se o arrasto não entrar nela, o rato fica na borda até se soltar o botão. Compatibilidade: o protocolo
   não muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
