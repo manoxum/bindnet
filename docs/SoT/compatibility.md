@@ -60,6 +60,10 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Novo atalho da bandeja (`bindnet-desktop`) para silenciar o som enviado durante
+  uma projeção ativa, reutilizando a rota `/remote-control/sound` e o tipo `Sound` já
+  existentes — sem campo nem rota nova; esconde-se sozinho num Bindnet sem esta função
+  (`sound == nil`). Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-31: Um monitor "a projetar" outro nó (`bindnet-remote`, "Projetar neste monitor")
   ganhou vizinho correto na grelha local (`hub::pilot::targets::{borders,neighbours}` e
   `hub::pilot::travel::leave_home`, novo campo `Pilot::projected`): a margem de arrastar

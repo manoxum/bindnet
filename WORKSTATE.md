@@ -1414,3 +1414,14 @@ decidir o UX para quando não existir um acordo `Display` com esse nó - fica pa
 dedicado e medição (`link/bench.rs`). Implementei em vez disso o passo seguro que o co-dev propôs:
 uma dica (`title`) em "Ver ecrã" e "Estender" a explicar que são a mesma função ao contrário -
 `bindnet-frontend` `7ce48cf`, sem impacto no protocolo entre nós, `MIN_COMPATIBLE` mantido.
+
+## Correção: silenciar o som enviado durante a projeção, na bandeja (2026-12-31)
+
+Implementada e testada (bindnet-desktop `d78666b`). Decisão: "silenciar o som deste computador"
+significa mutar o que é **enviado** a quem vê a projeção (`Sound.Enabled`), nunca o volume local
+(a pessoa continua a ouvir-se normalmente aqui) - reutiliza a API `/remote-control/sound` já
+existente, sem campo nem rota nova. Ficou de fora, por decisão explícita: silenciar só o nó da
+sessão clicada (em vez de todos os que recebem som agora) - exigiria um campo novo calculado pelo
+`hub` Rust, com medição de latência/qualidade do som, como manda o AGENTS.md; o interruptor global
+cobre o pedido central (mutar sem abrir painel) com código já testado. Sem impacto no protocolo
+entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

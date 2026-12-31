@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Atalho na bandeja do `bindnet-desktop` para silenciar, durante uma projeção ativa, o som
+  **enviado** a quem está a ver o ecrã deste computador — sem mexer no volume do sistema nem no
+  que a pessoa ouve aqui (reutiliza o campo `Sound.Enabled`/rota `/remote-control/sound` já
+  existentes). Só aparece com uma projeção em curso e num Bindnet que já suporte som partilhado.
+  Compatibilidade: sem rota nem campo novo; `MIN_COMPATIBLE` mantém-se.
 - Gates de ficheiros/janelas e navegação do rato durante uma projeção: um monitor "a projetar"
   (`bindnet-remote`, "Projetar neste monitor") era ignorado pela grelha de KVM — a margem de
   arrastar ficheiros/janelas ativava do lado errado e um arrasto não chegava ao nó projetado;
