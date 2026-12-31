@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Latência em redes estreitas (`bindnet-remote`): a 6 Mbit/s a imagem fazia mais fila no router do
+  que o aceite (p95 de 8,8 ms, agora 7,2 ms na rede de papel dos testes). O corte da janela
+  passa a ser em pacotes inteiros e o passo deixa de dobrar perto do último corte. Numa grelha
+  de 216 redes limpas, as que passam de 8 ms descem de 27 para 15 e a pior de 25,6 para 10,4 ms,
+  sem perder débito; na bancada com o quinn, imagem, som e gestos ficam iguais dentro do ruído.
+  Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Diagnóstico (`bindnet-remote`): uma apresentação de outro nó que se perde (não se leu, ou o
   nó é desconhecido) passa a ficar registada no `agent.log`, em vez de ser ignorada em silêncio.
   A compilação em Docker passa a fazer as plataformas em dois grupos paralelos.

@@ -60,6 +60,11 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Ritmo de envio da imagem em redes estreitas (`bindnet-remote`,
+  `p2p/src/quic/rhythm`): só muda quanto cada lado põe em trânsito; sem molduras, campos nem
+  rotas novas. Um Bindnet com e outro sem a correção falam como antes. `MIN_COMPATIBLE`
+  mantido em `v1.0.1.0`.
+
 - 2026-12-31: Corrigida a "Cast" viva-mas-morta no ecrã do Windows (`bindnet-remote`,
   `src/screen/win/run.rs`'s `share_source()`): ao morrer com um erro fatal fora da família
   DEVICE_REMOVED/DEVICE_RESET/DEVICE_HUNG, a função ficava presa num
