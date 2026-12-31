@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Captura de ecrã no Windows (`bindnet-remote`): quando a captura morria com um erro fatal
+  diferente de DEVICE_REMOVED/DEVICE_RESET/DEVICE_HUNG (que já se recuperam sozinhos desde a
+  correção anterior), `share_source()` ficava presa de propósito num `std::future::pending()`
+  em vez de largar o seu lado do canal — por isso `runner::run()` nunca via `media.recv()`
+  devolver `None`, guardava um `Arc<Cast>` forte para sempre e a "Cast" ficava viva-mas-morta:
+  fechar e reabrir "Ver ecrã" com os mesmos parâmetros juntava-se à mesma captura morta em vez
+  de abrir uma nova, presa sem imagem até reiniciar o `bindnet-remote` inteiro. Agora essa
+  função larga mesmo o canal nesse caso, deixando `runner::run()` limpar a `Cast` e um pedido
+  novo abrir uma captura nova de facto. Compatibilidade: ciclo de vida interno da captura deste
+  processo, sem tocar em `src/wire`/`src/tunnel`/`src/bulk`; `MIN_COMPATIBLE` mantém-se em
+  `v1.0.1.0`.
 - Atalho na bandeja do `bindnet-desktop` para silenciar, durante uma projeção ativa, o som
   **enviado** a quem está a ver o ecrã deste computador — sem mexer no volume do sistema nem no
   que a pessoa ouve aqui (reutiliza o campo `Sound.Enabled`/rota `/remote-control/sound` já

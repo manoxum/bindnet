@@ -60,6 +60,19 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Corrigida a "Cast" viva-mas-morta no ecrã do Windows (`bindnet-remote`,
+  `src/screen/win/run.rs`'s `share_source()`): ao morrer com um erro fatal fora da família
+  DEVICE_REMOVED/DEVICE_RESET/DEVICE_HUNG, a função ficava presa num
+  `std::future::pending().await` em vez de largar o canal, por isso `runner::run()`
+  (`src/screen/cast/runner.rs`) nunca via `media.recv()` devolver `None` e a `Cast`
+  (`src/screen/cast/mod.rs`) nunca se limpava de `live` — um pedido novo com os mesmos
+  parâmetros juntava-se à captura morta em vez de abrir uma nova. Agora a função devolve-se a
+  si própria nesse caso, largando `output` de facto. Teste novo a nível de `Casts`/`runner`
+  (`src/screen/cast/tests/fatal.rs`) confirma que, depois de uma captura morrer assim, um
+  pedido novo abre uma captura nova. A recuperação de DEVICE_REMOVED/RESET/HUNG (dentro de
+  `video()`/`play()`) não passa por este caminho e continua intacta. Ciclo de vida interno da
+  captura deste processo, sem tocar em `src/wire`/`src/tunnel`/`src/bulk`. **MIN_COMPATIBLE
+  mantido em `v1.0.1.0`**, sem impacto no protocolo entre nós.
 - 2026-12-31: Novo atalho da bandeja (`bindnet-desktop`) para silenciar o som enviado durante
   uma projeção ativa, reutilizando a rota `/remote-control/sound` e o tipo `Sound` já
   existentes — sem campo nem rota nova; esconde-se sozinho num Bindnet sem esta função

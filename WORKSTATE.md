@@ -342,6 +342,25 @@ preso sem imagem nenhuma até o processo `bindnet-remote` reiniciar por completo
 (fazer `share_source` largar `output`/terminar de facto ao falhar, em vez de ficar pendurado) antes de
 implementar - não é extensão direta da correção do DEVICE_REMOVED.
 
+**Resolvido em 2026-12-31 (co-dev):** `share_source()` (`src/screen/win/run.rs`) passou a `return` em vez de
+`std::future::pending().await` quando o fio da captura já saiu por erro fatal (não DEVICE_REMOVED/RESET/HUNG,
+que continua a recuperar-se sozinho dentro de `video()`/`play()`, sem nunca cair neste caminho) - larga
+mesmo `output`, fecha o canal, `runner::run()` vê `media.recv()` devolver `None` e limpa a `Cast`. Teste novo
+a nível de `Casts`/`runner::run()` (`src/screen/cast/tests/fatal.rs`, mock, sem tocar no sistema real):
+simula uma captura a morrer de vez e confirma que um pedido novo com a mesma `Key` abre uma captura nova em
+vez de se juntar à morta. `cargo fmt --all --check && cargo clippy --workspace --all-targets` limpos (só
+avisos pré-existentes, nenhum novo); `cargo test -p bindnet-remote`: 432 passam, 0 falham, 24 ignorados
+(bancadas manuais). `cargo test --workspace` tem uma falha em `bindnet-p2p`
+(`quic::rhythm::tests::a_full_network_keeps_a_short_queue`, medição de fila sob carga) - confirmada
+pré-existente e alheia a esta mudança (falha igual em `HEAD` sem as alterações, provável ruído de carga desta
+máquina, não de `bindnet-remote`). **Não medido antes/depois**: o caminho tocado só corre quando a captura já
+morreu de vez (erro fatal fora da recuperação de DEVICE_REMOVED/RESET/HUNG) - não há imagem a fluir nesse
+momento para medir atraso; o laço normal de captura/codificação (`play()`) não foi tocado. `MIN_COMPATIBLE`
+mantido em `v1.0.1.0` (ciclo de vida interno da captura, sem tocar em `src/wire`/`src/tunnel`/`src/bulk`) -
+ver `docs/SoT/compatibility.md`. **Por confirmar numa máquina Windows real** (forçar um erro fatal fora de
+DEVICE_REMOVED/RESET/HUNG e reabrir "Ver ecrã" com os mesmos parâmetros): aqui só foi possível validar o
+contrato `Casts`/`runner::run()` com uma captura simulada (mock), não o `share_source()` real do Windows.
+
 ## Objetivo
 
 Acesso entre computadores e telefone por ligação direta (P2P), sem depender do Pangolin, com pastas remotas
