@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Base embutida no `backend` (passo 1 da saída do PostgreSQL), desligada por omissão: só muda onde a
+  área SNX se guarda neste computador. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 - 2026-12-31: Área de transferência em cadeia A → B → C (`bindnet-remote`, `src/hub/clipboard`): B pede o
   copiado em C antes de responder a A e reenvia a C o que A lhe traz, com as molduras de sempre (`CLIPBOARD`,
   `CLIPBOARD_REQUEST`, `OFFER`). Basta B ter a correção; com A antigo, uma resposta de C mais lenta que o prazo

@@ -73,6 +73,14 @@
 - **Rede interna (SNX):** `snx_settings` e `snx_access` (quem tem acesso) vivem no
   Postgres. O gateway e as credenciais ficam no volume `vpn_snx_data`, fora das
   cópias de segurança.
+- **Base embutida (em transição, desligada por omissão):** o `backend` pode guardar
+  áreas inteiras em SQLite (sem cgo), no ficheiro `bindnet.db` da sua pasta privada
+  (`DATA_DIR`; em Docker, o volume `admin_data`). Hoje só a área `snx` (`snx_settings`,
+  `snx_access`) está convertida. `BINDNET_EMBEDDED_STORE=on` importa-a uma vez, confirma
+  linha a linha antes de fechar a transação e nunca escreve no PostgreSQL; `return`
+  devolve-a, também confirmada. Passar de `on` a `off` sem `return` é recusado. As cópias
+  `.bnbk` têm o mesmo formato nos dois casos e leem cada base num instante fixo, sem parar
+  as escritas. Uma base escrita por uma versão mais nova é recusada.
 - **Avisos com o painel fechado:** `push_config` (chave VAPID) e `push_subscriptions` (browsers inscritos,
   ligados a uma sessão do painel) vivem no Postgres e ficam fora das cópias de segurança.
 - **Meios de cada sessão:** `mesh_session_media`; a coluna `p2p_seeded` marca as linhas a que a internet direta

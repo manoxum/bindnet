@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Base embutida no `backend`, primeira parte da saída do PostgreSQL (`bindnet-backend`): SQLite sem cgo, com
+  importação verificada e volta atrás. Só a área da rede interna (SNX) está convertida, e fica **desligada** até
+  `BINDNET_EMBEDDED_STORE=on`. As cópias de segurança mantêm o formato nos dois casos.
+  Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Restaurar uma cópia de segurança volta a funcionar (`bindnet-backend`): falhava desde que existe a escolha por nó
+  para retomar uma sessão, que não estava na lista das cópias; passa a entrar nelas.
+  Compatibilidade: só a cópia local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - «Projetar neste monitor» num computador com um só ecrã (`bindnet-remote`, `bindnet-desktop`, painel web): deixa
   de estar bloqueado. Sai-se mantendo Esc premida 3 s (dito ao abrir), fechando a janela, por «Desfazer espelho»,
   ou acabando o acordo; enquanto o único ecrã está coberto, nenhuma borda leva o rato a outro computador. Com a ligação caída há mais de
