@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- UAC no Windows (`bindnet-remote`): um gesto recusado durante o ecrã seguro (UAC, bloqueio) já não tira o Windows da
+  grelha dos outros nós; quando o ecrã sai, volta-se a entrar sem reiniciar o agente. Por confirmar num Windows real.
+  Compatibilidade: o protocolo não muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Procura por ID fora da rede local (`bindnet-backend`, `bindnet-frontend`): pela rede pública (DHT), desligada por
   omissão, tem de estar ligada nos dois lados; o outro continua a ter de aceitar. Por ensaiar entre redes diferentes.
   Desenho em `docs/SoT/find-by-id.md`. Compatibilidade: capacidade nova; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

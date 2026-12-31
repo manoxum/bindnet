@@ -545,6 +545,9 @@ seguro. Não se contorna; deteta-se e avisa-se.
 - **Windows controlado**: o que estava premido é largado (e a largada repete-se quando voltar a ser aceite), o
   ponteiro do outro volta para casa e teclas e botões dele ignoram-se enquanto durar. Os dois veem o aviso; o outro
   recebe a moldura `BLOCKED` (72), se anunciar `hears_blocked`.
+- Enquanto dura, o Windows **continua a anunciar que se deixa controlar** (`accepts`): a recusa passa sozinha. Até
+  2026-12-31 um gesto recusado num UAC tirava-o da grelha dos outros nós, e só um gesto aceite o repunha, que já
+  ninguém podia mandar: ficava fora até o agente reiniciar.
 - **Windows a controlar**: o rato e o teclado voltam a ser só dele e o outro computador larga o que tinha premido.
 - O aviso aparece no estado do programa e no botão «Interagir» da janela do ecrã; não há notificação do sistema.
 - Por experimentar num Windows real.
