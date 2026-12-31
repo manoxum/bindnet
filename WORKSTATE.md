@@ -247,6 +247,18 @@ o remoto", "Só o hotspot", "Encerrar ligações", "Cancelar" (sempre por últim
 As funções Go/Rust por trás (`halt`, `remote-stop`, `hotspot-stop`/`hotspot-start`, `end-all-sessions`) não
 mudaram - só a ligação da interface. Sem impacto de compatibilidade (interface local pura).
 
+**Aviso importante sobre `docker system prune` (2026-12-31, por pedido do utilizador):** "Parar"/"halt" só faz
+`docker compose stop` (`AGENTS.md`: "nunca recria contentores nem toca em volumes") - os contentores do Bindnet
+ficam parados, não removidos, e um `docker compose start`/"Iniciar" a seguir funciona normalmente. **Mas isto não
+protege de um `docker system prune` ou `docker container prune` à parte**, feito por outro motivo: o Docker
+remove **todos** os contentores parados por omissão, sem exceção para o Bindnet, e não há forma de "marcar" um
+contentor como protegido - só filtrar o que o prune *apanha*. Quem quiser correr prune sem afetar o Bindnet
+parado, filtra pela etiqueta que o Compose já põe sozinho:
+`docker container prune --filter "label!=com.docker.compose.project=bindnet"` (ou o nome do projeto, se for
+outro - `docker compose ls` diz qual). Decisão do utilizador: só avisar/documentar (este parágrafo), sem mudar
+"Iniciar" para recriar contentores em falta - isso quebraria a regra "nunca recria contentores" do `AGENTS.md`
+do `bindnet-desktop`.
+
 ### 2026-12-31: captura de ecrã no Windows parava com DXGI_ERROR_DEVICE_REMOVED
 
 Relatado ao vivo, a meio de uma sessão real: a placa gráfica foi removida/reiniciada pelo controlador
