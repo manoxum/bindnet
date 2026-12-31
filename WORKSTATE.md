@@ -51,11 +51,18 @@ As três mudanças, desenhadas e aprovadas antes de mexer em código (ver histó
    `worker` (HTTP) com escrita (`credit/ledger.Debit` grava também no Mongo via `credittrace`) — juntar isso
    a uma única transação Postgres era um risco bem maior que o ganho, fora do que foi pedido. Continuam a
    escrever direto em `db *sql.DB`, como antes.
-   Medição: sem base descartável configurada nesta sessão (`BINDNET_TEST_DATABASE_URL` por definir) para medir
-   `pg_stat_database.xact_commit` ao vivo — fica por fazer no próximo arranque real. Contagem estática pelo
-   código: antes, cada dispositivo ligado por ciclo (1s) fazia pelo menos 3 confirmações avulsas (velocidade,
-   sessão, mais a leitura de limites) + 1 do global = até `3N+1` por segundo; depois, 1 só, com N dispositivos
-   ligados.
+   Medição ao vivo (2026-12-31, autorizada): contentor Postgres descartável à parte (nunca o real), migrações
+   aplicadas pelo `bindnet-migration`, derrubado logo a seguir. Teste novo
+   `internal/hotspot/usage/sampling/loop_db_test.go` (gated por `BINDNET_TEST_DATABASE_URL`, como os outros
+   `_db_test.go` do repositório) mede `pg_stat_database.xact_commit` para um ciclo com 5 dispositivos: **45
+   confirmações no estilo anterior, 5 no atual** (repetido 4 vezes, sempre estável). A diferença residual de
+   `~4-5` no estilo novo é o custo fixo de abrir a ligação (cada fase do teste abre a sua própria, para o
+   Postgres não ficar com a estatística da sessão por enviar à memória partilhada) — descontando isso, o
+   trabalho real cai de `~41` confirmações para `1`, como esperado (sobe com mais dispositivos no estilo
+   anterior, fica sempre em `1` no atual). Nota técnica (só para quem for mexer nisto outra vez):
+   `pg_stat_database.xact_commit` só fica visível de fora depois da ligação ficar parada ou desligar — lendo
+   pela mesma ligação que escreveu, logo a seguir, o valor parece não mudar nada (confundiu a primeira
+   tentativa de medir).
 2. **Rotas de descoberta só gravadas quando mudam**
    (`bindnet-worker/dns/internal/discover/poll.go`, novo `persist.go`): `persistSnapshot` compara uma
    impressão digital do conjunto de rotas (`fingerprintRoutes`, ordenada por domínio, **ignorando `LastSeen`**
@@ -80,6 +87,79 @@ As três mudanças, desenhadas e aprovadas antes de mexer em código (ver histó
 limpo nos ficheiros tocados; limites do `AGENTS.md` conferidos nos dois repositórios (nenhuma violação nova).
 `MIN_COMPATIBLE` mantido em `v1.0.1.0`: nada disto muda uma mensagem entre nós — é só como e quando se escreve
 localmente.
+
+### Fase 1 — desenho (2026-12-31, por implementar; só desenho, sem código)
+
+Antes de desenhar a camada, a revisão crítica que faltava (pedida no `gpt-response.md` do utilizador: "será que
+precisamos realmente de três bases SQLite... ou podemos ter uma arquitetura ainda mais simples?").
+
+**Revisão crítica da proposta de 3 bases (`core.db`, `history.db`, `dns.db`)**
+
+- **`history.db` separada de `core.db`: não convence.** O argumento original era só "perda tolerável" — mas isso
+  não pede um ficheiro à parte, pede `synchronous=NORMAL` nas tabelas de histórico (ou até na ligação toda, já
+  que o `backend` é o único a escrever lá) e `VACUUM`/retenção próprios. Duas ligações SQLite no mesmo processo
+  para o mesmo domínio (CA, emparelhamentos, hotspot, auditoria — tudo dono do `backend`) só multiplica
+  `busy_timeout`, `PRAGMA` e código de abertura, sem separar nada que precise de dono diferente. Juntar num
+  `core.db` só, com `synchronous=FULL` para as tabelas insubstituíveis e `NORMAL` nas restantes (o SQLite aplica o
+  `synchronous` à ligação, não por tabela — ou se separar, por ser mesmo preciso um modo diferente, mas sem
+  pretender isso como "isolamento de domínio", já que o dono é o mesmo processo).
+- **`dns.db` separada: convence, mas não por isolamento — por processo diferente.** Aqui sim há um dono distinto
+  (`dns-provider`, processo à parte, container à parte) com o requisito de segurança já identificado na secção 8
+  do `analize-db-migration.md`: nunca lhe dar a base com a CA. Isso só se resolve com ficheiros diferentes (ou um
+  SQLite de only-read via instantâneo, que é o desenho já proposto). Fica confirmado: **2 bases, não 3** —
+  `core.db` do `backend` (tudo o que hoje está no Postgres principal, incluindo o que seria `history.db`) e
+  `dns.db` do `dns-provider`. O ficheiro próprio de domínios de bloqueio (secção 10 do relatório) fica fora de
+  SQL de qualquer forma — isso mantém-se um ficheiro à parte, já decidido no relatório original.
+- **`hotspot` (shell) não devia escrever em SQL nenhum.** Hoje grava `hotspot_channel_history` via `psql`
+  diretamente — single ponto que já é estranho mesmo no Postgres atual (um script shell com acesso de escrita à
+  base principal). A proposta do relatório ("ficheiro próprio do histórico de canais") resolve isto sem precisar
+  de outra base SQL: um ficheiro de texto/JSON append-only que o `backend` lê por rota, não SQL. Mantém-se.
+- **Conclusão da revisão:** arquitetura final simplificada para **2 bases SQLite** (`core.db` no `backend`,
+  `dns.db` no `dns-provider`) + ficheiros próprios (domínios de bloqueio, histórico de canais do hotspot) — não 3.
+  Isto reduz exatamente o risco apontado pelo GPT ("fragmentação excessiva"): só há duas fronteiras de
+  consistência entre bases, e ambas já correspondem a processos diferentes (nunca a uma operação que precise de
+  atravessar as duas numa só transação — confirmado: nenhuma rota hoje escreve em simultâneo dados do `backend` e
+  do `dns-provider`, eles comunicam por rota HTTP/instantâneo, nunca por transação SQL partilhada).
+
+**Camada `embedded` — interface por domínio**
+
+```go
+// internal/platform/embedded (novo pacote, backend; o dns-provider ganha o seu próprio, menor)
+type Store interface {
+    View(ctx context.Context, fn func(Reader) error) error
+    Update(ctx context.Context, fn func(Writer) error) error
+    Backup(ctx context.Context, dst io.Writer) error
+}
+```
+
+- Reader/Writer por domínio (não um genérico): ex. `hotspot.Store` com `RedeemVoucher`, `RecordUsage(lote)`,
+  `EffectiveDeviceLimits`; `mesh.Store` com `ReplaceRoutes`, `SaveTunnel`; cada um só com os métodos que o
+  domínio já usa hoje (olhar para o que `database/sql` já faz, não inventar operações novas — como manda o
+  `AGENTS.md`, "procure o que já existe e reutilize-o").
+- **`dbtx.Querier` (já existente, usado na Fase 0) é a ponte**: tanto `*sql.DB`/`*sql.Tx` do Postgres como a
+  futura ligação SQLite (`*sql.DB` do `modernc.org/sqlite`, que também é `database/sql`) satisfazem a mesma
+  interface — é por isto que a Fase 0 (agrupar em transação) já vale com qualquer motor por baixo, e por isto que
+  os testes `*_db_test.go` existentes (cerca de 40, por `[estimado]` do relatório) podem correr contra os dois
+  motores sem reescrever a lógica de domínio, só a ligação.
+- Migrações embebidas no binário (`embed.FS` com os `.sql` existentes, adaptados): substituem o `migration`
+  (Prisma) e o executor próprio do nativo (`winserver/migrate.go`) por um só caminho, com número de versão na
+  própria base e uma transação por ficheiro — nunca aplicar duas vezes, nunca recuar sem o modo `return` descrito
+  na secção 11.2 do relatório.
+- **Ordem de implementação sugerida** (ainda sem tocar em código): (1) pacote `embedded` com a interface e as
+  migrações embebidas, correndo já contra Postgres (prova que a interface não depende do motor); (2) escolher o
+  controlador SQLite (`modernc.org/sqlite`, sem cgo, já está no `go.mod` do backend — ver questão em aberto nº 2
+  abaixo sobre memória vs. `mattn`/cgo) e abrir uma ligação de ensaio; (3) um domínio pequeno primeiro (ex.
+  `hotspot/store/dbtx` já isolado) a correr nos dois motores, testes iguais; só depois os restantes, por grupos,
+  como a Fase 4 do plano já prevê — CA, certificados e emparelhamentos sempre por último.
+- **Não entra ainda nesta fase**: trocar o motor de verdade, tirar o Postgres, cifrar segredos em repouso (é um
+  ganho de segurança à parte, que vale com qualquer motor — ver secção 8.2 do relatório, ainda por fazer), nem o
+  `dns-provider`/`hotspot` com base própria (isso é a Fase 3, depois de medir o DNS, Fase 2).
+
+**Questões em aberto que a Fase 1 ainda não resolve** (herdadas do relatório, continuam válidas): tamanho real da
+base numa instalação em uso; `modernc` vs. `mattn` (memória sob carga vs. cgo); se o débito de crédito aceita
+contadores em memória gravados a cada 10-15 s; onde guardar a chave que cifra segredos em cada sistema.
+`MIN_COMPATIBLE`: sem impacto — persistência é local a cada nó, nunca protocolo entre Bindnets (confirmado outra
+vez, como na Fase 0).
 
 ## PRIORIDADE MÁXIMA (2026-12-31): "Parar" não para o Bindnet
 
@@ -152,15 +232,59 @@ Rust, no mesmo computador) - nunca atravessa a rede nem o protocolo entre dois B
 `app.Service()` também são só locais (painel do programa ↔ o seu próprio backend, que já falava com ele).
 **MIN_COMPATIBLE mantido**, sem impacto no protocolo entre nós.
 
-**Interface revista (2026-12-31, à espera de confirmação):** a primeira versão pôs 4 ladrilhos lado a lado
-("Parar", "Só o remoto", "Só o hotspot", "Encerrar ligações") no cartão "Bindnet" das Definições/Settings - o
-utilizador achou que ficava feio/sobrecarregado, em todas as plataformas. Revertido para um só botão "Parar"
-(agora chamando `halt`, que já corrige o problema principal). Desenho proposto, por confirmar antes de tocar de
-novo na interface: o mesmo botão "Parar" abre um diálogo compacto com as 4 opções lá dentro (não 4 botões soltos)
-- `Adw.AlertDialog` (Linux) e um novo `Dialog.Choose` ao lado do `Dialog.Confirm` (Windows) já suportam várias
-respostas na mesma janela; o painel local do programa precisa de um pequeno helper novo em `dom.js`. As funções
-Go/Rust (`halt`, `remote-stop`, `hotspot-stop`/`hotspot-start`, `end-all-sessions`) já existem e só falta
-ligá-las ao diálogo novo.
+**Interface revista e implementada (2026-12-31):** a primeira versão pôs 4 ladrilhos lado a lado ("Parar", "Só o
+remoto", "Só o hotspot", "Encerrar ligações") no cartão "Bindnet" das Definições/Settings - o utilizador achou
+que ficava feio/sobrecarregado, em todas as plataformas. Revertido para um só botão "Parar", que agora abre um
+diálogo único com as 4 opções empilhadas lá dentro, na ordem aprovada: "Parar tudo" (predefinida/primeira), "Só
+o remoto", "Só o hotspot", "Encerrar ligações", "Cancelar" (sempre por último):
+- Linux: `core/dialogs.py` ganhou `choose()` (`Adw.AlertDialog` com uma resposta por opção); `pages/start/stack.py`'s
+  `halt()` usa-o.
+- Windows: `forms/Dialog.cs` ganhou `FormDialog.Choose()` (ao lado do `Confirm()` existente, mesma classe - um
+  botão empilhado por opção); `pages/start/Stack.cs`'s `Halt()` usa-o. Compilado via Docker: sem avisos nem erros.
+- Painel local (`internal/panel/static/`): `dom.js` ganhou `choose()` (modal com uma pilha de botões, `.column`
+  nova em `app.css`); `service.js`'s `halt()` usa-o.
+
+As funções Go/Rust por trás (`halt`, `remote-stop`, `hotspot-stop`/`hotspot-start`, `end-all-sessions`) não
+mudaram - só a ligação da interface. Sem impacto de compatibilidade (interface local pura).
+
+### 2026-12-31: captura de ecrã no Windows parava com DXGI_ERROR_DEVICE_REMOVED
+
+Relatado ao vivo, a meio de uma sessão real: a placa gráfica foi removida/reiniciada pelo controlador
+(DXGI_ERROR_DEVICE_REMOVED 0x887A0005 ou DEVICE_RESET 0x887A0007 - troca de GPU híbrida, suspensão, reinício do
+controlador) e a captura (`bindnet-remote/src/screen/win/run.rs`) propagava o erro e morria, sem recuperar:
+quem via o ecrã ficava com a sessão parada sem forma de a retomar sem reabrir tudo.
+
+**Correção:** `device.rs` ganhou `is_device_lost()` (confere o HRESULT contra DEVICE_REMOVED/DEVICE_RESET e
+também DEVICE_HUNG, da mesma família); `run.rs`'s `video()` passou a ser um laço externo que, ao apanhar esse
+erro específico de `play()` (a função nova com o corpo antigo: cria device+capture+encoder+converter), espera
+700 ms fixos e tenta de novo, sem limite de tentativas (o caso é raro e não cresce sozinho); outros erros continuam
+a propagar e a fechar a sessão como antes. `rooms`/`sent`/`start` sobrevivem às tentativas - a linha do tempo das
+imagens não recua. `cargo fmt/clippy/test` limpos (425 testes, 0 falhas); compilação cruzada dos 5 alvos via
+`docker build .` em curso/a confirmar. **Por testar numa máquina Windows real** (forçar o HRESULT numa build de
+ensaio, já que não dá para pedir ao controlador que reinicie a placa a propósito) e medir latência/qualidade
+antes/depois, como manda o `AGENTS.md` do `bindnet-remote` - nunca na máquina em uso real.
+
+**Compatibilidade:** recuperação interna ao fio de captura deste processo, sem tocar em `src/wire`/`src/ipc`/
+`src/tunnel`. **MIN_COMPATIBLE mantido**, sem impacto no protocolo entre nós.
+
+**Porque é que fechar e reabrir "Ver ecrã" não ajudava antes desta correção:** confirmado em
+`src/screen/cast/mod.rs` (`Casts::join()`) que um pedido novo com os mesmos parâmetros (`width`/`fps`/`rate`/
+`pointer` → a mesma `Key`) só se junta a uma captura já viva com essa chave, sem chamar `share()`/`video()` outra
+vez. Combinado com um bug estrutural à parte em `src/screen/stream/mod.rs` (`share_source()`: quando a captura
+morre, a tarefa fica presa de propósito num `std::future::pending().await` em vez de fechar o canal, por isso
+`runner::run()` nunca vê o fim e nunca limpa os `seats`) isto cria uma "Cast" viva-mas-morta que um reabrir
+não resolve. A correção do DEVICE_REMOVED evita esta armadilha **só para este caso** porque nunca sai de
+`video()`/`play()` nem deixa a thread morrer - a mesma ligação recupera-se sozinha, sem precisar que ninguém
+reabra nada.
+
+**Tarefa nova, prioridade normal, para o co-dev tratar depois (não mexido agora, fora do pedido desta entrega):**
+para qualquer OUTRO erro fatal de captura (não DEVICE_REMOVED/RESET/HUNG), a "Cast" fica zombie para sempre -
+`runner::run()` guarda um `Arc<Cast>` forte enquanto espera por `media.recv()`, que nunca devolve `None` porque
+`share_source()` nunca larga o `output`; por isso a contagem forte nunca chega a 0 e `live.retain(...)` nunca a
+limpa. Sintoma: depois de um erro fatal diferente, fechar e reabrir "Ver ecrã" com os mesmos parâmetros fica
+preso sem imagem nenhuma até o processo `bindnet-remote` reiniciar por completo. Precisa de desenho próprio
+(fazer `share_source` largar `output`/terminar de facto ao falhar, em vez de ficar pendurado) antes de
+implementar - não é extensão direta da correção do DEVICE_REMOVED.
 
 ## Objetivo
 
