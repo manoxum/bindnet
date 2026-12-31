@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- O que se leva pela borda volta com o rato (`bindnet-remote`, `bindnet-desktop`): voltar sem largar mantém ficheiros ou
+  janela no ponteiro, e só ao largar se decide; a porta do regresso é diferente. No Windows, a faixa que apanha o arrasto
+  torna a perguntar e regista o que estava por baixo quando falha.
+  Compatibilidade: mesmas molduras e uma capacidade nova (`window_resumes`), que um par antigo ignora.
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Painel de testes no painel web (Sistema > Testes), ferramenta interna desligada por omissão (`BINDNET_TESTBOARD=on`):
   lista o que há para experimentar, regista o resultado de cada teste com texto e anexos, e exporta em Markdown ou zip.
   Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

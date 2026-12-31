@@ -527,3 +527,6 @@ alteração parece alheia à rede:
 
 - 2026-12-31: Painel de testes (`/api/testboard/*`): rotas só entre o painel e o backend do mesmo nó, ficheiros em
   `DATA_DIR/testboard/`, sem tabelas. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Transporte de ida e volta pela borda: `window_resumes` é opcional e o regresso usa o `CARRY` existente.
+  `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

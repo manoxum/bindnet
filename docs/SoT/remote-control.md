@@ -1473,3 +1473,14 @@ em diante só há o aceitar ou recusar entre Bindnets. São API privadas do Mutt
 - **Diferença para o portal:** é partilhado o monitor principal, sem escolha. Se esse monitor sair (desligado ou
   tampa fechada), o GNOME fecha a sessão e ela é tratada como parada.
 - Os eventos captados continuam a chegar pelo EIS; os gestos injetados vão do agente ao Mutter sem passar pelo portal.
+
+## Transporte pela borda: ida e volta sem largar
+
+O que se leva (ficheiros ou o esqueleto de uma janela) tem quatro estados: apanhado (5 s para atravessar),
+do outro lado, de volta em casa e largado. Voltar pela mesma borda com o botão premido tira a referência do
+outro lado e passa-a a seguir o ponteiro onde a coisa está; atravessar outra vez repõe-na. Só ao largar se
+decide: em casa nada se envia; uma janela vai para onde está o ponteiro; ficheiros largados numa aplicação
+arrastam-se para ela, numa pasta copiam-se (nunca se movem nem substituem) e na pasta de origem não acontece
+nada. Escape e queda de ligação acabam o transporte; no GNOME, o Escape com o rato em casa não chega à
+referência. No regresso, a porta é âmbar, com anéis tracejados e a seta para dentro (`hub/edgedrop/offer/`).
+
