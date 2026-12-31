@@ -1356,3 +1356,14 @@ sempre que mudam):
   cacheadas lá, não aqui).
 
 Fica para a próxima sessão com acesso às duas máquinas ao vivo.
+
+## Decisão: Firewall do Windows não se abre em "Pública" para o controlo remoto (2026-12-31)
+
+O Daniel (noutra máquina) teve o controlo remoto bloqueado em "Pública" e pediu que o instalador abrisse
+automaticamente aí também. Confirmei no código (`bindnet-desktop/internal/winserver/setup/network.go`'s
+`openFirewall()`) que a porta 8533 está **deliberadamente** limitada a `profile=domain` (as outras portas já
+cobrem `profile=any`), com um comentário próprio a explicar que a pergunta do Windows não cobre essa rede -
+parece ser mesmo uma escolha de segurança, para não aceitar automaticamente controlo remoto numa rede não
+confiável. Perguntei ao utilizador: **decidiu manter como está** (não alargar a "Pública"). Para o Daniel, a
+solução é manual: apagar as regras Block locais em `wf.msc` ou clicar "Permitir acesso" da próxima vez que o
+Windows perguntar. Não implementado nenhum código para isto, por decisão explícita.
