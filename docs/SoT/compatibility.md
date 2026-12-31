@@ -535,3 +535,5 @@ alteração parece alheia à rede:
   `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2026-12-31: A porta recebe o arrasto no Windows: só janelas e tempos locais. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Aceitar a volta do arrasto pela direção do movimento: sem molduras novas. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

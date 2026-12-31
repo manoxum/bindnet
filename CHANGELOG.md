@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Trazer ficheiros do Windows com o rato daqui (`bindnet-remote`): o computador que controla aceita o arrasto se se
+  vinha a arrastar em direção à porta, mesmo que o seu cálculo ainda não tenha passado a borda (o Windows acelera o
+  movimento). Antes recusava o que o outro já tinha apanhado. Compatibilidade: só quem controla muda;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Arrastar ficheiros no Windows (`bindnet-remote`): o círculo da porta passa a receber o arrasto; a faixa só aparece
   depois de registada como destino, volta a mostrar-se se nada entrar e espera mais antes de desistir; o clique que
   retoma o arrasto traz primeiro a janela própria para debaixo do ponteiro. Compatibilidade: o protocolo não muda;
