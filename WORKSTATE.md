@@ -1241,4 +1241,16 @@ nas três plataformas (`go vet` Linux/Windows/Darwin, `go test ./...`). **4.2 (c
 2. **Quem recebe uma projeção só consegue enviar ficheiros avulsos pelo gate, não pastas inteiras** - falta
    suportar arrastar uma pasta/diretório como as outras vias de envio já suportam.
 
-Nenhum dos dois foi investigado ainda; ficam para a próxima sessão.
+**Início de investigação do ponto 2 (2026-12-31):** `services/bindnet-remote/src/clipboard/files/scan.rs`'s `scan()`
+já percorre pastas de forma recursiva sem nenhum problema (`data.is_dir()`, `std::fs::read_dir`, profundidade e
+limites já tratados) - o Rust em si **já suporta pastas**. Não encontrei nenhum filtro a excluir diretórios em
+`hub/edgedrop/*.rs` nem em `dropzone/*.rs` (`label()` em `frame.rs` até já trata o caso de pasta, só para o
+texto). Ou seja, o bug não está aqui: está provavelmente em como cada plataforma entrega a lista de caminhos
+arrastados ao agente - o arrasto nativo do sistema operativo (GTK no Linux, WPF no Windows, ou o painel web) pode
+estar a filtrar só para ficheiros antes de chegar a este código, ou a enumerar só o que o evento de arrasto expõe
+como "ficheiro" (por exemplo, um `webkitGetAsEntry()`/`CF_HDROP` que não soma pastas). **Por confirmar em
+`appwindow/windows/drag.rs`, no lado Linux (GTK) e em `internal/panel/static` do `bindnet-desktop`** - fica para a
+próxima sessão, com mais cota disponível: tocar no caminho de arrasto sem perceber exatamente onde a lista se
+forma arrisca piorar outra coisa.
+
+Os pontos 1 (gates com a margem errada durante uma projeção) e o 2 continuam por implementar.
