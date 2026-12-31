@@ -95,7 +95,9 @@
   gravada na base. Só há ficheiros com `BINDNET_BLOCKLIST_DIR` declarada e com escrita; sem
   isso as listas ficam na base e o arranque segue. **O `backend` e o `dns-provider` recriam-se
   sempre juntos**: um `dns-provider` sem o volume continuaria a ler a base, que deixa de se
-  atualizar.
+  atualizar. Limite: um `dns-provider` que **arranque** com o ficheiro de uma categoria
+  danificado ou em falta, e sem os domínios dela na base, fica sem essa categoria até haver
+  nova descarga (sem internet, até ela voltar).
 - **Avisos com o painel fechado:** `push_config` (chave VAPID) e `push_subscriptions` (browsers inscritos,
   ligados a uma sessão do painel) vivem no Postgres e ficam fora das cópias de segurança.
 - **Meios de cada sessão:** `mesh_session_media`; a coluna `p2p_seeded` marca as linhas a que a internet direta
@@ -109,3 +111,12 @@
   ficam só na rede interna `proxy`, mesma postura de exposição mínima
   do resto do stack.
 
+### Hotspot sem base
+
+Com a base embutida ligada o `backend` publica em `hotspot_state` (que o `hotspot` só lê) o
+`hotspot.conf`, trocado por `rename`, com a configuração e a senha do Wi-Fi (modo 0600): a
+cada 2 s se mudou, e antes de cada arranque ou aplicação. O histórico de canais passa a um
+ficheiro no volume `hotspot_history`, semeado uma vez com o que havia na base. Sem o ficheiro
+publicado o `hotspot` espera, como esperava pela base. Ao voltar (`off` ou `return`) o
+`backend` apaga o publicado; o histórico aprendido entretanto não volta à base (só acelera a
+escolha do canal). O `backend` e o `hotspot` recriam-se sempre juntos.

@@ -133,6 +133,14 @@ services:
     environment:
       POSTGRES_HOST: 10.91.0.10
       POSTGRES_PORT: "5432"
+      # Base embutida: a configuracao vem do ficheiro que o backend publica e o
+      # historico de canais fica num volume so do hotspot.
+      BINDNET_EMBEDDED_STORE: ${BINDNET_EMBEDDED_STORE:-off}
+      BINDNET_HOTSPOT_STATE_DIR: /hotspot-state
+      BINDNET_HOTSPOT_HISTORY_DIR: /hotspot-history
+    volumes:
+      - hotspot_state:/hotspot-state:ro
+      - hotspot_history:/hotspot-history
     depends_on:
       postgres:
         condition: service_healthy
@@ -192,6 +200,7 @@ services:
       # em admin_data (/data/bindnet.db), que so o backend monta.
       BINDNET_EMBEDDED_STORE: ${BINDNET_EMBEDDED_STORE:-off}
       BINDNET_BLOCKLIST_DIR: /blocklists
+      BINDNET_HOTSPOT_STATE_DIR: /hotspot-state
       POSTGRES_PORT: "5432"
       HOTSPOT_CREDIT_TRACE_RETENTION_DAYS: ${HOTSPOT_CREDIT_TRACE_RETENTION_DAYS:-180}
       # API privada do vpn-egress (ver docs/SoT/vpn.md). O IP tem de bater com o
@@ -226,6 +235,7 @@ services:
       # Listas de bloqueio em ficheiro (base embutida ligada); o dns-provider
       # so as le. O backend e o dns-provider recriam-se sempre juntos.
       - dns_blocklists:/blocklists
+      - hotspot_state:/hotspot-state
       - cert_proxy_data:/certproxy-data:ro
       - nginx_config:/nginx-config
       - worker_ipc:/run/bindnet-admin
@@ -468,6 +478,8 @@ volumes:
   cert_proxy_data:
   admin_data:
   dns_blocklists:
+  hotspot_state:
+  hotspot_history:
   worker_ipc:
   vpn_egress_data:
   vpn_snx_data:
