@@ -1633,3 +1633,13 @@ quando o Linux os vai buscar; no Linux viu uma regressão ligeira e passageira.
 - [ ] Linux: «o rato não passou em 5 s» (15:26:19) e «o sítio mudou a meio: arrasto cancelado» (15:26:43);
       ver se é a regressão que se notou.
 - [ ] Próximo instalador e Linux: levar a numeração das travessias no registo.
+
+## Travessia pelo gate: rever tudo, em todas as combinações (2026-12-31)
+
+Utilizador: rever para todos os sistemas, em todos os sentidos, iguais ou diferentes (OSa ↔ OSb), e todos os
+tipos de ficheiro. Falhou com um `.db`; imagens e texto correm melhor. Janelas e ficheiros nem sempre voltam.
+
+- [ ] Matriz auditada no código (sistemas × quem leva × ida/volta × carga) e posta no painel de testes.
+- [ ] Qualquer tipo de ficheiro atravessa; cada recusa fica no registo com o motivo.
+- [ ] Janelas e ficheiros voltam pela borda sem largar, nos dois sentidos.
+- [ ] Efeito de retorno no Linux: confirmar depois de terminar e reiniciar a sessão do GNOME.
