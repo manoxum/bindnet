@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Privacidade das capturas (`bindnet-remote`): uma imagem copiada só segue sozinha para uma janela «Ver ecrã» em uso
+  (com o foco, ou há menos de 60 s), e o vigia da área de transferência só corre com uma sessão de ecrã.
+  Compatibilidade: só muda quando este computador envia; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - O aviso «A ligação caiu» da projeção passa para o centro do ecrã, com o fundo escurecido, a contagem em destaque e
   um botão claro (`bindnet-remote`: visor nativo e página). O registo do agente passa a dizer porque o rato voltou e
   porque uma travessia de ficheiros não aconteceu.

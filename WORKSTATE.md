@@ -549,7 +549,7 @@ Tudo em commits locais no `main`; **nada foi enviado** (push só quando o utiliz
 
 **5. Medições e testes**
 - Latência e consumo das entregas de 2026-12-28/29: **não medidos**, portanto nada aprovado.
-- Teste Rust `quic::rhythm` a falhar (8,8 ms de fila, limite 8 ms).
+- ~~Teste Rust `quic::rhythm` a falhar~~: corrigido em 2026-12-31 (`075a1d4`); passa com 7,2 ms a 6 Mbit/s.
 
 **6. Pedidos em fila, não começados**
 - Arrastar janela entre Linux e Windows (provar a causa primeiro) e arrastar ficheiro pela borda.
@@ -1505,7 +1505,7 @@ Por confirmar: se o painel do Homex mostra o botão «Posicionar cada um dos ecr
 computador. Desde as 09:06 o Homex não voltava a apresentar-se (última leitura às 09:12).
 
 Falha anterior, não corrigida aqui: `quic::rhythm::tests::a_full_network_keeps_a_short_queue`
-(`p2p/`) falha sempre, com 8,8 ms de fila a 6 Mbit/s e 20 ms contra o limite de 8 ms.
+(`p2p/`) falhava com 8,8 ms de fila; corrigido no mesmo dia (`075a1d4`) e a passar.
 
 ## Testes do utilizador (2026-12-31, depois de instalar o 31c)
 

@@ -362,14 +362,15 @@ e a mesma regra de quem as pode pôr aqui. Vão quando o que está copiado não 
 
 **Capturas durante uma sessão de ecrã** (`src/clipboard/watch`, `src/hub/clipboard/capture.rs`): uma captura não
 passa a borda nem muda o foco da janela, seja qual for a ferramenta, por isso o agente vigia as mudanças da área de
-transferência. Havendo uma cópia nova que é só imagem, segue logo para os nós com a janela aberta aqui e para os que
-estão a ver este computador e mandam nele. Sem sessão de ecrã nem se lê o que se copiou. O texto e os ficheiros
+transferência. Havendo uma cópia nova que é só imagem, segue logo para os nós com uma janela em uso aqui (com o
+foco, ou que o perdeu há menos de 60 s) e para os que estão a ver este computador e mandam nele. O vigia só corre
+enquanto há sessão de ecrã. O texto e os ficheiros
 continuam só à borda e ao mudar de foco. Quem vê aceita sem a pedir a imagem do nó cujo ecrã tem aberto.
 
 - **Linux**: o XFixes do XWayland avisa a mudança, por um programa curto do Python do sistema que só ouve.
 - **Windows**: o número de sequência da área de transferência, lido de meio em meio segundo. **macOS**: não há.
 - Um nó anterior recusa a imagem que não pediu: de quem está a ver um computador novo, fica como antes.
-- Uma janela «Ver ecrã» aberta ao fundo conta como sessão: a imagem que se copiar aqui também vai para lá.
+- Uma janela «Ver ecrã» esquecida ao fundo não leva o que se copia: passados 60 s sem foco deixa de contar.
 
 - Sempre em PNG, até 32 MiB e 64 milhões de píxeis, numa só parte (`clip.image`) pelos blocos confirmados dos
   ficheiros, que cedem a vez ao rato e ao teclado. Fica em memória; não se grava em disco.
