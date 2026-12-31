@@ -1254,3 +1254,18 @@ próxima sessão, com mais cota disponível: tocar no caminho de arrasto sem per
 forma arrisca piorar outra coisa.
 
 Os pontos 1 (gates com a margem errada durante uma projeção) e o 2 continuam por implementar.
+
+## Mais bugs reportados pelo utilizador (2026-12-31, por investigar - sessão a fechar por cota)
+
+Com screenshot do painel "Ecrãs" (`/displays`):
+
+1. **Não consegue controlar o "Homex"** depois de um novo emparelhamento - o cartão mostra "Homex - à espera do
+   outro computador" mesmo com "Eu controlo Homex" escolhido no sentido do controle.
+2. **Não consegue reposicionar os ecrãs na grelha** ("Arraste para onde está cada ecrã"): queria pôr o "Homex"
+   entre o ecrã principal (`zootakuxy-pc1`) e o "Daniel Financas" (uma projeção HDMI local), e o arrasto não
+   deixa.
+3. **Falta um destaque visual diferente, na grelha de ecrãs, para o ecrã que está em projeção ativa** (ideia de
+   UI, mais pequena que as outras duas).
+
+Nenhum foi investigado ainda - a sessão está a fechar por causa da cota semanal (perto do limite pedido) e do
+contexto da conversa (perto de compactar). Ficam para a próxima sessão.
