@@ -3,6 +3,34 @@
 Ponto de partida para a próxima sessão. Ler primeiro [AGENTS.md](AGENTS.md) e depois este ficheiro; não é
 preciso o histórico da conversa. Atualizar as secções «Estado» e «Próximos passos» no fim de cada sessão.
 
+## Migração da base de dados: PostgreSQL → SQLite (2026-12-31, decidido avançar por fases)
+
+Avaliação completa em `/home/zootakuxy/Downloads/analize-db-migration.md` (116 linhas de ensaios e matriz ponderada)
+e segunda opinião em `gpt-response.md`: **SQLite** (`modernc.org/sqlite`, sem cgo) vence com 84/100, à frente de
+bbolt (78), LMDB (75), PostgreSQL (64). Não é o mais rápido — ganha por reaproveitar o SQL existente (chaves
+estrangeiras, índices parciais, transações) sem reescrever tudo para chave/valor. Ganho esperado: ~35 MB de memória,
+só na última fase (quando o contentor `postgres` sai).
+
+**Plano faseado (secção 12 do relatório), por esta ordem — nunca a fase seguinte sem a anterior medida:**
+0. Amostragem do hotspot numa transação por ciclo (hoje é uma confirmação por dispositivo por segundo); rotas de
+   descoberta só gravadas quando mudam (hoje apaga+reinsere a cada 5 s); `.env` mínimo para o `dns-provider` (hoje
+   recebe tudo, incluindo o que não precisa). Ganha já, independente da troca de motor.
+1. Camada `embedded` (interface `Store` por domínio: `View`/`Update`/`Backup`), migrações embebidas no binário.
+2. Domínios de bloqueio em ficheiro próprio, fora da base.
+3. `dns-provider` e `hotspot` com base própria (`dns.db`) e instantâneos só de leitura do `backend`.
+4. Restantes áreas por grupos; CA, certificados e emparelhamentos por último.
+5. Auditoria e rasto de crédito saem da CloverDB (parada, sem manutenção).
+6. Só aqui sai o `postgres`/`migration`/`pgx` — é onde se ganha o grosso da memória. Volume `postgres_data` guarda-se.
+
+**Antes de implementar fases 1+:** a segunda opinião (`gpt-response.md`) pede uma revisão crítica da arquitetura
+proposta (3 bases SQLite separadas) — perguntar se não é fragmentação a mais antes de avançar para lá.
+
+**Riscos a não esquecer:** um só escritor no SQLite (transação longa de sincronizar listas pararia a amostragem);
+segredos em claro na base (CA, senhas, vouchers) continuam problema **com qualquer motor**, corrigir à parte
+(secção 8.2); nunca testado corte de corrente real, Windows/macOS reais, nem carga real do Bindnet — fases 3+ só
+depois de confirmado em máquinas reais. `MIN_COMPATIBLE` não muda: é persistência local, nunca atravessa o protocolo
+entre nós.
+
 ## PRIORIDADE MÁXIMA (2026-12-31): "Parar" não para o Bindnet
 
 Relatado pelo utilizador com captura de ecrã: parou o Bindnet pela janela nativa ("Parado", botão "Iniciar" a
@@ -597,6 +625,65 @@ antes de ligar a um router verdadeiro**: a sintaxe exata dos comandos e o format
 cabeçalhos) — o que se tem vem da sessão partilhada por `screen` acima, não de uma captura completa; os parsers
 (`huawei/parse.go`) são o melhor palpite a partir disso. Rotas do painel e frontend ainda por fazer — combinado para
 depois do conector passar nos ensaios.
+
+## Guião para confirmar a sintaxe Huawei antes de ligar a um router real (2026-12-31)
+
+O conector (`internal/routerconn/huawei`) só foi ensaiado contra um router Telnet falso; os textos exatos
+(prompts, cabeçalhos, mensagens de erro) vêm de uma sessão partilhada por `screen` vista uma vez, não de uma
+captura completa (ver secção acima). Isto é o que falta pedir ao utilizador para capturar, numa sessão `screen`
+nova, antes de ligar isto a sério. **Nada disto é para eu correr** — é o utilizador a fazer, com o coordenador a
+combinar a sessão; eu não tenho acesso ao router e não devo ter (rede real de casa).
+
+**Antes de começar**: avisar que os passos de escrita (acrescentar/retirar um MAC do filtro, cortar/repor um IP)
+mudam o router a sério, mesmo que revertidos a seguir — e que **nunca se deve correr `lan mac filter enable`
+nesta sessão de captura**: o WORKSTATE.md já regista que o filtro está desligado mas em modo "só permitidos" com
+entradas antigas - ligá-lo cortaria aparelhos. Isso fica para quando o painel mostrar a lista exata e o
+utilizador confirmar por ali (é para isso que `EnableAllowListMode` existe).
+
+**Como capturar**: colar o texto tal como o terminal mostra (sem resumir, sem limpar espaços) para cada passo
+abaixo. Só depois, trocar MACs e IPs reais por valores inventados **com o mesmo formato** (mesmos separadores,
+mesmo número de dígitos, mesma posição na linha — ex.: `aa:bb:cc:dd:ee:ff` → `11:22:33:44:55:66`, `192.168.1.23`
+→ `10.0.0.23`) antes de me devolver; o resto do texto (espaços, cabeçalhos, maiúsculas) tem de ficar exatamente
+igual, é isso que os `parse*` em `huawei/parse.go` precisam de bater certo.
+
+Passos, por ordem, cada um com o que capturar:
+
+1. **Ligar por Telnet e autenticar** — capturar tudo desde a ligação até ao primeiro prompt de comando: o
+   texto exato antes de pedir o utilizador (se houver banner), o pedido de utilizador (hoje assumido
+   `"Username:"`), o pedido de senha (`"Password:"`), e o prompt depois de entrar bem (hoje assumido ser só
+   `">"` — pode ter um nome de equipamento antes, ex. `"Home>"`).
+2. **Senha errada de propósito** (reversível, não muda nada no router) — capturar a mensagem exata de recusa
+   (hoje assumida `"Error: Bad username or password"`) e se o router fecha a ligação ou deixa tentar de novo.
+3. `display dhcp server user all` — capturar a resposta inteira (cabeçalho de colunas, se houver, e pelo menos
+   2-3 linhas de aparelhos reais, já com MAC/IP trocados como acima) e o prompt a seguir.
+4. `display wifi associate` — mesma coisa.
+5. `lan mac filter` — capturar a resposta inteira: a linha do modo (hoje assumida
+   `"Mac filter mode : <permit|deny|disable>"`, mas pode ser outra palavra) e as linhas de MACs a seguir, com o
+   formato exato de cada uma.
+6. **Acrescentar um MAC de teste ao filtro** (reversível a seguir) — inventar um MAC que não esteja em uso, ex.
+   algo fora da gama dos aparelhos reais, correr `add wifi filter mac <esse-MAC>` e capturar a resposta (hoje o
+   código assume que não há nenhuma linha de confirmação, só o prompt — confirmar se é mesmo assim ou se há
+   texto).
+7. **Repetir o mesmo comando do passo 6 outra vez** (o mesmo MAC já lá está) — capturar a mensagem de erro
+   exata (hoje assume-se que começa por `"Error:"` — `errorMarker` no código; confirmar a palavra exata e se
+   todas as mensagens de erro do firmware começam assim, não só esta).
+8. **Retirar esse MAC de teste**: `del wifi filter mac <mesmo-MAC>` — capturar a resposta.
+9. **Repetir o mesmo comando do passo 8 outra vez** (já não está lá) — capturar a mensagem de erro (para
+   confirmar se "remover o que não existe" dá erro ou responde como sucesso).
+10. **Bloquear e repor o próprio aparelho do utilizador por IP** (reversível, mas corta a internet desse
+    aparelho por breves segundos — avisar antes): `firewall rule add deny ip <IP do aparelho>`, capturar a
+    resposta, confirmar que a internet caiu nesse aparelho, depois `firewall rule delete deny ip <mesmo-IP>`,
+    capturar a resposta e confirmar que voltou.
+11. **Um comando inválido de propósito**, ex. escrever algo que não existe no menu — capturar a resposta, só
+    para ver se o firmware trata "comando desconhecido" com o mesmo `"Error:"` ou de outra forma (não é um dos
+    comandos que este código usa, é só para validar o marcador de erro em geral).
+12. **Sair da sessão** (`logout`/`quit`/fechar o terminal) — dizer qual foi usado e se o router aceitou mais
+    uma ligação Telnet logo a seguir, ou se ficou "ocupado" por mais algum tempo (o código de cá só fecha o
+    TCP, nunca manda um comando de saída — se o firmware precisar de um, falta acrescentá-lo).
+
+Com isto dá para conferir cada palpite de `huawei/login.go`, `huawei/commands.go` e `huawei/parse.go` contra o
+firmware real, e corrigir o que estiver diferente, antes de ligar o conector a um router verdadeiro pela
+primeira vez.
 
 ## Funções novas pedidas (2026-12-30), por desenhar
 
