@@ -1241,6 +1241,13 @@ Compatibilidade: rotas e campos novos e opcionais (um Bindnet antigo responde 40
 - Serviços do tipo zona (`*.serviço`) também podem ser expostos, manual ou automaticamente: `nome.zona` e `*.nome.zona`, com cada subdomínio levado ao subdomínio correspondente do serviço.
 - Novo: expor um serviço local na malha com um nome à escolha (`<nome>.<zona da malha>`), com certificado da CA local e site nginx gerado e validado; exposição automática opcional de cada serviço sob um TLD local como `<subdomínio>.<zona da malha>`.
 
+### «Parar» para mesmo tudo, e poupança de memória do programa (2026-12-31)
+
+- Corrigido: «Parar» no programa nativo só parava o Docker/systemd, nunca o agente remoto (Rust) — o nó continuava visível e acessível na malha (hotspot, controlo remoto, ecrã). Agora `Agent.Halt()` fecha também o agente, esquece o estado em cache e fica marcado como parado até «Iniciar» explícito (o marcador sobrevive a um reinício do programa).
+- Novas paragens parciais: só o remoto, só o hotspot, e encerrar todas as sessões avisando cada par antes (`end_all_sessions`, reaproveita o caminho já testado de perda de ligação). Interface completa com as quatro opções num único diálogo no Linux; Windows e painel web ainda por ligar a um botão (métodos já existem).
+- Fora de propósito: Android (nunca liga/desliga o Bindnet deste computador) e o painel web central (fala só com o backend; quem para a pilha é sempre o programa local).
+- Reduzido o consumo de memória do programa Go: o agente embutido e o `adb` deixam de ser lidos inteiros para memória a cada reinício do agente (streaming + memorização por pasta), e os embeds por sistema/arquitetura ficam separados em vez de incluir sempre as duas arquiteturas. Medido: binário -7,3 MB; sobrecarga de memória por reinício do agente -47%; custo por reinício de ~20ms para ~12µs.
+
 ### Chat a9fe1fbd-6a20-4add-8c70-bbdade6c91aa (2026-12-19)
 
 - Corrigida a disputa do NetworkManager pela interface virtual `ap0` durante a criação do hotspot, preservando a ligação Wi-Fi cliente e reservando a interface do AP antes do arranque.
