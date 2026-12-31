@@ -11,6 +11,9 @@ button.on{background:var(--text);color:var(--bg);font-weight:700}
 .node rect{fill:#0f1630;stroke-width:2;rx:16}.node text{fill:var(--text);text-anchor:middle;font-size:17px;font-weight:700}.node text.s{fill:var(--dim);font-size:13px;font-weight:400}
 .wire{stroke:var(--line);stroke-width:2;fill:none;stroke-dasharray:4 8}.wire.lit{stroke-width:4;stroke-dasharray:10 8;animation:flow .7s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-18}}.pkt text{font-size:13px;fill:#0b1020;font-weight:700;text-anchor:middle}
+.know{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.know section{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--a);border-radius:14px;padding:12px 16px}.know section+section{border-top-color:var(--b)}
+.know h3{margin:0 0 6px;font-size:16px}.know div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 8px;border-radius:8px;color:var(--dim)}.know b{font-family:ui-monospace,monospace;color:var(--text)}.know div.new{animation:got 1.6s ease-out;background:#4ade8026}
+@keyframes got{0%{background:var(--ok);transform:scale(1.04)}}
 .say{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--a);border-radius:14px;padding:16px 20px;min-height:104px}
 .say h2{margin:0 0 4px;font-size:19px}.say div{color:var(--dim)}.dots{display:flex;gap:6px;margin-top:12px}.dots i{height:6px;flex:1;border-radius:3px;background:var(--line);cursor:pointer}.dots i.on{background:var(--a)}
 .tag{opacity:0;transition:opacity .4s;font-size:13px;text-anchor:middle;font-weight:700}.tag.on{opacity:1}
@@ -27,31 +30,36 @@ button.on{background:var(--text);color:var(--bg);font-weight:700}
 <g class="node" id="gwn"><rect x="420" y="405" width="160" height="80" stroke="var(--gw)"/><text x="500" y="440">Gateway</text><text class="s" x="500" y="463">não lê o conteúdo</text></g>
 <g class="node"><rect x="50" y="250" width="220" height="62" stroke="var(--a)"/><text x="160" y="277">Computador A</text><text class="s" x="160" y="298">atrás do router de A</text></g>
 <g class="node"><rect x="730" y="250" width="220" height="62" stroke="var(--b)"/><text x="840" y="277">Computador B</text><text class="s" x="840" y="298">atrás do router de B</text></g>
-<text class="tag" id="ta" x="160" y="335" fill="var(--a)">público: 203.0.113.7:41002</text><text class="tag" id="tb" x="840" y="335" fill="var(--b)">público: 198.51.100.23:52110</text>
 <text class="tag" id="tm" x="500" y="260" fill="var(--ok)"></text><g id="pkts"></g></svg></div>
+<div class="know"><section><h3>O que o Computador A sabe</h3><div id="am">o seu endereço público <b>?</b></div><div id="ao">o endereço de B <b>?</b></div></section>
+<section><h3>O que o Computador B sabe</h3><div id="bm">o seu endereço público <b>?</b></div><div id="bo">o endereço de A <b>?</b></div></section></div>
 <div class="say"><h2 id="title"></h2><div id="text"></div></div><div class="dots" id="dots"></div>
 <div class="bar" style="margin-top:12px"><button id="prev">◀ Anterior</button><button id="play">❚❚ Pausa</button><button id="next">Seguinte ▶</button></div>
 </main><script>
 const $=id=>document.getElementById(id),C={a:'#5eead4',b:'#a5b4fc',s:'#fbbf24',g:'#f472b6',ok:'#4ade80',no:'#fb7185'};
 // Um envio: [fio, texto, cor, ao contrário?, atraso, morre a meio?]
-const ask=[['as','que endereço vês?','a'],['as','203.0.113.7:41002','s',1,1500],['bs','que endereço vês?','b',0,600],['bs','198.51.100.23:52110','s',1,2100]];
-const stun={t:'1. Cada um pergunta o seu endereço',d:'O computador só conhece o endereço dentro de casa. O servidor STUN responde com o endereço com que o vê na internet. Cada um fica a saber o SEU, não o do outro.',f:ask,tags:['ta','tb']};
-const punch={t:'Abrem caminho ao mesmo tempo',d:'Os dois enviam um para o outro. O primeiro pacote costuma ser recusado pelo router de lá, mas a saída deixa a porta aberta para a resposta.',f:[['ab','olá?','a',0,0,1],['ab','olá?','b',1,350,1],['ab','olá!','a',0,1700],['ab','olá!','b',1,2000]],tags:['ta','tb']};
-const direct={t:'Ligação direta e autenticada',d:'Cada um confere que é mesmo o par com quem emparelhou (certificado e chaves). Imagem, som, rato e ficheiros vão de A para B. O STUN já não entra.',f:[0,1,2,3,4,5].map(i=>['ab',i%2?'som':'imagem',i%2?'b':'a',i%2,i*420]),tags:['ta','tb'],m:'ligação direta, cifrada'};
+const A='203.0.113.7:41002',B='198.51.100.23:52110',VAL={am:A,ao:B,bm:B,bo:A};
+const ask=[['as','que endereço vês?','a'],['as',A,'s',1,1500,0,'am'],['bs','que endereço vês?','b',0,600],['bs',B,'s',1,2100,0,'bm']];
+const stun={t:'1. Cada um pergunta o seu endereço',d:'O computador só conhece o endereço dentro de casa. O servidor STUN responde com o endereço com que o vê na internet. Cada um fica a saber o SEU, não o do outro.',f:ask};
+const punch={t:'Abrem caminho ao mesmo tempo',d:'Os dois enviam um para o outro. O primeiro pacote costuma ser recusado pelo router de lá, mas a saída deixa a porta aberta para a resposta.',f:[['ab','olá?','a',0,0,1],['ab','olá?','b',1,350,1],['ab','olá!','a',0,1700],['ab','olá!','b',1,2000]]};
+const direct={t:'Ligação direta e autenticada',d:'Cada um confere que é mesmo o par com quem emparelhou (certificado e chaves). Imagem, som, rato e ficheiros vão de A para B. O STUN já não entra.',f:[0,1,2,3,4,5].map(i=>['ab',i%2?'som':'imagem',i%2?'b':'a',i%2,i*420]),m:'ligação direta, cifrada'};
 const MODES={'Com gateway':[stun,
-{t:'2. Trocam os endereços pelo gateway',d:'Já emparelhados, falam por um canal cifrado através do gateway. Cada um envia os seus endereços e a impressão do certificado. O gateway só passa o envelope.',f:[['ag','endereço de A','a'],['bg','endereço de A','a',1,1500],['bg','endereço de B','b',0,300],['ag','endereço de B','b',1,1800]],tags:['ta','tb']},
-{...punch,t:'3. '+punch.t},{...direct,t:'4. '+direct.t}],
+{t:'2. A envia o seu endereço a B',d:'Os dois já estão emparelhados e ligados ao gateway, cada um por um canal que eles próprios abriram. A mete o seu endereço num envelope cifrado; o gateway entrega-o a B sem o poder ler. É assim que B descobre onde está A.',f:[['ag','A = '+A,'a'],['bg','A = '+A,'a',1,1400,0,'bo']]},
+{t:'3. B envia o seu endereço a A',d:'O mesmo no sentido contrário: agora A descobre onde está B. Só a partir daqui cada um tem o endereço do outro.',f:[['bg','B = '+B,'b'],['ag','B = '+B,'b',1,1400,0,'ao']]},
+{...punch,t:'4. '+punch.t},{...direct,t:'5. '+direct.t}],
 'Sem gateway (Endereço P2P)':[stun,
-{t:'2. Uma pessoa leva o endereço',d:'O painel mostra o «Endereço P2P» de cada computador. A pessoa copia o de B (por mensagem, por exemplo) e cola-o em A. Se o router de B não deixar entrar, cola também o de A em B.',f:[['ha','198.51.100.23:52110 (copiar e colar)','b',1],['ha','203.0.113.7:41002 (se for preciso)','a',0,2200]],tags:['ta','tb']},
+{t:'2. Uma pessoa leva o endereço',d:'O painel mostra o «Endereço P2P» de cada computador. A pessoa copia o de B (por mensagem, por exemplo) e cola-o em A. Se o router de B não deixar entrar, cola também o de A em B.',f:[['ha','B = '+B+' (copiar e colar)','b',1,0,0,'ao'],['ha','A = '+A+' (se for preciso)','a',0,2200,0,'bo']]},
 {...punch,t:'3. '+punch.t},
-{t:'4. Emparelhar e comparar o código',d:'Na primeira vez, um pede, o outro aceita e as duas pessoas comparam o mesmo código. O endereço sozinho não dá acesso a nada.',f:[['ab','pedido','a'],['ab','código 4821','b',1,1400],['ab','aceite','ok',0,2600]],tags:['ta','tb']},{...direct,t:'5. '+direct.t}],
-'Quando o direto falha':[stun,{...punch,t:'2. Tentam, mas o router recusa',d:'Alguns routers (ou redes de operadora) mudam a porta conforme o destino: o endereço que o STUN viu não serve para o outro.',f:[['ab','olá?','a',0,0,1],['ab','olá?','b',1,500,1],['ab','olá?','a',0,1500,1],['ab','olá?','b',1,2000,1]],m:'não passa',bad:1},
-{t:'3. Segue pelo gateway',d:'A sessão continua através do gateway, cifrada entre os dois. Funciona, com mais atraso. Sem gateway, neste caso não há ligação.',f:[0,1,2,3].flatMap(i=>[['ag','dados','a',0,i*700],['bg','dados','a',1,i*700+800]]),m:'pelo gateway'}]};
+{t:'4. Emparelhar e comparar o código',d:'Na primeira vez, um pede, o outro aceita e as duas pessoas comparam o mesmo código. O endereço sozinho não dá acesso a nada.',f:[['ab','pedido','a'],['ab','código 4821','b',1,1400],['ab','aceite','ok',0,2600]]},{...direct,t:'5. '+direct.t}],
+'Quando o direto falha':[stun,{t:'2. Trocam os endereços',d:'Como no caminho normal, pelo gateway: A fica com o endereço de B e B com o de A.',f:[['ag','A = '+A,'a'],['bg','A = '+A,'a',1,1400,0,'bo'],['bg','B = '+B,'b',0,300],['ag','B = '+B,'b',1,1700,0,'ao']]},
+{...punch,t:'3. Tentam, mas o router recusa',d:'Alguns routers (ou redes de operadora) mudam a porta conforme o destino: o endereço que o STUN viu não serve para o outro.',f:[['ab','olá?','a',0,0,1],['ab','olá?','b',1,500,1],['ab','olá?','a',0,1500,1],['ab','olá?','b',1,2000,1]],m:'não passa',bad:1},
+{t:'4. Segue pelo gateway',d:'A sessão continua através do gateway, cifrada entre os dois. Funciona, com mais atraso. Sem gateway, neste caso não há ligação.',f:[0,1,2,3].flatMap(i=>[['ag','dados','a',0,i*700],['bg','dados','a',1,i*700+800]]),m:'pelo gateway'}]};
 let mode='Com gateway',step=0,playing=true,clock=0,last=0;
 const R=520/1; const LEN=1300;
+function learn(k,yes,fresh){const d=$(k),b=d.querySelector('b');b.textContent=yes?VAL[k]:'?';d.classList.toggle('new',!!fresh)}
 function show(){const list=MODES[mode],s=list[step];$('title').textContent=s.t;$('text').textContent=s.d;clock=0;$('pkts').innerHTML='';
  document.querySelectorAll('.wire').forEach(w=>{const used=s.f.find(f=>f[0]===w.id);w.classList.toggle('lit',!!used);w.style.stroke=used?(s.bad?C.no:C[used[2]]):''});
- ['ta','tb'].forEach(t=>$(t).classList.toggle('on',!!s.tags?.includes(t)));$('tm').textContent=s.m||'';$('tm').setAttribute('fill',s.bad?C.no:C.ok);$('tm').classList.toggle('on',!!s.m);
+ const known=new Set(list.slice(0,step).flatMap(p=>p.f.map(f=>f[6]).filter(Boolean)));Object.keys(VAL).forEach(k=>learn(k,known.has(k)));$('tm').textContent=s.m||'';$('tm').setAttribute('fill',s.bad?C.no:C.ok);$('tm').classList.toggle('on',!!s.m);
  $('gwn').style.opacity=mode.startsWith('Sem')?.2:1;
  s.f.forEach(f=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g'),w=f[1].length*7.4+22;g.setAttribute('class','pkt');g.innerHTML=`<rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="${C[f[2]]}"/><text y="5">${f[1]}</text>`;g.style.opacity=0;g.f=f;$('pkts').append(g)});
  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<=step));}
@@ -61,7 +69,8 @@ Object.keys(MODES).forEach(k=>{const b=document.createElement('button');b.textCo
 const go=d=>{const n=MODES[mode].length;step=(step+d+n)%n;show()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'❚❚ Pausa':'▶ Continuar'};
 function frame(now){const dt=Math.min(now-(last||now),50);last=now;if(playing)clock+=dt;
- for(const g of $('pkts').children){const[id,,,back,delay=0,dies]=g.f,t=(clock-delay)/LEN;const end=dies?.62:1;
+ for(const g of $('pkts').children){const[id,,,back,delay=0,dies,teach]=g.f,t=(clock-delay)/LEN;const end=dies?.62:1;
+  if(teach&&t>=1&&!g.done){g.done=1;learn(teach,true,true)}
   if(t<0||t>end+.25){g.style.opacity=0;continue}const k=Math.min(t,end),p=$(id),at=p.getPointAtLength((back?1-k:k)*p.getTotalLength());
   g.setAttribute('transform',`translate(${at.x} ${at.y})`);g.style.opacity=t>end?Math.max(0,1-(t-end)*4):1;g.querySelector('rect').setAttribute('fill',dies&&t>=end?C.no:C[g.f[2]])}
  if(playing&&clock>Math.max(...MODES[mode][step].f.map(f=>f[4]||0))+LEN+2600)go(1);requestAnimationFrame(frame)}
