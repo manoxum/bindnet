@@ -2,9 +2,28 @@
 
 ## Unreleased
 
+- O aviso «A ligação caiu» da projeção passa para o centro do ecrã, com o fundo escurecido, a contagem em destaque e
+  um botão claro (`bindnet-remote`: visor nativo e página). O registo do agente passa a dizer porque o rato voltou e
+  porque uma travessia de ficheiros não aconteceu.
+  Compatibilidade: só interface e registo; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Hotspot sem base de dados (`bindnet-backend`, `bindnet-worker`), terceira parte da saída do PostgreSQL, ligada por
+  `BINDNET_EMBEDDED_STORE=on`: o `backend` publica a configuração num volume que o `hotspot` só lê. Desligado, o
+  `hotspot` continua a ler a base. Compatibilidade: só dentro do computador; `MIN_COMPATIBLE` mantém-se.
+- Capturas de ecrã chegam aos outros nós (`bindnet-remote`): durante uma sessão de ecrã, o agente repara em cada
+  imagem nova na área de transferência, seja qual for a ferramenta (nativa, Flameshot…), e envia-a logo, sem
+  depender de passar a borda ou de mudar o foco.
+  Compatibilidade: mesmas molduras; quem vê passa a aceitar sem a pedir a imagem do nó cujo ecrã tem aberto, e um
+  par antigo recusa-a sem mais efeito. `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Na projeção, Print Screen, a tecla Windows/Super, Alt+Tab e outros atalhos vão para a origem (`bindnet-remote`:
+  GNOME e Windows). Sai-se como antes: Esc 3 s, Alt+F4 ou fechar a janela, «Desfazer espelho».
+  Compatibilidade: só quem mostra muda, com as teclas de sempre (`KEY`); `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Base embutida no `backend`, primeira parte da saída do PostgreSQL (`bindnet-backend`): SQLite sem cgo, com
   importação verificada e volta atrás. Só a área da rede interna (SNX) está convertida, e fica **desligada** até
   `BINDNET_EMBEDDED_STORE=on`. As cópias de segurança mantêm o formato nos dois casos.
+  Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Listas de bloqueio em ficheiro (`bindnet-backend`, `bindnet-worker`, `bindnet-desktop`), segunda parte da saída do
+  PostgreSQL, ligada pelo mesmo interruptor (`BINDNET_EMBEDDED_STORE=on`): um ficheiro compacto por categoria no
+  volume novo `dns_blocklists`, lido para a memória pelo DNS. Desligado, nada muda.
   Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Restaurar uma cópia de segurança volta a funcionar (`bindnet-backend`): falhava desde que existe a escolha por nó
   para retomar uma sessão, que não estava na lista das cópias; passa a entrar nelas.

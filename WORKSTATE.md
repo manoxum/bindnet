@@ -1537,6 +1537,18 @@ ferramenta nativa e com o Flameshot, em projeção e em «Ver ecrã», nos dois 
 tecla Windows/Super e Alt+Tab (no GNOME, aceitar a pergunta dos atalhos), e sair com Esc 3 s e Alt+F4. Ver
 «Teclas do sistema na projeção» em `docs/SoT/remote-control.md`.
 
+**Aviso «A ligação caiu»** redesenhado ao centro (visor nativo e página); por ver em máquina real.
+
+**Linux não atravessa para o Daniel Financas** (2026-12-31): na grelha gravada o Homex está em (1,0) e o Daniel em
+(3,0), portanto a borda direita deste computador dá sempre no Homex; ao Daniel só se chega empurrando depois a borda
+direita do Homex. O `HDMI-1` está gravado na mesma célula (1,0) do Homex (só conta com o monitor ligado). Para ir
+direto, mudar o Daniel no painel (a esquerda está livre). Ao chegar ao Daniel, as 4 vezes desde as 12:36 o rato voltou
+em menos de 1 s porque o Daniel entrou neste computador nesse instante: **causa por provar**, falta o `agent.log` do
+Daniel às 13:17:26, 13:20:07, 13:20:13 e 13:20:51.
+
+**Arrastar ficheiros pelo gate:** em 2026-12-31 às 11:03–11:04, cerca de um terço das faixas fechou sem apanhar o
+arrasto e sem linha no registo. As linhas novas do registo dizem porquê; repetir com os dois agentes atualizados.
+
 Também pendente: ligar dois Windows em redes diferentes, a testar com o «Endereço P2P».
 
 ## Registo: instalação das 12:32 no Daniel Financas veio do 31b (2026-12-31)

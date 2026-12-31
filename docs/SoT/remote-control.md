@@ -360,6 +360,17 @@ molduras novas; tudo decidido em B (`src/hub/clipboard/chain/`), com os interrup
 `HELLO`; um nó antigo não as recebe. Seguem o interruptor do texto, «Copiar e colar juntos», nos dois computadores,
 e a mesma regra de quem as pode pôr aqui. Vão quando o que está copiado não é texto nem ficheiros.
 
+**Capturas durante uma sessão de ecrã** (`src/clipboard/watch`, `src/hub/clipboard/capture.rs`): uma captura não
+passa a borda nem muda o foco da janela, seja qual for a ferramenta, por isso o agente vigia as mudanças da área de
+transferência. Havendo uma cópia nova que é só imagem, segue logo para os nós com a janela aberta aqui e para os que
+estão a ver este computador e mandam nele. Sem sessão de ecrã nem se lê o que se copiou. O texto e os ficheiros
+continuam só à borda e ao mudar de foco. Quem vê aceita sem a pedir a imagem do nó cujo ecrã tem aberto.
+
+- **Linux**: o XFixes do XWayland avisa a mudança, por um programa curto do Python do sistema que só ouve.
+- **Windows**: o número de sequência da área de transferência, lido de meio em meio segundo. **macOS**: não há.
+- Um nó anterior recusa a imagem que não pediu: de quem está a ver um computador novo, fica como antes.
+- Uma janela «Ver ecrã» aberta ao fundo conta como sessão: a imagem que se copiar aqui também vai para lá.
+
 - Sempre em PNG, até 32 MiB e 64 milhões de píxeis, numa só parte (`clip.image`) pelos blocos confirmados dos
   ficheiros, que cedem a vez ao rato e ao teclado. Fica em memória; não se grava em disco.
 - A mesma imagem não se repete nem volta a quem a enviou.
@@ -698,6 +709,22 @@ Origem, janela 1280×650:
 | A redesenhar, solta, a converter na placa (`vapostproc`, por aplicar) | 30 % | 10 %, 38 MB | 12 % |
 
 O limite de 50 MB e de 5 % de CPU do projeto **ainda não se cumpre** no destino com um visor completo.
+
+## Teclas do sistema na projeção
+
+Numa projeção, Print Screen, a tecla Windows/Super, Alt+Tab e os outros atalhos vão para a origem, e não para o
+computador que mostra.
+
+- **Linux, visor próprio**: pede ao GNOME que não use os atalhos (`inhibit_system_shortcuts`). O GNOME pergunta
+  antes; recusando, fica como antes. **Super+Esc** devolve-os.
+- **Windows**: com o visor em primeiro plano, um gancho do teclado (`capture/viewer_keys.rs`) apanha a tecla
+  Windows, Print Screen, Alt+Tab, Alt+Esc, Ctrl+Esc e Ctrl+W/N/T e manda-os pelo caminho das teclas da janela.
+- **Navegador** (Windows, e Linux sem o visor próprio): o primeiro clique põe a janela em ecrã inteiro com o
+  teclado preso, e a barra deixa de oferecer «Controlar».
+- **Saídas, também com um só ecrã**: manter Esc 3 s, Alt+F4 ou fechar a janela, «Desfazer espelho» e acabar o acordo.
+- **O que o sistema não deixa apanhar**: Ctrl+Alt+Del no Windows; no Linux, a troca de consola (Ctrl+Alt+F1…F12).
+  No Windows, Win+L e as teclas tratadas pelo firmware do portátil (Fn) podem ficar no computador que mostra.
+- A janela «Ver ecrã» e a janela solta ficam como estavam.
 
 ## Captura, injeção e ecrã
 

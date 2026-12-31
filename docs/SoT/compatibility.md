@@ -60,6 +60,15 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Capturas de ecrã durante uma sessão e teclas do sistema na projeção (`bindnet-remote`): nenhuma
+  moldura nem campo novo. A imagem passa a ir quando se copia, e quem tem o ecrã de um nó aberto aceita-a sem a
+  pedir; um par antigo recusa-a e fica como antes. As teclas vão pelo `KEY` de sempre. Sem subir o mínimo:
+  `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Listas de bloqueio em ficheiro (passo 2 da saída do PostgreSQL), desligadas por omissão: só muda como
+  o `backend` entrega as listas ao `dns-provider` do mesmo computador. Sem impacto no protocolo entre nós;
+  `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 - 2026-12-31: Base embutida no `backend` (passo 1 da saída do PostgreSQL), desligada por omissão: só muda onde a
   área SNX se guarda neste computador. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
@@ -513,3 +522,5 @@ alteração parece alheia à rede:
 - Desfazer o espelho, recusa do visor e proporção da janela (2026-12-31): o destino que recusa ou desfaz envia o `VIEW_STOP` de sempre (só a quem anunciou `window_source` e sem outro ecrã dele aberto); a origem junta um `VIEW_INFO` com `width`/`height`, campos já existentes. Um visor no navegador anterior ignora-os; o GTK anterior já os seguia. A ordem `unmirror` é local, entre o programa e o agente. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Voltar a iniciar depois de «Parar» (2026-12-31): só o programa do computador, que usa as rotas do hotspot já existentes e guarda localmente o que desligou. Nada muda entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - Projetar num computador com um só ecrã (2026-12-31): `hint` e `countdown` juntam-se ao `VIEW_INFO` só do agente para a sua janela local, nunca pela rede. O `ViewRequest` (VIEW, entre nós) ganha o campo aditivo e opcional `projected`, enviado só numa projeção: um par antigo ignora-o e, sendo ele a projetar, não o envia (a bandeja de quem é mostrado não lista a projeção; o resto é igual). «Encerrar projeção» na bandeja usa o `VIEW_INFO` com `close` que os pares já entendem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2026-12-31: Hotspot sem base de dados (passo 3, parte do hotspot), desligado por omissão: `backend` e `hotspot` do
+  mesmo computador, recriados juntos. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
