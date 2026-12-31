@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Programa aberto como administrador no Windows (`bindnet-remote`): já não manda o rato para casa nem bloqueia os
+  cliques; clica-se noutra janela e tudo volta a responder. A janela de administrador continua a só aceitar o rato e o
+  teclado do próprio computador. No UAC e no bloqueio nada muda. Por confirmar num Windows real. Compatibilidade: só
+  local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Procura por ID que não encontrava o outro (`bindnet-backend`): o anúncio vai para mais nós da rede pública, porque
   muitos o aceitam sem o guardar, e os endereços que alguns nós inventam já não contam nem ocupam lugares. As mensagens
   dizem quando o outro ainda não se anunciou, quando está na mesma rede e quando é a rede que não deixa ligar. Os dois

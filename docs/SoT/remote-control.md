@@ -542,9 +542,15 @@ seguro. Não se contorna; deteta-se e avisa-se.
 
 - De 300 em 300 ms vê-se se o que está em foco é de um processo elevado, se o ecrã seguro está à frente ou se um
   `SendInput` foi recusado há pouco.
-- **Windows controlado**: o que estava premido é largado (e a largada repete-se quando voltar a ser aceite), o
-  ponteiro do outro volta para casa e teclas e botões dele ignoram-se enquanto durar. Os dois veem o aviso; o outro
-  recebe a moldura `BLOCKED` (72), se anunciar `hears_blocked`.
+- **Windows controlado**: o que estava premido é largado (e a largada repete-se quando voltar a ser aceite). Os dois
+  veem o aviso; o outro recebe a moldura `BLOCKED` (72), se anunciar `hears_blocked`. O resto depende do que é:
+  - **Ecrã seguro** (UAC, bloqueio): o ponteiro do outro volta para casa e teclas e botões ignoram-se até ele sair.
+  - **Janela de administrador em foco**: o ponteiro **fica** e os botões continuam; só as teclas se ignoram. Clicar
+    numa janela comum tira o foco à de administrador e tudo volta. Até 2026-12-31 tratava-se como o ecrã seguro: bastava
+    abrir um programa como administrador para, à distância, não haver como sair dele. Como o Windows pode ignorar o
+    `SendInput` com essa janela em foco, o cursor põe-se com `SetCursorPos` e, antes do clique, pede-se o foco para a
+    janela comum debaixo dele (`elevated/escape.rs`). A janela de administrador nunca recebe nada nosso.
+    **Por confirmar num Windows real**: se o sistema dá o foco (se não, fica no `agent.log`).
 - Enquanto dura, o Windows **continua a anunciar que se deixa controlar** (`accepts`): a recusa passa sozinha. Até
   2026-12-31 um gesto recusado num UAC tirava-o da grelha dos outros nós, e só um gesto aceite o repunha, que já
   ninguém podia mandar: ficava fora até o agente reiniciar.

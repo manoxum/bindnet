@@ -557,3 +557,5 @@ alteração parece alheia à rede:
 - 2026-12-31: Telefone liga o «Encontrar pelo ID» com permissão própria: rota assinada e tabela novas; contra um computador antigo o app não mostra a linha. Registo da procura pelo ID: só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2026-12-31: Procura pelo ID: anúncio em mais nós da DHT e endereços inventados postos de lado. As chaves e a apresentação não mudam; com um nó anterior funciona, mas o anúncio dele continua a poder perder-se. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Janela de administrador em foco no Windows: o ponteiro do outro fica. A moldura `BLOCKED` não muda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
