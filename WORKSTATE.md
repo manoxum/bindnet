@@ -1295,7 +1295,31 @@ nesta continuação:
   preciso arrastá-lo para cima do "Daniel Financas", que o empurra uma célula para lá). Não consegui testar
   ao vivo (o painel pede sessão da pessoa, que esta sessão não tem). Por confirmar se arrastar para cima do
   nó (não para uma célula vazia) já resolve, ou se há mesmo um bug a reproduzir com o DevTools aberto.
-- **Pedido de delegação a um co-dev**: lancei um subagente (Sonnet, esforço médio) para investigar os dois
-  bugs dos gates durante uma projeção (ficheiro não chega ao destino; borda errada do lado que recebe a
-  projeção) e o de só enviar ficheiros avulsos, não pastas - a decorrer em paralelo, sem relatório ainda
-  nesta entrada.
+- **Relatório do co-dev sobre os gates e as pastas (2026-12-31), causas-raiz confirmadas sem implementar:**
+  - **Gate com a margem errada / ficheiro não chega durante uma projeção**: `self.projected` (em
+    `bindnet-remote/src/hub/mod.rs`, só mexido em `hub/screens/project.rs`) é completamente ignorado por
+    tudo o que decide por onde os gates abrem (`hub/pilot/targets.rs`'s `borders()`/`neighbours()`,
+    `hub/edgedrop/mod.rs`'s `drop_sides()`, `hub/appwindow/gate.rs`/`mirror.rs`). "Projetar num monitor" só
+    troca o que aparece fisicamente nesse monitor (uma janela em ecrã inteiro); não mexe na grelha de
+    KVM/controlo que os gates seguem - por isso a margem continua a tratar esse monitor como território
+    normal (gate morto, ou a abrir para outro nó qualquer da grelha, nunca para quem está projetado). A
+    confirmação de que um arrasto "atravessou" (`hub/edgedrop/out.rs`'s `carried_over()`) também depende só
+    da grelha de KVM (`Pilot::target()`), que também não sabe nada da projeção. **Correção**: média-alta,
+    pede desenho prévio - fazer `borders()`/`neighbours()`/`drop_sides()`/`window_sides()`/`mirror_sides()`
+    consultarem `self.projected` para tratar o nó projetado como vizinho desse lado, e decidir se
+    `carried_over()` precisa de um caminho de confirmação próprio para esse caso. Não implementado.
+  - **Só ficheiros avulsos, não pastas, para quem recebe a projeção**: causa confirmada, concreta e
+    diferente do que se pensava - não é um filtro de SO nem do painel Go. Uma projeção abre a mesma página
+    "janela solta" (`screen/viewer/mod.rs`'s `open_projected`, via `screen/page/drop.html`), e
+    `drop.html:37` **recusa deliberadamente** qualquer arrasto com uma pasta, com uma mensagem já pronta
+    ("Pastas não se enviam por aqui"). O lado Rust (`screen/viewer/upload.rs`'s `receive`/`store`) só sabe
+    receber um ficheiro plano por `POST /drop/<key>`, sem noção de caminho relativo. **Isto é independente**
+    do `scan.rs`/`edgedrop`/`dropzone` já confirmados sem filtro (essa via serve o arrasto entre duas
+    sessões lado a lado na grelha, não o arrastar-para-dentro-do-visor da projeção). Ao investigar a
+    correção (não implementada ainda): o `name` de um ficheiro largado segue por `Event::Dropped` até ao
+    "centro", que entrega ao nó do outro lado - não confirmei ainda **nesse** caminho (o que recria a
+    estrutura de pastas na máquina de destino) se é só mais um campo opcional (sem quebra) ou se exige mudar
+    a moldura do protocolo entre nós (então pede subir `MIN_COMPATIBLE`, por `AGENTS.md` do
+    `bindnet-remote`, por tocar em `src/wire`/transferência de ficheiros, com o outro lado podendo ser um
+    app Android mais antigo) - isto é maior do que um ficheiro de UI mais uma função Rust, e fica para a
+    próxima sessão com mais tempo para seguir esse caminho até ao fim antes de mexer em código.
