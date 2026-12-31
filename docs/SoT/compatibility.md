@@ -524,3 +524,6 @@ alteração parece alheia à rede:
 - Projetar num computador com um só ecrã (2026-12-31): `hint` e `countdown` juntam-se ao `VIEW_INFO` só do agente para a sua janela local, nunca pela rede. O `ViewRequest` (VIEW, entre nós) ganha o campo aditivo e opcional `projected`, enviado só numa projeção: um par antigo ignora-o e, sendo ele a projetar, não o envia (a bandeja de quem é mostrado não lista a projeção; o resto é igual). «Encerrar projeção» na bandeja usa o `VIEW_INFO` com `close` que os pares já entendem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-31: Hotspot sem base de dados (passo 3, parte do hotspot), desligado por omissão: `backend` e `hotspot` do
   mesmo computador, recriados juntos. Sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Painel de testes (`/api/testboard/*`): rotas só entre o painel e o backend do mesmo nó, ficheiros em
+  `DATA_DIR/testboard/`, sem tabelas. Sem impacto entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

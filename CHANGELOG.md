@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Painel de testes no painel web (Sistema > Testes), ferramenta interna desligada por omissão (`BINDNET_TESTBOARD=on`):
+  lista o que há para experimentar, regista o resultado de cada teste com texto e anexos, e exporta em Markdown ou zip.
+  Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - O rato já não vai e volta sozinho na borda (`bindnet-remote`): dentro de outro computador, voltar pede um pequeno
   empurrão (24 px), como já pedia no telemóvel.
   Compatibilidade: só quem controla muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

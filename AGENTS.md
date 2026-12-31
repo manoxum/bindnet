@@ -355,3 +355,8 @@ Cada `services/bindnet-<serviço>` é um submódulo com o repositório público
   depois commit do ponteiro no repositório principal. O ponteiro nunca aponta
   para um commit que não foi enviado.
 - O nome da pasta é sempre igual ao nome do repositório.
+
+## Painel de testes
+
+Ao implementar, corrigir ou pedir algo, atualize o catálogo do painel de testes
+(`services/bindnet-backend/internal/testboard/catalog/`, ver o README do backend) no mesmo commit.

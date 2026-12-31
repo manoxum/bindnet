@@ -201,6 +201,9 @@ services:
       BINDNET_EMBEDDED_STORE: ${BINDNET_EMBEDDED_STORE:-off}
       BINDNET_BLOCKLIST_DIR: /blocklists
       BINDNET_HOTSPOT_STATE_DIR: /hotspot-state
+      # Painel de testes (ferramenta interna): desligado por omissao. Os
+      # resultados e anexos ficam em admin_data (/data/testboard).
+      BINDNET_TESTBOARD: ${BINDNET_TESTBOARD:-off}
       POSTGRES_PORT: "5432"
       HOTSPOT_CREDIT_TRACE_RETENTION_DAYS: ${HOTSPOT_CREDIT_TRACE_RETENTION_DAYS:-180}
       # API privada do vpn-egress (ver docs/SoT/vpn.md). O IP tem de bater com o
