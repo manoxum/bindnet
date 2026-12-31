@@ -1389,3 +1389,17 @@ certo sozinho, por depender de `Pilot::target()` já corrigido na origem. Ficou 
 explícita (caso mais raro, pede ensaio ao vivo): cruzar diretamente de um nó remoto para outro através de
 um monitor projetado "no meio", sem passar por "casa" - é o `travel()`'s caso `beyond`. Sem impacto no
 protocolo entre nós (só lógica local de bordas); `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+## Desenho (sem implementar): salvaguarda de autoprojeção → contagem de 5 min (2026-12-31)
+
+Investigação confirmou que não existe um bloqueio "self" literal: é a salvaguarda genérica de
+"nunca ficar sem nenhum monitor seu" (`hub/screens/project.rs`'s `project_monitor`), que recusa
+silenciosamente quando o computador só tem 1 monitor. Relaxar só esse caso é trivial e seguro. Mas
+a contagem visível + botão "Encerrar agora" pedem um canal cliente→agente novo (`/end/<secret>`
+local) e tocam em `ViewInfo`/`VIEW_INFO`, que é partilhado entre nós (exige rever `bindnet-android`
+se ganhar campo novo) - por decisão explícita, o co-dev ficou só no desenho, para não entregar a
+parte arriscada (o botão/sinalização) sem o rigor de teste que o `AGENTS.md` exige para o caminho
+de controlo. O mecanismo de espera de 5 min ao perder ligação **já existe** e é reaproveitável
+(`hub/resume.rs`/`restore.rs`, `GRACE`=300s). Fica para uma próxima sessão: (1) só a relaxação do
+bloqueio de 1 monitor, com teste novo; (2) à parte, o par `/end/<secret>`+contagem no lado do
+cliente (`viewer.html`), sem tocar em `ViewInfo`. Nada implementado, nada por commitar.
