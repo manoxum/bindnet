@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Rasto auditável da retenção automática das cópias de segurança (`backup_pruned`, quando apaga
+  cópias antigas). O restauro já estava coberto; não há remoção manual no painel. Só o rasto interno deste
+  computador; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-31: Rasto auditável do controle remoto/ecrã externo/câmara e micro do telefone (acordo, senha/PIN,
   início e fim de sessão). Só o rasto interno deste computador (`internal/trace`); nada entre nós. `MIN_COMPATIBLE`
   mantido em `v1.0.1.0`.

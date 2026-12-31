@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rasto auditável: a retenção automática das cópias de segurança (`backup_pruned`) passa a registar quando apaga cópias antigas — o restauro já estava coberto (via `audit.Record` já existente); não há remoção manual no painel hoje, só a automática. Compatibilidade: só o rasto interno deste computador; `MIN_COMPATIBLE` mantém-se.
 - Rasto auditável: controle remoto, ecrã externo e câmara/micro do telefone passam a registar (acordo mudado, senha/PIN confirmado ou falhado, início e fim de sessão em uso) — era o maior buraco (nenhum registo ali). Nunca o que se fez na sessão (rato, teclado, imagem, som). Compatibilidade: só o rasto interno deste computador; `MIN_COMPATIBLE` mantém-se.
 - Medição do atraso do som isolada do resto (bancada sintética, sem hardware nem rede): o processamento Opus é desprezível (p95 0,31 ms); confirma que o atraso sentido vem da moldura de 5 ms e da rede. Nada mudou no comportamento. Compatibilidade: só código de teste; `MIN_COMPATIBLE` mantém-se.
 - Mapa completo da malha, no celular: ver o mapa deixa de estar sempre preso a "Tudo o que este computador resolve" — passa a ter interruptor próprio no painel (ficha do celular), com quem já tinha "Tudo" a continuar a ver sem mexer em nada. O painel também diz, no texto de "Tudo", que isso também dá o mapa por omissão. Compatibilidade: coluna nova `offer_mesh` em `mesh_pairings`, opcional (NULL segue o comportamento anterior); sem campo novo em nenhuma mensagem entre nós; `MIN_COMPATIBLE` mantém-se.

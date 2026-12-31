@@ -732,3 +732,29 @@ na sessão (rato, teclado, imagem, som):
 `go build`/`go vet`/`go test ./...` sem falhas; `gofmt` limpo nos ficheiros tocados (a única falha do `gofmt -l` em
 `internal/remotecontrol/service.go` é um desalinhamento de campos do struct já existente antes desta tarefa, não
 mexido). `MIN_COMPATIBLE` mantido em `v1.0.1.0`: é só o rasto interno deste computador, nada que viaje entre nós.
+
+## Rasto auditável: cópias de segurança (2026-12-31)
+
+Segundo item da lista anterior revisto - a descrição ("restauros e remoções manuais não aparecem") estava só
+meia certa, corrigida aqui:
+
+- **Restauro já estava coberto**: `restoreHandler` (`internal/backup/routes_restore.go`) já chama
+  `record(r, "backup_restored", ...)` desde sempre (não é desta tarefa), e esse `record` é literalmente
+  `audit.Client.Record` (`routes.go`) - que já entra no rasto sozinho via `tracecapture.Collector.Audit`. Nada
+  a fazer aqui; não dupliquei o registo.
+- **"Remoção manual" não existe como funcionalidade**: não há nenhuma rota `DELETE` nem botão de apagar uma
+  cópia local ou remota no painel - só a pessoa escolhe `restaurar` ou `descarregar`. A única coisa que apaga
+  cópias é a retenção automática (`Service.prune`, `internal/backup/run.go`), a seguir a cada cópia nova, e
+  essa não tinha nenhum registo em lado nenhum (nem `audit.Record`, nem `trace.Report`).
+- Acrescentado `reportPrune` (`internal/backup/run.go`, chamado do fim de `prune`): regista `backup_pruned`
+  (canal `backup`, local, com o destino e quantas cópias saíram) só quando apaga alguma - senão enchia o
+  rasto a cada cópia agendada sem nunca apagar nada.
+- Teste novo, sem base de dados (`trace.SetSink`), acrescentado ao ficheiro já existente
+  `internal/backup/routes_test.go` (a pasta `internal/backup` já tinha os 10 ficheiros do limite do
+  `AGENTS.md`; evitei criar um 11.º).
+- Se quiser mesmo uma "remoção manual" como funcionalidade nova (rota + confirmação no painel para apagar uma
+  cópia local/remota à mão), isso é um pedido novo, por desenhar à parte - não a fiz sem confirmar, para não
+  inventar uma rota que tira cópias do disco sem ter sido pedida.
+
+`go build`/`go vet`/`go test ./...` sem falhas; `gofmt` limpo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`: rasto
+interno, nada entre nós.
