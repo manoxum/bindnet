@@ -1454,3 +1454,13 @@ contentores `vpn-egress`/`vpn-snx` por demanda (`internal/vpn/ondemand/service.g
 `vpn`, só a transição real de estado (nunca o ciclo de reconciliação do Steerer, que é uso normal,
 já coberto por `hotspot`/`vpn_server_used`). `go build/vet/test` e `gofmt` limpos. Rasto interno
 deste computador; `MIN_COMPATIBLE` mantido em `v1.0.1.0`. Fecha a lista de 2026-12-31.
+
+## Investigação: ramo "security" do bindnet-android (2026-12-31)
+
+O ramo `security` (com a correção do fornecedor BouncyCastle, `bf3e9ec`) diverge do `main` atual
+há muito tempo - 368 ficheiros, +2085/-12220 linhas. A correção vive em `SystemCrypto.kt`, dentro
+de `core/peer/sealed/`, um pacote inteiro que só existe nesse ramo, como parte da funcionalidade
+"serviços pelo gateway cifrados até ao computador" - explicitamente marcada "por acabar" no
+próprio commit anterior (`5c1f2b0`). Não há como isolar só a correção do BouncyCastle: fundir
+exige primeiro terminar essa funcionalidade e reconciliá-la com o `main` atual. Decisão do
+utilizador: deixar para mais tarde, não abrir sessão dedicada agora.
