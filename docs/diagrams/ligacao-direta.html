@@ -20,14 +20,14 @@ button.on{background:var(--text);color:var(--bg);font-weight:700}
 @media (prefers-reduced-motion:reduce){.wire.lit{animation:none}}
 </style></head><body><main>
 <h1>Como dois computadores se encontram</h1>
-<p class="sub">O STUN só diz a cada um o seu endereço. Quem o faz chegar ao outro é o Bindnet. Os endereços deste desenho são de exemplo.</p>
+<p class="sub">O STUN só diz a cada um o seu endereço. Quem o faz chegar ao outro és tu (colando-o) ou, se quiseres, o gateway de um dos computadores. Não há servidor central. Os endereços deste desenho são de exemplo.</p>
 <div class="bar" id="modes"></div>
 <div class="stage"><svg viewBox="0 0 1000 500" role="img" aria-label="Fluxo da ligação entre dois computadores">
 <path class="wire" id="as" d="M160 250 C160 90 300 70 430 70"/><path class="wire" id="bs" d="M840 250 C840 90 700 70 570 70"/>
-<path class="wire" id="ag" d="M160 310 C160 440 300 445 420 445"/><path class="wire" id="bg" d="M840 310 C840 440 700 445 580 445"/>
+<path class="wire" id="ag" d="M160 310 C160 400 180 445 230 445"/><path class="wire" id="bg" d="M840 310 C840 445 640 445 420 445"/>
 <path class="wire" id="ab" d="M270 280 L730 280"/><path class="wire" id="ha" d="M270 215 C420 150 580 150 730 215"/>
 <g class="node"><rect x="420" y="30" width="160" height="80" stroke="var(--stun)"/><text x="500" y="65">Servidor STUN</text><text class="s" x="500" y="88">«que endereço vês?»</text></g>
-<g class="node" id="gwn"><rect x="420" y="405" width="160" height="80" stroke="var(--gw)"/><text x="500" y="440">Gateway</text><text class="s" x="500" y="463">não lê o conteúdo</text></g>
+<g class="node" id="gwn"><rect x="230" y="405" width="190" height="80" stroke="var(--a)" stroke-dasharray="7 5"/><text x="325" y="440">Gateway de A</text><text class="s" x="325" y="463">opcional · Pangolin de A</text></g>
 <g class="node"><rect x="50" y="250" width="220" height="62" stroke="var(--a)"/><text x="160" y="277">Computador A</text><text class="s" x="160" y="298">atrás do router de A</text></g>
 <g class="node"><rect x="730" y="250" width="220" height="62" stroke="var(--b)"/><text x="840" y="277">Computador B</text><text class="s" x="840" y="298">atrás do router de B</text></g>
 <text class="tag" id="tm" x="500" y="260" fill="var(--ok)"></text><g id="pkts"></g></svg></div>
@@ -43,24 +43,24 @@ const ask=[['as','que endereço vês?','a'],['as',A,'s',1,1500,0,'am'],['bs','qu
 const stun={t:'1. Cada um pergunta o seu endereço',d:'O computador só conhece o endereço dentro de casa. O servidor STUN responde com o endereço com que o vê na internet. Cada um fica a saber o SEU, não o do outro.',f:ask};
 const punch={t:'Abrem caminho ao mesmo tempo',d:'Os dois enviam um para o outro. O primeiro pacote costuma ser recusado pelo router de lá, mas a saída deixa a porta aberta para a resposta.',f:[['ab','olá?','a',0,0,1],['ab','olá?','b',1,350,1],['ab','olá!','a',0,1700],['ab','olá!','b',1,2000]]};
 const direct={t:'Ligação direta e autenticada',d:'Cada um confere que é mesmo o par com quem emparelhou (certificado e chaves). Imagem, som, rato e ficheiros vão de A para B. O STUN já não entra.',f:[0,1,2,3,4,5].map(i=>['ab',i%2?'som':'imagem',i%2?'b':'a',i%2,i*420]),m:'ligação direta, cifrada'};
-const MODES={'Com gateway':[stun,
-{t:'2. A envia o seu endereço a B',d:'Os dois já estão emparelhados e ligados ao gateway, cada um por um canal que eles próprios abriram. A mete o seu endereço num envelope cifrado; o gateway entrega-o a B sem o poder ler. É assim que B descobre onde está A.',f:[['ag','A = '+A,'a'],['bg','A = '+A,'a',1,1400,0,'bo']]},
-{t:'3. B envia o seu endereço a A',d:'O mesmo no sentido contrário: agora A descobre onde está B. Só a partir daqui cada um tem o endereço do outro.',f:[['bg','B = '+B,'b'],['ag','B = '+B,'b',1,1400,0,'ao']]},
-{...punch,t:'4. '+punch.t},{...direct,t:'5. '+direct.t}],
-'Sem gateway (Endereço P2P)':[stun,
+const MODES={'Sem gateway (o normal)':[stun,
 {t:'2. Uma pessoa leva o endereço',d:'O painel mostra o «Endereço P2P» de cada computador. A pessoa copia o de B (por mensagem, por exemplo) e cola-o em A. Se o router de B não deixar entrar, cola também o de A em B.',f:[['ha','B = '+B+' (copiar e colar)','b',1,0,0,'ao'],['ha','A = '+A+' (se for preciso)','a',0,2200,0,'bo']]},
 {...punch,t:'3. '+punch.t},
 {t:'4. Emparelhar e comparar o código',d:'Na primeira vez, um pede, o outro aceita e as duas pessoas comparam o mesmo código. O endereço sozinho não dá acesso a nada.',f:[['ab','pedido','a'],['ab','código 4821','b',1,1400],['ab','aceite','ok',0,2600]]},{...direct,t:'5. '+direct.t}],
+'Com gateway (opcional)':[stun,
+{t:'2. A envia o seu endereço a B',d:'Só se A tiver publicado o seu gateway (é opcional; B não precisa de ter nenhum). B aprendeu o endereço dele no emparelhamento e liga-se a ele. A mete o seu endereço num envelope cifrado, que passa pelo gateway de A sem ser lido. É assim que B descobre onde está A.',f:[['ag','A = '+A,'a'],['bg','A = '+A,'a',1,1400,0,'bo']]},
+{t:'3. B envia o seu endereço a A',d:'O mesmo no sentido contrário: agora A descobre onde está B. Só a partir daqui cada um tem o endereço do outro.',f:[['bg','B = '+B,'b'],['ag','B = '+B,'b',1,1400,0,'ao']]},
+{...punch,t:'4. '+punch.t},{...direct,t:'5. '+direct.t}],
 'Quando o direto falha':[stun,{t:'2. Trocam os endereços',d:'Como no caminho normal, pelo gateway: A fica com o endereço de B e B com o de A.',f:[['ag','A = '+A,'a'],['bg','A = '+A,'a',1,1400,0,'bo'],['bg','B = '+B,'b',0,300],['ag','B = '+B,'b',1,1700,0,'ao']]},
 {...punch,t:'3. Tentam, mas o router recusa',d:'Alguns routers (ou redes de operadora) mudam a porta conforme o destino: o endereço que o STUN viu não serve para o outro.',f:[['ab','olá?','a',0,0,1],['ab','olá?','b',1,500,1],['ab','olá?','a',0,1500,1],['ab','olá?','b',1,2000,1]],m:'não passa',bad:1},
-{t:'4. Segue pelo gateway',d:'A sessão continua através do gateway, cifrada entre os dois. Funciona, com mais atraso. Sem gateway, neste caso não há ligação.',f:[0,1,2,3].flatMap(i=>[['ag','dados','a',0,i*700],['bg','dados','a',1,i*700+800]]),m:'pelo gateway'}]};
-let mode='Com gateway',step=0,playing=true,clock=0,last=0;
+{t:'4. Segue pelo gateway, se houver',d:'Com o gateway de A (ou de B) publicado, a sessão passa por ele, cifrada entre os dois, com mais atraso. Se nenhum dos dois tiver gateway, neste caso não há ligação.',f:[0,1,2,3].flatMap(i=>[['ag','dados','a',0,i*700],['bg','dados','a',1,i*700+800]]),m:'pelo gateway'}]};
+let mode='Sem gateway (o normal)',step=0,playing=true,clock=0,last=0;
 const R=520/1; const LEN=1300;
 function learn(k,yes,fresh){const d=$(k),b=d.querySelector('b');b.textContent=yes?VAL[k]:'?';d.classList.toggle('new',!!fresh)}
 function show(){const list=MODES[mode],s=list[step];$('title').textContent=s.t;$('text').textContent=s.d;clock=0;$('pkts').innerHTML='';
  document.querySelectorAll('.wire').forEach(w=>{const used=s.f.find(f=>f[0]===w.id);w.classList.toggle('lit',!!used);w.style.stroke=used?(s.bad?C.no:C[used[2]]):''});
  const known=new Set(list.slice(0,step).flatMap(p=>p.f.map(f=>f[6]).filter(Boolean)));Object.keys(VAL).forEach(k=>learn(k,known.has(k)));$('tm').textContent=s.m||'';$('tm').setAttribute('fill',s.bad?C.no:C.ok);$('tm').classList.toggle('on',!!s.m);
- $('gwn').style.opacity=mode.startsWith('Sem')?.2:1;
+ $('gwn').style.opacity=mode.startsWith('Sem')?0:1;
  s.f.forEach(f=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g'),w=f[1].length*7.4+22;g.setAttribute('class','pkt');g.innerHTML=`<rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" fill="${C[f[2]]}"/><text y="5">${f[1]}</text>`;g.style.opacity=0;g.f=f;$('pkts').append(g)});
  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<=step));}
 function build(){$('dots').innerHTML='';MODES[mode].forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>{step=i;show()};$('dots').append(d)});
