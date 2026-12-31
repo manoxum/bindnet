@@ -1612,7 +1612,8 @@ desligado por omissão (`BINDNET_TESTBOARD=on`), por ser ferramenta interna.
 
 ## Travessia pelo gate: confirmação e pedido novo (2026-12-31)
 
-**Confirmado pelo utilizador:** atravessar a barreira é fluido em Linux e Windows, vazio ou a levar janelas ou ficheiros.
+**Confirmado pelo utilizador:** atravessar a barreira é fluido com a carga a sair do **Linux** (vazio, janelas ou
+ficheiros). Com a carga a sair do **Windows** continua instável (correção do próprio utilizador ao que tinha dito).
 
 **Por fazer:**
 
