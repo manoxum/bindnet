@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- «Projetar neste monitor» num computador com um só ecrã (`bindnet-remote`, `bindnet-desktop`, painel web): deixa
+  de estar bloqueado. Sai-se mantendo Esc premida 3 s (dito ao abrir), fechando a janela, por «Desfazer espelho»,
+  ou acabando o acordo; enquanto o único ecrã está coberto, nenhuma borda leva o rato a outro computador. Com a ligação caída há mais de
+  10 s aparece a contagem de 5 minutos com «Encerrar agora»; voltando a ligação, a imagem retoma. Fechar a janela
+  projetada passa a devolver sempre o monitor. No computador cujo ecrã é mostrado, a bandeja (Linux e Windows) lista
+  essa projeção em «A projetar para», com «Encerrar projeção», que para só a projeção e não revoga o acordo.
+  Compatibilidade: campos `hint` e `countdown` do `VIEW_INFO` só entre o agente e a sua própria janela; o pedido de
+  imagem ganha o campo opcional `projected`, que um par antigo ignora (a bandeja desse par não o lista, e um par
+  antigo que projete não o envia); `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Depois de «Parar», completo ou parcial (`bindnet-desktop`: Linux, Windows, bandeja e painel local): com só o
   hotspot a correr ao mínimo e a rede dele confirmadamente desligada o Bindnet passa a mostrar-se «Parado»; sem
   essa confirmação fica «em parte», com «Iniciar» e «Parar»; o controlo remoto e o
