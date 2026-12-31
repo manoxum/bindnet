@@ -205,6 +205,12 @@ kaxf bin installer native --build -p windows-amd64
 - Compila-se uma coisa de cada vez: nunca dois `kaxf bin` ao mesmo tempo.
 - Quem compila e envia é só a sessão coordenadora, no Linux.
 
+### Que instalador usar
+
+**Em Windows usa-se sempre `bindnet-native-<versão>-windows-amd64-installer.exe`**, na compilação mais recente, aberto
+com duplo clique (assistente). Atualiza o serviço em `C:\Program Files\Bindnet` e também o programa de secretária.
+O `bindnet-desktop-…-installer.exe` não atualiza o serviço e não se envia para atualizar um Bindnet.
+
 ### Instalação em dois passos
 
 1. O assistente KaxaFirme copia o programa para `%LOCALAPPDATA%\Programs\kxf-bindnet-native\kxf-bindnet-native.exe`.
@@ -219,7 +225,8 @@ identifica-se pelo SHA-256**, não pela versão.
    da cópia.
 2. Enviar à sessão de cada Windows: caminho, SHA-256, tamanho e commits de origem.
 3. Só o utilizador, à frente do ecrã, aprova o UAC.
-4. Lançar sem argumentos (janela do assistente) ou, num PowerShell de administrador:
+4. Lançar com duplo clique, sem argumentos (janela do assistente). A linha de comando é só recurso, num PowerShell de
+   administrador, e há um caso em que saiu com 0 sem instalar nada (conferir sempre o que ficou instalado):
 
 ```powershell
 & cmd /c "`"$instalador`" --cli --reinstall --result-file `"$env:TEMP\bnx-res.txt`" 2> `"$env:TEMP\bnx-err.txt`" 1> `"$env:TEMP\bnx-out.txt`""
