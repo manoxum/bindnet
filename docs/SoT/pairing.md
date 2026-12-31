@@ -70,9 +70,8 @@ Vê-se em `GET /api/mesh/id` (sessão), na busca (`bindnetId`) e no app (o do ce
 - **Resolução.** `POST /api/mesh/pairings` com um ID procura-o entre os Bindnets da busca na rede local/USB e os que
   se anunciaram. Dois fingerprints diferentes com o mesmo ID: recusa. Depois do pedido, quem respondeu tem de ter esse
   ID, senão o pedido cancela-se. Com a localização desligada, o outro não se encontra pelo ID.
-- **Fora da rede local** o ID não se resolve: não há servidor que o guarde (o STUN só diz a cada um o seu próprio
-  endereço, o gateway e as ligações abertas por trás de NAT só servem quem já conhece o caminho). Usa-se a opção
-  avançada. Um servidor de resolução, com endereço configurável, é uma decisão por tomar.
+- **Fora da rede local** o ID só se resolve com «Encontrar pelo ID pela internet» ligado nos dois (desligado por
+  omissão), pela DHT pública: ver [find-by-id.md](find-by-id.md). Sem isso usa-se a opção avançada.
 - **Segurança.** O ID não é segredo nem prova: sai do fingerprint, que é público na rede, e outro aparelho pode
   anunciar o mesmo. Quem protege é o código de 6 dígitos confirmado dos dois lados e as chaves do emparelhamento.
   Adivinhar um ID não dá nada: só serve para pedir, com sessão no painel, um emparelhamento na própria rede.

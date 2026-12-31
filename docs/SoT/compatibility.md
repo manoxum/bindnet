@@ -549,3 +549,5 @@ alteração parece alheia à rede:
 - 2026-12-31: Porta de regresso no Windows e repetição do cancelamento: só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2026-12-31: Controlo do UAC com gestos assinados: capacidade nova e opcional. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Encontrar pelo ID pela DHT pública: capacidade nova, opcional e desligada por omissão; nós antigos não participam. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

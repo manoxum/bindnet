@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Procura por ID fora da rede local (`bindnet-backend`, `bindnet-frontend`): pela rede pública (DHT), desligada por
+  omissão, tem de estar ligada nos dois lados; o outro continua a ter de aceitar. Por ensaiar entre redes diferentes.
+  Desenho em `docs/SoT/find-by-id.md`. Compatibilidade: capacidade nova; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Controlo do UAC do Windows (`bindnet-remote`, `bindnet-desktop`): desligado por omissão; liga-se em cada Windows
   com `bindnet-uac enable <chave>` e autorização de administrador; só rato, Enter, Escape e Tab, com o ecrã à vista.
   Desenho em `docs/SoT/uac-control.md`. Por ensaiar em Windows. Compatibilidade: nós antigos ignoram as mensagens
