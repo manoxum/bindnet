@@ -1403,3 +1403,14 @@ de controlo. O mecanismo de espera de 5 min ao perder ligação **já existe** e
 (`hub/resume.rs`/`restore.rs`, `GRACE`=300s). Fica para uma próxima sessão: (1) só a relaxação do
 bloqueio de 1 monitor, com teste novo; (2) à parte, o par `/end/<secret>`+contagem no lado do
 cliente (`viewer.html`), sem tocar em `ViewInfo`. Nada implementado, nada por commitar.
+
+## Desenho (sem implementar): "modo projetar" a partir da aba Ver ecrã (2026-12-31)
+
+Confirmado: a inversão já existe como funcionalidade separada ("Estender", acordo `Display`), só não
+está acessível de dentro da janela "Ver ecrã" (`viewer.html`) - exige voltar à grelha do painel. Pôr
+um botão dentro de `viewer.html` pediria uma constante nova em `src/wire/frames.rs` (só local, nunca
+sai para a rede, mas é o ficheiro mais sensível à compatibilidade e à latência do repositório) e
+decidir o UX para quando não existir um acordo `Display` com esse nó - fica para sessão com tempo
+dedicado e medição (`link/bench.rs`). Implementei em vez disso o passo seguro que o co-dev propôs:
+uma dica (`title`) em "Ver ecrã" e "Estender" a explicar que são a mesma função ao contrário -
+`bindnet-frontend` `7ce48cf`, sem impacto no protocolo entre nós, `MIN_COMPATIBLE` mantido.
