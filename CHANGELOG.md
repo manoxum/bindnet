@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Depois de «Parar», completo ou parcial (`bindnet-desktop`: Linux, Windows, bandeja e painel local): com só o
+  hotspot a correr ao mínimo e a rede dele confirmadamente desligada o Bindnet passa a mostrar-se «Parado»; sem
+  essa confirmação fica «em parte», com «Iniciar» e «Parar»; o controlo remoto e o
+  hotspot parados ganham linha e botão próprios, e o diálogo «Parar o Bindnet?» troca «parar» por «iniciar» no
+  que já está parado. «Iniciar» volta a ligar o hotspot que «Parar tudo» desligou, e voltar a iniciar o controlo
+  remoto pede os acordos logo. Compatibilidade: só o programa do computador; `MIN_COMPATIBLE` mantém-se.
 - «Desfazer espelho de janelas» (`bindnet-desktop` e `bindnet-remote`): item na bandeja e botão no início da janela
   nativa e do painel local. Quem tem a janela volta a tê-la, quem a mostra fecha o visor, o que ia a atravessar cai
   e o rato volta a casa. A janela também volta sozinha quando o outro lado recusa o visor, não o abre em 10 s (eram
