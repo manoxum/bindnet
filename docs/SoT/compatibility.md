@@ -60,6 +60,14 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Um monitor "a projetar" outro nó (`bindnet-remote`, "Projetar neste monitor")
+  ganhou vizinho correto na grelha local (`hub::pilot::targets::{borders,neighbours}` e
+  `hub::pilot::travel::leave_home`, novo campo `Pilot::projected`): a margem de arrastar
+  ficheiros/janelas e a saída real do rato por essa borda passam a levar sempre ao nó projetado,
+  nunca ao que a grelha de KVM diria sem a projeção (mesmo havendo lá um vizinho real). Sem
+  impacto no protocolo entre nós: é só como este computador decide, localmente, qual nó fica em
+  cada borda sua — não há moldura, campo nem rota nova entre dois Bindnets. `MIN_COMPATIBLE`
+  mantido em `v1.0.1.0`.
 - 2026-12-31: Largar uma pasta inteira na janela de ecrã externo/projeção (`bindnet-remote`,
   `drop.html`+`upload.rs`) passa a ser aceite, em vez de recusado; cada ficheiro dela segue com o
   caminho relativo num cabeçalho novo (`X-Relative-Path`, local ao agente, nunca sai da máquina

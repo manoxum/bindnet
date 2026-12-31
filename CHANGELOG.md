@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Gates de ficheiros/janelas e navegação do rato durante uma projeção: um monitor "a projetar"
+  (`bindnet-remote`, "Projetar neste monitor") era ignorado pela grelha de KVM — a margem de
+  arrastar ficheiros/janelas ativava do lado errado e um arrasto não chegava ao nó projetado;
+  a navegação do rato ao sair desse monitor também seguia a grelha normal, nunca o nó
+  projetado. `Pilot` ganha `projected` (célula do monitor → nó), consultado primeiro em
+  `neighbours()`/`borders()` (gates de ficheiros/janelas) e em `leave_home()` (saída real do
+  rato): a projeção ganha sempre a um vizinho real de KVM na mesma direção, em qualquer lado do
+  monitor projetado. Fora do caso de projeção, nada muda (testado). Compatibilidade: lógica
+  local de qual nó fica em cada borda, nada no protocolo entre nós; `MIN_COMPATIBLE` mantém-se.
 - Largar pastas na janela de ecrã externo/projeção: quem recebe uma sessão de "ecrã externo" já podia arrastar
   ficheiros avulsos para a janela, mas uma pasta inteira era recusada de propósito. Agora a página percorre a
   pasta (recursivo, até 20 ficheiros no total, 128 MB cada) e manda cada ficheiro com o caminho relativo dentro
