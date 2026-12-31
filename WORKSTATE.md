@@ -1506,3 +1506,17 @@ Homex, depois os canais voltaram a fechar.
 **Por confirmar com o Daniel**: se há um pedido do Windows pendente no Homex para autorizar "ser
 controlado" e se, ao aprová-lo, o controle e a travessia da grelha passam a funcionar nos dois
 sentidos. Sem resposta ainda - investigação em curso.
+
+## Fecho: controle assimétrico com Homex (2026-12-31)
+
+Sem bug de travessia. Entre as 08:48 e as 08:50 o `agent.log` mostra o rato a passar sete vezes
+para o Homex, sempre escolhido como vizinho mais próximo, e o Daniel confirmou que o ponteiro
+mexeu normalmente no Homex. O bloqueio anterior coincidia com a permissão para ser controlado
+ainda pendente do lado do Homex. O diagnóstico temporário da borda em `travel.rs` foi retirado;
+ficou o registo das apresentações perdidas em `links.rs`.
+
+Por confirmar: se o painel do Homex mostra o botão «Posicionar cada um dos ecrãs» para este
+computador. Desde as 09:06 o Homex não voltava a apresentar-se (última leitura às 09:12).
+
+Falha anterior, não corrigida aqui: `quic::rhythm::tests::a_full_network_keeps_a_short_queue`
+(`p2p/`) falha sempre, com 8,8 ms de fila a 6 Mbit/s e 20 ms contra o limite de 8 ms.

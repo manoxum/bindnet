@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Diagnóstico (`bindnet-remote`): uma apresentação de outro nó que se perde (não se leu, ou o
+  nó é desconhecido) passa a ficar registada no `agent.log`, em vez de ser ignorada em silêncio.
+  A compilação em Docker passa a fazer as plataformas em dois grupos paralelos.
+  Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Captura de ecrã no Windows (`bindnet-remote`): quando a captura morria com um erro fatal
   diferente de DEVICE_REMOVED/DEVICE_RESET/DEVICE_HUNG (que já se recuperam sozinhos desde a
   correção anterior), `share_source()` ficava presa de propósito num `std::future::pending()`
