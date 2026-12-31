@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Procura por ID (`bindnet-backend`, `bindnet-frontend`): cada passo fica no registo (IP só com dois octetos) e na
+  janela de espera; a mensagem final diz o último passo; volta a bater mais cedo nos mesmos endereços.
+- «Este telefone pode ligar o Encontrar pelo ID» (`bindnet-backend`, `bindnet-android`, `bindnet-migration`): permissão
+  por celular, desligada por omissão, só pela ligação direta e com auditoria. Migração nova
+  `20261231120000_mesh_mobile_find_by_id`. Compatibilidade: rota e tabela novas; `MIN_COMPATIBLE` em `v1.0.1.0`.
 - «Encontrar pelo ID pela internet» (`bindnet-desktop`, `bindnet-frontend`): o interruptor passa a estar na janela do
   programa (Linux e Windows) e no pedido de emparelhamento. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em
   `v1.0.1.0`.

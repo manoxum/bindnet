@@ -553,3 +553,5 @@ alteração parece alheia à rede:
 - 2026-12-31: Encontrar pelo ID pela DHT pública: capacidade nova, opcional e desligada por omissão; nós antigos não participam. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2026-12-31: Interruptor de procura por ID nas janelas e no pedido: só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Telefone liga o «Encontrar pelo ID» com permissão própria: rota assinada e tabela novas; contra um computador antigo o app não mostra a linha. Registo da procura pelo ID: só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
