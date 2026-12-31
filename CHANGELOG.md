@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Controlar também **dentro** das janelas de administrador do Windows (`bindnet-uac`), pela borda, com rato e teclado
+  inteiro. Desligado por omissão: autoriza-se em cada Windows com `bindnet-uac enable-windows <chave>`, à parte do UAC.
+  Gestos assinados; nada fica premido se a ligação cair. Nunca correu num Windows. Compatibilidade: capacidade nova
+  (`signs_windows`), ignorada pelos nós antigos; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Programa aberto como administrador no Windows (`bindnet-remote`): já não manda o rato para casa nem bloqueia os
   cliques; clica-se noutra janela e tudo volta a responder. A janela de administrador continua a só aceitar o rato e o
   teclado do próprio computador. No UAC e no bloqueio nada muda. Por confirmar num Windows real. Compatibilidade: só

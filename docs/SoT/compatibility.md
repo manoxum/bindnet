@@ -559,3 +559,4 @@ alteração parece alheia à rede:
 - 2026-12-31: Procura pelo ID: anúncio em mais nós da DHT e endereços inventados postos de lado. As chaves e a apresentação não mudam; com um nó anterior funciona, mas o anúncio dele continua a poder perder-se. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2026-12-31: Janela de administrador em foco no Windows: o ponteiro do outro fica. A moldura `BLOCKED` não muda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2026-12-31: Janelas de administrador controladas por gestos assinados (`signs_windows`, desafio 3 na moldura `UAC`). Um nó antigo não a anuncia e segue as regras de antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
