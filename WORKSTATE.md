@@ -1520,3 +1520,20 @@ computador. Desde as 09:06 o Homex não voltava a apresentar-se (última leitura
 
 Falha anterior, não corrigida aqui: `quic::rhythm::tests::a_full_network_keeps_a_short_queue`
 (`p2p/`) falha sempre, com 8,8 ms de fila a 6 Mbit/s e 20 ms contra o limite de 8 ms.
+
+## Especificação do utilizador (2026-12-31, por implementar): projetar num computador com um só ecrã
+
+Levantar o bloqueio de «um só monitor» (`hub/screens/project.rs`, `project_monitor`), com estas saídas:
+
+1. **Com ligação:** sair da projeção pela bandeja da origem (já feito, `dff2c8a`), pelo painel web e pelo
+   «Encerrar sessão» do painel nativo (confirmar que os dois últimos encerram mesmo a projeção).
+2. **Queda de ligação:** passados ~10 s, quem recebe mostra sobre a projeção um aviso moderno com contagem de
+   5 minutos e «Encerrar agora»; sem clique, encerra no fim da contagem; se a ligação voltar antes, a projeção
+   retoma sozinha.
+
+Ponto de partida: desenho «salvaguarda de autoprojeção → contagem de 5 min» (acima); a espera de 300 s já existe
+em `hub/resume.rs`/`restore.rs`. O bloqueio só se levanta no mesmo lançamento que traz as saídas, nunca antes.
+A decidir ao implementar: com um só ecrã tapado e a ligação boa, quem está nesse computador não tem saída local.
+
+Também pendente: área de transferência no «Ver ecrã» (A → B → C), em curso; ligar dois Windows em redes
+diferentes, a testar com o «Endereço P2P».
