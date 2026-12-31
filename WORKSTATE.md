@@ -1606,3 +1606,6 @@ desligado por omissão (`BINDNET_TESTBOARD=on`), por ser ferramenta interna.
   cerca de 3 vezes mais rápida, e serve igualmente com PostgreSQL.
 - Antes de avançar: medir as escritas em simultâneo com carga real; nos ensaios antigos o SQLite era pior (3,2 contra
   0,76 ms com 4 escritores).
+
+**macOS suspenso (2026-12-31, pedido do utilizador):** não há Mac para testar; os alvos `darwin-*` estão comentados em
+`kaxf.yml`. O código continua no repositório.

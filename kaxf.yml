@@ -175,11 +175,12 @@ bin:
   release:
     repository: BrainsoftGIt/releases
     tag: "{project}-{target}-v{version}"
+  # macOS desativado (2026-12-31): não há Mac para testar. Para voltar, descomentar as linhas «darwin-*».
   platforms:
   - linux-amd64
   - windows-amd64
-  - darwin-amd64
-  - darwin-arm64
+  # - darwin-amd64
+  # - darwin-arm64
   targets:
     # APK Android (kxf bin build android). Sem BINDNET_KEYSTORE assina com a chave de desenvolvimento;
     # release.sh continua a ser o que leva o APK para dentro do backend.
@@ -204,8 +205,8 @@ bin:
       - linux-amd64
       - linux-arm64
       - windows-amd64
-      - darwin-amd64
-      - darwin-arm64
+      # - darwin-amd64
+      # - darwin-arm64
       ldflags: -s -w -X main.version={version}
       title: Bindnet
       icon: services/bindnet-desktop/branding/bindnet.png
@@ -230,8 +231,8 @@ bin:
       platforms:
       - linux-amd64
       - windows-amd64
-      - darwin-amd64
-      - darwin-arm64
+      # - darwin-amd64
+      # - darwin-arm64
       ldflags: -s -w -X main.version={version}
       title: Bindnet
       icon: services/bindnet-desktop/branding/bindnet.png
@@ -243,7 +244,7 @@ bin:
     remote-agent:
       dir: services/bindnet-desktop
       scripts:
-        build: [[bash, ../../scripts/build/remote-agent.sh, linux-amd64, linux-arm64, windows-amd64, darwin-amd64, darwin-arm64]]
+        build: [[bash, ../../scripts/build/remote-agent.sh, linux-amd64, linux-arm64, windows-amd64]]
     native-window:
       dir: services/bindnet-desktop
       scripts:
