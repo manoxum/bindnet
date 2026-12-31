@@ -604,6 +604,7 @@ identificador (`agentId`), que muda sempre que um agente é parado e recriado. V
 - **São sempre os mesmos:** depois de criado, cada um recebe o trabalho seguinte por `SendMessage`. Não se cria e mata
   um agente por tarefa. Noutra sessão os identificadores mudam, mas os papéis e os limites são os mesmos.
 - **Nunca ocioso à espera:** se um agente fica sem tarefa (mesmo à espera de outro terminar para gravar junto), o coordenador passa-lhe logo a próxima tarefa crítica deste ficheiro, nunca o deixa parado.
+- **Redução da equipa (2026-12-31, pedido do utilizador):** à medida que cada subagente entrega a sua tarefa atual, é desativado (`TaskStop`), não recebe tarefa nova. Ordem: co-dev 3, Auxiliar e Guardião saem assim que terminarem o que têm em mãos; só ficam ativos o coordenador e um único co-dev (co-dev 2). Daí em diante, todo o trabalho que seria de outro papel passa para esse único co-dev, em sequência.
 - Trabalho novo vai **primeiro para quem estiver ocioso**, respeitando a complexidade.
 - Cada um fica com um território de ficheiros próprio; não editar nem compilar por cima de uma compilação em curso
   (vale «compilar uma coisa de cada vez»).
