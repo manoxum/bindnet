@@ -338,6 +338,23 @@ pode controlar este computador.
 A resposta a um pedido nosso, texto ou imagem, só se escreve se o que está copiado aqui for o mesmo de quando se
 pediu, e nunca quando entretanto se mandou algo mais novo ou a nossa imagem ainda ia a caminho: um Print Screen
 feito à espera da resposta não se perde. O que quem controla este computador manda sem se pedir escreve-se logo.
+Um pedido vale 30 segundos.
+
+**Cadeia de três computadores** (A usa B, e B tem a janela «Ver ecrã» de C), para texto, imagens e ficheiros. Sem
+molduras novas; tudo decidido em B (`src/hub/clipboard/chain/`), com os interruptores e permissões de cada par:
+
+- Quando A pede o copiado em B (o ponteiro saiu) e a janela de C está com o foco, B pede primeiro o de C e só
+  responde depois de o escrever. C não responde se nada mudou: passados 3 segundos, B responde com o que tem.
+- B responde uma só vez a cada pedido. Se aos 3 segundos nada tinha de novo para A, uma resposta atrasada de C
+  ainda segue; se já lhe tinha mandado o seu, o de C vai no pedido seguinte. O que segue fora de prazo não se conta
+  como entregue (o texto repete-se no pedido seguinte), porque um A antigo pode recusá-lo.
+- Em A, a resposta atrasada só se escreve se o copiado for ainda o de quando pediu, também nos ficheiros e nas
+  imagens; uma imagem que ninguém pediu, de quem não controla este computador, deita-se fora.
+- O que chega de quem controla B passa a seguir também para C enquanto a janela tiver o foco.
+- O foco sabe-se pelo que a janela já manda (ganhou ou perdeu o foco, cliques e teclas) e é daquela janela: uma
+  nova não o herda. A janela de um nó fechado por PIN não conta. Nada se acrescenta ao caminho do rato e do teclado.
+- Limite: com um A antigo (espera 5 s pelo texto e 10 s por ficheiros ou imagem) uma resposta lenta de C só lhe
+  chega no pedido seguinte. Por provar em três máquinas reais.
 
 **Imagens** (Print Screen, «copiar imagem»), só entre computadores Linux e Windows que anunciem `copies_images` no
 `HELLO`; um nó antigo não as recebe. Seguem o interruptor do texto, «Copiar e colar juntos», nos dois computadores,

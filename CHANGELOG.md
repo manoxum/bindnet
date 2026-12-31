@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Área de transferência em cadeia (`bindnet-remote`): com A a usar B e B a ver o ecrã de C, o que se copia em C
+  (texto, imagem, ficheiros) passa a chegar a A quando o ponteiro sai de B, e o que A leva para B segue para C.
+  Um pedido passa a valer 30 s (eram 5 s no texto e 10 s em ficheiros e imagem).
+  Uma resposta atrasada nunca passa por cima de uma cópia mais nova de quem a pediu.
+  Compatibilidade: sem moldura nem campo novo; basta B ter a correção (com A antigo, uma resposta lenta chega no
+  pedido seguinte); `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Latência em redes estreitas (`bindnet-remote`): a 6 Mbit/s a imagem fazia mais fila no router do
   que o aceite (p95 de 8,8 ms, agora 7,2 ms na rede de papel dos testes). O corte da janela
   passa a ser em pacotes inteiros e o passo deixa de dobrar perto do último corte. Numa grelha
