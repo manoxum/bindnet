@@ -43,7 +43,11 @@ pinned() { # pinned <amd64|arm64>: preenche PG_NAME, PG_SHA, SUBDIR e PACKAGES (
 
 build_panel "$cache"
 log "a compilar o agente de controle remoto"
-(cd services/bindnet-desktop && docker build -q --output internal/remote/binaries/bin ../bindnet-remote >/dev/null)
+wanted=()
+for arch in amd64 arm64; do
+  case "$platforms" in *,darwin-$arch,*) wanted+=("darwin-$arch") ;; esac
+done
+./scripts/build/remote-agent.sh "${wanted[@]}"
 
 # runtime <arch> <app>: o PostgreSQL e o nginx, so com o que usam.
 runtime() {
@@ -88,6 +92,6 @@ for arch in amd64 arm64; do
   payload_files "$app" "$cache"
   output="$PWD/services/bindnet-desktop/internal/installer/mac/payload/$arch/bindnet.zip"
   rm -f "$output"
-  (cd "$app" && chmod -R u+rwX,go+rX . && zip -qr -9 "$output" .)
+  (cd "$app" && chmod -R u+rwX,go+rX . && zip -qr -6 "$output" .)
   log "pronto ($arch): $(du -h "$output" | cut -f1)"
 done

@@ -50,13 +50,44 @@ go_build() {
 }
 
 # build_panel <cache>: numa copia limpa, a node_modules de quem programa pode estar atrasada e
-# nao se mexe nela. O resultado fica em <cache>/panel/dist.
+# nao se mexe nela. O resultado fica em <cache>/panel/dist. Sem nada mudado no painel reutiliza-se
+# o ultimo; com as mesmas dependencias nao se repete o «npm ci».
 build_panel() {
+  local src=services/bindnet-frontend panel="$1/panel" key deps
+  deps="$( (node --version; cat "$src/package.json" "$src/package-lock.json") | sha256sum)"
+  key="$( (node --version; env | grep '^VITE_' | sort || true
+    cd "$src" && find . \( -name node_modules -o -name dist \) -prune -o -type f ! -name .git -print0 |
+      LC_ALL=C sort -z | xargs -0 sha256sum) | sha256sum)"
+  if [ -f "$panel/dist/index.html" ] && [ "$(cat "$1/panel.key" 2>/dev/null)" = "$key" ]; then
+    log "painel sem alteracoes: reutiliza-se o ja compilado"
+    return 0
+  fi
   log "a compilar o painel"
-  rm -rf "$1/panel"
-  mkdir -p "$1/panel"
-  tar -C services/bindnet-frontend --exclude=node_modules --exclude=dist -cf - . | tar -C "$1/panel" -xf -
-  (cd "$1/panel" && npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null)
+  rm -f "$1/panel.key"
+  if [ "$(cat "$1/panel.deps" 2>/dev/null)" = "$deps" ] && [ -d "$panel/node_modules" ]; then
+    find "$panel" -mindepth 1 -maxdepth 1 ! -name node_modules -exec rm -rf {} +
+  else
+    rm -rf "$panel" "$1/panel.deps"
+  fi
+  mkdir -p "$panel"
+  tar -C "$src" --exclude=node_modules --exclude=dist -cf - . | tar -C "$panel" -xf -
+  if [ ! -d "$panel/node_modules" ]; then
+    (cd "$panel" && npm ci --no-audit --no-fund >/dev/null)
+    echo "$deps" > "$1/panel.deps"
+  fi
+  (cd "$panel" && npm run build >/dev/null)
+  echo "$key" > "$1/panel.key"
+}
+
+# vendor_list <cache> <destino>: a lista de fabricantes da IEEE, guardada por 7 dias (descarrega-la
+# leva uns 10 s). Sem rede usa-se a ultima.
+vendor_list() {
+  if [ -z "$(find "$1/oui.csv" -mtime -7 -size +0 2>/dev/null)" ]; then
+    if curl -fsSL --retry 3 -o "$1/oui.csv.part" https://standards-oui.ieee.org/oui/oui.csv; then
+      mv "$1/oui.csv.part" "$1/oui.csv"
+    fi
+  fi
+  if [ -s "$1/oui.csv" ]; then cp "$1/oui.csv" "$2"; else log "aviso: sem a lista de fabricantes (oui.csv)"; fi
 }
 
 # payload_files <pasta da aplicacao> <cache>: painel (ja compilado), modelos do nginx,
@@ -68,8 +99,7 @@ payload_files() {
   cp services/bindnet-gateway/nginx.conf.template "$1/templates/gateway.conf.template"
   cp services/bindnet-gateway/bindnet-proxy.conf "$1/templates/"
   cp -r services/bindnet-migration/prisma/migrations "$1/migrations"
-  curl -fsSL --retry 3 -o "$1/share/oui.csv" https://standards-oui.ieee.org/oui/oui.csv ||
-    log "aviso: sem a lista de fabricantes (oui.csv)"
+  vendor_list "$2" "$1/share/oui.csv"
   if [ -f services/bindnet-backend/mobileapp/bindnet.apk ]; then
     cp -r services/bindnet-backend/mobileapp "$1/mobileapp"
   else

@@ -53,7 +53,7 @@ go_build windows amd64 services/bindnet-worker/dns ./cmd/dns-provider "$stage/ap
 log "a compilar o programa de computador (icone e janela)"
 # Os mesmos passos do alvo «desktop» do kaxf: o agente remoto e a janela WPF vao dentro dele.
 (cd services/bindnet-desktop &&
-  docker build -q --output internal/remote/binaries/bin ../bindnet-remote >/dev/null &&
+  ../../scripts/build/remote-agent.sh windows-amd64 &&
   docker build -q --output internal/window/bin native-window/windows >/dev/null &&
   GOOS=windows GOARCH=amd64 CGO_ENABLED=0 GOWORK=off go build -trimpath \
     -ldflags "-H windowsgui -s -w -X main.version=$VERSION" \
@@ -67,5 +67,5 @@ payload_files "$stage/app" "$cache"
 
 output="$PWD/services/bindnet-desktop/cmd/bindnet-native/payload-windows/bindnet.zip"
 rm -f "$output"
-(cd "$stage/app" && chmod -R u+rwX,go+rX . && zip -qr -9 "$output" .)
+(cd "$stage/app" && chmod -R u+rwX,go+rX . && zip -qr -6 "$output" .)
 log "pronto: $(du -h "$output" | cut -f1)"
