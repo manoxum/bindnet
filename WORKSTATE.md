@@ -631,6 +631,7 @@ Estado em 2026-12-30:
 **Onde estão as análises** (só neste computador; `docs/research/` está no `.gitignore` porque descrevem pontos fracos):
 arquitetura atual, referências de integração entre computadores e alternativas ao PostgreSQL. Guiões dos ensaios da
 janela solta: `~/bindnet-ensaios/janela-solta/`.
+Chave-valor embebidas contra o PostgreSQL (2026-12-31): `docs/reports/embedded-stores.md` (fica o PostgreSQL).
 
 ### Antes: latência (2026-12-28, 03 h)
 
