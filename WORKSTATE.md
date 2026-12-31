@@ -1267,5 +1267,35 @@ Com screenshot do painel "Ecrãs" (`/displays`):
 3. **Falta um destaque visual diferente, na grelha de ecrãs, para o ecrã que está em projeção ativa** (ideia de
    UI, mais pequena que as outras duas).
 
-Nenhum foi investigado ainda - a sessão está a fechar por causa da cota semanal (perto do limite pedido) e do
-contexto da conversa (perto de compactar). Ficam para a próxima sessão.
+O utilizador pediu para continuar sem parar até aos 90% de cota semanal (substituiu o limite de 87%). Feito
+nesta continuação:
+
+- **Ponto 3 (destaque da projeção ativa na grelha) - corrigido.** `GridCell.tsx`'s `slotStatus()` tratava
+  qualquer sessão de ecrã externo pronta como "pronto a projetar" (tom `on`), igual ao que está só
+  emparelhado e parado - sem distinguir de quem está mesmo a mandar imagem agora. Passa a olhar para
+  `agent.nodes[id].links` e, se algum link tiver `carries` com `"image"`, mostra "a projetar agora" com tom
+  `active`. Esse tom `active` tinha ainda a mesma cor de fundo que `on` em `looks` (bug a mais, "destaque sem
+  destaque") - corrigido para `border-2 border-tone-blue bg-tone-blue/15`, igual à cor do ponto que já
+  distinguia os dois tons. Sem mudança de protocolo (só lê campos já existentes).
+- **Botão «Monitor extra» na barra do visor: não é decorativo.** Confirmado no código
+  (`bindnet-remote/src/screen/viewer.html`): o clique já liga `extend=true`, pede ao backend
+  (`ask()`→`VIEW`) e já fica com o destaque azul de "ativo" (igual a Controlar/Som). Falta confirmar com o
+  utilizador, numa sessão com as duas máquinas aviadas, se o pedido chega a ativar mesmo o monitor extra do
+  outro lado (pode estar a esbarrar no safe-guard de "só uma tela" referido no pedido anterior, item 5) -
+  não removido nem alterado, por não ser código morto.
+- **Pontos 1 (Homex não controlável) e 2 (reposicionar na grelha): início de investigação, não resolvidos.**
+  Ponto 1: `docker logs bindnet-backend-1` mostra `canal pelo gateway com Homex: agente=true conhecido=true
+  ligado=false ponte=false gateway=false direta=false aberta=false dados=false` - o Homex está emparelhado
+  mas sem NENHUM canal aberto (nem ponte, nem gateway, nem direto). Isto não parece bug de código: parece que
+  o próprio computador/processo do Homex não está acessível agora (desligado, programa fechado, ou sem
+  caminho de rede). Por confirmar se o Homex está mesmo ligado e com o Bindnet aberto.
+  Ponto 2: o arrasto (`GridCell.tsx`) e a troca de posições (`src/lib/displays/moves.ts`'s `swap()`) parecem
+  corretos no código - arrastar um nó para cima de outro já ocupado troca os dois de posição (não há
+  "inserir no meio" com uma célula vazia a abrir espaço: para pôr o Homex ao lado do computador principal é
+  preciso arrastá-lo para cima do "Daniel Financas", que o empurra uma célula para lá). Não consegui testar
+  ao vivo (o painel pede sessão da pessoa, que esta sessão não tem). Por confirmar se arrastar para cima do
+  nó (não para uma célula vazia) já resolve, ou se há mesmo um bug a reproduzir com o DevTools aberto.
+- **Pedido de delegação a um co-dev**: lancei um subagente (Sonnet, esforço médio) para investigar os dois
+  bugs dos gates durante uma projeção (ficheiro não chega ao destino; borda errada do lado que recebe a
+  projeção) e o de só enviar ficheiros avulsos, não pastas - a decorrer em paralelo, sem relatório ainda
+  nesta entrada.
