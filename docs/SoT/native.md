@@ -1,6 +1,7 @@
 # Bindnet sem Docker
 
-Há uma versão para [Linux](#linux), outra para [Windows](#windows) e outra para [macOS](#macos).
+Há uma versão para [Linux](#linux), outra para [Windows](#windows) e outra para [macOS](#macos). Como se gera e
+lança o instalador de Windows: [abaixo](#instalador-de-windows-como-se-gera-entrega-e-lança).
 Em todas, o programa `bindnet-native` (`services/bindnet-desktop/cmd/bindnet-native`) traz os
 serviços dentro; o Docker só é preciso na máquina que gera os instaladores.
 
@@ -120,7 +121,7 @@ do controlador do fabricante ou do «Google USB Driver», que o Bindnet não tra
 
 ## Windows
 
-Para Windows 10/11 ou Server, `amd64`. **Ainda não foi experimentado num Windows verdadeiro.**
+Para Windows 10/11 ou Server, `amd64`. Já foi instalado num Windows real (2026-12-31); a maior parte das funções está por experimentar.
 
 Depois de
 o programa copiado, o assistente KaxaFirme pede logo a autorização de
@@ -186,6 +187,53 @@ que a reconheça; um mais antigo instala só o programa e o serviço é instalad
 Hotspot, VPN (`vpn-egress`, `vpn-snx`), túneis Pangolin, `docker-host-config`, instalação da CA
 pelo painel, procura de Bindnets na rede e aplicações integradas. O programa de computador
 (bandeja, controlo remoto) instala-se à parte: `kaxf bin installer desktop --build`.
+
+## Instalador de Windows: como se gera, entrega e lança
+
+Fonte de verdade da estratégia (2026-12-31).
+
+### Gerar
+
+```sh
+kaxf bin installer native --build -p windows-amd64
+```
+
+- O Windows não usa contentores: o PostgreSQL, o nginx, o Visual C++ Runtime, o WinFsp, o `adb` e a app Android vão
+  dentro do pacote; o `backend`, o `dns-provider`, o programa de computador e o agente são compilados para Windows.
+  `scripts/windows-payload.sh` junta tudo (`scripts/windows-payload.ps1` quando se compila num Windows). O Docker só
+  serve para compilar.
+- Compila-se uma coisa de cada vez: nunca dois `kaxf bin` ao mesmo tempo.
+- Quem compila e envia é só a sessão coordenadora, no Linux.
+
+### Instalação em dois passos
+
+1. O assistente KaxaFirme copia o programa para `%LOCALAPPDATA%\Programs\kxf-bindnet-native\kxf-bindnet-native.exe`.
+2. O programa instala o próprio serviço (`kxf-setup`) em `C:\Program Files\Bindnet`, de onde o Bindnet corre.
+
+Os dois ficheiros são iguais (mesmo SHA-256). Todas as compilações levam o mesmo número de versão: **um instalador
+identifica-se pelo SHA-256**, não pela versão.
+
+### Entregar e lançar
+
+1. Copiar o instalador e o `.kxf.json` para uma pasta nova da partilha (`instalador-<etiqueta>`) e conferir o SHA-256
+   da cópia.
+2. Enviar à sessão de cada Windows: caminho, SHA-256, tamanho e commits de origem.
+3. Só o utilizador, à frente do ecrã, aprova o UAC.
+4. Lançar sem argumentos (janela do assistente) ou, num PowerShell de administrador:
+
+```powershell
+& cmd /c "`"$instalador`" --cli --reinstall --result-file `"$env:TEMP\bnx-res.txt`" 2> `"$env:TEMP\bnx-err.txt`" 1> `"$env:TEMP\bnx-out.txt`""
+```
+
+**Nunca passar `install` como argumento:** o instalador do kxf não o conhece e sai com código 2, sem janela nem
+registo. `bindnet-native.exe install` só serve para o programa compilado diretamente no Windows, sem instalador.
+
+### Quando não instala
+
+- O instalador não tem consola: sem redirecionar a saída para ficheiros, o erro perde-se. Com elevação, o
+  redirecionamento faz-se dentro do PowerShell já elevado.
+- `--help`, sem elevação, mostra se o programa arranca sem instalar nada.
+- Por explicar: num computador, o instalador lançado sem argumentos e sem elevação saiu com 0 sem abrir janela.
 
 ## macOS
 
