@@ -43,7 +43,7 @@ pinned() { # pinned <amd64|arm64>: preenche PG_NAME, PG_SHA, SUBDIR e PACKAGES (
 
 build_panel "$cache"
 log "a compilar o agente de controle remoto"
-(cd services/bindnet-desktop && docker build -q --output internal/remote/bin ../bindnet-remote >/dev/null)
+(cd services/bindnet-desktop && docker build -q --output internal/remote/binaries/bin ../bindnet-remote >/dev/null)
 
 # runtime <arch> <app>: o PostgreSQL e o nginx, so com o que usam.
 runtime() {

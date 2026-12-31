@@ -32,7 +32,7 @@ compose config --no-interpolate --format json > "${config}"
 cd services/bindnet-desktop
 # O programa de computador (icone e janela), com o agente remoto dentro, como no alvo «desktop».
 log "a compilar o programa de computador"
-docker build -q --output internal/remote/bin ../bindnet-remote >/dev/null
+docker build -q --output internal/remote/binaries/bin ../bindnet-remote >/dev/null
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOWORK=off go build -trimpath \
   -ldflags "-s -w -X main.version=${VERSION}" -o "${work}/bindnet-desktop" ./cmd/bindnet-desktop
 mkdir -p "${work}/platform-tools"

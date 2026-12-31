@@ -96,7 +96,7 @@ try {
   Log 'a compilar o agente de controle remoto (Rust, MSVC)'
   Push-Location 'services\bindnet-remote'
   try { cargo build --release --locked --target x86_64-pc-windows-msvc; Check 'cargo build' } finally { Pop-Location }
-  $agentDir = 'services\bindnet-desktop\internal\remote\bin\windows'
+  $agentDir = 'services\bindnet-desktop\internal\remote\binaries\bin\windows'
   New-Item -ItemType Directory -Force $agentDir | Out-Null
   Copy-Item 'services\bindnet-remote\target\x86_64-pc-windows-msvc\release\bindnet-remote.exe' (Join-Path $agentDir 'bindnet-remote-amd64.exe') -Force
 
