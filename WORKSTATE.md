@@ -3,6 +3,28 @@
 Ponto de partida para a próxima sessão. Ler primeiro [AGENTS.md](AGENTS.md) e depois este ficheiro; não é
 preciso o histórico da conversa. Atualizar as secções «Estado» e «Próximos passos» no fim de cada sessão.
 
+## PRIORIDADE MÁXIMA (2026-12-31): "Parar" não para o Bindnet
+
+Relatado pelo utilizador com captura de ecrã: parou o Bindnet pela janela nativa ("Parado", botão "Iniciar" a
+aparecer) e **todas as ligações continuaram estáveis** - hotspot, controlo remoto, visibilidade na malha para
+outros nós, tudo continuou como se nada tivesse parado. Isto é um problema de segurança: parar tem de desligar
+tudo, e o nó deve desaparecer completamente para os outros nós.
+
+Pista inicial (ver `bindnet-desktop/internal/watch/watch.go:116` `Control()` → `Stack.Control(ctx, action)`): o
+botão só controla a pilha (Docker ou nativa: backend/postgres/hotspot/etc.), nunca o agente Rust
+(`bindnet-remote`), cujo ciclo de vida é separado ("só acaba com o programa", por `AGENTS.md`). Esse agente mantém
+as ligações P2P e a presença na malha mesmo com a pilha parada - suspeita principal, por confirmar.
+
+**Pedido do utilizador, em todas as plataformas (Windows, Linux, Android, Docker, web):**
+1. "Parar" tem de desligar tudo: hotspot, ligações, controlo remoto, e tirar a visibilidade do nó na malha para os
+   outros (desaparecer por completo, não só ficar "offline" num estado que os outros ainda veem).
+2. Paragens parciais, à escolha: só hotspot, só controlo remoto, encerrar todas as ligações, entre outras.
+
+Entregue ao próximo co-dev livre como máxima prioridade: primeiro confirmar a causa exata (o agente Rust continua
+vivo e a responder? os outros nós têm um estado em cache que não expira? o hotspot Docker realmente para?), depois
+desenhar o "parar completo" e as paragens parciais, confirmar o desenho antes de implementar em todas as
+plataformas.
+
 ## Objetivo
 
 Acesso entre computadores e telefone por ligação direta (P2P), sem depender do Pangolin, com pastas remotas
