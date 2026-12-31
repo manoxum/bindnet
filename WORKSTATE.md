@@ -259,6 +259,49 @@ outro - `docker compose ls` diz qual). Decisão do utilizador: só avisar/docume
 "Iniciar" para recriar contentores em falta - isso quebraria a regra "nunca recria contentores" do `AGENTS.md`
 do `bindnet-desktop`.
 
+### 2026-12-31: "Parar" derrubava o contentor do hotspot (perdia-o ao primeiro `docker prune`), corrigido
+
+Relatado pelo utilizador: perdia o contentor do hotspot com frequência porque `hotspot-stop` e "Parar tudo"
+faziam `docker compose stop hotspot` por baixo (`Stack.ControlService`) - o contentor ficava `Exited`, e um
+`docker prune` a seguir (para libertar espaço) apanhava-o como qualquer outro parado, sem exceção possível (ver
+aviso acima). Pedido: "Parar" nunca deve parar o contentor do hotspot, só o serviço interno (o ponto de acesso),
+que o `bindnet-backend` já sabe ligar/desligar pela sua própria API sem tocar no Docker
+(`internal/hotspot/handler.go`'s `/hotspot/start`/`/hotspot/stop`, que fala com o worker).
+
+**Correção, em três partes:**
+1. `hotspot-stop`/`hotspot-start` (`bindnet-desktop/internal/watch/hotspot.go`, `ControlHotspot`) passaram a
+   chamar essa API (`POST /hotspot/start|stop`) em vez de `Stack.ControlService`/`native.ControlService` - o
+   contentor ou a unidade systemd nunca mais param por aqui, só o software do ponto de acesso lá dentro.
+2. "Parar tudo" (`app.Service()`'s `"halt"`): desliga primeiro o hotspot pela mesma API
+   (`Watcher.ControlHotspot(ctx, "stop")` - tem de ser antes, porque essa chamada precisa do `backend`, que é um
+   dos serviços a seguir parado) e só depois para o resto, com um `Stack.ControlExcept(ctx, "hotspot")`/
+   `Watcher.ControlExcept` novos (`internal/stack/stack.go`, `internal/watch/watch.go`) que nunca incluem
+   "hotspot" na lista a parar - em Docker, `docker compose stop <resto, sem hotspot>` (nunca sem argumentos: é
+   exatamente o bug de origem); sem Docker (systemd), `native.States`/`UnitName` dão a lista de unidades e
+   `controlNativeExcept` (`internal/stack/native.go`) para cada uma pelo nome, **nunca nomeando
+   `bindnet.target`** - cada unidade gerada leva `PartOf=bindnet.target` (`internal/native/units.go:54`), por
+   isso parar o alvo arrastaria o hotspot consigo mesmo fora da lista explícita; o alvo fica "ativo" mas
+   incompleto, o único resultado correto dado essa relação. Em `serverInstalled()` (Windows/macOS sem Docker)
+   não há hotspot separável, por isso "Parar tudo" aí continua a parar tudo, sem mudança.
+3. Recuperação do contentor (`recoverHotspotContainer`, `internal/watch/hotspot.go`): antes de ligar o hotspot
+   pela API, se o serviço Docker "hotspot" existir na lista mas não estiver a correr (por exemplo, um
+   `docker prune` de antes desta correção já o tinha parado), chama primeiro `Stack.ControlService(ctx,
+   "hotspot", "start")` para o repor - só então a API tem a quem falar. Não tenta nada se o serviço "hotspot"
+   não aparecer de todo na lista (instalação sem Docker, ou contentor mesmo removido, não só parado): recriar
+   contentores continua fora de questão (`AGENTS.md`).
+
+`Stack.ControlService`/`native.ControlService` (as funções antigas, que faziam `docker compose stop/start
+hotspot` diretamente) ficaram no código, sem mais chamadores do `hotspot-stop`/`hotspot-start`, porque são
+exatamente a base da recuperação do ponto 3.
+
+**Testado:** `go build/vet/test ./...` limpos em todo o `bindnet-desktop`. **Por confirmar num `bindnet-native`
+de ensaio real**: esta máquina não tem instalação nativa (systemd) do Bindnet para testar o comportamento do
+`PartOf=bindnet.target` ao vivo (`systemctl list-units bindnet-*` não devolve nada aqui) - falta esse teste antes
+de dar o caminho nativo por fechado, como já tinha acontecido com o resto do "Parar".
+
+**Compatibilidade entre Bindnets:** tudo local (painel ↔ o seu próprio `backend`/Docker/systemd desta máquina) -
+nenhum protocolo entre nós tocado. **MIN_COMPATIBLE mantido.**
+
 ### 2026-12-31: captura de ecrã no Windows parava com DXGI_ERROR_DEVICE_REMOVED
 
 Relatado ao vivo, a meio de uma sessão real: a placa gráfica foi removida/reiniciada pelo controlador
