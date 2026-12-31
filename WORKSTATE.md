@@ -1121,3 +1121,31 @@ abri nada num telemóvel ligado, por regra do `AGENTS.md` deste serviço.
 **Compatibilidade:** só roteamento de intent e UI dentro do aparelho - não toca em `core/`, em
 `/api/mesh/pairing/*`, na porta 8532, nem no formato do QR. `MIN_COMPATIBLE` mantido, sem impacto no protocolo
 entre nós.
+
+## Regressão nos scripts de build após a poupança de memória (2026-12-31, corrigido) + regra para todos os agentes
+
+Depois do refactor que separou o agente Rust embutido em `internal/remote/binaries/` (ver secção acima), **quatro
+sítios** ainda apontavam para o caminho antigo `internal/remote/bin`, não para o novo `internal/remote/binaries/bin`:
+`kaxf.yml` (linha da âncora `&remote-agent`, usada tanto pelo alvo `desktop` como pelo `native`),
+`scripts/windows-payload.ps1` (cópia do `.exe` do agente), e `scripts/native-payload.sh`/`windows-payload.sh`/
+`darwin-payload.sh` (todos com o mesmo `docker build --output internal/remote/bin`). Sobrava também um ficheiro
+`internal/remote/binaries_windows.go` esquecido do refactor, a declarar a mesma `binaries` que o novo pacote
+`internal/remote/binaries` já importa - dois "binaries" diferentes com o mesmo nome, erro de compilação
+("binaries already declared"). Os dois problemas juntos impediram o build do `bindnet-desktop` (local e no
+Windows "Daniel Financas") depois da poupança de memória, e pararam a pilha Docker local a meio de uma
+reinstalação. Corrigidos: os quatro caminhos apontam agora para `internal/remote/binaries/bin`, e
+`binaries_windows.go` foi removido. Commits: `45818e9`/`fcaa87c` (bindnet-desktop), `321f90e` (principal,
+`kaxf.yml` + ponteiro).
+
+**Importante, confirmado nesta investigação:** não há dois sistemas de build paralelos - os quatro scripts
+(`*-payload.sh`/`.ps1`) **são** parte do pipeline do `kaxf.yml`, chamados por ele (`prepare_os.windows` do alvo
+`native`, e os alvos avulsos `native-payload`/`windows-payload`/`darwin-payload`, cada um só `kaxf bin build
+<nome>`). O alvo `desktop` (o programa de bandeja) e o alvo `native` (Bindnet completo sem Docker) partilham a
+mesma âncora YAML `&remote-agent` para compilar o agente Rust - um só sítio, já corrigido.
+
+**Regra para todos os agentes e sessões (Linux, Windows ou macOS), a partir de agora:** compilar e instalar
+qualquer binário do Bindnet **sempre por `kaxf`** (`kaxf bin build|install|installer <alvo>`), nunca por
+`go build`/`cargo build`/`docker build` soltos nem por um script copiado à mão - é a única fonte de verdade dos
+caminhos e dos alvos, e foi precisamente dois sítios por fora do `kaxf.yml` ficarem por atualizar que causou esta
+regressão. Antes de dar uma instalação por concluída, confirmar que o `kaxf` usado é a mesma versão em todas as
+máquinas (`kaxf --version`; aqui, `1.17.0`) - uma versão diferente pode interpretar `kaxf.yml` de outro jeito.
