@@ -703,3 +703,32 @@ HTTP, sem base de dados nem Telnet real); `gofmt` limpo; limites do `AGENTS.md` 
 frontend sem erros nos ficheiros tocados (falha só nos módulos `@xterm/*` em falta, pré-existente). Não usado contra
 um router real — só a família Huawei, com a sintaxe de comandos ainda por confirmar (ver `router.md`).
 `MIN_COMPATIBLE` mantido em `v1.0.1.0`: rotas só painel↔backend, nunca mensagens entre nós.
+
+## Rasto auditável: controle remoto e ecrãs ligados (2026-12-31)
+
+Primeiro buraco da lista anterior fechado: o pacote `internal/remotecontrol` (controle, ecrã externo, câmara/micro
+do telefone) não tinha nenhuma chamada a `trace.Report`/`audit.Record`; agora regista, sem nunca gravar o que se fez
+na sessão (rato, teclado, imagem, som):
+
+- `internal/remotecontrol/trace.go` (novo): `reportAgreement` (mudança de estado do acordo de controle/ecrã externo
+  - pedido, aceite, recusado, acabado) e `reportAccess` (senha ou PIN confirmado/falhado) - chamadas de
+  `service.go` (`update`) e `password.go` (`checkPassword`). Canal `control`/`display` (`Kind.peer`; nunca
+  `Kind.api`, que tem hífen e o rasto recusa).
+- `internal/remotecontrol/phonedevices/service.go`: `reportDevice` (câmara/micro do telefone em uso -
+  `camera_used`/`mic_used`/`session_ended`), chamado de `update`. Canal `phone_devices`.
+- `internal/remotecontrol/history/ledger.go`: início e fim de sessão em uso (`session_started`/`session_ended`),
+  nos dois pontos já existentes onde uma sessão nasce e acaba (`Observe`, `finish`) - sem tocar na lógica de
+  juntar/separar sessões, só a acrescentar o registo.
+- Cuidado encontrado a tempo com testes: a chave `byPin` nos detalhes seria descartada pelo próprio
+  `internal/trace` (`clean.go`, a expressão `pin$` apanha qualquer chave a acabar em "pin") - trocada por
+  `method: "code"/"password"`. E o canal não pode ter hífen (`clean.go` só aceita `[a-z][a-z0-9_]*`): usei
+  `Kind.peer` ("control"/"display") em vez de `Kind.api` ("remote-control").
+- Testes novos, sem base de dados (`trace.SetSink` a capturar em memória): `internal/remotecontrol/trace_test.go`,
+  `internal/remotecontrol/history/trace_test.go`, e um caso em
+  `internal/remotecontrol/phonedevices/model_test.go`.
+- Por fazer a seguir (aprovado, ainda não feito): backup (restauros e remoções manuais, que hoje só aparecem via
+  `Collector.Watch` quando concluídos). VPN/DNS/hotspot ficam para depois.
+
+`go build`/`go vet`/`go test ./...` sem falhas; `gofmt` limpo nos ficheiros tocados (a única falha do `gofmt -l` em
+`internal/remotecontrol/service.go` é um desalinhamento de campos do struct já existente antes desta tarefa, não
+mexido). `MIN_COMPATIBLE` mantido em `v1.0.1.0`: é só o rasto interno deste computador, nada que viaje entre nós.
