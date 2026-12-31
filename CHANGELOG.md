@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Consulta de bloqueios 2 a 4 vezes mais rápida (`bindnet-worker`) e pacotes mais pequenos (`bindnet-desktop`,
+  `bindnet-migration`, pacote de Windows). O pacote de Windows ainda não foi ensaiado numa instalação limpa.
+  Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Trazer ficheiros do Windows com o rato daqui (`bindnet-remote`): o computador que controla aceita o arrasto se se
   vinha a arrastar em direção à porta, mesmo que o seu cálculo ainda não tenha passado a borda (o Windows acelera o
   movimento). Antes recusava o que o outro já tinha apanhado. Compatibilidade: só quem controla muda;

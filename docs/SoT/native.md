@@ -203,6 +203,10 @@ kaxf bin installer native --build -p windows-amd64
   `scripts/windows-payload.sh` junta tudo (`scripts/windows-payload.ps1` quando se compila num Windows). O Docker só
   serve para compilar.
 - Compila-se uma coisa de cada vez: nunca dois `kaxf bin` ao mesmo tempo.
+- Fora dos pacotes, por não terem uso: no Windows, as bibliotecas gráficas do PostgreSQL (StackBuilder) e as
+  traduções das suas mensagens (`initdb --no-locale`); no Linux, os módulos `-debug` do nginx e o yarn, o corepack
+  e os cabeçalhos do Node das migrações. O pacote de Linux comprime-se no nível máximo do zstd: demora cerca de
+  40 s a mais e fica um quarto menor.
 - Quem compila e envia é só a sessão coordenadora, no Linux.
 
 ### Que instalador usar

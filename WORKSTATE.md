@@ -1650,3 +1650,9 @@ tipos de ficheiro. Falhou com um `.db`; imagens e texto correm melhor. Janelas e
   ficheiro fica sobre ele e quem o recebe é o ícone do ambiente de trabalho.
 - O clique que recomeça o arrasto cai no ambiente de trabalho (`SysListView32`), não na janela do Bindnet.
 - Às 16:01 o ponteiro voltou a casa por «alguém mexe neste computador» (provável AnyDesk, por provar).
+
+### Medição do SQLite (2026-12-31): pela regra, mantém-se o PostgreSQL
+
+Consulta DNS 2 a 4 vezes mais rápida (vale também com PostgreSQL), mas as escritas em simultâneo pioram com
+SQLite (4 escritores: 725 contra 5132 op/s; 32 escritores: p95 74,8 contra 3,14 ms). Por decidir pelo utilizador.
+- [ ] Instalação limpa em Windows com o pacote reduzido (`initdb` e arranque).

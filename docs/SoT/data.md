@@ -85,8 +85,8 @@
   pública (`source_urls`) deixam de se gravar na base e passam a um ficheiro por categoria
   (`<categoria>.bnbl`) no volume `dns_blocklists` (`BINDNET_BLOCKLIST_DIR`), que o `backend`
   escreve e o `dns-provider` só lê. O sal é sorteado uma vez por pasta (ficheiro `salt`) e é o mesmo em todos, para o DNS calcular um só
-  hash por nome. Formato: `BNBL\x01`, sal de 16 bytes, bits do índice,
-  número de entradas, índice de baldes e 4 bytes por domínio (do SHA-256 do sal com o
+  hash por nome. Formato: `BNBL\x02`, sal de 16 bytes, bits do índice,
+  número de entradas, índice de baldes e 4 bytes por domínio (do SipHash-1-3, com o sal por chave, do
   domínio), trocado por `rename`. É reconstruível: não entra nas cópias de segurança. As
   categorias manuais e semeadas ficam na base. Um ficheiro danificado conta como lista em
   falta: o `backend` volta a descarregá-la e o `dns-provider` mantém a que tinha (ou usa a

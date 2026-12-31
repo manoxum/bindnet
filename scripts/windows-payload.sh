@@ -39,6 +39,9 @@ log "a preparar o PostgreSQL e o nginx"
 mkdir -p "$stage/app/postgres" "$stage/app/nginx/conf" "$stage/jar"
 unzip -q "$cache/postgres.jar" -d "$stage/jar"
 tar -xJf "$stage"/jar/*.txz -C "$stage/app/postgres"
+# Sem uso: as bibliotecas graficas do StackBuilder, que nada importa, e as traducoes das mensagens
+# (a base cria-se com --no-locale, que as fixa em ingles).
+(cd "$stage/app/postgres" && rm -rf share/locale bin/wx*.dll bin/testplug.dll bin/libcurl.dll bin/icuio*.dll bin/icutu*.dll)
 unzip -q "$cache/nginx.zip" -d "$stage/nginx"
 cp "$stage"/nginx/nginx-*/nginx.exe "$stage/app/nginx/"
 cp "$stage"/nginx/nginx-*/conf/mime.types "$stage/app/nginx/conf/"

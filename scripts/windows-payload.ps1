@@ -59,6 +59,9 @@ try {
   $txz = Get-ChildItem "$stage\jar\x" -Recurse -Filter *.txz | Select-Object -First 1
   tar -xJf $txz.FullName -C "$stage\app\postgres"
   Check 'extrair o PostgreSQL'
+  # Sem uso: as bibliotecas graficas do StackBuilder, que nada importa, e as traducoes das mensagens
+  # (a base cria-se com --no-locale, que as fixa em ingles).
+  Remove-Item -Recurse -Force "$stage\app\postgres\share\locale", "$stage\app\postgres\bin\wx*.dll", "$stage\app\postgres\bin\testplug.dll", "$stage\app\postgres\bin\libcurl.dll", "$stage\app\postgres\bin\icuio*.dll", "$stage\app\postgres\bin\icutu*.dll"
   Expand-Archive (Join-Path $cache 'nginx.zip') "$stage\nginx"
   $nginxDir = (Get-ChildItem "$stage\nginx" -Directory | Select-Object -First 1).FullName
   Copy-Item "$nginxDir\nginx.exe" "$stage\app\nginx\"
