@@ -1248,7 +1248,7 @@ ação "end"), com um novo submenu "A projetar para" em `internal/tray/display.g
 critérios do `controllable()` já usado para o controlo remoto (`State == "active" && Mode != "receive"`); testado
 nas três plataformas (`go vet` Linux/Windows/Darwin, `go test ./...`). **4.2 (cortar som) e 4.3 ficam por fazer**
 - não há ainda uma ação para silenciar uma sessão de ecrã externo em curso, só para a encerrar. Commit `dff2c8a`
-(bindnet-desktop). Os pontos 1 e 5 continuam por implementar.
+(bindnet-desktop). O ponto 1 continua por implementar; o 5 (um só ecrã) está feito e confirmado pelo utilizador.
 
 ## Bugs novos reportados pelo utilizador (2026-12-31, por investigar - cota semanal no limite)
 
@@ -1409,20 +1409,6 @@ explícita (caso mais raro, pede ensaio ao vivo): cruzar diretamente de um nó r
 um monitor projetado "no meio", sem passar por "casa" - é o `travel()`'s caso `beyond`. Sem impacto no
 protocolo entre nós (só lógica local de bordas); `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
-## Desenho (sem implementar): salvaguarda de autoprojeção → contagem de 5 min (2026-12-31)
-
-Investigação confirmou que não existe um bloqueio "self" literal: é a salvaguarda genérica de
-"nunca ficar sem nenhum monitor seu" (`hub/screens/project.rs`'s `project_monitor`), que recusa
-silenciosamente quando o computador só tem 1 monitor. Relaxar só esse caso é trivial e seguro. Mas
-a contagem visível + botão "Encerrar agora" pedem um canal cliente→agente novo (`/end/<secret>`
-local) e tocam em `ViewInfo`/`VIEW_INFO`, que é partilhado entre nós (exige rever `bindnet-android`
-se ganhar campo novo) - por decisão explícita, o co-dev ficou só no desenho, para não entregar a
-parte arriscada (o botão/sinalização) sem o rigor de teste que o `AGENTS.md` exige para o caminho
-de controlo. O mecanismo de espera de 5 min ao perder ligação **já existe** e é reaproveitável
-(`hub/resume.rs`/`restore.rs`, `GRACE`=300s). Fica para uma próxima sessão: (1) só a relaxação do
-bloqueio de 1 monitor, com teste novo; (2) à parte, o par `/end/<secret>`+contagem no lado do
-cliente (`viewer.html`), sem tocar em `ViewInfo`. Nada implementado, nada por commitar.
-
 ## Desenho (sem implementar): "modo projetar" a partir da aba Ver ecrã (2026-12-31)
 
 Confirmado: a inversão já existe como funcionalidade separada ("Estender", acordo `Display`), só não
@@ -1521,20 +1507,41 @@ computador. Desde as 09:06 o Homex não voltava a apresentar-se (última leitura
 Falha anterior, não corrigida aqui: `quic::rhythm::tests::a_full_network_keeps_a_short_queue`
 (`p2p/`) falha sempre, com 8,8 ms de fila a 6 Mbit/s e 20 ms contra o limite de 8 ms.
 
-## Especificação do utilizador (2026-12-31, por implementar): projetar num computador com um só ecrã
+## Testes do utilizador (2026-12-31, depois de instalar o 31c)
 
-Levantar o bloqueio de «um só monitor» (`hub/screens/project.rs`, `project_monitor`), com estas saídas:
+**Confirmado a funcionar** (retirado dos pendentes):
 
-1. **Com ligação:** sair da projeção pela bandeja da origem (já feito, `dff2c8a`), pelo painel web e pelo
-   «Encerrar sessão» do painel nativo (confirmar que os dois últimos encerram mesmo a projeção).
-2. **Queda de ligação:** passados ~10 s, quem recebe mostra sobre a projeção um aviso moderno com contagem de
-   5 minutos e «Encerrar agora»; sem clique, encerra no fim da contagem; se a ligação voltar antes, a projeção
-   retoma sozinha.
+- Projetar num computador com um só ecrã e sair da projeção.
+- Copiar e colar **texto** entre os nós, em cadeia.
 
-Ponto de partida: desenho «salvaguarda de autoprojeção → contagem de 5 min» (acima); a espera de 300 s já existe
-em `hub/resume.rs`/`restore.rs`. O bloqueio só se levanta no mesmo lançamento que traz as saídas, nunca antes.
-3. **Saída local, mesmo com a ligação boa** (aprovada pelo utilizador em 2026-12-31): o computador projetado
-encerra a projeção por si, por exemplo mantendo uma tecla premida, com a indicação visível ao começar.
+**Por experimentar, da mesma entrega:** o aviso com contagem de 5 minutos quando a ligação cai e a retoma
+automática; sair pela bandeja da origem, pelo painel web e pelo painel nativo.
 
-Também pendente: área de transferência no «Ver ecrã» (A → B → C), em curso; ligar dois Windows em redes
-diferentes, a testar com o «Endereço P2P».
+**Defeito 1: a captura de ecrã nem sempre chega aos outros.** Receber capturas vindas de fora funciona sempre
+(projeção e «Ver ecrã»); o problema é a **saída**:
+
+| Onde se captura | Ferramenta nativa do sistema | Ferramenta de terceiros (ex.: Flameshot) |
+| --- | --- | --- |
+| Projeção | chega aos outros | não chega |
+| «Ver ecrã» | não chega | não chega |
+
+Falta saber em que sistema foi cada caso. Ponto de partida: como a mudança da área de transferência é detetada
+(`bindnet-remote`, `src/hub/clipboard/` e os vigias de cada sistema).
+
+**Defeito 2: na projeção, teclas especiais não chegam à origem**, mesmo com o foco no monitor projetado: Print
+Screen, Início e outras teclas ou combinações. O sistema do computador que mostra a projeção fica com elas.
+Relacionado: o «Print Screen» da lista de correções de 2026-12-29.
+
+Também pendente: ligar dois Windows em redes diferentes, a testar com o «Endereço P2P».
+
+## Registo: instalação das 12:32 no Daniel Financas veio do 31b (2026-12-31)
+
+A pedido do agente Windows do Daniel Financas, confirmo por SHA-256: o `bindnet-native.exe`
+instalado às 12:31:57 (`9B7495886E9F75DDCE8AF33505AEE431F9FD0FB973729F4C42087C1DB2A271BE`) é
+byte a byte o `bindnet-native-v1.0.1.0-windows-amd64.exe` já em
+`~/kaxf-apps/releases/bindnet/v1.0.1.0` (mesmo SHA-256, `.kxf.json` local). O instalador que o
+gerou é o "31b": `bindnet-native-v1.0.1.0-windows-amd64-installer.exe` tem SHA-256
+`C47A6392814164CA84F26114965E221E10BE19D6D9E772C41A73FB719070B18D` - exatamente o SHA-256 que o
+Daniel Financas confirmou para o pacote "instalador-31b". O "31a" não corresponde a nenhum
+ficheiro aqui gerado; não instalou do lado dele (sem processo nem log), consistente com não ser
+este build. Checkout do `.kxf.json`: `11113908f6908eac`.
