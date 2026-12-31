@@ -1221,3 +1221,24 @@ computador de origem):
    latência/qualidade antes e depois como manda o AGENTS.md desse serviço.
 
 Nenhum destes cinco pontos tem desenho fechado ainda; é só o registo do pedido, para retomar na próxima sessão.
+
+**Feito nesta sessão, dos cinco:** o 2 (ícones e destaque nos botões) e o 3 (som ligado por padrão) - commit
+`e999a58` (bindnet-remote), `34f22c1` (principal). Também o 4.1 (encerrar a projeção pelo tray do computador de
+origem) - reaproveitado o acordo "ecrã externo" já existente (`internal/bindnet/sessions.go`'s `DisplayAction`,
+ação "end"), com um novo submenu "A projetar para" em `internal/tray/display.go`, filtrando pelos mesmos
+critérios do `controllable()` já usado para o controlo remoto (`State == "active" && Mode != "receive"`); testado
+nas três plataformas (`go vet` Linux/Windows/Darwin, `go test ./...`). **4.2 (cortar som) e 4.3 ficam por fazer**
+- não há ainda uma ação para silenciar uma sessão de ecrã externo em curso, só para a encerrar. Commit `dff2c8a`
+(bindnet-desktop). Os pontos 1 e 5 continuam por implementar.
+
+## Bugs novos reportados pelo utilizador (2026-12-31, por investigar - cota semanal no limite)
+
+1. **Gates de arrastar ficheiros/janelas não funcionam durante uma projeção**: do lado de origem (quem projeta)
+   o gate ativa mas o ficheiro não sai para o destino; do lado que recebe a projeção, o gate ativa na margem
+   errada - como se o ecrã projetado não estivesse "alugado" por outro computador (a lógica da margem não conta
+   que aquele lado do ecrã já está ocupado pela projeção). Provavelmente em `bindnet-remote` (a lógica de gates
+   em si) e/ou no lado que decide os limites do ecrã durante uma sessão de ecrã externo.
+2. **Quem recebe uma projeção só consegue enviar ficheiros avulsos pelo gate, não pastas inteiras** - falta
+   suportar arrastar uma pasta/diretório como as outras vias de envio já suportam.
+
+Nenhum dos dois foi investigado ainda; ficam para a próxima sessão.
