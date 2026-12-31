@@ -1609,3 +1609,13 @@ desligado por omissão (`BINDNET_TESTBOARD=on`), por ser ferramenta interna.
 
 **macOS suspenso (2026-12-31, pedido do utilizador):** não há Mac para testar; os alvos `darwin-*` estão comentados em
 `kaxf.yml`. O código continua no repositório.
+
+## Travessia pelo gate: confirmação e pedido novo (2026-12-31)
+
+**Confirmado pelo utilizador:** atravessar a barreira é fluido em Linux e Windows, vazio ou a levar janelas ou ficheiros.
+
+**Por fazer:**
+
+- Voltar pelo mesmo gate sem soltar o botão continua a levar o que se levava: hoje a origem perde o ícone do ficheiro ou
+  larga a janela. Ida e volta as vezes que for, até soltar o botão.
+- O gate mostra a direção: um efeito para sair e outro, claramente diferente, para voltar.
