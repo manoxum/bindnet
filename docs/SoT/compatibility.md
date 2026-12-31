@@ -545,3 +545,5 @@ alteração parece alheia à rede:
 - 2026-12-31: Zona de largar do Windows refeita: só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2026-12-31: Regresso pela borda e instalação da autoridade no Windows: só local; rota nova no painel. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2026-12-31: Porta de regresso no Windows e repetição do cancelamento: só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

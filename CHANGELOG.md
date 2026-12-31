@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Gate do Windows (`bindnet-remote`): o arrasto que volta mostra a porta laranja de regresso, e o cancelamento que
+  apanha o ficheiro repete-se quando o primeiro não faz efeito. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se
+  em `v1.0.1.0`.
 - Regresso pela borda (`bindnet-remote`): a porta mostra-o como regresso também quando o ficheiro é do outro
   computador, e largar na pasta de origem já não cria uma cópia (os ficheiros da própria pessoa podem ser movidos,
   como num arrasto normal). Compatibilidade: o protocolo não muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
