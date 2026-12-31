@@ -1192,3 +1192,32 @@ qualquer binário do Bindnet **sempre por `kaxf`** (`kaxf bin build|install|inst
 caminhos e dos alvos, e foi precisamente dois sítios por fora do `kaxf.yml` ficarem por atualizar que causou esta
 regressão. Antes de dar uma instalação por concluída, confirmar que o `kaxf` usado é a mesma versão em todas as
 máquinas (`kaxf --version`; aqui, `1.17.0`) - uma versão diferente pode interpretar `kaxf.yml` de outro jeito.
+
+## Pedido do utilizador (2026-12-31, por implementar): visor remoto - projetar, som e barra flutuante
+
+Registado sem implementar ainda (cota semanal perto do limite que o utilizador pediu para parar). Tudo relativo
+ao "Ver ecrã"/"Projetar" do controlo remoto (`bindnet-remote` + barra flutuante `viewer.html` + tray do
+computador de origem):
+
+1. **Alternar para "modo projetar" na própria aba "Ver ecrã"**: hoje a barra superior tem "Interagir",
+   "Controlar", "Som", "Monitor extra", "Ecrã inteiro" - falta uma opção ali para ligar o projetar sem ter de
+   passar por outro caminho.
+2. **Estética dos botões da barra superior**: mais modernos/elegantes, com ícones, ligeiramente maiores quando
+   visíveis/ativos, e outros retoques (a barra flutuante já teve uma passada de estética em `edc9030` - isto é
+   mais um passo, nos botões de cima da janela "Ver ecrã" em si, que parecem ser outro componente).
+3. **Som ativo por padrão** (hoje parece vir desligado e a pessoa tem de ligar).
+4. **Projetar já vem com o som ativado**, e enquanto estiver a projetar, o tray-icon do computador de **origem**
+   (quem está a ser projetado, não quem vê) ganha ações próprias:
+   - 4.1 Encerrar a projeção
+   - 4.2 Cortar o som
+   - 4.3 Avaliar que outras ações fazem sentido nesse modo (o pedido deixou em aberto; decidir ao desenhar)
+5. **Revisão do "safe-guard" de um só ecrã**: hoje há uma proteção que impede projetar para a própria pessoa
+   quando só há um ecrã (ver AGENTS.md/SoT do porquê). Com o "4.1 Encerrar projeção" a dar à pessoa controlo
+   direto para parar, o utilizador pede para permitir projetar para si mesmo mesmo com um só ecrã - e, se a
+   ligação cair (em vez de um encerrar explícito), mostrar um popup com contagem decrescente de 5 minutos e um
+   botão "Encerrar agora"; sem reencontrar a ligação nem clique em 5 minutos, a projeção encerra sozinha. **Isto
+   muda uma proteção de segurança existente** (SoT "Segurança máxima em todos os canais" e o próprio
+   "two biggest challenges" do `bindnet-remote/AGENTS.md") - confirmar bem o desenho antes de tocar, e medir
+   latência/qualidade antes e depois como manda o AGENTS.md desse serviço.
+
+Nenhum destes cinco pontos tem desenho fechado ainda; é só o registo do pedido, para retomar na próxima sessão.
