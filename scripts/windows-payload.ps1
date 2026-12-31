@@ -102,6 +102,10 @@ try {
   $agentDir = 'services\bindnet-desktop\internal\remote\binaries\bin\windows'
   New-Item -ItemType Directory -Force $agentDir | Out-Null
   Copy-Item 'services\bindnet-remote\target\x86_64-pc-windows-msvc\release\bindnet-remote.exe' (Join-Path $agentDir 'bindnet-remote-amd64.exe') -Force
+  # O ajudante dos ecrãs de UAC (desligado até «bindnet-uac enable»).
+  Push-Location 'services\bindnet-remote'
+  try { cargo build --release --locked --target x86_64-pc-windows-msvc -p bindnet-uac; Check 'cargo build bindnet-uac' } finally { Pop-Location }
+  Copy-Item 'services\bindnet-remote\target\x86_64-pc-windows-msvc\release\bindnet-uac.exe' "$stage\app\bin\" -Force
 
   Log 'a compilar a janela do Windows (WPF, .NET Framework 4.8)'
   $winDir = 'services\bindnet-desktop\internal\window\bin\windows'

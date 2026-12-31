@@ -61,6 +61,8 @@ log "a compilar o programa de computador (icone e janela)"
   GOOS=windows GOARCH=amd64 CGO_ENABLED=0 GOWORK=off go build -trimpath \
     -ldflags "-H windowsgui -s -w -X main.version=$VERSION" \
     -o "$stage/app/desktop/bindnet-desktop.exe" ./cmd/bindnet-desktop)
+# O ajudante dos ecrãs de UAC (desligado até «bindnet-uac enable»), em Program Files\Bindnet\app\bin.
+cp services/bindnet-desktop/internal/remote/binaries/bin/windows/bindnet-uac.exe "$stage/app/bin/"
 platform_tools win "$cache" "$stage/app/desktop"
 # A janela da instalacao e a mesma do painel, noutro modo.
 cp services/bindnet-desktop/internal/window/bin/windows/bindnet-window.exe "$stage/app/setup-window.exe"

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Controlo do UAC do Windows (`bindnet-remote`, `bindnet-desktop`): desligado por omissão; liga-se em cada Windows
+  com `bindnet-uac enable <chave>` e autorização de administrador; só rato, Enter, Escape e Tab, com o ecrã à vista.
+  Desenho em `docs/SoT/uac-control.md`. Por ensaiar em Windows. Compatibilidade: nós antigos ignoram as mensagens
+  novas; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Gate do Windows (`bindnet-remote`): o arrasto que volta mostra a porta laranja de regresso, e o cancelamento que
   apanha o ficheiro repete-se quando o primeiro não faz efeito. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se
   em `v1.0.1.0`.
