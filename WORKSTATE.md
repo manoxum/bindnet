@@ -1478,3 +1478,31 @@ reinstalar a extensão - exige terminar e voltar a iniciar sessão para a extens
 **Lição para o futuro: nunca correr `kaxf bin uninstall` sem indicar o alvo exato** - sem alvo, desinstala
 tudo, incluindo o "native", que revoga esta autorização para todas as contas da máquina, mesmo que o
 objetivo fosse só limpar um lançador de um alvo diferente.
+
+## Investigação: controle assimétrico com Homex (2026-12-31, em curso)
+
+Relatado pelo utilizador: o acordo zootakuxy-pc1 <-> Homex está "Bidirecional", mas na prática
+só o Homex consegue controlar o zootakuxy-pc1; o contrário falha. Também suspeita de que o rato
+não atravessa corretamente a grelha (zootakuxy-pc1 -> Homex -> HDMI-1 -> Daniel Financas).
+
+Confirmado na base de dados daqui (`mesh_remote_control` para a parelha com Homex,
+`pairing_id = d564b514-...`): `mode=both`, `enabled=true`, `side=right`, `near=true` - o acordo
+em si está correto e simétrico; não é um bug de configuração.
+
+Pedi ao agente Windows de casa ("Agente auxiliar Window Casa") para medir do lado do Homex (log
+`agent.log`). Achado: entre 02:38 e 08:02 o Homex repetia "à espera de o sistema dar a permissão
+para este computador ser controlado" - mensagem interna de `src/hub/pilot/notes.rs`, que só
+aparece quando o PRÓPRIO nó ainda não deu ao sistema operativo a permissão para ser controlado
+por outro (ver `arrange()` em `src/hub/mod.rs`: "uma pergunta do sistema de cada vez: a de
+captar espera pela de ser controlado"). Ou seja, o problema não é do acordo nem do código de
+direção (`is_mine_to_control`/`controls_me`), mas de uma permissão do sistema (Windows) pendente
+do lado do Homex para aceitar ser controlado.
+
+Às 08:02:48 os canais mudaram ("a configuração retirou um nó ou mudou-lhe a chave" - coincide
+com a reinstalação do Bindnet feita aqui no zootakuxy-pc1 essa manhã, que troca a chave do
+emparelhamento e obriga o Homex a voltar a apresentar-se); por instantes o rato passou para o
+Homex, depois os canais voltaram a fechar.
+
+**Por confirmar com o Daniel**: se há um pedido do Windows pendente no Homex para autorizar "ser
+controlado" e se, ao aprová-lo, o controle e a travessia da grelha passam a funcionar nos dois
+sentidos. Sem resposta ainda - investigação em curso.
