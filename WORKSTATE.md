@@ -1367,3 +1367,25 @@ parece ser mesmo uma escolha de segurança, para não aceitar automaticamente co
 confiável. Perguntei ao utilizador: **decidiu manter como está** (não alargar a "Pública"). Para o Daniel, a
 solução é manual: apagar as regras Block locais em `wf.msc` ou clicar "Permitir acesso" da próxima vez que o
 Windows perguntar. Não implementado nenhum código para isto, por decisão explícita.
+
+## Correção: arrastar uma pasta para a janela de projeção (2026-12-31)
+
+Implementada, testada e commitada (bindnet-remote `e7125bf`, bindnet-desktop `50e4358`, raiz `fe9b815`
+com ponteiros+docs). `drop.html` já não recusa pastas (percorre-as com `webkitGetAsEntry`, manda cada
+ficheiro com `X-Relative-Path` novo); `upload.rs`/`hub/files.rs` sanitizam cada nível do caminho (sem
+`..`, 12 níveis no máximo); `bindnet-desktop`'s `reserve(..., tree bool)` recria a estrutura só no
+caminho de aceitar ficheiro (`Keep`), nunca em `Fetch`/colar da área de transferência, que ficam como
+sempre. Sem campo novo na moldura (`FileNotice.name` continua `String`); aditivo nos dois sentidos.
+`MIN_COMPATIBLE` mantido em `v1.0.1.0`. `cargo fmt/clippy/test` e `go build/vet/test` limpos.
+
+## Correção: gate e navegação do rato passam a seguir o nó projetado (2026-12-31)
+
+Implementada e testada (bindnet-remote `7e0f866`, raiz `027baf1` - **push bloqueado pelo classificador,
+por decidir**). `Pilot` ganhou `projected: BTreeMap<Cell, String>` (célula → nó); `neighbours()`/
+`borders()` consultam-no primeiro, em qualquer lado, e a projeção ganha sempre a um vizinho real de KVM
+na mesma direção. A travessia real do rato (`leave_home()`, em `travel.rs`) também foi corrigida - sem
+isso o gate mostrava-se no lado certo mas o cursor ia para o nó errado da grelha. `carried_over()` ficou
+certo sozinho, por depender de `Pilot::target()` já corrigido na origem. Ficou de fora, por decisão
+explícita (caso mais raro, pede ensaio ao vivo): cruzar diretamente de um nó remoto para outro através de
+um monitor projetado "no meio", sem passar por "casa" - é o `travel()`'s caso `beyond`. Sem impacto no
+protocolo entre nós (só lógica local de bordas); `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
