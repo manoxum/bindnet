@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- O rato já não vai e volta sozinho na borda (`bindnet-remote`): dentro de outro computador, voltar pede um pequeno
+  empurrão (24 px), como já pedia no telemóvel.
+  Compatibilidade: só quem controla muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Privacidade das capturas (`bindnet-remote`): uma imagem copiada só segue sozinha para uma janela «Ver ecrã» em uso
   (com o foco, ou há menos de 60 s), e o vigia da área de transferência só corre com uma sessão de ecrã.
   Compatibilidade: só muda quando este computador envia; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
