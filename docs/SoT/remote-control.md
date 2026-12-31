@@ -496,7 +496,11 @@ o guardar.
 - A página manda um `POST` por ficheiro ao servidor local do visor (`Host` e `Origin` conferidos, segredo próprio de
   cada janela, anulado quando ela fecha). O agente grava-o em `remote-drop/` (pasta privada), envia-o pelo envio de
   ficheiros de sempre, que cede a vez ao controle, e apaga-o. A pasta limpa-se no arranque.
-- Limites: 128 MB por ficheiro, 20 por largada, um de cada vez, sem pastas. Só o nome segue, sem caminhos.
+- Limites: 128 MB por ficheiro, 20 ficheiros por largada (contando os de dentro de pastas), um de cada vez.
+- Largar uma pasta entra nela e manda cada ficheiro com o caminho relativo dentro dela, num cabeçalho à parte
+  (`X-Relative-Path`); quem aceita do outro lado volta a criar essa pasta dentro das Transferências. O caminho
+  chega sempre sanitizado (sem `..`, sem absolutos, cada nível com nome só seu) e nunca escolhe onde o ficheiro
+  fica enquanto espera aceitação: isso continua a ser sempre um nome ao acaso.
 - Só com o nó ligado, e não para celulares. Fechar a janela não cancela o ficheiro que já saiu dela.
 - Entre o agente e a janela deste computador usam-se as molduras 128 (segredo) e 129 (percentagem); entre nós nada
   muda.

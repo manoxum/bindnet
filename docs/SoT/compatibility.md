@@ -60,6 +60,16 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2026-12-31: Largar uma pasta inteira na janela de ecrã externo/projeção (`bindnet-remote`,
+  `drop.html`+`upload.rs`) passa a ser aceite, em vez de recusado; cada ficheiro dela segue com o
+  caminho relativo num cabeçalho novo (`X-Relative-Path`, local ao agente, nunca sai da máquina
+  tal qual) e chega ao outro nó dentro do campo `name` de sempre do `FileNotice` (`src/bulk`/
+  `src/wire`) - sem campo novo na moldura, só pastas sanitizadas (sem `..`, sem absolutos) juntas
+  ao nome por `/`. Um nó mais antigo que receba isto continua a só guardar o nome, como sempre
+  (`hub::files::receiver` já cortava para o nome só; agora sanitiza por nível em vez de cortar,
+  mas um nome sem `/` sai igual a antes). Um nó mais antigo a enviar nunca manda `/` no nome, por
+  isso um nó novo não muda nada ao recebê-lo. Aditivo nos dois sentidos; `MIN_COMPATIBLE` mantido
+  em `v1.0.1.0`.
 - 2026-12-31: Migração da base de dados, Fase 0 (transação por ciclo na amostragem do hotspot, rotas de
   descoberta só gravadas quando mudam, `.env` mínimo do `dns-provider`). Persistência local, nunca o protocolo
   entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

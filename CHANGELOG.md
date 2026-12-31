@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Largar pastas na janela de ecrã externo/projeção: quem recebe uma sessão de "ecrã externo" já podia arrastar
+  ficheiros avulsos para a janela, mas uma pasta inteira era recusada de propósito. Agora a página percorre a
+  pasta (recursivo, até 20 ficheiros no total, 128 MB cada) e manda cada ficheiro com o caminho relativo dentro
+  dela; do outro lado, ao aceitar cada ficheiro na caixa de entrada, a pasta de origem volta a criar-se dentro das
+  Transferências (`bindnet-desktop`), em vez de tudo cair solto lá dentro. Compatibilidade: campo `name` de sempre
+  do protocolo entre nós, sem campo novo na moldura - só pastas sanitizadas (sem `..`/absolutos) juntas por `/`; um
+  nó mais antigo, dos dois lados, continua a funcionar como antes (ver `docs/SoT/compatibility.md`).
+  `MIN_COMPATIBLE` mantém-se.
 - Migração da base de dados, Fase 0 (ganha já, sem trocar de motor): amostragem do hotspot com uma transação por ciclo em vez de uma confirmação avulsa por dispositivo por segundo; rotas de descoberta (`dns-provider`) só gravadas no Postgres quando mudam, com um reforço a cada 60s; `.env` do `dns-provider` reduzido ao que ele lê de verdade, tirando segredos de outros serviços que lá não faziam falta. Compatibilidade: persistência local, nunca o protocolo entre nós; `MIN_COMPATIBLE` mantém-se.
 - Rasto auditável: a retenção automática das cópias de segurança (`backup_pruned`) passa a registar quando apaga cópias antigas — o restauro já estava coberto (via `audit.Record` já existente); não há remoção manual no painel hoje, só a automática. Compatibilidade: só o rasto interno deste computador; `MIN_COMPATIBLE` mantém-se.
 - Rasto auditável: controle remoto, ecrã externo e câmara/micro do telefone passam a registar (acordo mudado, senha/PIN confirmado ou falhado, início e fim de sessão em uso) — era o maior buraco (nenhum registo ali). Nunca o que se fez na sessão (rato, teclado, imagem, som). Compatibilidade: só o rasto interno deste computador; `MIN_COMPATIBLE` mantém-se.
