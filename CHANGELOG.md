@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A página Definições do programa (`bindnet-desktop`) volta a abrir: lia um campo das unidades que já não existe. Compatibilidade:
+  só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Encontrar outro Bindnet sem gateway (`bindnet-backend`): liga também quando um dos dois está atrás do NAT simétrico de
   uma operadora, que era o que fazia falhar todas as tentativas; basta o outro lado ter esta versão. Nova procura pelos nós
   conhecidos (A→B→C→D), que leva a ligação cifrada se a direta não der. Um par que mude de endereço volta a ser encontrado
