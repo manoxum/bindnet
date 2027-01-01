@@ -7,9 +7,12 @@
   faixa diz para autorizar lá este computador. O menu e as janelas dizem em que computador se autoriza e quem já está autorizado, porque era
   fácil dar o acesso ao computador errado. Só testes automáticos; falta o uso real. Compatibilidade: sem moldura nem campo novo entre nós; um
   visor antigo também deixa de ver o botão que não funcionava. `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Explorador de ficheiros (`bindnet-desktop`): com dois lados numa janela estreita, a barra dos escolhidos tapava a lista; agora ocupa duas
+  linhas. Num Windows, com pastas de ensaio, viram-se mover a arrastar, copiar, nome repetido, Reciclagem e «Anular».
+  Compatibilidade: só o aspeto da página; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Explorador de ficheiros do programa (`bindnet-desktop`, proposta F): página nova com os nós em cima, um lado ou dois, atalhos, procura,
   copiar e mover entre nós com pausa, e apagar para o lixo com «Anular». Visto num Chrome à parte com o programa verdadeiro e pastas de ensaio;
-  faltam o telefone, o lixo do Windows, o toque e o arrastar com rato verdadeiro. Compatibilidade: usa as partilhas de sempre, sem mudança no
+  faltam o telefone, o toque e o arrastar com rato verdadeiro. Compatibilidade: usa as partilhas de sempre, sem mudança no
   protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Acordo de um nó no painel (`bindnet-frontend`, proposta G): «Já pode entrar aqui» passa a uma faixa no cartão do topo, à vista em todos os
   separadores, com «×» para encerrar; «Entrar sem esperar» é uma linha em cada lado. O pedido leva só o PIN ou a senha, porque o servidor
