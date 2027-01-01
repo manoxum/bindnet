@@ -1,6 +1,6 @@
 # Ver e responder a um UAC dentro da projeção (desenho)
 
-Estado (2027-01-01): **decidido pelo dono, por fases; a fase 1 (chaves e cifra) e a parte pura da fase 2 (imagem, comparação e quando conta um clique) estão em `bindnet-uac`, ainda sem nada que as use.** O ensaio da fase 0 correu no Finanças (ver «Por fases»). Parte de `uac-control.md`, que continua a valer.
+Estado (2027-01-01): **decidido pelo dono, por fases; as fases 1 (chaves e cifra) e 2 (captar, comparar e carregar, no ajudante) estão em `bindnet-uac`, desligadas: ainda não há maneira de as ligar, nem quem mostre a imagem.** O ensaio da fase 0 correu no Finanças (ver «Por fases»). Parte de `uac-control.md`, que continua a valer.
 
 ## O que passa a ser possível
 
@@ -131,7 +131,7 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
   vizinho, o clique só conta 300 ms depois de mostrado. Enter e Tab esperam 300 ms por qualquer mudança; Escape não.
 - **Só há imagem nos pedidos de «Sim» ou «Não».** Num que peça senha, o ritmo das imagens dizia ao agente quantas teclas se escreviam. Sabe-se
   pelo que o Windows tem definido (`Asking`: administrador com o acesso reduzido, `ConsentPromptBehaviorAdmin` 2, 4 ou 5, e sem a proteção de
-  administrador); na dúvida conta como pedindo senha e fica o aviso, com «Abortar pedido».
+  administrador; lido em cada pedido, duas vezes por segundo enquanto se vê e antes de cada clique; **um valor em falta é dúvida**); na dúvida conta como pedindo senha e fica o aviso, com «Abortar pedido».
 
 ### Como se sabe que é verdadeiro
 
@@ -157,7 +157,9 @@ neste computador e **nunca enviada**.
   seguro, com tamanhos e ritmo limitados.
 - No máximo 10 imagens por segundo, e nenhuma se nada mudar. Procurar o `consent.exe` custa cerca de 7 ms por conferência:
   guarda-se o identificador dele e espera-se pelo seu fim, em vez de percorrer os processos a cada imagem.
-- O canal de hoje é síncrono, e uma leitura à espera impede de escrever: usam-se dois canais ou E/S sobreposta.
+- O canal de hoje é síncrono, e uma leitura à espera impede de escrever: a visão tem o seu, `bindnet-uac-view`, com E/S sobreposta. Entre dois
+  pedaços o ajudante ouve sempre; senão, os dois lados ficavam à espera um do outro. Quem se liga tem de o pôr em modo de mensagens.
+- A primeira mensagem desse canal é o desafio dele, e a segunda a oferta. O desafio é próprio: o dos gestos da borda muda quando se perde um.
 - Nos agentes, a imagem segue em pedaços, fora do ciclo do `hub`, e nunca passa à frente dos gestos, do som e da projeção.
 
 ## Ameaças
@@ -178,6 +180,11 @@ O adversário é o mesmo: um programa na conta da pessoa, incluindo código dent
 | Captar o ecrã bloqueado ou o Ctrl+Alt+Del | só a janela do pedido, ou nada |
 | Atacar o ajudante com mensagens | tamanhos fixos na entrada, assinatura antes de tudo, 16 erradas fecham |
 | Dois computadores ao mesmo tempo | vê e mexe o primeiro autorizado; os outros ficam com o aviso |
+
+**Limite conhecido: quem fez o pedido.** O Windows não tem maneira documentada de o dizer. Um programa de outra pessoa na mesma sessão
+(«Executar como») faz o pedido levar senha, mesmo com a pessoa da sessão administradora. Por isso não há imagem se a sessão tiver algum programa
+que não seja dela ou do Windows, ou de dono desconhecido. Escapam dois casos: o programa pediu e saiu antes de se olhar, e um programa da própria
+pessoa aberto com direitos ainda mais reduzidos. Neles podia sair a imagem de um pedido com senha, e o agente via o ritmo da escrita, nunca as letras.
 
 **Riscos que se aceitam ao ligar:**
 
@@ -231,8 +238,9 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
    um pendente. Até lá a regra é não haver imagem nem resposta sempre que houver dúvida.
 1. Chaves, desafio e cifra, na parte pura de `bindnet-uac`, com testes no Linux e no Windows.
 2. Captura, comparação e envio no ajudante. **A parte pura está feita** (`uac/src/view/picture`, `uac/src/view/answer`): quadrados sem perdas,
-   uma imagem de cada vez, e um clique só vale para o pedido (processo, hora a que nasceu e janela) e para a imagem que se viram. Falta
-   captar e transportar.
+   uma imagem de cada vez, e um clique só vale para o pedido (processo, hora a que nasceu e janela) e para a imagem que se viram.
+   **O ajudante também** (`uac/src/windows/helper/view`, `observe/request`): capta a janela, confere tudo depois da captura e outra vez
+   antes de carregar. Testado com o canal verdadeiro e um ecrã a fingir; **com um UAC verdadeiro, ainda não**. Falta o transporte nos agentes.
 3. Janela da projeção no Linux: barra, imagem, cliques com número.
 4. Ligar e retirar o acesso, nos dois lados.
 5. Ensaio real: aprovar, recusar, dois pedidos seguidos, bloquear a meio, cortar a rede a meio, agente alterado a tentar
