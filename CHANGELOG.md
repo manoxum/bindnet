@@ -3,7 +3,7 @@
 ## Unreleased
 
 - «Abortar pedido» e autorização do UAC (`bindnet-remote`, `bindnet-desktop`): o botão aparecia também a quem não estava autorizado naquele
-  Windows, e carregar nele não fazia nada. Agora só aparece a quem foi autorizado lá (também se o for com o pedido à frente); aos outros a
+  Windows, e carregar nele não fazia nada. Agora só aparece a quem foi autorizado lá antes de o pedido aparecer; aos outros a
   faixa diz para autorizar lá este computador. O menu e as janelas dizem em que computador se autoriza e quem já está autorizado, porque era
   fácil dar o acesso ao computador errado. Só testes automáticos; falta o uso real. Compatibilidade: sem moldura nem campo novo entre nós; um
   visor antigo também deixa de ver o botão que não funcionava. `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
