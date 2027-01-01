@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Doca na projeção do Linux e no «Ver ecrã» (`bindnet-remote`): só o desenho de quem vê, com as molduras de sempre. Sem impacto
+  no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Cada cópia segue logo para os nós com quem se partilha (`bindnet-remote`): campo opcional novo `shares_copies` no
   `HELLO`, sem molduras novas. Um nó antigo não o anuncia e continua a receber à borda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Modos de ver e página de cada nó na janela do Linux (`bindnet-desktop`): usa as rotas do painel que já existiam. Sem

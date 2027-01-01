@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta A · Capa com o orbe e mosaicos</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/explorer/orb.css"><link rel="stylesheet" href="../../shared/public/public.css">
+<style>
+/* A: uma capa com o orbe ao centro; por baixo, um mosaico por tipo ou por pasta. */
+.cover { display: grid; justify-items: center; text-align: center; gap: .5rem; padding: 2.2rem 1rem 1.6rem; } .cover .mark { --s: 15rem; margin: -1rem 0 -1.2rem; } .cover h1 { font-size: 2.3rem; line-height: 1.1; } .cover .row { margin-top: .8rem; justify-content: center; } .tall { height: 3.1rem; padding: 0 1.5rem; border-radius: 99px; font-size: .95rem; }
+.inside { width: min(64rem, 100%); margin: 0 auto; padding: 0 1.2rem 1rem; display: grid; gap: 1.1rem; } .tabs { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; } .tabs .seg { background: hsl(var(--muted)); } .tabs .seg button { min-height: 2.3rem; padding: 0 1rem; } .seek2 { border-radius: 99px; }
+.mosaic { display: flex; flex-wrap: wrap; gap: 1rem; } .mosaic > button { position: relative; flex: 1 1 11.5rem; min-height: 10.5rem; border-radius: 1.5rem; padding: 1.2rem; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: hsl(var(--c) / .15); transition: transform .2s, background .2s; } .mosaic > button:hover { transform: translateY(-4px); background: hsl(var(--c) / .23); } .mosaic .ic { position: absolute; top: 1.1rem; left: 1.2rem; color: hsl(var(--c)); } .mosaic .ic svg { width: 2.2rem; height: 2.2rem; } .mosaic b { font-size: 1.1rem; font-weight: 500; }
+.mosaic .pics { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; } .mosaic .pics img { width: 100%; height: 100%; object-fit: cover; min-height: 0; } .mosaic > .photo { flex-grow: 2.4; color: #fff; } .mosaic .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, #000b); } .mosaic .photo > span:not(.pics) { position: relative; z-index: 1; color: #fff; }
+.fresh .mosaic > button { animation: enter .4s backwards; animation-delay: calc(var(--i) * 60ms); }
+.small1 { display: flex; align-items: center; gap: .9rem; padding: 1rem 0 0; } .small1 .mark { --s: 5.6rem; margin: -.6rem -.5rem; } .small1 h1 { font-size: 1.5rem; }
+.one { flex: 1; width: min(46rem, 100%); margin: 0 auto; padding: 1.5rem 1.2rem; display: grid; gap: 1rem; align-content: center; } .one .frame { height: min(46vh, 26rem); display: grid; place-items: center; } .one .frame img.view { object-fit: cover; } .one .s-plain { height: auto; } .one header { display: grid; justify-items: center; text-align: center; gap: .3rem; } .one header .mark { --s: 9rem; } .one .pokes + header .mark { margin-top: -4.8rem; } .one header h1 { font-size: 1.7rem; } .one .row { justify-content: center; }
+@media (max-width: 700px) { .cover .mark { --s: 12rem; } .cover h1 { font-size: 1.7rem; } .mosaic > button { flex-basis: 8.5rem; min-height: 8.6rem; } .tabs .seg, .tabs .seek2 { flex: 1 1 100%; } .tabs .seg button { flex: 1; justify-content: center; } .hide1 { display: none; } .one .frame { height: 38vh; } .one .row .btn { flex: 1; } }
+</style></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/base/kit.js"></script><script src="../../shared/explorer/orb.js"></script><script src="../../shared/work/data.js"></script><script src="../../shared/public/data.js"></script><script src="../../shared/public/parts.js"></script><script src="../../shared/public/app.js"></script>
+<script>
+// A capa diz o que é; cada mosaico abre só o que lá está.
+const photoTile = (act, extra, name, text, pics, n) => `<button class="photo c-image" data-act="${act}" ${extra} style="--i:${n}"><span class="pics">${pics.slice(0, 4).map(f => `<img src="${photo(f.p)}" alt="">`).join('')}</span><span><b>${name}</b><br><span class="small">${text}</span></span></button>`;
+const plainTile = (act, extra, name, text, icon, tone, n) => `<button class="c-${tone}" data-act="${act}" ${extra} style="--i:${n}">${ic(icon)}<b>${name}</b><span class="small dim">${text}</span></button>`;
+const byKind = () => GROUPS.map(([k, name, icon], n) => { const list = files().filter(f => group(f) === k), one = list.length === 1; if (!list.length) return ''; const extra = one ? `data-p="${esc(list[0].p)}"` : `data-v="${k}"`, act = one ? 'look' : 'type', text = one ? esc(base(list[0].p)) : count(list); return k === 'image' ? photoTile(act, extra, name, text, list, n) : plainTile(act, extra, name, text, icon, k, n); }).join('');
+const byFolder = () => folders().map((f, n) => { const pics = within(f.p).filter(x => kind(x) === 'image'), extra = `data-p="${esc(f.p)}"`; return pics.length > 3 ? photoTile('into', extra, esc(base(f.p)), count(within(f.p)), pics, n) : plainTile('into', extra, esc(base(f.p)), count(within(f.p)), 'dir', 'dir', n); }).join('');
+const loose = () => `<ul class="lines">${files().filter(f => !up(f.p)).map(row).join('')}</ul>`;
+const tabs = () => `<div class="tabs"><div class="seg" role="group" aria-label="Arrumar">${[['kind', 'Por tipo', 'tiles'], ['folder', 'Por pasta', 'dir']].map(([k, t, i]) => `<button data-act="tab" data-v="${k}" aria-pressed="${V.tab === k}">${ic(i)}${t}</button>`).join('')}</div>${seek('Procurar um ficheiro')}</div>`;
+function folderPage() {
+  if (!files().length) return nothing() + signed;
+  if (V.path || V.type) { const name = V.type ? GROUPS.find(g => g[0] === V.type)[1] : base(V.path), list = V.type ? files().filter(f => group(f) === V.type) : within(V.path);
+    return `<div class="inside"><header class="small1">${round('into', 'Voltar', 'back', 'quiet', `data-p="${esc(up(V.path))}"`)}<span class="hide1">${orb()}</span><div class="grow"><h1>${esc(name)}</h1><p class="dim small">${count(list)}</p></div>${V.type === 'image' ? showBtn() : ''}${order()}${views()}</header>${V.path ? trail() : ''}${content()}</div>${pill()}${viewer()}${signed}`; }
+  return `<header class="cover">${orb()}<h1>${SHARE}</h1><p class="dim">${count(files())}</p><div class="row">${btn('all', 'Descarregar tudo', 'save', 'main tall')}</div></header><div class="inside">${tabs()}${V.q ? content() : `<div class="mosaic">${V.tab === 'kind' ? byKind() : byFolder()}</div>${V.tab === 'folder' ? loose() : ''}`}</div>${pill()}${viewer()}${signed}`;
+}
+function filePage() {
+  if (out()) return nothing() + signed; const f = alone(), plain = ['zip', 'app'].includes(kind(f));
+  return `<article class="one"><div class="frame ${plain ? 's-plain' : ['image', 'video'].includes(kind(f)) ? 'pokes' : ''}">${seen(f)}</div><header>${plain ? '' : orb()}<h1>${esc(base(f.p))}</h1><p class="dim">${note(f)}</p></header><div class="row wrap">${btn('bring', 'Descarregar', 'save', 'main tall', d(f))}${tabBtn(f).replace('class="btn ', 'class="btn tall ')}</div></article>${signed}`;
+}
+begin(() => V.screen === 'file' ? filePage() : folderPage(), window.LETTERS?.toUpperCase() ?? 'ABC');
+</script></body></html>

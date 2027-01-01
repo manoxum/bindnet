@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Doca na projeção do Linux e no «Ver ecrã» (`bindnet-remote`, proposta C): os avisos sobem da base e a imagem encolhe em vez de ficar
+  tapada; em projeção e em ecrã inteiro a doca esconde-se. Os avisos do «Ver ecrã» com várias pessoas, que não chegavam a aparecer, já se
+  veem. Visto num Chrome e num GNOME à parte, com vídeo; falta o uso real. No Windows está em curso.
+  Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Propostas do explorador público (`docs/propose/designer/explorador-publico`): três desenhos para quem abre um link de pasta ou de ficheiro.
+  Só desenho. Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Propostas de desenho da projeção, do «Ver ecrã» e do UAC (`docs/propose/designer/projecao-e-ver-ecra`): três ideias novas com todas as
   cenas, no Linux, no Windows e no Mac. As três anteriores do UAC ficam guardadas como recusadas. O utilizador escolheu a C (doca).
   Só desenho; nada muda no programa. Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

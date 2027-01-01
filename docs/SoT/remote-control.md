@@ -778,6 +778,17 @@ Origem, janela 1280×650:
 
 O limite de 50 MB e de 5 % de CPU do projeto **ainda não se cumpre** no destino com um visor completo.
 
+## A doca da projeção e do «Ver ecrã»
+
+Proposta C (`docs/propose/designer/projecao-e-ver-ecra`). Feita na janela da projeção do Linux (`screen/native/dock`) e na página do «Ver
+ecrã» (`screen/page`, `viewer.html`); no Windows está em curso.
+
+- Tudo o que há para dizer sobe da base e a imagem encolhe: nunca fica tapada. Na janela do Linux isto não pede outro tamanho ao outro nó.
+- Com várias coisas a dizer mostra-se a mais urgente (`ORDER`); ao sair, volta a seguinte.
+- Em projeção e em ecrã inteiro a doca esconde-se. Abre com o rato parado 1 s ao meio da última linha da imagem, sem botões premidos.
+- Um UAC daqui só se recusa, e «Recusar» fica pronto 1 s depois do pedido. Responder «Sim» daqui ainda não existe ([uac-view.md](uac-view.md)).
+- Com o PIN pedido, as teclas voltam sempre à caixa e nenhuma carregada segue para o outro nó.
+
 ## Janela da projeção no Windows
 
 «Projetar neste monitor» abre no Windows uma janela própria (`src/screen/win/show/`), como o visor do Linux: cobre logo o
