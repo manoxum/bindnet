@@ -39,6 +39,9 @@ quer dizer que há caminho no código; os resultados reais registam-se no painel
 | Rato de C sobre A: leva para B | N | N | N | N | `appwindow/drag.rs:42-47`, `held.rs:30` (só volta a quem arrasta) |
 | Trouxe para si e segue para outro | N | N | N | N | `offer/resume.rs:17-19`, `offer/follow.rs:36` |
 
+- **Portas no computador do meio**: enquanto o rato de A leva a referência por B, A diz a B para onde ela pode seguir (`CARRY` 8,
+  `hub/edgedrop/offer/ways.rs`) e B mostra essas portas (`land/ways.rs`). Só o Windows as mostra. Num nó visto numa projeção não há
+  entrada pela borda nem referência: um arrasto começado lá dentro não mostra porta nem sai.
 - **Efeito de regresso** («A voltar de»): só o pede `offer/home.rs:40`. Sai no regresso com o rato de A e no do
   esqueleto de janela. No regresso de **ficheiros** com o rato de B não sai (`offer/resume.rs:62-71` abre um arrasto
   real e não chama `returning`).

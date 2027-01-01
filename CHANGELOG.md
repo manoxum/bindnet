@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Portas de um ficheiro que passa por um computador a caminho de outro (`bindnet-remote`): levado pelo rato de outro computador, o
+  ficheiro saía pela borda certa mas a porta não se via. Quem leva o rato diz agora ao computador onde a referência está para onde ela
+  pode seguir, com o nome de cada destino, e o Windows mostra essas portas; no Linux ainda não. Testado com computadores simulados;
+  falta o ensaio real. Compatibilidade: capacidade opcional `ways` no `HELLO` e `CARRY` 8, só para quem a anuncia; com uma versão
+  antiga fica como antes; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Clientes do hotspot na janela do Windows (`bindnet-desktop`, proposta D): o mesmo que no Linux, em página própria no completo, num
   separador de «Este computador» no compacto e numa linha no rápido. Um duplo clique em «Dar mais 1 hora» pede uma só vez; a senha e o
   código QR só se pedem a pedido e não vão para registos. Visto com dados inventados; falta o ensaio num hotspot verdadeiro.

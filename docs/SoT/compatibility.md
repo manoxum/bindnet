@@ -617,3 +617,4 @@ alteração parece alheia à rede:
 - 2027-01-01: lista de fabricantes (`oui.csv`) nos instaladores feitos num Windows: só o guião que compila. `MIN_COMPATIBLE` mantido.
 - 2027-01-01: chaves e cifra para ver um UAC na projeção, ainda sem uso, e testes de `p2p` no Windows. `MIN_COMPATIBLE` mantido.
 - 2027-01-01: Clientes do hotspot na janela do Windows: só a janela local, com as rotas que já havia. Nada passa entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Portas de uma referência a caminho de outro computador: capacidade opcional `ways` no `HELLO` e tipo 8 de `CARRY`, que só se envia a quem a anuncia. Novo com antigo e antigo com novo ficam como antes, sem a porta à vista. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
