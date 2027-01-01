@@ -82,7 +82,8 @@ Enquanto alguém responde pela projeção, o ajudante recusa gestos pela borda: 
   diz qual foi a última recebida, e só conta como sinal de vida a hora a que essa foi enviada daqui. Cada lado manda um
   sinal, mesmo vazio, pelo menos quatro vezes por segundo. O ajudante recusa um clique que possa ter mais de 1,5 s, ou cuja idade não se saiba. Um
   pedaço só se cifra quando vai sair, para não envelhecer na fila.
-- Para o ajudante vai sempre o mesmo tamanho: o agente não distingue um clique de um sinal.
+- Para o ajudante vai sempre o mesmo tamanho: o agente não distingue um clique de um sinal. No outro sentido há quatro tamanhos (1, 4, 16
+  e 32 KB), com o comprimento verdadeiro cifrado.
 - O fim normal diz-se numa mensagem cifrada. Acabando sem ela, quem vê lê «não se sabe o resultado».
 - Uma conversa nova para o mesmo `consent.exe` mantém o prazo de 2 minutos e as mensagens erradas já contadas.
 - Uma imagem só se mostra completa.
@@ -126,6 +127,11 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
   quem vê confirmar que mostrou a primeira imagem. Assim, quem estava a clicar ou a escrever quando o pedido apareceu não
   o aprova sem querer. A janela não rouba o foco nem sobe sozinha.
 - Aceitam-se o rato, Enter, Escape e Tab, todos com esta regra.
+- **A imagem que muda debaixo do dedo:** se a janela do pedido mudar de tamanho, os 800 ms recomeçam. Se mudar o quadrado do clique ou um
+  vizinho, o clique só conta 300 ms depois de mostrado. Enter e Tab esperam 300 ms por qualquer mudança; Escape não.
+- **Só há imagem nos pedidos de «Sim» ou «Não».** Num que peça senha, o ritmo das imagens dizia ao agente quantas teclas se escreviam. Sabe-se
+  pelo que o Windows tem definido (`Asking`: administrador com o acesso reduzido, `ConsentPromptBehaviorAdmin` 2, 4 ou 5, e sem a proteção de
+  administrador); na dúvida conta como pedindo senha e fica o aviso, com «Abortar pedido».
 
 ### Como se sabe que é verdadeiro
 
