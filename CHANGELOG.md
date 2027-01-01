@@ -5,7 +5,7 @@
 - Pen ou disco partilhado, visto num Windows (`bindnet-desktop`): aparecia como disco local, com «Formatar». A ordem nunca teve
   caminho até ao dono, mas a opção não devia existir: passa a unidade de rede. Uma unidade
   de outro computador toca o som do sistema ao chegar e ao sair, e no Windows ejeta-se pelo menu do Explorador, sem abrir o
-  Bindnet (no Linux já se podia). Por ensaiar num Windows real.
+  Bindnet (no Linux já se podia). Num Windows real, `format` responde que não formata uma unidade de rede; o menu está por ver.
   Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Endereços dos nomes locais no Windows (`bindnet-worker`, `bindnet-backend`): cada nome tinha o seu `127.0.0.N`, e num Windows
   real ligar a qualquer um que não fosse `127.0.0.1` demorava 1 a 3 s; o Edge desistia e nenhum serviço de outro Bindnet abria.
