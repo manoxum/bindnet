@@ -84,6 +84,7 @@ Pedida pelo utilizador para juntar A, B e C. O modo muda a moldura; o assunto ab
 - **Menu:** o de hoje, só com o que se pode fazer agora. Novo: modo de ver, microfone, não incomodar e, no Windows, retirar a cada
   computador a permissão de administrador, com a data. No Windows os submenus abrem ao lado; no Linux, por baixo da linha.
 - **«Nós» em vez de «Computadores»:** também lá estão telefones. «Este computador» fica, porque é mesmo este.
+- **Carregar no ficheiro abre-o**, e numa pasta ou pen abre-a. Um ficheiro por aceitar ainda não se abre.
 - **«Abrir pasta»** em cada ficheiro (a enviar e recebido), pasta e pen: abre o gestor de ficheiros no sítio onde está. Uma pasta desligada
   não se abre.
 - **Por confirmar no GNOME:** se a extensão dos ícones separa o clique do botão direito. Se não, um clique abre o menu, que começa por «Abrir o Bindnet».
