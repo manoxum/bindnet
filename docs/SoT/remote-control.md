@@ -806,6 +806,10 @@ monitor escolhido, sem moldura nem barra de tarefas, e volta a ele quando os ecr
   imagem **encolhe** para lhe dar lugar; o rato conta na imagem encolhida. Os comandos (Som, Como sair, Encerrar) sobem quando
   o rato fica 1 s ao meio (180 px) da última linha do monitor sem botão premido. Passam por cima da imagem e descem ao sair. «Som» só cala
   esta janela. Cada cena é pura (`scene.rs`, `layout.rs`) e vê-se sem abrir janelas: `BINDNET_DOCK_SHOTS=<pasta> cargo test shots`.
+- **Pega da doca** (`show/image/handle.rs`): um traço verde de 80×4 ao meio da base diz onde os comandos sobem. É pintado na própria
+  imagem, antes de ela ir ao monitor, porque uma janela por cima podia tirá-la do modo direto. Não aparece com um aviso à vista.
+- **Imagem parada** (`show/notes/veil.rs`): com a ligação caída ou sem imagens novas, um véu preto escurece-a para 60 % até o aviso
+  sair. Deixa passar o rato, e em uso normal está escondido.
 - **O orbe fica quieto enquanto chega imagem**: a redesenhar-se 30 vezes por segundo atrasava-a. Medido em blocos alternados de 100
   (`show/measure/compare.rs`), metade das imagens até: aviso antigo 11,8 ms, orbe a mexer 18,5 ms. Com ele quieto, 11,9 ms contra
   11,6 ms do aviso antigo na mesma corrida; numa corrida anterior, dois de quatro blocos foram piores (16,5 e 20,5 ms), sem causa

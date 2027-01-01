@@ -4,11 +4,22 @@
 
 - Doca na projeção do Windows (`bindnet-remote`): os avisos deixam de tapar a imagem. Sobem da base do monitor, com o orbe do Bindnet, e a
   imagem encolhe para lhes dar lugar. A ligação caída mostra o tempo que falta num anel; «Ainda não há imagem» ganha «Tentar de novo». Com
-  o rato 1 s ao meio da base aparecem Som, Como sair e Encerrar. O orbe só se mexe quando não chega imagem: a mexer atrasava-a. No UAC tudo se responde como antes. Cenas desenhadas e vistas; falta
+  o rato 1 s ao meio da base aparecem Som, Como sair e Encerrar. Um traço verde ao meio da
+  base mostra onde eles sobem, e a imagem parada escurece. O orbe só se mexe quando não chega imagem: a mexer atrasava-a. No UAC tudo se responde como antes. Cenas desenhadas e vistas; falta
   usá-la numa projeção real. Compatibilidade: só local, nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Hotspot na janela do Linux (`bindnet-desktop`): com a janela tapada, o código da rede fecha-se e a senha do formulário esconde-se, sem perder
+  o que já foi escrito. Sem resposta do hotspot, o modo rápido pergunta de minuto a minuto, e não de 10 em 10 segundos.
+  Compatibilidade: só a janela; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Janela do Windows (`bindnet-desktop`): um aviso escondido já não deixa um espaço vazio nos diálogos. Compatibilidade: só aspeto;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Janela do Linux (`bindnet-desktop`) comparada com a proposta D e corrigida: «Bindnet a funcionar» antes do ID, copiar e emparelhar só com
+  ícone, «Recusar» e «Permitir» por extenso, título em cada página do completo, miniaturas em «Como quero ver», quadro de acessos com caixas,
+  e «Utilizadores remotos» a abrir o painel. Faltam o microfone e «O que este sistema autoriza», que o programa ainda não tem.
+  Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do Windows (`bindnet-desktop`) comparada com a proposta D e corrigida: o estado antes do ID, «Recusar» e «Permitir» por extenso,
-  títulos e contadores mais visíveis, seta nas linhas dos nós e atalhos do nó com o nome inteiro. Ficam por fazer os três separadores da
-  página do nó e o microfone. Visto com dados inventados. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+  títulos e contadores mais visíveis, seta nas linhas dos nós e atalhos do nó com o nome inteiro. A página do nó
+  tem três partes (o que ele faz aqui, o que eu faço lá e a ligação), com as permissões a mudar no sítio, e «Quem pode o quê» mostra
+  todos os nós numa tabela. O microfone fica de fora: ainda não existe. Visto com dados inventados. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Link público de uma pasta com página nova (`bindnet-backend`, `bindnet-frontend`, `bindnet-migration`, proposta D): **Início** com mosaicos,
   **Galeria** com miniaturas e **Lista**, trocadas na doca; procurar, escolher vários e levá-los num só .zip, apresentar as imagens, e o
   «voltar» do telefone anda dentro da pasta. No painel, cada link pode pedir **senha** e ter **prazo**; mudar a senha fecha logo a quem já
