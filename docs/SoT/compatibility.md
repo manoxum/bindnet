@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: testes do monitor extra só no Linux (só testes). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: Ligação e latência na doca da projeção (`bindnet-remote`): moldura nova `PATH` (132), só entre o agente e a janela do mesmo
   computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Senha e prazo nos links, e página nova da pasta (`bindnet-backend`, `bindnet-migration`, `bindnet-frontend`): tabela nova
