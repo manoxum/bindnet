@@ -1,20 +1,41 @@
 # Ver e responder a um UAC dentro da projeção (desenho)
 
-Estado (2027-01-01): **só desenho, nada escrito em código.** O dono pediu só o desenho; o código espera por uma decisão à
-parte, depois de responder a «Decisões do dono». Parte de `uac-control.md`, que continua a valer.
+Estado (2027-01-01): **decidido pelo dono, a começar pela fase 0; ainda nada escrito em código.** Parte de `uac-control.md`, que continua a valer.
 
 ## O que passa a ser possível
 
-Quem projeta um Windows vê o pedido de administrador na própria janela, com o nome do programa e do editor, e responde
+Quem projeta um Windows, ou o tem em «Ver ecrã», vê o pedido de administrador na própria janela, com o nome do programa e do editor, e responde
 «Sim» ou «Não» ali. Hoje só vê um aviso e responde no próprio computador.
 
-- **Desligado por omissão.** Liga-se em cada Windows, à frente dele e com UAC, só para os computadores escolhidos.
+- **Desligado por omissão.** Liga-se em cada Windows, à frente dele e com UAC, só para os computadores escolhidos,
+  e o acordo diz por onde (ver «Permissão no acordo»).
 - **Fora:** ecrã bloqueado, PIN e senhas, início de sessão, janelas de administrador dentro da projeção, celular e nós
   que só veem. Num UAC que peça senha não se escrevem letras; se ela já tiver sido escrita no próprio computador, um
   Enter daqui confirma-a.
 - Sem esta autorização tudo fica como está: o aviso sobre a imagem.
 
 Depois de aprovado, o programa pode abrir uma janela de administrador. Essa continua a só se controlar pela borda.
+
+## Permissão no acordo
+
+Item novo na árvore de [permissões](pairing.md#permissões-por-item), em «Controle e ecrã», só para computadores. Decide o
+Windows onde o pedido aparece, para cada nó:
+
+| «Ver e responder a pedidos de administrador» | O que o outro nó pode |
+| --- | --- |
+| **Não** (por omissão) | só o aviso sobre a imagem |
+| **Só na rede local** | ver e responder por cabo, USB, hotspot ou a mesma rede |
+| **Também pela internet** | o mesmo, mais internet direta e gateway |
+
+- **São precisas as duas coisas: o acordo e a autorização do ajudante** (código escrito na janela elevada). O acordo, sozinho,
+  não abre nada: quem chegasse ao painel do Windows ligava-o sem ninguém à frente. Escolher um dos dois últimos abre logo esse passo.
+- Vale em «Projetar» e em «Ver ecrã», mas só para quem também **pode controlar** aquele Windows. Quem só vê fica com o aviso.
+- O caminho confere-se no agente do Windows e em quem controla, antes de cada sessão. Se a ligação passar da rede local para
+  a internet a meio, com «Só na rede local», a sessão acaba e volta o aviso.
+- Mudar para «Não» fecha logo uma sessão aberta. A autorização do ajudante fica, e retira-se em «Retirar o acesso».
+- O ajudante não sabe por onde vem a ligação: o limite à rede local protege de descuidos e de quem está longe, não de um
+  programa que já tome conta do agente do Windows.
+- O item só aparece no painel quando houver código que o cumpra. Responder **pela borda** continua como está.
 
 ## Porque não basta mandar a imagem
 
@@ -187,10 +208,8 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
 5. Ensaio real: aprovar, recusar, dois pedidos seguidos, bloquear a meio, cortar a rede a meio, agente alterado a tentar
    trocar a imagem.
 
-## Decisões do dono
+## Decisões do dono (2027-01-01)
 
-1. **Quem controla a partir de um Windows.** Lá a projeção abre no navegador, por onde isto nunca passa. É preciso fazer
-   primeiro uma janela nativa no Windows. Proposta: começar pelo Linux a ver Windows e fazer essa janela a seguir; até lá,
-   de um Windows para outro, fica o aviso.
-2. **Pela internet também?** Proposta: na primeira versão, só na rede local. Quem aplica isto é o computador que controla;
-   o ajudante não sabe por onde vem a ligação, por isso não é uma barreira contra o adversário.
+1. **Sim, em «Projetar» e em «Ver ecrã»**, se o acordo do outro nó o permitir.
+2. **Rede local ou também internet** é uma escolha de cada acordo, e não uma regra fixa.
+3. **A partir de um Windows:** só na janela nativa que o Homex está a fazer. Até lá, de Windows para Windows, fica o aviso.

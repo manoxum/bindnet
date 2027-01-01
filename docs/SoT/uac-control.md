@@ -18,7 +18,7 @@ sequer foi compilada.
   computador dizem que há uma autorização à espera e que se responde nele. Não leva nada do que o UAC mostra. Repete-se a
   cada segundo e sai sozinho 4 s depois do último. Também com o acesso ligado (o ajudante trata do UAC sem
   `Input::Blocked`). O celular ainda não o mostra.
-- **Fase 2 (só desenho):** ver e responder ao UAC dentro da projeção, em [`uac-view.md`](uac-view.md).
+- **Fase 2 (decidida, por escrever):** ver e responder ao UAC dentro da projeção, em [`uac-view.md`](uac-view.md).
 
 ## Janelas de administrador
 
