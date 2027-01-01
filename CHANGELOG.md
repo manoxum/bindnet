@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Janela da instalação no Windows (`bindnet-desktop`): abria-se com direitos de administrador e não aceitava cliques de quem projeta o
+  computador. Abre-se agora sem eles; o serviço continua a instalar-se com administrador, depois do UAC. Falta o ensaio numa instalação
+  real. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Largar na borda no GNOME (`bindnet-desktop`): com a barra de cima ou uma doca, a faixa não cobria a porta toda, e um arrasto que
+  entrasse por uma ponta não era recebido. Não está provado que fosse a causa de todos os arrastos falhados; falta um GNOME real.
+  Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Hotspot na janela do Linux (`bindnet-desktop`): desligado, o modo rápido deixa de perguntar ao servidor de 10 em 10 s; a senha revelada
+  esconde-se ao sair da página. Falta ver com o GTK real. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Portas de um ficheiro que passa por um computador a caminho de outro (`bindnet-remote`): levado pelo rato de outro computador, o
   ficheiro saía pela borda certa mas a porta não se via. Quem leva o rato diz agora ao computador onde a referência está para onde ela
   pode seguir, com o nome de cada destino, e o Windows mostra essas portas; no Linux ainda não. Testado com computadores simulados;
