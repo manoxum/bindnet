@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Hotspot na janela do Linux (`bindnet-desktop`): com a janela tapada, o código da rede fecha-se e a senha do formulário esconde-se, sem perder
+  o que já foi escrito. Sem resposta do hotspot, o modo rápido pergunta de minuto a minuto, e não de 10 em 10 segundos.
+  Compatibilidade: só a janela; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do Windows (`bindnet-desktop`): um aviso escondido já não deixa um espaço vazio nos diálogos. Compatibilidade: só aspeto;
   `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do Linux (`bindnet-desktop`) comparada com a proposta D e corrigida: «Bindnet a funcionar» antes do ID, copiar e emparelhar só com
