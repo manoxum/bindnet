@@ -14,7 +14,8 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 
 Na D o topo e os separadores ficam sempre à vista, e cada linha abre o seu pormenor no painel lateral. Resumo: acordos, favoritos e
 repor a sessão. Permissões: cada grupo, PIN e senhas, autorizações do sistema e Terminal SSH. Serviços: os que se usam, os que se
-oferecem e `*.local.com`. Ligação: canais, tempo de resposta, emparelhamento e identidade. Revogar: menu «…».
+oferecem e `*.local.com`. Ligação: canais, emparelhamento e identidade. O gráfico do
+tempo de resposta é a própria linha entre os dois computadores, no topo. Revogar: menu «…».
 
 | Hoje | A | B | C |
 |---|---|---|---|

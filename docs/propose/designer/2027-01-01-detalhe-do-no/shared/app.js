@@ -15,13 +15,19 @@ const LIVE = {
 for (const g of S.perms) LIVE['perm-' + g.key] = () => !g.on ? 'Não permitido' : g.native && !granted(g) ? 'Não permitido; pede confirmação no Windows' : granted(g) === g.items.length ? 'Tudo permitido' : `${granted(g)} de ${g.items.length} permitidas`;
 
 function spark() {
+  // Devolve os dois traçados: a área e a linha.
   const top = Math.max(8, ...S.history), at = (v, i) => `${(i / (S.history.length - 1) * 300).toFixed(1)} ${(46 - v / top * 38).toFixed(1)}`, line = 'M' + S.history.map(at).join(' L');
-  return `<path d="${line} L300 50 L0 50Z" fill="currentColor" opacity=".12"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  return [`${line} L300 50 L0 50Z`, line];
 }
 function refresh() {
   $$('[data-live]').forEach(one => { const now = LIVE[one.dataset.live](); if (one.textContent !== String(now)) one.textContent = now; });
   for (const g of S.perms) $$(`[data-tile="${g.key}"]`).forEach(one => one.classList.toggle('ok', g.on && granted(g) > 0));
-  $$('.spark').forEach(one => { one.innerHTML = spark(); });
+  // Muda só o traçado, para a animação não recomeçar a cada medida.
+  const [area, line] = spark(), stroke = '<path fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+  $$('.spark').forEach(one => {
+    if (!one.children.length) one.innerHTML = '<path fill="currentColor" opacity=".12"/>' + stroke + (one.classList.contains('flow') ? stroke : '');
+    [...one.children].forEach((path, i) => path.setAttribute('d', i ? line : area));
+  });
 }
 function part(name) { $$(`[data-part="${name}"]`).forEach(one => { one.innerHTML = name === 'sites' ? P.sites(+one.dataset.limit || 99, 'fav' in one.dataset) : P[name](); }); refresh(); }
 const say = text => { const one = document.createElement('div'); one.className = 'toast'; one.setAttribute('role', 'status'); one.innerHTML = ic('check') + `<span>${text}</span>`; $('.toasts').append(one); setTimeout(() => one.remove(), 2600); };
