@@ -10,7 +10,8 @@
 - Rato durante um UAC ou o ecrã bloqueado do Windows (`bindnet-remote`): ficava lento, dava saltos ou parava. Sem o acesso ao UAC,
   cada movimento era recusado pelo Windows e, à saída, o cursor podia saltar para o canto; pela borda, o rato entrava e era
   devolvido a cada segundo. Agora esses movimentos não se dão e a borda fica fechada até ao fim. Com o acesso ligado, o ajudante
-  move o cursor sem a aceleração do Windows, como nas outras janelas. Compatibilidade: nenhuma mensagem nova, e a borda só fica
+  move o cursor sem a aceleração do Windows, como nas outras janelas, e quem controla junta os movimentos a 12 ms, para não encher
+  a fila do ajudante. Compatibilidade: nenhuma mensagem nova, e a borda só fica
   fechada se o Windows tiver esta versão; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - «Projetar neste monitor» no GNOME (`bindnet-desktop`): a tecla Super mostrava a vista geral também no monitor que projeta outro
   computador. Esse monitor continua agora a mostrar só a projeção, salvo se for o principal. A extensão nova só entra em vigor
