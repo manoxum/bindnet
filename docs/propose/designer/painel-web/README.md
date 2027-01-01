@@ -10,3 +10,5 @@ Abrir o [index.html](index.html): a barra em baixo troca de proposta, de ecrã e
 
 As três usam as cores, os cartões, os mosaicos e o orbe das páginas já aprovadas, que entram sem alterações. Nenhuma página de hoje se perde:
 «Tudo» mostra-as todas. As que ainda não estão desenhadas dizem-no ao carregar.
+
+As três ficam guardadas, a avaliar depois (pedido do utilizador em 2027-01-02).

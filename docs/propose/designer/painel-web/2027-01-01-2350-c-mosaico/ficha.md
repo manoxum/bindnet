@@ -4,7 +4,7 @@ letra: C
 nome: Mosaico
 data: 2027-01-01 23:50
 base: linguagem das já aprovadas (um nó D, utilizadores remotos C)
-estado: à espera de escolha
+estado: guardada, a avaliar depois
 ---
 # Proposta C · Mosaico
 
@@ -31,4 +31,4 @@ As propostas já aprovadas entram tal como estão: página de um nó (D com o Ac
 
 ## Decisão
 
-À espera de escolha.
+Guardada pelo utilizador em 2027-01-02, para avaliar depois.
