@@ -2,13 +2,24 @@
 
 ## Unreleased
 
+- Endereços dos nomes locais no Windows (`bindnet-worker`, `bindnet-backend`): cada nome tinha o seu `127.0.0.N`, e num Windows
+  real ligar a qualquer um que não fosse `127.0.0.1` demorava 1 a 3 s; o Edge desistia e nenhum serviço de outro Bindnet abria.
+  No Windows passa a ser sempre `127.0.0.1`. Linux sem mudança. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Painel (`bindnet-backend`): deixa de aceitar ordens que outro site mande pelo navegador de quem tem sessão, mesmo de outro
+  `*.local.com`. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Serviços de outro Bindnet com o nome local (`bindnet-backend`, `bindnet-frontend`, `bindnet-migration`): `kaxafirme.local.com`
+  só abria no próprio computador; num emparelhado existia apenas `kaxafirme.<zona>.bnet.com`. Quem recebe pode agora
+  escolher, serviço a serviço, os que abrem também como `*.local.com` (nenhum por omissão). Um site daquele computador ganha
+  sempre, e um nome escolhido em dois nós não abre. Compatibilidade: só de quem recebe; funciona com um dono antigo; migração
+  `20270101170000_mesh_local_names`; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Emparelhar pelo ID através da malha (`bindnet-backend`): cada pedido esperava 20 s pela ligação direta antes de usar os nós
   conhecidos, 26 s ao todo. Passa a usá-los logo, cerca de 6 s, e continua a tentar a direta por trás. Os endereços falsos da
   rede pública deixam de gastar as tentativas de quem a malha apresentou. Medido em ensaio; por confirmar entre computadores
   reais. Compatibilidade: nada muda no que passa entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Projeção de um Windows que ficava preta ao fim de algum tempo (`bindnet-remote`): cada mudança de qualidade abria outro
   codificador da placa gráfica sem desligar o anterior. Mediram-se 68 MB por abertura, e às 100 o Windows já não deixava captar
-  («O parâmetro está incorreto»). Agora desliga-se ao fechar. Compatibilidade: só local, no Windows que mostra o ecrã;
+  («O parâmetro está incorreto»). Agora desliga-se ao fechar, e fechar a última
+  captura já não pode derrubar o programa. Compatibilidade: só local, no Windows que mostra o ecrã;
   `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Emparelhamento (`bindnet-backend`, `bindnet-frontend`, `bindnet-desktop`, `bindnet-android`): os dois lados veem por que
   caminho se encontraram (rede local, VPN, gateway, internet direta, malha…), quanto demorou e o que mais se tentou, com o

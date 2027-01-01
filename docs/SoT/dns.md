@@ -60,7 +60,8 @@ Regras:
   localmente (por zona concreta em `DOMAINS`, por `server_name` ou por
   outra fonte local equivalente),
   a resposta segue a mesma resolução local split-horizon dos TLDs de
-  `DNS_LOCAL_TLDS`: host recebe loopback persistente, containers
+  `DNS_LOCAL_TLDS`: host recebe loopback persistente (no Windows, sempre
+  `127.0.0.1`: os outros `127.x.y.z` demoravam a ligar), containers
   recebem o gateway Docker em que a consulta chegou e clientes do
   hotspot recebem `HOTSPOT_GATEWAY`.
 - Quando a consulta é para um nome de `DOMAINS` pertencente a outro
@@ -153,7 +154,18 @@ Regras:
   `offer_local` não as vê nem as usa, mesmo com «todos» ou com um nome de cima oferecido; também não saem em `/discover/info`.
   O último acordo que as queira, ao acabar, retira-as (logo na mudança, ou no ciclo de um minuto quando expira). O
   `dns-provider` já não lê os sites `bindnet-expose-*`: esses nomes vêm só do Postgres. O outro computador usa
-  `<subdomínio>.<zona da malha>`, não `*.local.com`, que é a zona local de cada um.
+  `<subdomínio>.<zona da malha>`, não `*.local.com`, que é a zona local de cada um, salvo se quem recebe ligar o seguinte.
+- **Nomes locais de outro nó** (`local_names` em `mesh_pairings`, `internal/meshtunnel/tunnels/alias.go`): quem recebe escolhe,
+  um a um, os serviços que abrem também como `<subdomínio>.<domínio local>` (`loja.ana.bnet.com` como `loja.local.com`). O
+  backend cria um túnel com esse nome (site, certificado da CA deste computador, linha em `mesh_tunnels`), e o pedido segue
+  para o dono com o nome da malha. O outro nó não acrescenta nenhum sozinho.
+  - Não sai um nome igual, acima ou abaixo de um site, registo manual, zona local ou nome do painel deste computador, nem os
+    que os sistemas procuram sozinhos (`wpad`, `admin`…), nem um escolhido em dois nós, mesmo com um deles desligado.
+  - Para o navegador, estes sites são vizinhos dos `*.local.com` daqui. Por isso o painel recusa ordens vindas de outro site
+    (`internal/auth/origin.go`), e os sites não deixam service worker, HSTS nem cookies para todo o domínio. Uma página
+    pode ainda pôr cookies por JavaScript, e os outros sites locais têm de se proteger a si: escolher só serviços de confiança.
+  - Quem usa o hotspot deste computador chega a estes nomes, como aos outros túneis.
+  - Um serviço cujo nome original não seja `*.local.com` abre com o equivalente ao da malha, e não com o original.
 - **Túnel local para os Bindnets remotos** (`services/bindnet-backend/internal/meshtunnel`):
   os nomes de outro nó (`flowcore.ahmed.bnet.com`) não resolvem para o
   IP do servidor remoto, mas para um IP deste nó — loopback
