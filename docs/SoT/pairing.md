@@ -292,7 +292,8 @@ Cada lado decide, ao emitir e ao aceitar:
 - se, com «todos», dá também **todos os serviços locais** (`offer_local`, só entre Bindnets e só na oferta de um acordo
   ativo): cada `*.local.com` deste computador ganha um nome na zona da malha que só esse acordo vê e usa;
 - se quer usar os serviços do outro;
-- quais abre também com o nome local (`local_names`, «Abrir também como *.local.com», nenhum por omissão): ver
+- quais abre também com o nome local (`local_names`, «Abrir também como *.local.com»). Com `offerLocal` no `status` (ele partilha todos os serviços locais, guardado em
+  `peer_offer_local`) nascem sozinhos, salvo com `local_names_off`; sem ele, nenhum por omissão: ver
   «Nomes locais de outro nó» em [dns.md](dns.md). Só diz respeito a quem recebe e nunca se envia;
 - a validade dos serviços que oferece (`offerExpiresAt`).
 

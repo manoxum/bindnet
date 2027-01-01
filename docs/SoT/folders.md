@@ -77,6 +77,12 @@ São pastas partilhadas como as outras, com a raiz do volume. Código em `bindne
 - **Retirar ou ejetar**: a partilha acaba no outro nó. No Linux o aviso de desmontagem do GNOME (gvfs) larga os ficheiros
   antes de desmontar; no Windows é o pedido de remoção do dispositivo. Um `umount` num terminal não avisa e responde que
   está ocupada: pare primeiro a partilha.
+- **Ejetar no computador que a recebe**, sem abrir o Bindnet: retira-a dali e deixa de a usar; a
+  pen continua ligada ao outro. No Linux é o botão do explorador de ficheiros. No Windows, uma unidade de rede não tem
+  «Ejetar»: o programa acrescenta-o ao menu do Explorador (`internal/folders/eject`, na conta da pessoa), só nas nossas. Com um
+  programa a gravar nela recusa e avisa, para o ficheiro não chegar a meio.
+- **Som**: ao aparecer e ao sair toca o do sistema para uma unidade ligada ou retirada (`internal/chime`), e cala-se com
+  os sons do sistema. Não toca nos primeiros 15 s do programa. No macOS não há.
 - **Arrancada sem ejetar**: um ficheiro a meio de ser reescrito fica como estava. O que já se deu por gravado foi antes
   forçado a ir ao disco (só nas unidades externas, por isso gravar nelas é mais lento).
 - **Identificador**: o UUID ou número de série do sistema de ficheiros, guardado em `drives.json` na pasta do programa.
@@ -123,6 +129,10 @@ programa só partilha.
 - WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos — <https://github.com/winfsp/winfsp>
 - A pasta aparece com permissões só para quem iniciou sessão. Nomes que o Windows não aceita (`: * ? " < > |`,
   ponto ou espaço no fim, nomes reservados) não se mostram.
+- **Formatar nunca chega ao dono.** Entre os dois só passam pedidos de ficheiros (ver o protocolo), nenhum sobre o disco.
+  Uma letra monta-se como unidade de rede (`\\Bindnet-Z\<nó> <nome>`, `mount/winfsp/options.go`), porque a um disco local
+  o Windows oferece «Formatar». Numa pasta, em vez de letra, o Windows não aceita a rede. Ensaio:
+  `TestFormattingNeverReachesTheOwner`, só em Windows. Com «Ver e alterar» continua a poder apagar-se ficheiro a ficheiro.
 
 ### macOS (NFSv3 num socket local)
 

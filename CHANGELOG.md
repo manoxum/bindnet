@@ -2,16 +2,22 @@
 
 ## Unreleased
 
+- Pen ou disco partilhado, visto num Windows (`bindnet-desktop`): aparecia como disco local, com «Formatar». A ordem nunca teve
+  caminho até ao dono, mas a opção não devia existir: passa a unidade de rede. Uma unidade
+  de outro computador toca o som do sistema ao chegar e ao sair, e no Windows ejeta-se pelo menu do Explorador, sem abrir o
+  Bindnet (no Linux já se podia). Por ensaiar num Windows real.
+  Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Endereços dos nomes locais no Windows (`bindnet-worker`, `bindnet-backend`): cada nome tinha o seu `127.0.0.N`, e num Windows
   real ligar a qualquer um que não fosse `127.0.0.1` demorava 1 a 3 s; o Edge desistia e nenhum serviço de outro Bindnet abria.
   No Windows passa a ser sempre `127.0.0.1`. Linux sem mudança. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Painel (`bindnet-backend`): deixa de aceitar ordens que outro site mande pelo navegador de quem tem sessão, mesmo de outro
   `*.local.com`. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Serviços de outro Bindnet com o nome local (`bindnet-backend`, `bindnet-frontend`, `bindnet-migration`): `kaxafirme.local.com`
-  só abria no próprio computador; num emparelhado existia apenas `kaxafirme.<zona>.bnet.com`. Quem recebe pode agora
-  escolher, serviço a serviço, os que abrem também como `*.local.com` (nenhum por omissão). Um site daquele computador ganha
-  sempre, e um nome escolhido em dois nós não abre. Compatibilidade: só de quem recebe; funciona com um dono antigo; migração
-  `20270101170000_mesh_local_names`; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+  só abria no próprio computador; num emparelhado existia apenas `kaxafirme.<zona>.bnet.com`. Os serviços de quem
+  partilha «todos os meus serviços locais» abrem agora também como `*.local.com`, sozinhos, e dá para desligar no cartão; aos
+  outros, quem recebe escolhe um a um. Um site daquele computador ganha sempre, e um nome igual em dois nós só abre se for
+  escolhido. Compatibilidade: o `status` leva `offerLocal`; um nó antigo ignora-o, e de um dono antigo só há os escolhidos;
+  migrações `20270101170000_mesh_local_names` e `20270101190000_mesh_local_names_auto`; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Emparelhar pelo ID através da malha (`bindnet-backend`): cada pedido esperava 20 s pela ligação direta antes de usar os nós
   conhecidos, 26 s ao todo. Passa a usá-los logo, cerca de 6 s, e continua a tentar a direta por trás. Os endereços falsos da
   rede pública deixam de gastar as tentativas de quem a malha apresentou. Medido em ensaio; por confirmar entre computadores

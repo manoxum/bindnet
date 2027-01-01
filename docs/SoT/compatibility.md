@@ -590,4 +590,5 @@ alteração parece alheia à rede:
   e mantém a borda fechada por 1 s de cada vez) e vista geral do GNOME por baixo da projeção (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: Malha usada logo ao procurar pelo ID, sem esperar 20 s pela direta: só muda quando cada lado liga, nenhum campo nem rota. Funciona com um alvo antigo; se for antigo quem procura, mantém-se a espera dele. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: serviços de outro Bindnet também com o nome `*.local.com`: escolha de cada serviço só por quem recebe (`local_names`), nada novo entre nós, funciona com um dono antigo. Migração nova. `MIN_COMPATIBLE` mantido.
+- 2027-01-01: os mesmos nomes sozinhos quando o dono partilha todos os serviços locais: campo novo `offerLocal` no `status` assinado. Um nó antigo ignora-o; sem ele, nada nasce sozinho. Migração nova. `MIN_COMPATIBLE` mantido.
 - 2027-01-01: o codificador da placa gráfica desliga-se ao fechar a captura no Windows (só local). `MIN_COMPATIBLE` mantido.
