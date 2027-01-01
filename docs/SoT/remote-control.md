@@ -1118,7 +1118,8 @@ alguns), um acordo, e pode ser suspenso sem se apagar.
 - **Rotas**, só com sessão do painel: `GET` e `POST /api/remote-users`, `PUT` e `DELETE /api/remote-users/{id}`,
   `PUT /api/remote-users/standard`. As antigas (`/api/remote-control/passwords` e `/nodes/{id}/password`) continuam
   a responder, por cima dos utilizadores, para as janelas e o app.
-- **Por fazer**: as janelas do Windows e do Linux e o app ainda mostram a lista antiga.
+- **Onde se gere**: no painel e na janela do Windows, em Permissões.
+- **Por fazer**: a janela do Linux, a página local e o app ainda mostram a lista antiga.
 
 ## Acesso ao emparelhar, e a senha depois
 

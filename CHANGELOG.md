@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Utilizadores remotos na janela do Windows (`bindnet-desktop`), em Permissões: a lista, e ao abrir cada um o PIN, a senha, de onde entra e
+  o acordo ao lado do padrão. Na página de um nó vê-se quem entra a partir dele. Substitui a lista de senhas. Visto com dados inventados,
+  no compacto e no completo; falta o uso real. As rotas do programa da bandeja (`/api/users`, `user-save`, `user-delete`,
+  `user-standard`) servem também ao Linux. Compatibilidade: só local; precisa do servidor da mesma entrega; `MIN_COMPATIBLE` mantém-se
+  em `v1.0.1.0`.
 - Porta de transferência dentro da projeção (`bindnet-remote`): um ficheiro arrastado dentro de um computador mostrado num monitor não
   tinha porta. Quem o mostra diz-lhe agora o que a sua grelha tem à volta desse monitor e o Windows mostrado abre essas portas, só para o
   rato de quem mostra. O que lá se larga fica nesse computador ou ele passa-o ao vizinho, mesmo sem acordo entre os dois. Quem mostra só
