@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Janela própria de «Projetar neste monitor» no Windows (`bindnet-remote`): a conversa é entre o agente e a janela do
+  mesmo computador, com as molduras que a página já usava. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Menu do ícone, nome do computador no aviso de UAC e registos do nginx fora da configuração (`bindnet-desktop`,
   `bindnet-remote`, `bindnet-backend`, `bindnet-worker`): sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - 2027-01-01: Feitio do NAT com um segundo servidor STUN (`bindnet-backend`): muda só o que este nó pergunta para decidir se

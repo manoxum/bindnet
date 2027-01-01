@@ -750,6 +750,30 @@ Origem, janela 1280×650:
 
 O limite de 50 MB e de 5 % de CPU do projeto **ainda não se cumpre** no destino com um visor completo.
 
+## Janela da projeção no Windows
+
+«Projetar neste monitor» abre no Windows uma janela própria (`src/screen/win/show/`), como o visor do Linux: cobre logo o
+monitor escolhido, sem moldura nem barra de tarefas, e volta a ele quando os ecrãs mudam.
+
+- **Outro processo**: é o próprio `bindnet-remote`, chamado com `projection-window` e o endereço no ambiente. Uma falha da
+  placa gráfica leva só a janela, não o controle. Se não abrir em 5 s, abre-se o navegador e o motivo fica no registo.
+- **Imagem**: descodificada, convertida e mostrada pela placa gráfica (Media Foundation e Direct3D 11), sem passar pela
+  memória do processador. Mostra-se só a mais nova, com prioridade de jogo. Não é o ecrã exclusivo dos jogos: esse pisca ao
+  trocar de janela e não deixa pôr avisos por cima.
+- **Som**: ligado, direto à saída do Windows; com mais de 60 ms à espera, salta para o presente.
+- **No monitor principal** não fica por cima de tudo: os avisos e pedidos deste computador têm de se poder ver.
+- **Por fazer**: largar ficheiros na janela. «Ver ecrã» e «Estender» continuam no navegador.
+
+Medido num Windows 11 com placa Intel, 1920×1080 a cerca de 58 imagens/s, do envio pelo agente até ao monitor, três corridas
+de 24 medidas (`show/measure/`). O navegador é o Edge em ecrã inteiro:
+
+| | Metade até | 95 % até | A abrir | Processador |
+| --- | --- | --- | --- | --- |
+| Navegador | 22 a 26 ms | 35 a 36 ms | 1,7 a 1,9 s | cerca de 100 % de um núcleo |
+| Janela própria | 17 a 19 ms | 21 a 25 ms | 0,1 a 0,7 s | cerca de 15 % de um núcleo, 111 MB |
+
+Sem esperar pelo monitor (com a imagem a poder cortar-se ao meio) metade chega até 6 ms; não se usa, pela qualidade.
+
 ## Teclas do sistema na projeção
 
 Numa projeção, Print Screen, a tecla Windows/Super, Alt+Tab e os outros atalhos vão para a origem, e não para o
@@ -759,7 +783,7 @@ computador que mostra.
   antes; recusando, fica como antes. **Super+Esc** devolve-os.
 - **Windows**: com o visor em primeiro plano, um gancho do teclado (`capture/viewer_keys.rs`) apanha a tecla
   Windows, Print Screen, Alt+Tab, Alt+Esc, Ctrl+Esc e Ctrl+W/N/T e manda-os pelo caminho das teclas da janela.
-- **Navegador** (Windows, e Linux sem o visor próprio): o primeiro clique põe a janela em ecrã inteiro com o
+- **Navegador** (quando a janela própria não abre): o primeiro clique põe a janela em ecrã inteiro com o
   teclado preso, e a barra deixa de oferecer «Controlar».
 - **Saídas, também com um só ecrã**: manter Esc 3 s, Alt+F4 ou fechar a janela, «Desfazer espelho» e acabar o acordo.
 - **O que o sistema não deixa apanhar**: Ctrl+Alt+Del no Windows; no Linux, a troca de consola (Ctrl+Alt+F1…F12).

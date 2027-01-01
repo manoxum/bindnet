@@ -8,6 +8,10 @@
   nascia com esse domínio, e no Windows a regra do DNS recusava-o. Passa a ser sempre `<nome>.local.com`, com uma regra por
   nome no Windows e no Linux, e o registo do backend diz porque algum falta. Num computador com outro domínio base, os nomes `<nome>.<domínio base>` deixam de ser criados. Falta confirmar no Windows.
   Compatibilidade: só quem recebe muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Projetar neste monitor, no Windows (`bindnet-remote`): abria uma janela do navegador e só passava a ecrã inteiro com um clique.
+  Passa a abrir uma janela própria que ocupa logo o monitor escolhido, com imagem, som, rato e teclado. Medido num Windows real:
+  a imagem chega ao monitor em 17 a 19 ms em vez de 22 a 26 ms, com cerca de um sétimo do processador. Se a placa gráfica não
+  servir, abre o navegador como antes. Falta: largar ficheiros nela. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Instalador do Windows: `windows-payload.ps1` usa o `tar` do próprio Windows, para funcionar também a partir de um Git Bash. Falta
   confirmar num Windows. Compatibilidade: só a compilação.
 - Desenho: toda a alteração de um ecrã começa por 1 a 3 propostas em `docs/propose/designer/`, e o utilizador escolhe. As
