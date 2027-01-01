@@ -4,7 +4,7 @@ letra: G
 nome: Quem entra, no topo do nó
 data: 2027-01-01 22:56
 base: D
-estado: à espera de escolha
+estado: aprovada
 ---
 # Proposta G · Quem entra, no topo do nó
 
@@ -26,4 +26,4 @@ Pôr quem já pode entrar aqui no cartão do topo, à vista em todos os separado
 
 ## Decisão
 
-À espera de escolha.
+Aprovada em 2027-01-01 para o separador Acordo e para o topo do nó. O resto do ecrã continua a ser o da D.

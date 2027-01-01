@@ -4,7 +4,7 @@ letra: E
 nome: Quem entra, numa faixa em cima
 data: 2027-01-01 22:56
 base: D
-estado: à espera de escolha
+estado: não escolhida
 ---
 # Proposta E · Quem entra, numa faixa em cima
 
@@ -25,4 +25,4 @@ Mostrar primeiro quem já pode entrar aqui, à largura toda, e juntar «Entrar s
 
 ## Decisão
 
-À espera de escolha.
+Não escolhida em 2027-01-01: ficou a G.

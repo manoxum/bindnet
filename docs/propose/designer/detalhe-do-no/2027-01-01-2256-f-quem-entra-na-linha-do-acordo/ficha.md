@@ -4,7 +4,7 @@ letra: F
 nome: Quem entra, na linha do acordo
 data: 2027-01-01 22:56
 base: D
-estado: à espera de escolha
+estado: não escolhida
 ---
 # Proposta F · Quem entra, na linha do acordo
 
@@ -25,4 +25,4 @@ Em vez de um bloco à parte, cada acordo em vigor fica na linha da permissão a 
 
 ## Decisão
 
-À espera de escolha.
+Não escolhida em 2027-01-01: ficou a G.
