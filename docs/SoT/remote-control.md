@@ -786,6 +786,8 @@ ecrã» (`screen/page`, `viewer.html`); no Windows está em curso.
 - Tudo o que há para dizer sobe da base e a imagem encolhe: nunca fica tapada. Na janela do Linux isto não pede outro tamanho ao outro nó.
 - Com várias coisas a dizer mostra-se a mais urgente (`ORDER`); ao sair, volta a seguinte.
 - Em projeção e em ecrã inteiro a doca esconde-se. Abre com o rato parado 1 s ao meio da última linha da imagem, sem botões premidos.
+- Na projeção do Linux, a doca aberta diz a ligação por onde vem a imagem, a latência dela (ida e volta, não o atraso da imagem) e quantas
+  pessoas lá estão. O agente manda-o na moldura `PATH`, só quando muda e no máximo uma vez por segundo; nunca abre a doca.
 - Um UAC daqui só se recusa, e «Recusar» fica pronto 1 s depois do pedido. Responder «Sim» daqui ainda não existe ([uac-view.md](uac-view.md)).
 - Com o PIN pedido, as teclas voltam sempre à caixa e nenhuma carregada segue para o outro nó.
 
