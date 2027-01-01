@@ -588,3 +588,4 @@ alteração parece alheia à rede:
 - 2027-01-01: Caminho usado para emparelhar e alternativas: campo opcional `way` no pedido, fora da assinatura. Um nó antigo ignora-o, e o pedido dele mostra só o caminho por onde chegou. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: rato durante um UAC ou o bloqueio (o nó repete `BLOCKED` `[1, 1]` a cada segundo enquanto durar; um nó antigo já o lê
   e mantém a borda fechada por 1 s de cada vez) e vista geral do GNOME por baixo da projeção (só local). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: o codificador da placa gráfica desliga-se ao fechar a captura no Windows (só local). `MIN_COMPATIBLE` mantido.
