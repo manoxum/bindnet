@@ -4,7 +4,7 @@ function begin(config) {
   try { document.documentElement.classList.toggle('light', localStorage.proposta === 'light'); const [v, st] = (localStorage.explorer ?? '').split(' '); if (STATES[v]?.includes(st)) Object.assign(S, { v, st }); } catch { /* sem memória */ }
   const here = document.title[9].toLowerCase();
   document.body.innerHTML = `<main id="page"></main><div class="lb"></div><div class="veil" data-act="no"></div><div class="dialog" role="alertdialog" aria-modal="true"></div><div class="toasts"></div><div class="over1" hidden></div>
-    <div class="picker">${[...'abc'].map(x => `<a href="proposta-${x}.html" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}">${x.toUpperCase()}</a>`).join('')}<button data-act="variant" class="tog"></button><button data-act="state" class="tog"></button><button data-act="theme" aria-label="Claro ou escuro" title="Claro ou escuro">${ic('sun')}</button></div>`;
+    <div class="picker">${[...'abcde'].map(x => `<a href="proposta-${x}.html" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}">${x.toUpperCase()}</a>`).join('')}<button data-act="variant" class="tog"></button><button data-act="state" class="tog"></button><button data-act="theme" aria-label="Claro ou escuro" title="Claro ou escuro">${ic('sun')}</button></div>`;
   paint = (top = false) => {
     const was = document.activeElement, key = was?.closest?.('.picker') ? null : { ...was?.dataset }, caret = was?.selectionStart;
     $('[data-act=variant]').textContent = link() ? 'Link' : 'Recebida'; $('[data-act=variant]').title = 'Trocar entre pasta recebida e link';
