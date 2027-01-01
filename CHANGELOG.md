@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Marcas dos aparelhos em falta nos instaladores feitos num Windows (`scripts`): o site da IEEE recusava (418) a descarga do PowerShell e o
+  guião escondia o erro. Descarrega-se agora com o `curl` do Windows, guarda-se por 7 dias, e uma falha diz porquê sem parar a compilação.
+  Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do Windows em três modos (`bindnet-desktop`, proposta D): rápido junto ao relógio, compacto e completo, com o mesmo orbe. Cada
   nó tem uma página com tudo o que é dele; um ficheiro, pasta ou pen abre-se ao carregar, com «Abrir pasta» ao lado. Não há ainda
   envio do micro nem tabela única de permissões, e o hotspot fica como estava. Vista com dados de ensaio; falta o uso real.

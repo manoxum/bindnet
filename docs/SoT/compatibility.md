@@ -609,3 +609,4 @@ alteração parece alheia à rede:
 - 2027-01-01: os mesmos nomes sozinhos quando o dono partilha todos os serviços locais: campo novo `offerLocal` no `status` assinado. Um nó antigo ignora-o; sem ele, nada nasce sozinho. Migração nova. `MIN_COMPATIBLE` mantido.
 - 2027-01-01: o codificador da placa gráfica desliga-se ao fechar a captura no Windows (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: janela do Windows em três modos (só local, entre o programa e a sua janela). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: lista de fabricantes (`oui.csv`) nos instaladores feitos num Windows: só o guião que compila. `MIN_COMPATIBLE` mantido.
