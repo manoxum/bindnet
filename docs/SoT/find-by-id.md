@@ -77,7 +77,8 @@ porta passa a ser seguido nessa (`seeks`). Basta o lado estável ter esta versã
 
 - 16 batidas de 41 octetos por 250 ms (cerca de 3 KB/s), uma varredura de cada vez; três voltas e depois uma a cada 2 min.
 - Limites por hora e por IP (`punch/laps`): 20 voltas se alguém está à espera, 12 (uma a cada 5 min) para um par que se
-  perdeu de vista, 6 para quem **procura este nó** (uma por tentativa, 12 ao todo). Quem está à espera passa à frente. Um
+  perdeu de vista, 6 para quem **procura este nó** (uma por tentativa, 12 ao todo; quem a malha
+  apresentou tem outras 12, que os endereços falsos da DHT não gastam). Quem está à espera passa à frente. Um
   endereço falso na DHT não serve para varrer terceiros sem fim, e um par desligado não tira a vez aos outros.
 - Com o NAT do Linux e portas ao acaso num bloco de 512 (`punch/nat/run.sh`): ligou em 7,7 s.
 - **Não resolve:** portas ao acaso em todas as 64 mil, nem dois NAT simétricos um contra o outro. Nesses só a malha,
@@ -86,8 +87,17 @@ porta passa a ser seguido nessa (`seeks`). Basta o lado estável ter esta versã
 ## Pela malha: através de nós conhecidos (`meet/via`, `meet/byid/across.go`)
 
 A procura D; B conhece C e C conhece D. Ao mesmo tempo que procura na DHT, A pergunta aos seus pares, e estes aos deles.
-Quem tem o ID responde com o endereço por onde a internet o vê. Os dois tentam primeiro a ligação direta (20 s); se não
-der, o QUIC entre A e D segue **pelo mesmo caminho da pergunta**. Serve sem DHT e sem UDP.
+Quem tem o ID responde com o endereço por onde a internet o vê. O QUIC entre A e D segue logo **pelo
+mesmo caminho da pergunta**, sem DHT nem UDP, enquanto os dois batem um ao outro para a direta.
+
+- **Não se espera pela direta** (2027-01-01). Antes davam-se-lhe 20 s primeiro, e somados aos 6 s de confirmação do ID cada
+  pedido levava 26 s. Medido em ensaio com os tempos verdadeiros, três vezes: 26,0 s antes, 6,0 s depois.
+- Se a direta se fizer dentro desses 6 s, é ela a usada. Depois disso, os furos seguem até 1 minuto (`byid/linger.go`) e a
+  direta entra como outra ligação: o pedido e o código não mudam de caminho, e só depois de ativo e provado ela substitui a
+  da malha. A seguir ao emparelhamento continua a tentar-se como para qualquer par (`meet/again`).
+- Quem só quer uma direta (`FindDirect`) usa a malha para trocar endereços e nunca para levar a ligação.
+- Um alvo de versão anterior já esperava pela malha desde o início, por isso também é rápido; só deixa de bater mais cedo.
+  Se for antigo quem procura, mantém-se a espera de 20 s.
 
 - Rota assinada `GET /api/mesh/pairing/{id}/via` (`Upgrade: bindnet-via`), só por dentro do TLS dos dois nós. Um nó
   antigo não a conhece e recusa-a: procura-se pelos outros.
@@ -186,6 +196,6 @@ O telefone não usa isto. Confirmar a varredura entre duas redes reais.
 
 ## Ensaios
 
-`pairing/dht` (vários nós falsos em memória) e `pairing/meet/byid` (os mesmos, com o punch sobre a internet falsa
+`pairing/dht` (vários nós falsos em memória) e `pairing/meet/byid/trials` (os mesmos, com o punch sobre a internet falsa
 de `punch/punchtest`). Sem rede real. `behind/nat/mesh_db_test.go` faz quatro nós inteiros A–B–C–D, com A e D atrás de
 NAT simétrico e sem DHT: emparelham-se pela malha em cerca de 8 s (precisa de `BINDNET_TEST_DATABASE_URL_A` a `_D`).

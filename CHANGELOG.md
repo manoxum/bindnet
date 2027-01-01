@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Emparelhar pelo ID através da malha (`bindnet-backend`): cada pedido esperava 20 s pela ligação direta antes de usar os nós
+  conhecidos, 26 s ao todo. Passa a usá-los logo, cerca de 6 s, e continua a tentar a direta por trás. Os endereços falsos da
+  rede pública deixam de gastar as tentativas de quem a malha apresentou. Medido em ensaio; por confirmar entre computadores
+  reais. Compatibilidade: nada muda no que passa entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Emparelhamento (`bindnet-backend`, `bindnet-frontend`, `bindnet-desktop`, `bindnet-android`): os dois lados veem por que
   caminho se encontraram (rede local, VPN, gateway, internet direta, malha…), quanto demorou e o que mais se tentou, com o
   resultado e o tempo de cada um. Aparece na procura, ao aceitar, ao comparar o código e no emparelhamento, e fica no diário.
