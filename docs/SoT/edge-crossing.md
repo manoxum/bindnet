@@ -46,8 +46,8 @@ quer dizer que há caminho no código; os resultados reais registam-se no painel
   delas pergunta a quem mostra (`CARRY` 10), que recebe o lote e o guarda ou o passa ao vizinho. Só aceita se dele saiu, há menos de
   5 s, um arrasto largado nessa porta (`land/pull.rs`), e um lote de cada vez. A zona é a da porta desenhada (240 píxeis ao meio da
   borda, 120 de fundo, mais 4 de folga), no tamanho de ecrã que o nó diz, contado como 720 no mínimo. O arrasto tem de começar fora
-  dela e ter passado mais para dentro do que ela: uma barra de deslocamento não conta. Um ficheiro levado só ao longo da borda também
-  não. Um lote que o vizinho não receba fica nas Transferências de quem mostra. Com o rato preso à janela (movimento relativo) não
+  dela. Se começou a 36 píxeis ou menos da borda, tem também de ter passado mais para dentro do que ela: pode ser uma barra de
+  deslocamento. A Esc anula-o. Um lote que o vizinho não receba fica nas Transferências de quem mostra. Com o rato preso à janela (movimento relativo) não
   se sabe onde largou, e é recusado. Passar a borda com o botão premido, lá de dentro, não leva o ficheiro.
 - **Efeito de regresso** («A voltar de»): só o pede `offer/home.rs:40`. Sai no regresso com o rato de A e no do
   esqueleto de janela. No regresso de **ficheiros** com o rato de B não sai (`offer/resume.rs:62-71` abre um arrasto
