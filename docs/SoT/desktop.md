@@ -88,7 +88,7 @@ Com sessão iniciada: estado, ligar e desligar (com confirmação), nome da rede
 (`internal/hotspot`); a senha só se pede quando a pessoa a quer ver ou mudar. Com o hotspot desligado, guardar não o
 liga; por cabo, o nome e a senha mudam-se no router. A janela web local (macOS) não a tem.
 
-### Clientes do hotspot (Linux; Windows a caminho)
+### Clientes do hotspot
 
 No modo completo o hotspot tem página própria; no compacto é um separador de «Este computador»; no rápido é uma linha com o
 interruptor, que leva aos clientes. Em cima: ligar e desligar, senha, mudar a rede e «Ligar um aparelho» (a rede e o código
@@ -97,7 +97,6 @@ mesmo sítio, o perfil, cortar ou repor a internet, o endereço, mudar o nome, d
 Desligar o hotspot, desligar um cliente, cortar a internet e bloquear pedem confirmação.
 
 - Textos, ações e confirmações vêm feitos do programa (`GET /api/hotspot/view`), para as duas janelas dizerem o mesmo.
-  `devices` continua na vista para a janela atual do Windows.
 - Pedidos: `POST /api/hotspot/{disconnect,block,unblock,cut,restore,profile,rename,time}` com `{"mac", "profile"?, "name"?}`,
   sempre por rotas da API do painel. O código de ligação (`GET /api/hotspot/join`) leva a senha e só se pede a pedido.
 - «Desligar» tira o aparelho do Wi-Fi **sem o bloquear** ([hotspot-control.md](hotspot-control.md#desligar-um-aparelho-sem-o-bloquear)).

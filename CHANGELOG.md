@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Clientes do hotspot na janela do Windows (`bindnet-desktop`, proposta D): o mesmo que no Linux, em página própria no completo, num
+  separador de «Este computador» no compacto e numa linha no rápido. Um duplo clique em «Dar mais 1 hora» pede uma só vez; a senha e o
+  código QR só se pedem a pedido e não vão para registos. Visto com dados inventados; falta o ensaio num hotspot verdadeiro.
+  Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Responder ao UAC na projeção, fase 1 (`bindnet-remote`): chaves, apresentação assinada, cifra e código de 8 algarismos ao ligar, na
   parte pura de `bindnet-uac`. Nada a usa ainda: no programa tudo fica igual. Três testes de `p2p` que falhavam no Windows por contarem
   com o que só o Linux faz ficam certos. Compatibilidade: nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
@@ -15,7 +19,6 @@
   internet, mudar o nome, dar mais tempo, bloquear, desbloquear e «Ligar um aparelho» com o código QR da rede. Novo «Desligar»,
   que tira o aparelho da rede sem o bloquear (`POST /api/hotspot/clients/{mac}/disconnect`, no painel e no `worker`); por cabo e
   no Windows sem Docker não é possível. Visto num GNOME isolado com dados inventados; falta o ensaio num hotspot verdadeiro.
-  A janela do Windows ainda não mostra os clientes novos.
   Compatibilidade: sem impacto no protocolo entre nós (rota e campos só do painel); `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Cópias que não chegavam aos outros nós (`bindnet-remote`): só seguiam ao passar o rato pela borda ou com um ecrã aberto. Agora cada
   texto, imagem ou ficheiro copiado (até 32 MiB) segue logo para todos os nós ligados com a área de transferência partilhada, nos dois
