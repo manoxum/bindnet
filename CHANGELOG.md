@@ -8,6 +8,9 @@
   tinha entrado. Visto num Chrome à parte, no computador e em tamanho de telefone, com 4900 ficheiros; falta o uso real.
   Não mostra a data dos ficheiros, que o servidor não conhece. Instalar a migração `20270101220000_file_link_rules` antes do backend: sem
   ela nenhum link abre. Compatibilidade: as rotas antigas ficam; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Página dos utilizadores remotos no painel (`bindnet-frontend`) comparada com a proposta C e corrigida: largura toda, coluna do padrão com
+  cor, quem é diferente a âmbar. Faltam os grupos de ficheiros, pastas, administrador e SSH, que o servidor ainda não oferece.
+  Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Link público de um ficheiro com página nova (`bindnet-backend`, proposta C): o ficheiro vê-se em cima (imagem, vídeo, som, PDF e texto) e a
   doca, em baixo, tem o nome, o orbe que descarrega e «Noutro separador». Um programa traz um aviso em vez de se abrir. Os ficheiros
   guardados no Bindnet, que só se podiam descarregar, também se veem. Ver não conta como descarga. Visto num Chrome à parte com ficheiros
