@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta A · Um assunto de cada vez</title>
-<link rel="stylesheet" href="shared/base.css"><link rel="stylesheet" href="shared/parts.css">
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="../shared/parts.css">
 <style>
 .head { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; padding: .4rem .2rem 1.1rem; }
 .tabs { position: relative; display: flex; gap: .2rem; border-bottom: 1px solid hsl(var(--line)); margin-bottom: 1.1rem; overflow-x: auto; scrollbar-width: none; }
@@ -11,7 +11,7 @@
 .link { display: flex; align-items: center; gap: .85rem; width: 100%; padding: .65rem 0; border-top: 1px solid hsl(var(--line)); } .link:first-of-type { border-top: 0; } .link:hover .turn { transform: translateX(3px); }
 @media (max-width: 860px) { .two { grid-template-columns: 1fr; } } @media (max-width: 700px) { .acts { width: 100%; } .acts > .btn { flex: 1; } }
 </style></head>
-<body><script src="shared/icons.js"></script><script src="shared/data.js"></script><script src="shared/kit.js"></script><script src="shared/app.js"></script>
+<body><script src="../shared/icons.js"></script><script src="../shared/data.js"></script><script src="../shared/kit.js"></script><script src="../shared/app.js"></script>
 <script>
 const actions = `<div class="row wrap acts">${btn("control", "Controlar", "mouse", "main")}${btn("extend", "Estender", "extend")}${btn("send", "Enviar", "send")}<div style="position:relative">${round("more", "Mais ações", "more")}</div></div>`;
 let tab = location.hash.slice(1) || "resumo";

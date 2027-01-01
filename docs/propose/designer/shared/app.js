@@ -12,7 +12,7 @@ const LIVE = {
   sites: () => `${S.sites.length} para usar, ${S.offered.length} oferecidos`, access: () => S.access.length ? plural(S.access.length, 'senha', 'senhas') + ' de acesso' : 'Sem senhas',
   channels: () => `${S.channels.filter(c => c.open).length} de ${S.channels.length} canais ligados`, system: () => { const n = S.system.filter(s => !s.on).length; return n ? plural(n, 'por autorizar', 'por autorizar') : 'Tudo autorizado'; },
 };
-for (const g of S.perms) LIVE['perm-' + g.key] = () => !g.on ? 'Não permitido' : g.native && !granted(g) ? 'Não permitido; pede confirmação no Windows' : granted(g) === g.items.length ? 'Tudo permitido' : `${granted(g)} de ${g.items.length} permitidas`;
+for (const { key } of S.perms) LIVE['perm-' + key] = () => { const g = S.perms.find(x => x.key === key); return !g.on ? 'Não permitido' : g.native && !granted(g) ? 'Não permitido; pede confirmação no Windows' : granted(g) === g.items.length ? 'Tudo permitido' : `${granted(g)} de ${g.items.length} permitidas`; };
 
 function spark() {
   // Devolve os dois traçados: a área e a linha.
@@ -73,11 +73,12 @@ const ACT = {
 function start(page, more = {}) {
   Object.assign(ACT, more);
   try { document.documentElement.classList.toggle('light', localStorage.proposta === 'light'); } catch { /* sem memória */ }
-  const here = document.title[9].toLowerCase(), nav = [['nodes', 'Ligados'], ['folder', 'Pastas'], ['monitor', 'Ecrãs'], ['sound', 'Som'], ['terminal', 'Terminal'], ['phone', 'Celular'], ['cam', 'Câmara e micro']];
+  const here = document.title[9].toLowerCase(), nav = [['nodes', 'Ligados'], ['folder', 'Pastas'], ['monitor', 'Ecrãs'], ['sound', 'Som'], ['terminal', 'Terminal'], ['phone', 'Celular'], ['cam', 'Câmara e micro']], root = document.documentElement.dataset, all = [...root.all ?? 'abcd'];
+  if ('users' in root) nav.splice(1, 0, ['users', 'Utilizadores remotos']);
   draw = () => { $('#page').innerHTML = page(); refresh(); };
-  document.body.innerHTML = `<div class="shell"><div class="top"><nav aria-hidden="true">${nav.map(n => `<span>${ic(n[0])}${n[1]}</span>`).join('')}</nav></div><main id="page"></main></div>
+  document.body.innerHTML = `<div class="shell"><div class="top"><nav aria-hidden="true">${nav.map((n, i) => `<span ${i === +(root.nav ?? 0) ? 'class="at"' : ''}>${ic(n[0])}${n[1]}</span>`).join('')}</nav></div><main id="page"></main></div>
     <div class="veil" data-act="shut"></div><aside class="drawer" role="dialog" aria-label="Detalhes"></aside><div class="veil high" data-act="no"></div><div class="dialog" role="alertdialog" aria-modal="true"></div><div class="toasts"></div>
-    <div class="picker">${['a', 'b', 'c', 'd'].map(x => `<a href="proposta-${x}.html" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}"><span class="hide-sm">Proposta</span> ${x.toUpperCase()}</a>`).join('')}<button data-act="theme" aria-label="Claro ou escuro">${ic('sun')}</button></div>`;
+    <div class="picker">${all.map(x => `<a href="proposta-${x}.html" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}"><span class="hide-sm">Proposta</span> ${x.toUpperCase()}</a>`).join('')}<button data-act="theme" aria-label="Claro ou escuro">${ic('sun')}</button></div>`;
   draw();
   // No index.html vivem todas num só ficheiro: quem troca é a página de fora.
   document.addEventListener('click', event => { const other = event.target.closest('[data-proposal]'); if (other && parent !== window && location.href.startsWith('about:')) { event.preventDefault(); parent.postMessage({ proposal: other.dataset.proposal }, '*'); } const b = event.target.closest('[data-act]'); if (!b || ACT[b.dataset.act]?.(b) !== 'keep') closeMenus(); refresh(); });

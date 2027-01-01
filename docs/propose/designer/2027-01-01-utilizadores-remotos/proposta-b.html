@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt" data-users data-nav="1" data-all="ab">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta B · Todos lado a lado num quadro</title>
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="../shared/parts.css"><link rel="stylesheet" href="../shared/lines.css"><link rel="stylesheet" href="../shared/users.css">
+<style>
+.board { padding: 0; overflow-x: auto; } .board table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.board th, .board td { padding: .55rem .8rem; text-align: center; border-top: 1px solid hsl(var(--line)); min-width: 9.5rem; font-weight: 400; } .board thead th { border-top: 0; padding: 1rem .8rem; vertical-align: top; }
+.board tr > :first-child { position: sticky; left: 0; z-index: 1; background: hsl(var(--card)); text-align: left; min-width: 15rem; } .board .std { background: hsl(var(--blue) / .06); }
+.board .kind td { text-align: left; padding-top: 1.1rem; color: hsl(var(--dim)); font-size: .8rem; } .board .kind .ic { vertical-align: middle; margin-right: .5rem; }
+.col { display: grid; justify-items: center; gap: .3rem; width: 100%; text-align: center; border-radius: .6rem; padding: .3rem; transition: background .15s; } button.col:hover { background: hsl(var(--muted)); } .col strong { font-weight: 500; } .board .off { opacity: .5; }
+.board .tick.diff { border: 1px solid hsl(var(--warn)); } .board .tick.diff[aria-pressed=true] { background: hsl(var(--warn) / .15); color: hsl(var(--warn)); } .board select { width: 100%; font-size: .78rem; padding: 0 .35rem; } .board select.diff { border-color: hsl(var(--warn)); color: hsl(var(--warn)); }
+.key { display: flex; gap: 1.2rem; flex-wrap: wrap; padding: .8rem .3rem 0; } .key span { display: inline-flex; align-items: center; gap: .45rem; } .key i { width: .8rem; height: .8rem; border-radius: .25rem; background: hsl(var(--primary) / .3); } .key i.d { border: 1px solid hsl(var(--warn)); background: none; }
+@media (max-width: 620px) { .board tr > :first-child { min-width: 9rem; max-width: 9rem; padding: .55rem; font-size: .8rem; } .board th, .board td { min-width: 7.5rem; } }
+</style></head>
+<body><script src="../shared/icons.js"></script><script src="../shared/data.js"></script><script src="../shared/kit.js"></script><script src="../shared/app.js"></script><script src="../shared/lines.js"></script><script src="../shared/users.js"></script>
+<script>
+let at = "";
+const cell = (who, i) => { const v = worth(who, i.key), d = differs(who, i.key) ? "diff" : "", data = `data-who="${who}" data-key="${i.key}"`, name = `${i.name}: ${who === "std" ? "acordo padrão" : esc(user(who).name)}`; return i.choice
+  ? `<select class="${d}" data-pick ${data} aria-label="${name}">${i.choice.map((c, n) => `<option ${n === v ? "selected" : ""}>${c}</option>`).join("")}</select>` : `<button class="tick ${d}" data-act="rule" ${data} aria-pressed="${!!v}" aria-label="${name}">${ic("check")}</button>`; };
+const columns = () => ["std", ...USERS.map(u => u.id)], look = id => id === "std" ? "std" : user(id).on ? "" : "off";
+const head = id => { const u = user(id); return u ? `<button class="col" data-act="who2" data-key="${id}">${face2(u)}<strong>${esc(u.name)}</strong><span class="small ${u.own && changes(id) ? "differ" : "dim"}">${!u.on ? "Suspenso" : !u.pin && !u.pass ? "Falta o PIN ou a senha" : u.own && changes(id) ? `Específico · ${changes(id)}` : "Segue o padrão"}</span></button>` : `<span class="col"><span class="who std">${ic("hand")}</span><strong>Acordo padrão</strong><span class="small dim">Deste computador</span></span>`; };
+// Aqui o painel ao lado justifica-se: nome, PIN, senha, de onde entra e o acordo.
+const panel = u => `<div class="title">${face2(u)}<input class="name" data-name="${u.id}" value="${esc(u.name)}" aria-label="Nome do utilizador">${round("shut", "Fechar", "close", "quiet sm")}</div><div class="stack">
+  <div class="row"><div class="grow"><div>Pode entrar</div><div class="small dim">${u.seen}</div></div>${sw("enable", u.on, "Pode entrar", `data-who="${u.id}"`)}</div>
+  <section class="card set">${entry(u)}</section><p class="small dim">Ao fim de 5 erros, fica bloqueado 15 minutos e você é avisado.</p><div class="which"><p class="label" style="margin:0 0 .5rem">O que pode fazer aqui</p>${which(u)}<p class="small dim" style="margin-top:.6rem">${u.own ? `${plural(changes(u.id), "diferença", "diferenças")} em relação ao padrão. Muda-se no quadro.` : "Muda sempre que mudar o padrão."}</p></div>
+  <div>${btn("erase", "Apagar utilizador", "trash", "sm danger", `data-who="${u.id}"`)}</div></div>`;
+const aside = () => { if ($(".drawer.on") && user(at)) { $(".drawer").innerHTML = panel(user(at)); refresh(); } };
+start(() => `<div class="page"><div class="grow" style="min-width:15rem"><h1>Utilizadores remotos</h1><p class="lead">Quem pode entrar neste computador sem esperar pela sua autorização.</p></div>${btn("create", "Novo utilizador", "plus", "main")}</div>
+  <section class="card board enter"><table><thead><tr><th></th>${columns().map(id => `<th class="${look(id)}">${head(id)}</th>`).join("")}</tr></thead><tbody>${RULES.map(g => `<tr class="kind"><td colspan="${columns().length + 1}">${ic(g.icon)}${g.name}${g.native ? " · confirma-se no Windows" : ""}</td></tr>${g.items.map(i => `<tr><td>${i.name}</td>${columns().map(id => `<td class="${look(id)}">${cell(id, i)}</td>`).join("")}</tr>`).join("")}`).join("")}</tbody></table></section>
+  <div class="key small dim"><span><i></i>Permitido</span><span><i class="d"></i>Diferente do padrão</span><span>Carregue no nome para o PIN, a senha e de onde entra.</span></div>${USERS.length ? "" : '<p class="dim" style="margin-top:1rem">Ainda ninguém entra sem pedir.</p>'}`, {
+  ...USER_ACTS,
+  who2: b => { at = b.dataset.key; open.clear(); drawer(panel(user(at))); },
+  create: () => { at = create().id; draw(); open.clear(); open.add(`key:${at}/pin`); drawer(panel(user(at))); $(".drawer .name").select(); },
+  erase: b => erase(b.dataset.who, () => { undrawer(); draw(); }),
+});
+paint = () => { const left = $(".board").scrollLeft; steady(); $(".board").scrollLeft = left; aside(); };
+</script></body></html>

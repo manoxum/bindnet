@@ -1,0 +1,8 @@
+/* Utilizadores remotos: o que é comum às propostas. */
+.who { display: inline-grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; font-weight: 500; background: hsl(var(--primary) / .15); color: hsl(var(--primary)); } .who.off { background: hsl(var(--muted)); color: hsl(var(--dim)); }
+.who.std { border-radius: .7rem; background: hsl(var(--blue) / .14); color: hsl(var(--blue)); }
+.pill.diff { background: hsl(var(--warn) / .14); color: hsl(var(--warn)); } .differ { color: hsl(var(--warn)); } .differ button { text-decoration: underline; text-underline-offset: 3px; }
+.show-sm { display: none; } @media (max-width: 700px) { .show-sm { display: inline; } .which .seg { display: flex; flex: 1 0 100%; } .which .seg button { flex: 1; text-align: center; padding: .45rem .3rem; } }
+.lead { color: hsl(var(--dim)); } .page { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+.name { width: 100%; min-width: 0; font-size: 1.25rem; font-weight: 500; letter-spacing: -.015em; background: none; border: 1px solid transparent; border-radius: .5rem; padding: .1rem .4rem; margin-left: -.4rem; } .name:hover { border-color: hsl(var(--line)); } .name:focus { border-color: hsl(var(--primary)); outline: 0; background: hsl(var(--bg)); }
+.empty { display: grid; justify-items: center; gap: .8rem; text-align: center; padding: 3rem 1rem; } .empty .tile { width: 3.4rem; height: 3.4rem; } .empty .tile svg { width: 1.6rem; height: 1.6rem; }

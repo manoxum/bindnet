@@ -24,7 +24,7 @@ button:disabled { opacity: .5; cursor: default; }
 .top { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
 .top nav { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; flex: 1; }
 .top nav > span { display: flex; gap: .5rem; align-items: center; height: 2.4rem; padding: 0 .85rem; border-radius: 10px; border: 1px solid transparent; color: hsl(var(--dim)); font-weight: 500; white-space: nowrap; }
-.top nav > span:first-child { background: hsl(var(--card)); border-color: hsl(var(--line)); color: hsl(var(--fg)); } .top nav > span:first-child .ic { color: hsl(var(--primary)); }
+.top nav > span.at { background: hsl(var(--card)); border-color: hsl(var(--line)); color: hsl(var(--fg)); } .top nav > span.at .ic { color: hsl(var(--primary)); }
 
 .card { background: hsl(var(--card)); border: 1px solid hsl(var(--line)); border-radius: .75rem; padding: 1.15rem; min-width: 0; }
 .title { display: flex; align-items: center; gap: .6rem; min-height: 1.9rem; margin-bottom: .6rem; } .title > .ic { color: hsl(var(--dim)); } .title > :last-child:not(h2) { margin-left: auto; }

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta C · Os dois computadores, lado a lado</title>
-<link rel="stylesheet" href="shared/base.css"><link rel="stylesheet" href="shared/parts.css">
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="../shared/parts.css">
 <style>
 .hero { position: relative; display: grid; grid-template-columns: 1fr minmax(9rem, 1.6fr) 1fr; align-items: center; gap: 1rem; padding: 2.1rem 1.5rem 1.4rem; text-align: center; } .hero .orb { margin: 0 auto .7rem; } .hero .back { position: absolute; left: .7rem; top: .7rem; } .hero .tools { grid-column: 1 / -1; display: flex; justify-content: center; margin-top: .8rem; }
 .wire { position: relative; } .wire > svg { width: 100%; height: 2.6rem; display: block; color: hsl(var(--primary)); overflow: visible; } .wire .run { stroke-dasharray: 5 9; animation: run 1s linear infinite; } @keyframes run { to { stroke-dashoffset: -14; } } .wire .bead { fill: currentColor; }
@@ -9,7 +9,7 @@
 .two { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; align-items: start; } .say { color: hsl(var(--dim)); margin: -.4rem 0 .6rem; } details summary { cursor: pointer; display: flex; align-items: center; gap: .6rem; list-style: none; font-weight: 500; } details[open] summary { margin-bottom: 1rem; } details[open] .turn { transform: rotate(90deg); } details summary .turn { margin-left: auto; }
 @media (max-width: 860px) { .two { grid-template-columns: 1fr; } } @media (max-width: 620px) { .hero { gap: .4rem; padding: 3rem .7rem 1rem; } .hero { grid-template-columns: 1fr 1fr 1fr; } .hero h1 { font-size: 1rem; } .hero .acts { width: 100%; } .hero .acts > .btn { flex: 1; } .hero .orb { width: 3.4rem; height: 3.4rem; } .wire .num .small { display: block; } .lanes { gap: .25rem; } .lane { width: 1.8rem; height: 1.8rem; } }
 </style></head>
-<body><script src="shared/icons.js"></script><script src="shared/data.js"></script><script src="shared/kit.js"></script><script src="shared/app.js"></script>
+<body><script src="../shared/icons.js"></script><script src="../shared/data.js"></script><script src="../shared/kit.js"></script><script src="../shared/app.js"></script>
 <script>
 const actions = `<div class="row wrap acts">${btn("control", "Controlar", "mouse", "main")}${btn("extend", "Estender", "extend")}${btn("send", "Enviar", "send")}<div style="position:relative">${round("more", "Mais ações", "more")}</div></div>`;
 let side = "his";

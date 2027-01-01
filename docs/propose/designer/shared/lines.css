@@ -1,0 +1,7 @@
+/* Linhas que se resolvem ali mesmo, abrem por baixo ou abrem o painel ao lado. */
+.set { padding: .3rem; } .label { color: hsl(var(--dim)); font-size: .8rem; font-weight: 500; margin: .2rem .3rem -.5rem; }
+.line { position: relative; display: flex; align-items: center; gap: .9rem; padding-right: .9rem; border-radius: .6rem; transition: background .15s; } .line:hover { background: hsl(var(--muted)); } .line:hover .turn { transform: translateX(3px); }
+.line > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: .9rem; padding: .8rem 0 .8rem .9rem; border-radius: .6rem; } .line + .line::before { content: ""; position: absolute; top: 0; left: 4.1rem; right: .9rem; height: 1px; background: hsl(var(--line)); }
+.item { position: relative; } .item + .item::before { content: ""; position: absolute; top: 0; left: 4.1rem; right: .9rem; height: 1px; background: hsl(var(--line)); } .item .turn { padding: .5rem; margin-right: -.5rem; } .item.on .turn { transform: rotate(180deg); } .item.on > .line:hover .turn, .item > .line:hover .turn { translate: none; } .item > .line:hover .turn { transform: none; } .item.on > .line:hover .turn { transform: rotate(180deg); }
+.in { padding: 0 .9rem .9rem 4.1rem; } .in .list, .fold .in .list { margin: 0; } .in .list > li { padding: .5rem 0; } .in .list .tile { width: 2rem; height: 2rem; }
+@media (max-width: 620px) { .in { padding-left: .9rem; } }

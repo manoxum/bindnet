@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt" data-users>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta D · Topo da C, separadores da A, painel da B</title>
-<link rel="stylesheet" href="shared/base.css"><link rel="stylesheet" href="shared/parts.css">
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="../shared/parts.css"><link rel="stylesheet" href="../shared/lines.css">
 <style>
 .hero { padding: 0; margin-bottom: 1rem; overflow: hidden; }
 .pair { position: relative; display: grid; grid-template-columns: 1fr minmax(9rem, 1.6fr) 1fr; align-items: center; gap: 1rem; padding: 2rem 1.5rem 1.5rem; text-align: center; }
@@ -16,38 +16,22 @@
 .tabs i { position: absolute; bottom: 0; left: 0; height: 2px; width: 1px; background: hsl(var(--primary)); transform-origin: left; transition: transform .28s cubic-bezier(.3, .9, .3, 1); }
 .dot { width: .5rem; height: .5rem; border-radius: 50%; background: hsl(var(--warn)); }
 .two { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; align-items: start; } .wide { grid-column: 1 / -1; }
-.set { padding: .3rem; } .label { color: hsl(var(--dim)); font-size: .8rem; font-weight: 500; margin: .2rem .3rem -.5rem; }
-.line { position: relative; display: flex; align-items: center; gap: .9rem; padding-right: .9rem; border-radius: .6rem; transition: background .15s; } .line:hover { background: hsl(var(--muted)); } .line:hover .turn { transform: translateX(3px); }
-.line > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: .9rem; padding: .8rem 0 .8rem .9rem; border-radius: .6rem; } .line + .line::before { content: ""; position: absolute; top: 0; left: 4.1rem; right: .9rem; height: 1px; background: hsl(var(--line)); }
 .side { display: flex; align-items: center; gap: .85rem; padding: .3rem .3rem 0; } .way { display: inline-flex; align-items: center; gap: .15rem; padding: .45rem .6rem; border-radius: .7rem; background: hsl(var(--primary) / .12); color: hsl(var(--primary)); } .way .arrow svg { width: .9rem; height: .9rem; animation: nudge 1.8s ease-in-out infinite; } @keyframes nudge { 50% { transform: translateX(2px); } }
-.item { position: relative; } .item + .item::before { content: ""; position: absolute; top: 0; left: 4.1rem; right: .9rem; height: 1px; background: hsl(var(--line)); } .item .turn { padding: .5rem; margin-right: -.5rem; } .item.on .turn { transform: rotate(180deg); } .item.on > .line:hover .turn, .item > .line:hover .turn { translate: none; } .item > .line:hover .turn { transform: none; } .item.on > .line:hover .turn { transform: rotate(180deg); }
-.in { padding: 0 .9rem .9rem 4.1rem; } .in .list, .fold .in .list { margin: 0; } .in .list > li { padding: .5rem 0; } .in .list .tile { width: 2rem; height: 2rem; }
 .wide .lead { margin: -.3rem 0 .9rem; }
-.passes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .8rem; } .pass { display: grid; gap: .8rem; align-content: start; padding: .95rem; border-radius: .75rem; border: 1px solid hsl(var(--line)); background: hsl(var(--bg)); transition: border-color .15s, transform .15s; animation: enter .28s; min-width: 0; } .pass strong { font-weight: 500; } .pass:hover { border-color: hsl(var(--warn) / .5); transform: translateY(-1px); } .pass .foot { gap: .2rem; margin: 0 -.5rem -.35rem; }
-.pass.new { display: flex; align-items: center; gap: .85rem; border-style: dashed; background: none; } .pass.new:hover { border-color: hsl(var(--primary)); } .pass.new:hover .tile { color: hsl(var(--primary)); background: hsl(var(--primary) / .14); }
 .needs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .8rem; } .need { display: flex; align-items: center; gap: .75rem; min-height: 3.4rem; padding: .6rem .85rem; border-radius: .75rem; border: 1px solid hsl(var(--line)); min-width: 0; } .need > .ic { color: hsl(var(--primary)); } .need.miss { border-color: hsl(var(--warn) / .35); background: hsl(var(--warn) / .07); } .need.miss > .ic { color: hsl(var(--warn)); }
 .uses { display: flex; gap: .35rem; color: hsl(var(--dim) / .35); } .uses .on { color: hsl(var(--primary)); }
 .drawer .title h2 { font-size: 1.15rem; } .lead { color: hsl(var(--dim)); margin-bottom: 1rem; }
 @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
-@media (max-width: 620px) { .pair { align-items: start; gap: .4rem; padding: 3rem .7rem 1rem; grid-template-columns: 1fr 1fr 1fr; } .pair h1 { font-size: 1rem; } .pair .orb { width: 3.4rem; height: 3.4rem; } .acts { width: 100%; } .acts > .btn { flex: 1; } .wire .num .small { display: block; } .wire { display: contents; } .wire .num { margin-top: .9rem; } .pair > :nth-child(4) { order: 1; } .wire .flow { order: 2; grid-column: 1 / -1; } .wire .lanes { order: 3; grid-column: 1 / -1; margin: 0; } .pair .tools { order: 4; } .tabs { justify-content: flex-start; } .tabs button { flex: 1; justify-content: center; padding: .8rem .55rem; } .tabs .ic, .uses { display: none; } .in { padding-left: .9rem; } }
+@media (max-width: 620px) { .pair { align-items: start; gap: .4rem; padding: 3rem .7rem 1rem; grid-template-columns: 1fr 1fr 1fr; } .pair h1 { font-size: 1rem; } .pair .orb { width: 3.4rem; height: 3.4rem; } .acts { width: 100%; } .acts > .btn { flex: 1; } .wire .num .small { display: block; } .wire { display: contents; } .wire .num { margin-top: .9rem; } .pair > :nth-child(4) { order: 1; } .wire .flow { order: 2; grid-column: 1 / -1; } .wire .lanes { order: 3; grid-column: 1 / -1; margin: 0; } .pair .tools { order: 4; } .tabs { justify-content: flex-start; } .tabs button { flex: 1; justify-content: center; padding: .8rem .55rem; } .tabs .ic, .uses { display: none; } }
 </style></head>
-<body><script src="shared/icons.js"></script><script src="shared/data.js"></script><script src="shared/kit.js"></script><script src="shared/app.js"></script>
+<body><script src="../shared/icons.js"></script><script src="../shared/data.js"></script><script src="../shared/kit.js"></script><script src="../shared/app.js"></script><script src="../shared/lines.js"></script>
 <script>
 let tab = location.hash.slice(1) || "resumo", at = "";
 const actions = `<div class="row wrap acts">${btn("control", "Controlar", "mouse", "main")}${btn("extend", "Estender", "extend")}${btn("send", "Enviar", "send")}<div style="position:relative">${round("more", "Mais ações", "more")}</div></div>`;
 const card = (icon, text, body, side) => `<section class="card">${title(icon, text, side)}${body}</section>`;
-// Três maneiras, conforme o que há para mostrar: `plain` resolve-se na linha; `item` abre por baixo dela, para poucas opções;
-// `line` abre o painel ao lado, só para muitos dados.
-const face = (icon, name, note, tile) => `<span class="tile" ${tile}>${ic(icon)}</span><span class="grow"><span>${name}</span><span class="small dim cut">${note}</span></span>`;
-const line = (see, icon, name, note) => `<div class="line"><button data-act="see" data-see="${see}">${face(icon, name, note, "")}<span class="turn" style="margin-right:.1rem">${ic("right")}</span></button></div>`;
-const plain = (icon, name, note, side, tile = "") => `<div class="item"><div class="line"><span class="row grow" style="gap:.9rem;padding:.8rem 0 .8rem .9rem">${face(icon, name, note, tile)}</span>${side}</div></div>`;
-const open = new Set();
-const item = (key, icon, name, note, side = "", tile = "") => { const on = open.has(key), [kind, id] = key.split(":"); return `<div class="item ${on ? "on" : ""}" data-item="${key}"><div class="line"><button data-act="unfold" data-key="${key}" aria-expanded="${on}">${face(icon, name, note, tile)}</button>${side}<button class="turn" data-act="unfold" data-key="${key}" tabindex="-1" aria-hidden="true">${ic("down")}</button></div><div class="fold ${on ? "on" : ""}"><div><div class="in">${INSIDE[kind](id)}</div></div></div></div>`; };
 const group = key => S.perms.find(g => g.key === key), channel = key => S.channels.find(c => c.key === key);
 
 P.groups = () => S.perms.map(g => item("perm:" + g.key, g.icon, g.name, live("perm-" + g.key), g.native ? "" : sw("group", g.on, g.name, `data-key="${g.key}"`), `data-tile="${g.key}"`)).join("") + plain("terminal", "Terminal SSH", live("ssh"), btn("who", "Quem entra", "", "sm quiet") + sw("ssh", S.ssh, "Terminal SSH"), S.ssh ? 'style="background:hsl(var(--primary) / .14);color:hsl(var(--primary))"' : "");
-// Cada acesso é um cartão; o último, tracejado, cria outro.
-P.access = () => S.access.map(a => `<article class="pass"><div class="row"><span class="tile warn">${ic("key")}</span><strong class="grow cut">${esc(a.name)}</strong></div><div class="row wrap" style="gap:.35rem">${a.detail.split(" · ").map(x => `<span class="pill">${x[0].toUpperCase() + x.slice(1)}</span>`).join("")}</div><div class="row foot">${btn("edit", "Editar", "edit", "sm quiet", `data-id="${a.id}"`)}${btn("drop", "Apagar", "trash", "sm quiet", `data-id="${a.id}"`)}</div></article>`).join("") + `<button class="pass new" data-act="addAccess"><span class="tile">${ic("plus")}</span><span><strong>Novo acesso</strong><span class="small dim" style="display:block">PIN, senha ou os dois</span></span></button>`;
 P.system = () => S.system.map(s => `<div class="need ${s.on ? "" : "miss"}"><span class="ic">${ICONS[s.on ? "check" : "info"]}</span><span class="grow"><span>${s.name}</span><span class="small dim cut">${s.note}</span></span>${s.on ? "" : btn("grant", "Autorizar", "", "sm", `data-key="${s.key}"`)}</div>`).join("");
 P.lines = () => S.channels.map(c => item("channel:" + c.key, c.icon, c.name, c.open ? c.note : "Sem ligação agora", `<span class="uses">${S.uses.map(u => `<span class="ic ${c.allow.includes(u[0]) ? "on" : ""}" title="${u[1]}: ${c.allow.includes(u[0]) ? "passa" : "não passa"}">${ICONS[u[2]]}</span>`).join("")}</span><span class="num small" style="min-width:3.2rem;text-align:right">${c.open ? (c.key === "p2p" ? live("ms") : c.ms + " ms") : "—"}</span>`, c.open ? 'style="background:hsl(var(--primary) / .14);color:hsl(var(--primary))"' : "")).join("");
 
@@ -84,13 +68,12 @@ const TABS = {
   acordo: ["Acordo", "hand", () => `<div class="two enter">
     <div class="stack">${side("monitor", "server", "O que eu faço lá", `Quem decide é o ${S.name}; daqui pode pedir.`)}<section class="card set" data-part="there">${P.there()}</section></div>
     <div class="stack">${side("server", "monitor", "O que ele faz aqui", "Quem decide é você, neste computador.")}<section class="card set" data-part="groups">${P.groups()}</section></div>
-    <section class="card wide">${title("key", "Entrar sem pedir")}<p class="lead">Quem tiver um destes acessos entra neste computador sem esperar pela sua autorização.</p><div class="passes" data-part="access">${P.access()}</div></section>
+    <section class="card wide"><div class="row wrap"><span class="tile">${ic("users")}</span><div class="grow" style="min-width:12rem"><div>Utilizadores remotos</div><div class="small dim">2 podem entrar a partir do ${S.name}, cada um com o seu acordo.</div></div>${btn("users", "Gerir", "", "sm")}</div></section>
     <section class="card wide">${title("monitor", "Autorizações deste computador")}<div class="needs" data-part="system">${P.system()}</div></section></div>`],
   servicos: ["Serviços", "grid", () => `<div class="stack enter">${card("grid", `Serviços de ${S.name}`, P.finder() + `<div class="sites" data-part="sites">${P.sites()}</div>`)}<div class="two">${card("share", "O que lhe ofereço", `<div data-part="offer">${P.offer()}</div>`, btn("offer", "Adicionar", "plus", "sm"))}<section class="card">${P.local()}</section></div></div>`],
   ligacao: ["Ligação", "zap", () => `<div class="two enter"><div class="stack"><p class="label">Canais, e o que passa em cada um</p><section class="card set" data-part="lines">${P.lines()}</section></div><div class="stack"><p class="label">Confiança</p><section class="card set">${line("facts", "finger", "Emparelhamento e identidade", live("seenText"))}</section></div></div>`],
 };
 LIVE.seenText = () => `Último contacto há ${LIVE.seen()} s`;
-const fold = (box, on) => { box.classList.toggle("on", on); $(".fold", box).classList.toggle("on", on); $("[aria-expanded]", box).setAttribute("aria-expanded", on); on ? open.add(box.dataset.item) : open.delete(box.dataset.item); };
 const mark = () => { const on = $(".tabs [aria-selected=true]"), bar = $(".tabs i"); if (on) { bar.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth})`; on.scrollIntoView({ block: "nearest", inline: "nearest" }); } };
 
 start(() => `<section class="card hero"><div class="pair"><div class="back">${round("back", "Voltar", "back", "quiet sm")}</div>
@@ -100,10 +83,9 @@ start(() => `<section class="card hero"><div class="pair"><div class="back">${ro
     <div class="tabs" role="tablist">${Object.entries(TABS).map(([key, [name, icon]]) => `<button role="tab" data-act="tab" data-tab="${key}" aria-selected="${key === tab}">${ic(icon)}${name}${key === "resumo" ? '<span class="dot" title="Um pedido à espera"></span>' : ""}</button>`).join("")}<i></i></div></section>
   <div id="body">${(TABS[tab] ?? TABS.resumo)[2]()}</div>`, {
   tab: b => { tab = b.dataset.tab; S.query = ""; S.onlyFav = false; if (location.protocol !== "about:") history.replaceState(null, "", "#" + tab); $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === tab)); $("#body").innerHTML = TABS[tab][2](); mark(); },
-  // Só um aberto de cada vez em cada cartão, para a página não crescer.
-  unfold: b => { const box = b.closest(".item"), on = !box.classList.contains("on"); $$(".item.on", box.parentNode).forEach(x => fold(x, false)); fold(box, on); },
   goto: b => { open.clear(); open.add(b.dataset.key); ACT.tab({ dataset: { tab: "ligacao" } }); $(`[data-item="${b.dataset.key}"]`).scrollIntoView({ block: "nearest", behavior: "smooth" }); },
   see: b => { at = b.dataset.see; drawer(see()); },
+  users: () => say("Abria a página Utilizadores remotos"),
   ssh: () => { S.ssh = !S.ssh; redraw(); },
   request: b => { const [key, n] = b.dataset.key.split(":"), item = THERE.find(g => g.key === key).items[n]; item.state = item.state ? 0 : 2; redraw(); say(item.state ? `Pedido enviado ao ${S.name}` : "Pedido cancelado"); },
   group: b => { const g = group(b.dataset.key); g.on = !g.on; redraw(); },

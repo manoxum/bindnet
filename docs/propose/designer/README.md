@@ -9,14 +9,24 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 | Pasta | Ecrã | Propostas | Escolha |
 |---|---|---|---|
 | [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado · [D](2027-01-01-detalhe-do-no/proposta-d.html): topo da C, separadores da A, painel lateral da B | A, B e C: o utilizador escolheu uma parte de cada; a D junta-as e espera aprovação |
+| [2027-01-01-utilizadores-remotos](2027-01-01-utilizadores-remotos/index.html) | Utilizadores remotos (página nova) | [A](2027-01-01-utilizadores-remotos/proposta-a.html): lista à esquerda, utilizador à direita · [B](2027-01-01-utilizadores-remotos/proposta-b.html): todos lado a lado num quadro | À espera |
+
+`shared/` serve todas as pastas.
+
+## Utilizadores remotos
+
+Substituem as «Senhas de acesso» ([remote-control.md](../../SoT/remote-control.md)): nenhum, um ou vários por computador, cada um com
+PIN (só perto), senha ou os dois, os nós de onde pode entrar e o seu acordo. O computador tem um **acordo padrão**; cada
+utilizador segue-o ou tem um **acordo específico**, que guarda só as diferenças: o resto continua a acompanhar o padrão. O acesso de
+administrador do Windows só se dá à frente do próprio computador.
 
 ## Página de um nó: para onde foi cada coisa
 
 Na D o topo e os separadores ficam sempre à vista. Uma opção só resolve-se na própria linha; poucas abrem por baixo dela; o painel
 lateral fica para o que tem muitos dados (emparelhamento e identidade). Resumo: acordos, favoritos e
 repor a sessão. Acordo, em duas colunas: «O que eu faço lá» (vê-se e pede-se;
-decide o outro) e «O que ele faz aqui» (decide-se aqui). Por baixo, «Entrar sem pedir» (PIN e senhas, um cartão cada) e as
-autorizações do sistema. Serviços: os que se usam, os que se
+decide o outro) e «O que ele faz aqui» (decide-se aqui). Por baixo, as
+autorizações do sistema e o atalho para «Utilizadores remotos», onde passaram a viver o PIN e as senhas. Serviços: os que se usam, os que se
 oferecem e `*.local.com`. Ligação: canais, emparelhamento e identidade. O gráfico do
 tempo de resposta é a própria linha entre os dois computadores, no topo. Revogar: menu «…».
 
