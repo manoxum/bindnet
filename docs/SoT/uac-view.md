@@ -1,6 +1,6 @@
 # Ver e responder a um UAC dentro da projeção (desenho)
 
-Estado (2027-01-01): **decidido pelo dono, por fases; a fase 1 (chaves e cifra) está em `bindnet-uac`, ainda sem nada que a use.** O ensaio da fase 0 correu no Finanças (ver «Por fases»). Parte de `uac-control.md`, que continua a valer.
+Estado (2027-01-01): **decidido pelo dono, por fases; a fase 1 (chaves e cifra) e a parte pura da fase 2 (imagem, comparação e quando conta um clique) estão em `bindnet-uac`, ainda sem nada que as use.** O ensaio da fase 0 correu no Finanças (ver «Por fases»). Parte de `uac-control.md`, que continua a valer.
 
 ## O que passa a ser possível
 
@@ -216,14 +216,27 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
    **Resultado (2027-01-01, Finanças):** o GDI capta o pedido (40 imagens, nenhuma de uma só cor). A primeira chega 267 ms
    depois de ver o `consent.exe`; cada captura leva 25 ms em média e 41,6 ms no máximo. A janela reconhece-se
    («Credential Dialog Xaml Host», do próprio `consent.exe`), mas nasce do tamanho do ecrã e só 74 ms depois passa a
-   456×376: **espera-se pelo tamanho final antes de enviar**. Gasto: 7,9 % de um núcleo e 31,8 MB. Por medir: se a imagem
-   se lê (a pessoa confirma), o que muda sozinho em 20 s, vários pedidos, Ctrl+Alt+Del e bloquear com um pendente.
+   456×376: **espera-se pelo tamanho final antes de enviar**. Gasto: 7,9 % de um núcleo e 31,8 MB. Num segundo ensaio,
+   em 15 s só mudaram seis quadrados em baixo à esquerda, quatro vezes: é provável que seja o botão realçado, não confirmado.
+   **Vários pedidos (terceiro ensaio, só estados):** um segundo `consent.exe` nasceu com o primeiro aberto e ficou à espera, sem mudar a
+   janela em foco; fechado o primeiro, a secretária deixou de ser a segura durante 2,1 s, e só então apareceu a janela do segundo.
+   Conta por isso o dono da janela em foco, e não o primeiro da lista.
+   **Por medir, e obrigatório antes de a resposta ir para o `main` ou para um instalador:** Ctrl+Alt+Del durante um pedido, e bloquear com
+   um pendente. Até lá a regra é não haver imagem nem resposta sempre que houver dúvida.
 1. Chaves, desafio e cifra, na parte pura de `bindnet-uac`, com testes no Linux e no Windows.
-2. Captura, comparação e envio no ajudante.
+2. Captura, comparação e envio no ajudante. **A parte pura está feita** (`uac/src/view/picture`, `uac/src/view/answer`): quadrados sem perdas,
+   uma imagem de cada vez, e um clique só vale para o pedido (processo, hora a que nasceu e janela) e para a imagem que se viram. Falta
+   captar e transportar.
 3. Janela da projeção no Linux: barra, imagem, cliques com número.
 4. Ligar e retirar o acesso, nos dois lados.
 5. Ensaio real: aprovar, recusar, dois pedidos seguidos, bloquear a meio, cortar a rede a meio, agente alterado a tentar
    trocar a imagem.
+
+## Ctrl+Alt+Del à distância
+
+Não passa pela projeção, e no Finanças também não passou pelo AnyDesk. O Windows só deixa um serviço simulá-lo (`SendSAS`) com a política
+`SoftwareSASGeneration`, que ali não está definida. Mudá-la abre essa porta a **todos** os serviços do computador: o Bindnet não a muda sozinho, e
+fazê-lo é uma decisão do dono. Responder a um UAC não precisa dela.
 
 ## Decisões do dono (2027-01-01)
 
