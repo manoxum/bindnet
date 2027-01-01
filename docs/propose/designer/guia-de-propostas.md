@@ -228,3 +228,11 @@ Preencher antes da primeira proposta:
 | Quem aprova | |
 
 Se o projeto já tem um sistema de desenho, as cores e medidas dele prevalecem sobre as da secção 5.
+
+## Quando as propostas são recusadas
+
+- Registar a recusa na ficha, com as palavras de quem decidiu, e guardar as propostas.
+- Mudar de ideia, e não retocar: outra estrutura, outra escala, outro lugar para a mensagem.
+- Alargar à família inteira de ecrãs. Uma peça isolada não mostra se o conjunto é coerente.
+- Pôr tudo o que foi pedido à vista no seletor, com o nome que a pessoa usou.
+- Ver fotografias de todas as cenas, em cada sistema, antes de mostrar.

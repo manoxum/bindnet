@@ -4,7 +4,7 @@ letra: A
 nome: Faixa: o pedido aparece no seu lugar
 data: 2027-01-01 20:46
 base: nenhuma
-estado: à espera de decisão
+estado: recusada
 ---
 # Proposta A · Faixa: o pedido aparece no seu lugar
 
@@ -22,7 +22,7 @@ Ver e responder a um pedido de administrador do Windows sem sair da projeção.
 
 ## Decisão
 
-Por decidir, e também se se implementa.
+Recusada em 2027-01-01. Pediu-se para refazer, com todas as cenas da projeção e do «Ver ecrã»: ver [projecao-e-ver-ecra](../../projecao-e-ver-ecra/README.md).
 
 ## Para reutilizar
 

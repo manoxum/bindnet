@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Propostas de desenho da projeção, do «Ver ecrã» e do UAC (`docs/propose/designer/projecao-e-ver-ecra`): três ideias novas com todas as
+  cenas, no Linux, no Windows e no Mac. As três anteriores do UAC ficam guardadas como recusadas. Só desenho; nada muda no programa.
+  Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Portas de um ficheiro que passa por um computador a caminho de outro (`bindnet-remote`): levado pelo rato de outro computador, o
   ficheiro saía pela borda certa mas a porta não se via. Quem leva o rato diz agora ao computador onde a referência está para onde ela
   pode seguir, com o nome de cada destino, e o Windows mostra essas portas; no Linux ainda não. Testado com computadores simulados;

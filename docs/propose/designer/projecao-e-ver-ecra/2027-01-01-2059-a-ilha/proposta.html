@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta A · Ilha: uma só peça que cresce e encolhe</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/explorer/orb.css"><link rel="stylesheet" href="../../shared/stage/stage.css">
+<style>
+/* A: tudo vive na ilha. Só o tamanho dela muda. */
+.isle { position: absolute; z-index: 5; top: .9rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .7rem; max-width: calc(100% - 1.4rem); padding: .3rem 1.1rem .3rem .3rem; border-radius: 2.2rem; background: hsl(var(--glass)); border: 1px solid hsl(var(--edge)); backdrop-filter: blur(22px) saturate(1.4); box-shadow: 0 14px 44px rgb(0 0 0 / .35); view-transition-name: isle; } .isle .orb1 { --s: 3rem; } .isle h2 { font-size: .88rem; white-space: nowrap; } .isle p { white-space: nowrap; } .isle .t1 { display: flex; align-items: baseline; gap: .6rem; }
+.note .isle .orb1 { --s: 3.6rem; } .note .isle { padding-right: .8rem; gap: .8rem; } .note .t1 { display: grid; gap: 0; } .note .isle h2 { font-size: .96rem; } .note .acts, .quiet .acts { margin-left: .8rem; display: flex; gap: .4rem; }
+.open .isle { padding-right: .5rem; } .open .t1 { display: none; } .row1 { display: flex; }
+.card .isle { top: 50%; translate: 0 -50%; display: grid; justify-items: center; text-align: center; gap: .55rem; width: 24rem; padding: 1.4rem 1.6rem 1.6rem; border-radius: 1.8rem; max-height: calc(100% - 1rem); overflow: auto; } .card .isle .orb1 { --s: 8rem; } .card .isle h2 { font-size: 1.3rem; white-space: normal; } .card .isle p { white-space: normal; } .card .t1 { display: grid; gap: .3rem; justify-items: center; } .card .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .7rem; } .card .clock { font-size: 3.6rem; margin: .2rem 0 .3rem; } .card .field { width: 100%; } .mid1 { display: grid; gap: .7rem; justify-items: center; width: 100%; margin-top: .4rem; }
+.card .isle { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; } .card.wide .isle { width: 29rem; padding-bottom: 1.2rem; gap: .4rem; } .card.wide .isle .orb1 { --s: 5rem; } .card.wide .uac { box-shadow: none; margin-top: .5rem; } .card.wide .uac.armed { box-shadow: 0 0 0 3px hsl(var(--primary)); } .wide .proof { margin-top: .5rem; }
+/* Em projeção, em repouso, fica só o orbe; o resto aparece com o rato. */
+.at-p.quiet:not(.open) .isle:not(:hover) { padding-right: .3rem; } .at-p.quiet:not(.open) .isle:not(:hover) .t1 { display: none; }
+@media (max-height: 800px) and (min-width: 700px) { .card .isle { padding-block: 1rem; } .card .isle .orb1 { --s: 5rem; } .card.wide .isle { width: 48rem; grid-template-columns: minmax(0, 1fr) 25rem; align-content: center; column-gap: 1.6rem; } .wide .isle > * { grid-column: 1; } .card.wide .isle > .uac { grid-area: 1 / 2 / 6 / 3; margin: 0; } }
+@media (max-width: 640px) { .note .acts { margin-left: 0; } .note .t1 .small { white-space: normal; } .at-v .quiet .small { display: none; } }
+</style></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/base/kit.js"></script><script src="../../shared/explorer/orb.js"></script><script src="../../shared/stage/scenes.js"></script><script src="../../shared/stage/app.js"></script>
+<script>
+// Um elemento só: a transição de uma cena para outra é a própria ilha a mudar de tamanho.
+begin(t => `<section class="isle">${orb(t)}${S.open && t.size === "quiet" ? `<div class="row1">${tools()}</div>` : `${clock(t)}<div class="t1"><h2>${t.h}</h2>${t.p ? `<p class="small dim">${t.p}</p>` : ""}</div>${chips(t)}${t.body ? `<div class="mid1">${t.body}</div>` : ""}${t.view ?? ""}${t.acts ? `<div class="acts">${t.acts}</div>` : ""}${t.foot ?? ""}`}</section>`);
+</script></body></html>

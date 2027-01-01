@@ -4,7 +4,7 @@ letra: C
 nome: Foco: só o pedido, em grande
 data: 2027-01-01 20:46
 base: nenhuma
-estado: à espera de decisão
+estado: recusada
 ---
 # Proposta C · Foco: só o pedido, em grande
 
@@ -22,7 +22,7 @@ O mesmo, sem nada que distraia da decisão.
 
 ## Decisão
 
-Por decidir, e também se se implementa.
+Recusada em 2027-01-01. Pediu-se para refazer, com todas as cenas da projeção e do «Ver ecrã»: ver [projecao-e-ver-ecra](../../projecao-e-ver-ecra/README.md).
 
 ## Para reutilizar
 
