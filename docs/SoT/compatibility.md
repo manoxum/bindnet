@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Feitio do NAT com um segundo servidor STUN (`bindnet-backend`): muda só o que este nó pergunta para decidir se
+  varre portas; nada muda entre nós. Sem impacto no protocolo: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Entrada recusada com o ecrã seguro do Windows à frente (`bindnet-remote`): a moldura `BLOCKED` ganha um segundo
   byte opcional (1: ecrã seguro). Um nó antigo lê só o primeiro, e o rato volta-lhe por `SENT_HOME`, que já conhece; um
   Windows antigo não manda o segundo e tudo fica como antes. Sem subir o mínimo: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

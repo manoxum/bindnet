@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Encontrar outro Bindnet (`bindnet-backend`): um computador cuja rede deita fora o UDP para a porta 53 nunca sabia o feitio
+  do seu NAT e por isso nunca varria portas. Passa a comparar com um segundo endereço do mesmo fornecedor de STUN e volta a
+  ver de 5 em 5 minutos enquanto não o vir estável. Por confirmar entre as duas redes reais. Compatibilidade: só local;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - UAC e ecrã bloqueado no Windows (`bindnet-remote`): o rato de outro computador já não fica preso. Ia para casa uma vez, mas
   voltava a entrar logo a seguir num ecrã que recusa tudo. Agora a entrada é recusada enquanto durar, também com vários a
   controlar, e a borda de quem controla fecha por instantes; quando o pedido sai, volta tudo. Para **responder** ao UAC à

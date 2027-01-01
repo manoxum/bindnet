@@ -62,6 +62,11 @@ saem por outra. O NAT do outro lado, que filtra por porta, deita-as fora, e as d
 recebe nada e cada furo expira. Visto no diário em 2027-01-01: 80 furos expirados para duas portas do mesmo bloco de 512,
 com este lado a enviar pela porta certa. Até aqui os ensaios davam este caso como «não liga».
 
+**Saber quem é estável.** Compara-se a porta de fora vista por dois destinos: `stun.cloudflare.com` e
+`turn.cloudflare.com` (outro IP do mesmo fornecedor), com a porta 53 como recurso. Até 2027-01-01 o segundo destino era só
+a porta 53, que há redes a deitar fora: o lado ficava «não sabido» e nunca varria. Enquanto não se vir estável, volta-se a
+perguntar de 5 em 5 minutos.
+
 **O que se faz** (`punch/sweep.go`). Ao fim de 4 s sem resposta, o lado de NAT **estável** (mesma porta em dois
 servidores STUN) bate também às portas em redor da anunciada: as 64 seguintes, o resto do bloco de 512 e o bloco
 seguinte. Cada batida abre o NAT deste lado para essa porta, e a do outro entra por uma delas. Quem responde de outra

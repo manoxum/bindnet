@@ -3,6 +3,14 @@
 Ponto de partida para a próxima sessão. Ler primeiro [AGENTS.md](AGENTS.md) e depois este ficheiro; não é
 preciso o histórico da conversa. Atualizar as secções «Estado» e «Próximos passos» no fim de cada sessão.
 
+## Emparelhamento entre Homex e Finanças (2027-01-01, em curso)
+
+**Causa encontrada num lado:** o segundo destino do teste de NAT era a porta UDP 53, que a rede deste computador deita fora:
+«não sabido», logo nunca varria portas. **Corrigido** no `bindnet-backend` (`pairing/punch`), instalado num dos lados, onde o
+diário passou a «sabido: true». **Por provar:** que isto resolve o encontro. Nos dois diários, no período visto, ninguém
+procurava o outro (só respondiam). **Falta:** instalar no outro lado; com «Encontrar pelo ID» nos dois, pedir o
+emparelhamento a partir do lado estável e ler os dois diários.
+
 ## Rato preso no UAC e no ecrã bloqueado (2027-01-01)
 
 **Causa**, reproduzida num Windows real com um UAC de ensaio: o agente mandava o rato para casa ao aparecer o ecrã seguro, mas
