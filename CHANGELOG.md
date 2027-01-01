@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Windows (`bindnet-backend`, `bindnet-desktop`): a procura dos sites lia o registo de acessos do nginx inteiro (320 MB medidos)
+  de cada vez, gastava memória e deixava o mapa em «A carregar…». Salta agora registos, temporários e ficheiros acima de 1 MB;
+  os registos do nginx aparam-se aos 10 MB, guardando o último 1 MB. O DNS (`bindnet-worker`) deixa também de ler registos como configuração: o texto
+  de um pedido de fora podia criar um nome local. O mapa (`bindnet-frontend`) já não espera pelos sites.
+  Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Projeção (`bindnet-remote`): o aviso de um UAC no outro computador passou a uma faixa ao cimo, que não tapa a imagem, com
   «Abortar pedido» (recusa, nunca aprova; só com este computador autorizado nesse Windows) e «Encerrar projeção». Falta vê-lo
   num Windows real. Compatibilidade: campo `uac_refusals` opcional; com um Windows antigo não há «Abortar pedido».
