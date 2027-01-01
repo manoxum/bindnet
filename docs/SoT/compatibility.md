@@ -645,3 +645,4 @@ alteração parece alheia à rede:
 - 2027-01-01: porta dentro da projeção (`shown_ways`, `CARRY` 9 e 10, só a quem a anuncia). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: arrasto verdadeiro logo depois de uma faixa vazia (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: retoques na porta dentro da projeção (só local). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: «Abortar pedido» só oferecido a quem está autorizado naquele Windows, e textos da autorização do UAC (sem moldura nem campo novo). `MIN_COMPATIBLE` mantido.

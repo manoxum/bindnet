@@ -4,7 +4,7 @@ letra: A
 nome: Tudo à volta do orbe
 data: 2027-01-02 01:50
 base: app atual e linguagem das páginas aprovadas
-estado: à espera de escolha
+estado: guardada, a avaliar depois
 ---
 # Proposta A · Tudo à volta do orbe
 
@@ -31,4 +31,4 @@ Nada: as mesmas páginas e ações.
 
 ## Decisão
 
-À espera de escolha.
+Guardada pelo utilizador em 2027-01-02, para avaliar depois.
