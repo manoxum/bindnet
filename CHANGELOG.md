@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Porta de transferência dentro da projeção (`bindnet-remote`): um ficheiro arrastado dentro de um computador mostrado num monitor não
+  tinha porta. Quem o mostra diz-lhe agora o que a sua grelha tem à volta desse monitor e o Windows mostrado abre essas portas, só para o
+  rato de quem mostra. O que lá se larga fica nesse computador ou ele passa-o ao vizinho, mesmo sem acordo entre os dois. Quem mostra só
+  o aceita se dele saiu um arrasto largado junto a essa borda. Largar na porta serve; levar o botão premido para lá da borda ainda não.
+  Testado com computadores simulados; falta o ensaio real. Compatibilidade: capacidade opcional `shown_ways` no `HELLO` e `CARRY` 9 e 10,
+  só para quem a anuncia; com uma versão antiga fica como antes; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Largar na borda (`bindnet-remote`): uma faixa aberta sem arrasto impedia, durante 5 s, também um arrasto verdadeiro. Deixa de o impedir
+  quando o sistema confirma o arrasto. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Propostas de desenho da projeção, do «Ver ecrã» e do UAC (`docs/propose/designer/projecao-e-ver-ecra`): três ideias novas com todas as
   cenas, no Linux, no Windows e no Mac. As três anteriores do UAC ficam guardadas como recusadas. O utilizador escolheu a C (doca).
   Só desenho; nada muda no programa. Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

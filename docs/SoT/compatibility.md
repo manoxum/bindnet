@@ -621,3 +621,5 @@ alteração parece alheia à rede:
 - 2027-01-01: faixa de largar no GNOME ao meio do monitor (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: hotspot na janela do Linux: perguntas e senha (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: limite de tentativas ao ligar o UAC na projeção, guardado entre arranques (só local, ainda sem uso). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: porta dentro da projeção (`shown_ways`, `CARRY` 9 e 10, só a quem a anuncia). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: arrasto verdadeiro logo depois de uma faixa vazia (só local). `MIN_COMPATIBLE` mantido.
