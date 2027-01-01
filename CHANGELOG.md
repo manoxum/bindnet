@@ -2,9 +2,30 @@
 
 ## Unreleased
 
+- Responder ao UAC na projeção, fase 1 (`bindnet-remote`): chaves, apresentação assinada, cifra e código de 8 algarismos ao ligar, na
+  parte pura de `bindnet-uac`. Nada a usa ainda: no programa tudo fica igual. Três testes de `p2p` que falhavam no Windows por contarem
+  com o que só o Linux faz ficam certos. Compatibilidade: nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Marcas dos aparelhos em falta nos instaladores feitos num Windows (`scripts`): o site da IEEE recusava (418) a descarga do PowerShell e o
+  guião escondia o erro. Descarrega-se agora com o `curl` do Windows, guarda-se por 7 dias, e uma falha diz porquê sem parar a compilação.
+  Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do Windows em três modos (`bindnet-desktop`, proposta D): rápido junto ao relógio, compacto e completo, com o mesmo orbe. Cada
   nó tem uma página com tudo o que é dele; um ficheiro, pasta ou pen abre-se ao carregar, com «Abrir pasta» ao lado. Não há ainda
   envio do micro nem tabela única de permissões, e o hotspot fica como estava. Vista com dados de ensaio; falta o uso real.
+- Clientes do hotspot na janela do Linux (`bindnet-desktop`): ligados, ausentes e bloqueados, com perfil, cortar ou repor a
+  internet, mudar o nome, dar mais tempo, bloquear, desbloquear e «Ligar um aparelho» com o código QR da rede. Novo «Desligar»,
+  que tira o aparelho da rede sem o bloquear (`POST /api/hotspot/clients/{mac}/disconnect`, no painel e no `worker`); por cabo e
+  no Windows sem Docker não é possível. Visto num GNOME isolado com dados inventados; falta o ensaio num hotspot verdadeiro.
+  A janela do Windows ainda não mostra os clientes novos.
+  Compatibilidade: sem impacto no protocolo entre nós (rota e campos só do painel); `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Cópias que não chegavam aos outros nós (`bindnet-remote`): só seguiam ao passar o rato pela borda ou com um ecrã aberto. Agora cada
+  texto, imagem ou ficheiro copiado (até 32 MiB) segue logo para todos os nós ligados com a área de transferência partilhada, nos dois
+  sentidos. O que um gestor de senhas marca como secreto não segue sozinho, e o registo passa a dizer o que seguiu e para quantos nós.
+  Testado só com a área de transferência simulada; falta o ensaio nos três computadores.
+  Compatibilidade: campo opcional `shares_copies` no `HELLO`; com um nó antigo fica como antes; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Janela do Linux refeita (`bindnet-desktop`, proposta D): três modos de ver (rápido, compacto e completo), sempre com o orbe; um
+  toque no ícone mostra ou esconde a janela; «Não incomodar»; cada nó com a sua página e as permissões no próprio sítio; um quadro de
+  quem pode o quê; carregar num ficheiro, pasta ou pen abre-o, e «Abrir pasta» leva ao sítio. Nenhuma função saiu. Visto num GNOME
+  isolado com dados inventados; falta na sessão real. No Windows, a janela nova vem a seguir; até lá só muda o ícone.
   Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Controlo que se perdia ao arrancar o outro computador (`bindnet-remote`): ele ainda não estava pronto quando abria os canais, e a
   apresentação «não me deixo controlar», atrasada num deles, chegava depois da boa e ficava a valer. A nova segue agora por todos os

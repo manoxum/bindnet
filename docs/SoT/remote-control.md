@@ -356,9 +356,30 @@ Dois interruptores por nó, independentes: «Copiar e colar juntos» (texto, lig
 ficheiros» (desligado por omissão; campo `clipboardFiles`, ausente = desligado). O de ficheiros tem de estar ligado
 nos dois computadores: o que envia e o que recebe aplicam cada um o seu. No controlado liga-se em «Podem usar este computador», no painel
 web, ou na secção do nó no painel do programa. Se o outro recusar os ficheiros, o programa avisa quem os copiou,
-uma vez até haver um envio que corra bem (o agente conta-o ao programa com `refused`). Ao atravessar a borda para um nó vai o
-que está copiado aqui; ao voltar, pede-se o dele. Só se aceita o que se pediu há pouco ou o que vem de um nó que
-pode controlar este computador.
+uma vez até haver um envio que corra bem (o agente conta-o ao programa com `refused`).
+
+**Cada cópia segue logo** (`src/hub/clipboard/shared/`): texto, imagem ou ficheiros copiados aqui vão de imediato para
+todos os nós ligados com quem se partilha a área de transferência e que anunciem `shares_copies` no `HELLO`, sem
+borda nem foco. O interruptor é o consentimento, nos dois sentidos: também quem só é controlado manda as suas cópias.
+
+- Fica de fora: celulares, quem só vê, sessões fechadas por PIN ou encerradas, e o que um gestor de senhas marcou como
+  secreto (no Windows `ExcludeClipboardContentFromMonitorProcessing` e `CanIncludeInClipboardHistory`; no Linux
+  `x-kde-passwordManagerHint`). Uma senha copiada de um programa que não a marca segue como outro texto qualquer.
+- Seguir logo pede sempre o interruptor da área de transferência. Só com o dos ficheiros ligado, eles continuam a ir ao passar a borda.
+- Ficheiros: até 32 MiB por cópia, no envio e na receção. Maiores só seguem ao passar a borda.
+- O que chegou de um nó não volta nem é reenviado: ele já o mandou a quem partilha com ele.
+- O agente vigia as mudanças enquanto houver um nó com quem partilhar (era só com uma sessão de ecrã). Se o programa que copiou
+  ainda a tiver trancada, lê até três vezes.
+- `shares_copies` é dito por nó: só o anuncia quem o acordo deixa receber. A quem só vê, ou tem o interruptor desligado, não se envia nada.
+- Um pedido feito a um nó que partilha as cópias vale 5 segundos, e acaba quando o rato lá chega: uma cópia nova não se perde por um pedido antigo.
+- O que o agente cola para escrever por um celular não é uma cópia e não segue.
+- O registo leva uma linha por cópia, com o tipo e o número de nós, nunca o conteúdo nem nomes.
+- Limite conhecido: uma resposta com mais de 5 segundos de atraso pode ficar por cima de uma cópia feita aqui entretanto.
+- Com um nó antigo fica tudo como abaixo.
+
+Ao atravessar a borda para um nó vai também o
+que está copiado aqui; ao voltar, pede-se o dele. Só se aceita o que se pediu há pouco, o que vem de um nó que
+pode controlar este computador ou de um com quem se partilham as cópias.
 
 A resposta a um pedido nosso, texto ou imagem, só se escreve se o que está copiado aqui for o mesmo de quando se
 pediu, e nunca quando entretanto se mandou algo mais novo ou a nossa imagem ainda ia a caminho: um Print Screen
@@ -374,7 +395,7 @@ molduras novas; tudo decidido em B (`src/hub/clipboard/chain/`), com os interrup
   ainda segue; se já lhe tinha mandado o seu, o de C vai no pedido seguinte. O que segue fora de prazo não se conta
   como entregue (o texto repete-se no pedido seguinte), porque um A antigo pode recusá-lo.
 - Em A, a resposta atrasada só se escreve se o copiado for ainda o de quando pediu, também nos ficheiros e nas
-  imagens; uma imagem que ninguém pediu, de quem não controla este computador, deita-se fora.
+  imagens; uma imagem que ninguém pediu, de quem não controla este computador nem partilha as cópias, deita-se fora.
 - O que chega de quem controla B passa a seguir também para C enquanto a janela tiver o foco.
 - O foco sabe-se pelo que a janela já manda (ganhou ou perdeu o foco, cliques e teclas) e é daquela janela: uma
   nova não o herda. A janela de um nó fechado por PIN não conta. Nada se acrescenta ao caminho do rato e do teclado.
@@ -385,12 +406,11 @@ molduras novas; tudo decidido em B (`src/hub/clipboard/chain/`), com os interrup
 `HELLO`; um nó antigo não as recebe. Seguem o interruptor do texto, «Copiar e colar juntos», nos dois computadores,
 e a mesma regra de quem as pode pôr aqui. Vão quando o que está copiado não é texto nem ficheiros.
 
-**Capturas durante uma sessão de ecrã** (`src/clipboard/watch`, `src/hub/clipboard/capture.rs`): uma captura não
+**Capturas durante uma sessão de ecrã, com um nó antigo** (`src/clipboard/watch`, `src/hub/clipboard/capture.rs`): uma captura não
 passa a borda nem muda o foco da janela, seja qual for a ferramenta, por isso o agente vigia as mudanças da área de
 transferência. Havendo uma cópia nova que é só imagem, segue logo para os nós com uma janela em uso aqui (com o
-foco, ou que o perdeu há menos de 60 s) e para os que estão a ver este computador e mandam nele. O vigia só corre
-enquanto há sessão de ecrã. O texto e os ficheiros
-continuam só à borda e ao mudar de foco. Quem vê aceita sem a pedir a imagem do nó cujo ecrã tem aberto.
+foco, ou que o perdeu há menos de 60 s) e para os que estão a ver este computador e mandam nele. O texto e os ficheiros
+seguem para ele só à borda e ao mudar de foco. Quem vê aceita sem a pedir a imagem do nó cujo ecrã tem aberto.
 
 - **Linux**: o XFixes do XWayland avisa a mudança, por um programa curto do Python do sistema que só ouve.
 - **Windows**: o número de sequência da área de transferência, lido de meio em meio segundo. **macOS**: não há.

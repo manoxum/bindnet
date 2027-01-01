@@ -3,6 +3,8 @@
 Aqui nascem as alterações de desenho, antes de qualquer código. A regra está em
 [admin-panel.md](../../SoT/admin-panel.md#alterações-de-desenho): 1 a 3 propostas, e o utilizador escolhe.
 
+O método completo, pronto a levar para outro projeto, está em [guia-de-propostas.md](guia-de-propostas.md).
+
 Cada pasta chama-se `<data>-<ecrã>`. Abra o `index.html`: traz todas as propostas num só ficheiro, sem servidor nem internet.
 Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs/propose/designer/join.py <pasta>`.
 
@@ -11,7 +13,7 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 | [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado · [D](2027-01-01-detalhe-do-no/proposta-d.html): topo da C, separadores da A, painel lateral da B | A, B e C: o utilizador escolheu uma parte de cada; a D junta-as e foi **aprovada** em 2027-01-01 |
 | [2027-01-01-utilizadores-remotos](2027-01-01-utilizadores-remotos/index.html) | Utilizadores remotos (página nova) | [A](2027-01-01-utilizadores-remotos/proposta-a.html): lista à esquerda, utilizador à direita · [B](2027-01-01-utilizadores-remotos/proposta-b.html): todos lado a lado num quadro · [C](2027-01-01-utilizadores-remotos/proposta-c.html): primeiro a lista, e ao abrir um utilizador o quadro da B só com ele e o padrão | A e B: o utilizador pediu uma combinação, sem lista fixa ao lado; a C junta-as e foi **aprovada** em 2027-01-01 |
 | [2027-01-01-explorador-ficheiros](2027-01-01-explorador-ficheiros/index.html) | Explorador web de ficheiros: pasta recebida e página do link | [A](2027-01-01-explorador-ficheiros/proposta-a.html): lista limpa com o caminho no topo · [B](2027-01-01-explorador-ficheiros/proposta-b.html): galeria de miniaturas, o orbe ao centro · [C](2027-01-01-explorador-ficheiros/proposta-c.html): «lá» e «neste computador», o orbe no meio | espera a escolha do utilizador |
-| [2027-01-01-painel-nativo](2027-01-01-painel-nativo/index.html) | Programa nativo, no Windows e no Linux | [A](2027-01-01-painel-nativo/proposta-a.html): janela pequena com três páginas, primeiro os computadores · [B](2027-01-01-painel-nativo/proposta-b.html): janela larga com os assuntos ao lado · [C](2027-01-01-painel-nativo/proposta-c.html): painel rápido no ícone, e a janela só para configurar · [D](2027-01-01-painel-nativo/proposta-d.html), pedida depois: as três num só programa, como modos de ver, sempre com o orbe | **D aprovada** em 2027-01-01; a parte do hotspot, acrescentada depois, espera a aprovação |
+| [2027-01-01-painel-nativo](2027-01-01-painel-nativo/index.html) | Programa nativo, no Windows e no Linux | [A](2027-01-01-painel-nativo/proposta-a.html): janela pequena com três páginas, primeiro os computadores · [B](2027-01-01-painel-nativo/proposta-b.html): janela larga com os assuntos ao lado · [C](2027-01-01-painel-nativo/proposta-c.html): painel rápido no ícone, e a janela só para configurar · [D](2027-01-01-painel-nativo/proposta-d.html), pedida depois: as três num só programa, como modos de ver, sempre com o orbe | **D aprovada** em 2027-01-01, com a gestão dos clientes do hotspot, aprovada no mesmo dia |
 
 `shared/` serve todas as pastas.
 

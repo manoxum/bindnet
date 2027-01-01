@@ -76,14 +76,32 @@ estado e pára ou inicia o Bindnet.
 - Carregar num ficheiro, pasta ou pen abre-o; **Abrir pasta** está à vista ao lado. Um executável nunca se abre daqui: mostra-se a pasta.
 - «Como quero ver», em **Este computador**, escolhe o modo, o que o ícone abre e o «Não incomodar».
 
-No Windows foi vista com dados de ensaio, nos dois temas; falta o uso num dia normal. No Linux está por fazer.
+- **Permissões**, no completo: um quadro com o que cada nó pode fazer neste computador; carregar leva à página do nó.
+
+No Windows e no Linux foi vista com dados de ensaio; falta o uso num dia normal. Por fazer: micro deste computador e escolha da
+placa de som.
 
 ## Hotspot na janela nativa
 
-Em **Este computador** (Windows) e **Definições** (Linux), com sessão iniciada: estado, ligar e desligar (com confirmação), nome da rede,
+Com sessão iniciada: estado, ligar e desligar (com confirmação), nome da rede,
 «Mostrar senha», mudar nome e senha e os dispositivos ligados. Usa as rotas `/api/hotspot/*` que o painel web já usa
 (`internal/hotspot`); a senha só se pede quando a pessoa a quer ver ou mudar. Com o hotspot desligado, guardar não o
 liga; por cabo, o nome e a senha mudam-se no router. A janela web local (macOS) não a tem.
+
+### Clientes do hotspot (Linux; Windows a caminho)
+
+No modo completo o hotspot tem página própria; no compacto é um separador de «Este computador»; no rápido é uma linha com o
+interruptor, que leva aos clientes. Em cima: ligar e desligar, senha, mudar a rede e «Ligar um aparelho» (a rede e o código
+QR dela; o aparelho é que entra). Por baixo, os clientes **ligados**, **ausentes** e **bloqueados**. Carregar num abre, no
+mesmo sítio, o perfil, cortar ou repor a internet, o endereço, mudar o nome, dar mais 1 hora (perfis de tempo) e bloquear.
+Desligar o hotspot, desligar um cliente, cortar a internet e bloquear pedem confirmação.
+
+- Textos, ações e confirmações vêm feitos do programa (`GET /api/hotspot/view`), para as duas janelas dizerem o mesmo.
+  `devices` continua na vista para a janela atual do Windows.
+- Pedidos: `POST /api/hotspot/{disconnect,block,unblock,cut,restore,profile,rename,time}` com `{"mac", "profile"?, "name"?}`,
+  sempre por rotas da API do painel. O código de ligação (`GET /api/hotspot/join`) leva a senha e só se pede a pedido.
+- «Desligar» tira o aparelho do Wi-Fi **sem o bloquear** ([hotspot-control.md](hotspot-control.md#desligar-um-aparelho-sem-o-bloquear)).
+  Por cabo e no Windows sem Docker não é possível, e nunca se troca por um bloqueio.
 
 ## Instalar e gerar
 
@@ -97,7 +115,7 @@ liga; por cabo, o nome e a senha mudam-se no router. A janela web local (macOS) 
 
 ## Controle remoto na bandeja
 
-A aba **Ecrãs** da janela e o submenu **Controle remoto** do ícone usam a mesma API
+A página **Ecrãs** da janela (dentro de «Nós» no modo compacto) e o submenu **Controle remoto** do ícone usam a mesma API
 do painel: ver o ecrã, ligar e desligar o controle, área de transferência, borda,
 canais em uso, pedir e encerrar. A validade oferecida no pedido é mais curta que no
 painel (1 h, 8 h ou enquanto durar o emparelhamento).

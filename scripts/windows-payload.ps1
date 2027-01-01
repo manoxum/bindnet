@@ -19,14 +19,7 @@ if ($other) { throw "neste computador so se gera windows-amd64 (pedido: $($other
 # Um programa que falha nao para o PowerShell sozinho.
 function Check([string]$what) { if ($LASTEXITCODE -ne 0) { throw "$what falhou" } }
 
-# Fetch <ficheiro na cache> <url> <sha256>: so descarrega se o ficheiro na cache nao bater com o SHA-256.
-function Fetch([string]$file, [string]$url, [string]$sha) {
-  if ((Test-Path $file) -and ((Get-FileHash $file -Algorithm SHA256).Hash -eq $sha.ToUpper())) { return }
-  Log "a descarregar $(Split-Path -Leaf $file)"
-  Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile "$file.part"
-  if ((Get-FileHash "$file.part" -Algorithm SHA256).Hash -ne $sha.ToUpper()) { throw "SHA-256 inesperado em $(Split-Path -Leaf $file)" }
-  Move-Item -Force "$file.part" $file
-}
+. (Join-Path $PSScriptRoot 'build\windows-downloads.ps1')
 
 $VERSION = (Get-Content VERSION -Raw).Trim()
 $compose = Get-Content docker-compose.services.yml -Raw
@@ -136,7 +129,7 @@ try {
   Copy-Item 'services\bindnet-gateway\nginx.conf.template' "$stage\app\templates\gateway.conf.template"
   Copy-Item 'services\bindnet-gateway\bindnet-proxy.conf' "$stage\app\templates\"
   Copy-Item -Recurse 'services\bindnet-migration\prisma\migrations' "$stage\app\migrations"
-  try { Invoke-WebRequest -UseBasicParsing -Uri 'https://standards-oui.ieee.org/oui/oui.csv' -OutFile "$stage\app\share\oui.csv" } catch { Log 'aviso: sem a lista de fabricantes (oui.csv)' }
+  VendorList "$stage\app\share\oui.csv"
   if (Test-Path 'services\bindnet-backend\mobileapp\bindnet.apk') { Copy-Item -Recurse 'services\bindnet-backend\mobileapp' "$stage\app\mobileapp" } else { Log 'aviso: sem o app Android (services/bindnet-android/release.sh)' }
   Set-Content -Encoding ascii "$stage\app\manifest.json" ('{{"version":"{0}","minCompatible":"{1}"}}' -f $VERSION, $MIN_COMPATIBLE)
 

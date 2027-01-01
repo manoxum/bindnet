@@ -60,6 +60,10 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Cada cópia segue logo para os nós com quem se partilha (`bindnet-remote`): campo opcional novo `shares_copies` no
+  `HELLO`, sem molduras novas. Um nó antigo não o anuncia e continua a receber à borda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Modos de ver e página de cada nó na janela do Linux (`bindnet-desktop`): usa as rotas do painel que já existiam. Sem
+  impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Apresentação nova por todos os canais (`bindnet-remote`): o `HELLO` de sempre, que um nó já recebia uma vez por canal
   aberto. Um nó antigo também passa a ficar com a última. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: O agente antigo fica até o novo o render, numa instalação no Windows (`bindnet-remote`, `bindnet-desktop`): a passagem é
@@ -609,3 +613,6 @@ alteração parece alheia à rede:
 - 2027-01-01: os mesmos nomes sozinhos quando o dono partilha todos os serviços locais: campo novo `offerLocal` no `status` assinado. Um nó antigo ignora-o; sem ele, nada nasce sozinho. Migração nova. `MIN_COMPATIBLE` mantido.
 - 2027-01-01: o codificador da placa gráfica desliga-se ao fechar a captura no Windows (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: janela do Windows em três modos (só local, entre o programa e a sua janela). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: Clientes do hotspot nas janelas nativas e «Desligar sem bloquear»: rota nova do painel e do `worker` local, campos opcionais em `devices/known`. Nada passa entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: lista de fabricantes (`oui.csv`) nos instaladores feitos num Windows: só o guião que compila. `MIN_COMPATIBLE` mantido.
+- 2027-01-01: chaves e cifra para ver um UAC na projeção, ainda sem uso, e testes de `p2p` no Windows. `MIN_COMPATIBLE` mantido.

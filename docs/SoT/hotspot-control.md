@@ -209,3 +209,16 @@ pode lançar programas para o responder:
 - Ligar, desligar e aplicar são os mesmos do painel (`lifecycle/actions.go`).
 - Compatibilidade: só rotas e tabela novas. Contra um computador antigo o app pede que se atualize.
 - **Por experimentar com o hotspot verdadeiro**: os ensaios usam um computador a fingir.
+
+## Desligar um aparelho sem o bloquear
+
+`POST /api/hotspot/clients/{mac}/disconnect` (sessão do painel) derruba o aparelho do Wi-Fi e não mexe na lista de
+bloqueados: pode voltar a entrar logo a seguir. O backend pede ao `worker` `POST /hotspot/disconnect`
+(`{"interface", "mac"}`), que faz `hostapd_cli deauthenticate`. Regista `device_disconnected` na auditoria.
+
+- `204`: desligado. `400`: MAC inválido. `401`: sem sessão.
+- `409` com o motivo em português: por cabo (a ligação é do router) ou num computador sem esta função (Windows sem Docker
+  ou `worker` antigo). Nunca se troca a falta por um bloqueio.
+- `502`: o `hostapd` não respondeu.
+
+`GET /api/hotspot/devices/known` passou a trazer também `profileId` e `profileName`.
