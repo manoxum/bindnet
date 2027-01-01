@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- UAC e ecrã bloqueado no Windows (`bindnet-remote`): o rato de outro computador já não fica preso. Ia para casa uma vez, mas
+  voltava a entrar logo a seguir num ecrã que recusa tudo. Agora a entrada é recusada enquanto durar, também com vários a
+  controlar, e a borda de quem controla fecha por instantes; quando o pedido sai, volta tudo. Para **responder** ao UAC à
+  distância continua a ser preciso autorizar nesse Windows. Os testes do agente passam a compilar no Windows.
+  Compatibilidade: segundo byte opcional em `BLOCKED`, que um nó antigo ignora; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - A página Definições do programa (`bindnet-desktop`) volta a abrir: lia um campo das unidades que já não existe. Compatibilidade:
   só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Encontrar outro Bindnet sem gateway (`bindnet-backend`): liga também quando um dos dois está atrás do NAT simétrico de

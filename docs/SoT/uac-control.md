@@ -181,6 +181,9 @@ latência antes e depois. A mesma troca de chaves fecharia a leitura do PIN pelo
 
 ## Por provar num Windows real
 
+**Provado em 2027-01-01, num Windows 11:** ligar com `enable-full` pelo menu, o serviço a arrancar e a lançar o ajudante, e os
+gestos de outro computador aceites com um UAC à frente (184 aceites, 0 recusados). O resto continua por provar:
+
 Carregar no ecrã seguro e escrever numa janela de administrador; o gasto do ajudante à espera (olha 25 vezes por
 segundo); a deteção das condições; mudança de utilizador e RDP; permissões dos canais, do registo e do ficheiro de
 registo; a conferência do dono do canal (que `O:SY` é aceite e que o agente o consegue ler); o serviço a lançar o ajudante na sessão; o antivírus; o atraso até o ajudante estar pronto.

@@ -3,6 +3,17 @@
 Ponto de partida para a próxima sessão. Ler primeiro [AGENTS.md](AGENTS.md) e depois este ficheiro; não é
 preciso o histórico da conversa. Atualizar as secções «Estado» e «Próximos passos» no fim de cada sessão.
 
+## Rato preso no UAC e no ecrã bloqueado (2027-01-01)
+
+**Causa**, reproduzida num Windows real com um UAC de ensaio: o agente mandava o rato para casa ao aparecer o ecrã seguro, mas
+aceitava logo a entrada seguinte (mais de 20 em 41 s) num ecrã onde o Windows lhe recusa tudo (erro 5). **Corrigido** no
+`bindnet-remote` (`hub/blocked`). O serviço `BindnetUac` não estava ativado nesse Windows: sem autorização o rato não entra,
+e com ela responde ao UAC.
+
+**Ensaiado em Windows real com a versão instalada:** sem autorização, entradas recusadas durante o UAC e a primeira aceite 1 s
+depois de ele sair; com `enable-full`, um UAC controlado à distância (184 gestos aceites, 0 recusados). **Falta:** ensaiar o
+ecrã bloqueado (Win+L), a latência antes e depois, e atualizar o computador que controla.
+
 ## Encontro entre Bindnets sem gateway e Windows bloqueado (2027-01-01)
 
 **Porque nunca ligava.** Diário do backend deste computador, 06:16–08:13: a DHT funcionou (o outro anunciou-se e foi
