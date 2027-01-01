@@ -14,7 +14,7 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 
 Na D o topo e os separadores ficam sempre à vista. Uma opção só resolve-se na própria linha; poucas abrem por baixo dela; o painel
 lateral fica para o que tem muitos dados (emparelhamento e identidade). Resumo: acordos, favoritos e
-repor a sessão. Permissões, em duas colunas: «O que eu faço lá» (vê-se e pede-se;
+repor a sessão. Acordo, em duas colunas: «O que eu faço lá» (vê-se e pede-se;
 decide o outro) e «O que ele faz aqui» (decide-se aqui). Por baixo, «Entrar sem pedir» (PIN e senhas, um cartão cada) e as
 autorizações do sistema. Serviços: os que se usam, os que se
 oferecem e `*.local.com`. Ligação: canais, emparelhamento e identidade. O gráfico do

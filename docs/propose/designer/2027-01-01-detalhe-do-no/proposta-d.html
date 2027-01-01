@@ -81,7 +81,7 @@ const redraw = () => { const focus = document.activeElement?.dataset, same = foc
 
 const TABS = {
   resumo: ["Resumo", "pulse", () => `<div class="two enter">${card("pulse", "A decorrer", `<div data-part="sessions">${P.sessions()}</div>`)}${card("star", "Serviços favoritos", `<div class="sites" data-part="sites" data-limit="4" data-fav>${P.sites(4, true)}</div>`, btn("tab", "Ver todos", "", "sm quiet", `data-tab="servicos"`))}<section class="card wide">${P.restore()}</section></div>`],
-  permissoes: ["Permissões", "sliders", () => `<div class="two enter">
+  acordo: ["Acordo", "hand", () => `<div class="two enter">
     <div class="stack">${side("monitor", "server", "O que eu faço lá", `Quem decide é o ${S.name}; daqui pode pedir.`)}<section class="card set" data-part="there">${P.there()}</section></div>
     <div class="stack">${side("server", "monitor", "O que ele faz aqui", "Quem decide é você, neste computador.")}<section class="card set" data-part="groups">${P.groups()}</section></div>
     <section class="card wide">${title("key", "Entrar sem pedir")}<p class="lead">Quem tiver um destes acessos entra neste computador sem esperar pela sua autorização.</p><div class="passes" data-part="access">${P.access()}</div></section>
