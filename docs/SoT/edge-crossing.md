@@ -40,8 +40,15 @@ quer dizer que há caminho no código; os resultados reais registam-se no painel
 | Trouxe para si e segue para outro | N | N | N | N | `offer/resume.rs:17-19`, `offer/follow.rs:36` |
 
 - **Portas no computador do meio**: enquanto o rato de A leva a referência por B, A diz a B para onde ela pode seguir (`CARRY` 8,
-  `hub/edgedrop/offer/ways.rs`) e B mostra essas portas (`land/ways.rs`). Só o Windows as mostra. Num nó visto numa projeção não há
-  entrada pela borda nem referência: um arrasto começado lá dentro não mostra porta nem sai.
+  `hub/edgedrop/offer/ways.rs`) e B mostra essas portas (`land/ways.rs`). Só o Windows as mostra.
+- **Dentro de uma projeção**: cada rato segue a grelha do seu computador. Quem mostra um nó num monitor diz-lhe as portas à volta desse
+  monitor (`CARRY` 9, `land/view.rs`) e o nó mostra-as só enquanto é esse rato que mexe (`held/view.rs`; só no Windows). Largar numa
+  delas pergunta a quem mostra (`CARRY` 10), que recebe o lote e o guarda ou o passa ao vizinho. Só aceita se dele saiu, há menos de
+  5 s, um arrasto largado nessa porta (`land/pull.rs`), e um lote de cada vez. A zona é a da porta desenhada (240 píxeis ao meio da
+  borda, 120 de fundo, mais 4 de folga), no tamanho de ecrã que o nó diz, contado como 720 no mínimo. O arrasto tem de começar fora
+  dela. Se começou a 36 píxeis ou menos da borda, tem também de ter passado mais para dentro do que ela: pode ser uma barra de
+  deslocamento. A Esc anula-o. Um lote que o vizinho não receba fica nas Transferências de quem mostra. Com o rato preso à janela (movimento relativo) não
+  se sabe onde largou, e é recusado. Passar a borda com o botão premido, lá de dentro, não leva o ficheiro.
 - **Efeito de regresso** («A voltar de»): só o pede `offer/home.rs:40`. Sai no regresso com o rato de A e no do
   esqueleto de janela. No regresso de **ficheiros** com o rato de B não sai (`offer/resume.rs:62-71` abre um arrasto
   real e não chama `returning`).

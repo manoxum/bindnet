@@ -806,6 +806,10 @@ monitor escolhido, sem moldura nem barra de tarefas, e volta a ele quando os ecr
   imagem **encolhe** para lhe dar lugar; o rato conta na imagem encolhida. Os comandos (Som, Como sair, Encerrar) sobem quando
   o rato fica 1 s ao meio (180 px) da última linha do monitor sem botão premido. Passam por cima da imagem e descem ao sair. «Som» só cala
   esta janela. Cada cena é pura (`scene.rs`, `layout.rs`) e vê-se sem abrir janelas: `BINDNET_DOCK_SHOTS=<pasta> cargo test shots`.
+- **O orbe fica quieto enquanto chega imagem**: a redesenhar-se 30 vezes por segundo atrasava-a. Medido em blocos alternados de 100
+  (`show/measure/compare.rs`), metade das imagens até: aviso antigo 11,8 ms, orbe a mexer 18,5 ms. Com ele quieto, 11,9 ms contra
+  11,6 ms do aviso antigo na mesma corrida; numa corrida anterior, dois de quatro blocos foram piores (16,5 e 20,5 ms), sem causa
+  encontrada. Com a doca escondida a diferença ficou dentro da variação entre blocos.
 - **Por fazer**: largar ficheiros na janela. «Ver ecrã» e «Estender» continuam no navegador.
 
 Medido num Windows 11 com placa Intel, 1920×1080 a cerca de 58 imagens/s, do envio pelo agente até ao monitor, três corridas
@@ -1123,7 +1127,8 @@ alguns), um acordo, e pode ser suspenso sem se apagar.
 - **Rotas**, só com sessão do painel: `GET` e `POST /api/remote-users`, `PUT` e `DELETE /api/remote-users/{id}`,
   `PUT /api/remote-users/standard`. As antigas (`/api/remote-control/passwords` e `/nodes/{id}/password`) continuam
   a responder, por cima dos utilizadores, para as janelas e o app.
-- **Por fazer**: as janelas do Windows e do Linux e o app ainda mostram a lista antiga.
+- **Onde se gere**: só no painel web. As janelas têm uma entrada que o abre; a do Windows já a tem.
+- **Por fazer**: a janela do Linux, a página local e o app ainda mostram a lista antiga.
 
 ## Acesso ao emparelhar, e a senha depois
 

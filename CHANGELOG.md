@@ -4,8 +4,40 @@
 
 - Doca na projeção do Windows (`bindnet-remote`): os avisos deixam de tapar a imagem. Sobem da base do monitor, com o orbe do Bindnet, e a
   imagem encolhe para lhes dar lugar. A ligação caída mostra o tempo que falta num anel; «Ainda não há imagem» ganha «Tentar de novo». Com
-  o rato 1 s ao meio da base aparecem Som, Como sair e Encerrar. No UAC tudo se responde como antes. Cenas desenhadas e vistas; falta
+  o rato 1 s ao meio da base aparecem Som, Como sair e Encerrar. O orbe só se mexe quando não chega imagem: a mexer atrasava-a. No UAC tudo se responde como antes. Cenas desenhadas e vistas; falta
   usá-la numa projeção real. Compatibilidade: só local, nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Janela do Windows (`bindnet-desktop`) comparada com a proposta D e corrigida: o estado antes do ID, «Recusar» e «Permitir» por extenso,
+  títulos e contadores mais visíveis, seta nas linhas dos nós e atalhos do nó com o nome inteiro. Ficam por fazer os três separadores da
+  página do nó e o microfone. Visto com dados inventados. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Link público de uma pasta com página nova (`bindnet-backend`, `bindnet-frontend`, `bindnet-migration`, proposta D): **Início** com mosaicos,
+  **Galeria** com miniaturas e **Lista**, trocadas na doca; procurar, escolher vários e levá-los num só .zip, apresentar as imagens, e o
+  «voltar» do telefone anda dentro da pasta. No painel, cada link pode pedir **senha** e ter **prazo**; mudar a senha fecha logo a quem já
+  tinha entrado. Visto num Chrome à parte, no computador e em tamanho de telefone, com 4900 ficheiros; falta o uso real.
+  Não mostra a data dos ficheiros, que o servidor não conhece. Instalar a migração `20270101220000_file_link_rules` antes do backend: sem
+  ela nenhum link abre. Compatibilidade: as rotas antigas ficam; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Página dos utilizadores remotos no painel (`bindnet-frontend`) comparada com a proposta C e corrigida: largura toda, coluna do padrão com
+  cor, quem é diferente a âmbar. Faltam os grupos de ficheiros, pastas, administrador e SSH, que o servidor ainda não oferece.
+  Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Link público de um ficheiro com página nova (`bindnet-backend`, proposta C): o ficheiro vê-se em cima (imagem, vídeo, som, PDF e texto) e a
+  doca, em baixo, tem o nome, o orbe que descarrega e «Noutro separador». Um programa traz um aviso em vez de se abrir. Os ficheiros
+  guardados no Bindnet, que só se podiam descarregar, também se veem. Ver não conta como descarga. Visto num Chrome à parte com ficheiros
+  a sério; falta o uso real. A página das pastas muda a seguir (proposta D, aprovada).
+  Compatibilidade: as rotas e o `curl` ficam como estavam; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Porta dentro da projeção (`bindnet-remote`): a Esc anula o arrasto, um ícone da primeira coluna pode ir a direito até à porta, e um
+  pedido de ficheiros já vencido não volta a valer. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Utilizadores remotos na janela do Windows (`bindnet-desktop`): gerem-se só no painel web, por decisão do utilizador. Permissões tem uma
+  entrada que abre essa página, e a página de um nó diz quem entra a partir dele. A lista de senhas sai da janela; a pergunta a seguir ao
+  emparelhamento fica e cria um utilizador. Visto com dados inventados. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em
+  `v1.0.1.0`.
+- Porta de transferência dentro da projeção (`bindnet-remote`): um ficheiro arrastado dentro de um computador mostrado num monitor não
+  tinha porta. Quem o mostra diz-lhe agora o que a sua grelha tem à volta desse monitor e o Windows mostrado abre essas portas, só para o
+  rato de quem mostra. O que lá se larga fica nesse computador ou ele passa-o ao vizinho, mesmo sem acordo entre os dois. Quem mostra só
+  o aceita se dele saiu um arrasto de fora da porta largado dentro dela. Se o vizinho não o receber, fica nas Transferências em vez
+  de se perder, e outra referência largada entretanto já não tira a vez à anterior. Largar na porta serve; levar o botão premido para lá da borda ainda não.
+  Testado com computadores simulados; falta o ensaio real. Compatibilidade: capacidade opcional `shown_ways` no `HELLO` e `CARRY` 9 e 10,
+  só para quem a anuncia; com uma versão antiga fica como antes; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Largar na borda (`bindnet-remote`): uma faixa aberta sem arrasto impedia, durante 5 s, também um arrasto verdadeiro. Deixa de o impedir
+  quando o sistema confirma o arrasto. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Doca na projeção do Linux e no «Ver ecrã» (`bindnet-remote`, proposta C): os avisos sobem da base e a imagem encolhe em vez de ficar
   tapada; em projeção e em ecrã inteiro a doca esconde-se. Os avisos do «Ver ecrã» com várias pessoas, que não chegavam a aparecer, já se
   veem. Visto num Chrome e num GNOME à parte, com vídeo; falta o uso real. No Windows está em curso.

@@ -60,6 +60,13 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Senha e prazo nos links, e página nova da pasta (`bindnet-backend`, `bindnet-migration`, `bindnet-frontend`): tabela nova
+  `file_link_rules`, rota nova `PUT /api/files/links/{token}` e `POST` no link; só muda quem abre um link com senha. Sem impacto no protocolo
+  entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Página nova do link de um ficheiro (`bindnet-backend`): `?view=1` passa a servir também os ficheiros guardados; o resto das
+  rotas fica igual. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Utilizadores remotos na janela do Windows (`bindnet-desktop`): rotas locais novas por cima das do painel; num servidor anterior a
+  lista diz que não foi possível ler. Sem impacto entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Doca na projeção do Linux e no «Ver ecrã» (`bindnet-remote`): só o desenho de quem vê, com as molduras de sempre. Sem impacto
   no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Utilizadores remotos no lugar das senhas de acesso (`bindnet-backend`, `bindnet-migration`, `bindnet-frontend`): a prova e os
@@ -628,3 +635,6 @@ alteração parece alheia à rede:
 - 2027-01-01: hotspot na janela do Linux: perguntas e senha (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: limite de tentativas ao ligar o UAC na projeção, guardado entre arranques (só local, ainda sem uso). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: doca na projeção do Windows (só local). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: porta dentro da projeção (`shown_ways`, `CARRY` 9 e 10, só a quem a anuncia). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: arrasto verdadeiro logo depois de uma faixa vazia (só local). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: retoques na porta dentro da projeção (só local). `MIN_COMPATIBLE` mantido.

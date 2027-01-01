@@ -4,7 +4,7 @@ letra: C
 nome: Lista com a doca em baixo
 data: 2027-01-01 21:26
 base: F do explorador web (só os links públicos)
-estado: à espera de decisão
+estado: aprovada para o link de ficheiro; parte usada na D
 ---
 # Proposta C · Lista com a doca em baixo
 
@@ -29,7 +29,7 @@ Usar a linguagem da doca aprovada na projeção e no «Ver ecrã».
 
 ## Decisão
 
-Por decidir.
+Em 2027-01-01 o utilizador escolheu a C para o link de um ficheiro. Para a pasta pediu a união das três, que está na D.
 
 ## Para reutilizar
 

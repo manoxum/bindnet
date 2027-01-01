@@ -4,7 +4,7 @@ letra: A
 nome: Capa com o orbe e mosaicos
 data: 2027-01-01 21:26
 base: F do explorador web (só os links públicos)
-estado: à espera de decisão
+estado: parte usada na D
 ---
 # Proposta A · Capa com o orbe e mosaicos
 
@@ -29,7 +29,7 @@ Receber quem abre o link com uma capa clara, e mostrar pouco de cada vez.
 
 ## Decisão
 
-Por decidir.
+Em 2027-01-01 o utilizador pediu a união das três para a pasta: está na D.
 
 ## Para reutilizar
 
