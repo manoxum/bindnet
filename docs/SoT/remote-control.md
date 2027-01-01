@@ -793,7 +793,7 @@ monitor escolhido, sem moldura nem barra de tarefas, e volta a ele quando os ecr
 - **Doca** (`show/notes/`, proposta C): os avisos vivem na base do monitor, com o orbe do Bindnet. Sem nada a dizer ela não
   existe no ecrã. Com um aviso sobe uma linha, ou uma folha se pede atenção (ligação caída, autorização à espera, sem imagem), e a
   imagem **encolhe** para lhe dar lugar; o rato conta na imagem encolhida. Os comandos (Som, Como sair, Encerrar) sobem quando
-  o rato fica 0,4 s na última linha do monitor sem botão premido. Passam por cima da imagem e descem ao sair. «Som» só cala
+  o rato fica 1 s ao meio (180 px) da última linha do monitor sem botão premido. Passam por cima da imagem e descem ao sair. «Som» só cala
   esta janela. Cada cena é pura (`scene.rs`, `layout.rs`) e vê-se sem abrir janelas: `BINDNET_DOCK_SHOTS=<pasta> cargo test shots`.
 - **Por fazer**: largar ficheiros na janela. «Ver ecrã» e «Estender» continuam no navegador.
 
