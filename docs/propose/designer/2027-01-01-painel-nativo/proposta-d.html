@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta D · Um só programa, três modos de ver, sempre com o orbe</title>
-<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="../shared/parts.css"><link rel="stylesheet" href="../shared/native.css"><link rel="stylesheet" href="../shared/native-tray.css">
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="../shared/parts.css"><link rel="stylesheet" href="../shared/native.css"><link rel="stylesheet" href="../shared/native-tray.css"><link rel="stylesheet" href="../shared/native-hotspot.css">
 <style>
 /* O orbe de hoje: disco claro com o logótipo, brilho e três ondas de 3,6 s. O disco é 60 % do tamanho. */
 .mark { --s: 9rem; position: relative; flex: none; display: grid; place-items: center; width: var(--s); height: var(--s); border-radius: 50%; view-transition-name: orb; }
@@ -61,22 +61,22 @@ const BOTTOM = [['nodes', 'nodes', 'Nós'], ['files', 'folder', 'Ficheiros'], ['
 const PART = { general: () => looks() + V.opts() + V.service(), sound: () => V.sound() + V.mic(), access: () => head('Quem pode o quê') + V.who() + V.users() + head('O que este sistema autoriza') + V.front() };
 const SMALL = {
   nodes: () => crown(true) + V.asks() + head('Nós', V.add()) + V.nodes() + head('Onde está cada ecrã') + V.grid(), files: () => V.drop() + V.moving() + V.folders(),
-  this: () => `<div class="seg" role="tablist">${[['general', 'Geral'], ['sound', 'Som e microfone'], ['access', 'Acessos']].map(t => `<button role="tab" data-act="part" data-key="${t[0]}" aria-selected="${N.part === t[0]}">${t[1]}</button>`).join('')}</div>` + PART[N.part](),
+  this: () => `<div class="seg" role="tablist">${[['general', 'Geral'], ['sound', 'Som'], ['hotspot', 'Hotspot'], ['access', 'Acessos']].map(t => `<button role="tab" data-act="part" data-key="${t[0]}" aria-selected="${N.part === t[0]}">${t[1]}</button>`).join('')}</div>` + PART[N.part](),
 };
 // Cada modo junta os assuntos à sua maneira: trocar de modo mostra o mesmo assunto.
 function fit() {
-  if (N.mode === 'small') { if (N.page === 'screens') N.page = 'nodes'; if (N.page === 'sound' || N.page === 'access') { N.part = N.page; N.page = 'this'; } }
+  if (N.mode === 'small') { if (N.page === 'screens') N.page = 'nodes'; if (['sound', 'access', 'hotspot'].includes(N.page)) { N.part = N.page; N.page = 'this'; } }
   if (N.mode === 'wide' && N.page === 'this' && N.part !== 'general') { N.page = N.part; N.part = 'general'; }
 }
 const SHOW = {
-  quick: () => `<section class="win quick" aria-label="Bindnet, modo rápido">${bar('')}<div class="body"><div class="stack enter">${crown(false)}${V.asks()}<div class="fast">${fast('opt2', 'sound', 'Som', N.sound)}${fast('mic', 'mic', N.micOn ? 'A captar' : 'Microfone', N.micOn, 'hot')}${fast('send', 'send', 'Enviar', false)}${fast('calm', 'pause', 'Não incomodar', !!N.calm)}</div>${V.moving()}${V.nodes()}<div class="row">${btn('more', 'Acordos e definições', 'sliders', 'sm grow')}${btn('panel', 'Painel', 'open', 'sm quiet')}</div></div></div></section>`,
+  quick: () => `<section class="win quick" aria-label="Bindnet, modo rápido">${bar('')}<div class="body"><div class="stack enter">${crown(false)}${V.asks()}<div class="fast">${fast('opt2', 'sound', 'Som', N.sound)}${fast('mic', 'mic', N.micOn ? 'A captar' : 'Microfone', N.micOn, 'hot')}${fast('send', 'send', 'Enviar', false)}${fast('calm', 'pause', 'Não incomodar', !!N.calm)}</div>${V.moving()}${V.nodes()}${airQuick()}<div class="row">${btn('more', 'Acordos e definições', 'sliders', 'sm grow')}${btn('panel', 'Painel', 'open', 'sm quiet')}</div></div></div></section>`,
   small: () => { const n = me(N.node), big = !n && N.page === 'nodes';
     return `<section class="win">${bar(big ? '' : mark())}<div class="body"><div class="stack enter">${n ? back() + V.hero(n) + V.seg(['here', 'O que ele faz aqui'], ['use', 'O que eu faço lá'], ['link', 'Ligação']) + (N.side === 'here' ? V.here(n.id) : N.side === 'link' ? V.link(n) : V.lost(n.id)) : SMALL[N.page]()}</div></div><nav class="bottom">${BOTTOM.map(p => `<button data-act="go" data-key="${p[0]}" class="${N.page === p[0] ? 'at' : ''}">${ic(p[1])}${p[2]}${count(p[0])}</button>`).join('')}</nav></section>`; },
   wide: () => { const n = me(N.node);
     return `<section class="win wide1">${bar('')}<div class="split"><nav class="rail">${crown(true)}${RAIL.map(p => `<button data-act="go" data-key="${p[0]}" title="${p[2]}" class="${N.page === p[0] ? 'at' : ''}">${ic(p[1])}<span>${p[2]}</span>${count(p[0])}</button>`).join('')}</nav><div class="body"><div class="stack enter">${n ? back() + V.hero(n) + pair(head('O que eu faço lá') + V.lost(n.id) + head('Ligação') + V.link(n), head('O que ele faz aqui') + V.here(n.id)) : WIDE[N.page]()}</div></div></div></section>`; },
 };
 // O orbe viaja de um modo para o outro, para se ver que é o mesmo programa.
-const morph = change => { change(); document.startViewTransition && !document.hidden ? document.startViewTransition(() => paint(true)) : paint(true); };
+const morph = change => { change(); document.startViewTransition && !document.hidden ? document.startViewTransition(() => paint(true)).ready.catch(() => {}) : paint(true); };
 const setMode = key => { N.mode = key; if (key !== 'quick') N.last = key; fit(); };
 const openNode = ACT.node;
 Object.assign(ACT, {
@@ -84,7 +84,7 @@ Object.assign(ACT, {
   icon: () => { shut(); N.shown = !N.shown; if (N.shown && N.opts.tray) setMode('quick'); paint(true); }, node: b => { if (N.mode === 'quick') { N.mode = N.last; N.page = 'nodes'; } openNode(b); },
   part: b => { N.part = b.dataset.key; paint(true); }, calm: () => { N.calm = !N.calm; paint(); say(N.calm ? 'Pedidos em silêncio durante uma hora' : 'Os pedidos voltam a aparecer'); }, copyId: () => say('ID copiado'),
 });
-</script><script src="../shared/native-tray.js"></script><script>
+</script><script src="../shared/native-tray.js"></script><script src="../shared/native-hotspot.js"></script><script>
 begin(() => { fit(); return `<div class="scene"><div class="sysbar"><span class="dim">${N.os === 'linux' ? 'Atividades' : 'Iniciar'}</span><span class="grow">${N.os === 'linux' ? 'sex 1 jan 18:50' : ''}</span><button data-act="icon" aria-expanded="${N.shown || N.menu}" aria-label="Bindnet: ${told()}" title="Bindnet: ${told()}. Botão direito para o menu">${icon(now())}</button><span>${N.os === 'linux' ? '' : '18:50'}</span></div>${N.shown ? SHOW[N.mode]() : `<div class="hint"><h1>O Bindnet continua a funcionar</h1><p class="dim">Carregue no ícone, junto ao relógio, para o voltar a ver. O botão direito abre o menu.</p>${states()}<div class="row">${btn('menu', 'Ver o menu do ícone', '', 'sm')}</div></div>`}${N.menu ? tray() : ''}</div>`; });
 document.addEventListener('click', e => { if (N.shown && N.mode === 'quick' && e.target.matches('.scene, .sysbar')) ACT.hide(); });
 </script></body></html>
