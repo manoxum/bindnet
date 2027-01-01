@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Doca na projeção do Windows (`bindnet-remote`): os avisos deixam de tapar a imagem. Sobem da base do monitor, com o orbe do Bindnet, e a
+  imagem encolhe para lhes dar lugar. A ligação caída mostra o tempo que falta num anel; «Ainda não há imagem» ganha «Tentar de novo». Com
+  o rato encostado à base aparecem Som, Como sair e Encerrar. No UAC tudo se responde como antes. Cenas desenhadas e vistas; falta
+  usá-la numa projeção real. Compatibilidade: só local, nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Propostas de desenho da projeção, do «Ver ecrã» e do UAC (`docs/propose/designer/projecao-e-ver-ecra`): três ideias novas com todas as
   cenas, no Linux, no Windows e no Mac. As três anteriores do UAC ficam guardadas como recusadas. O utilizador escolheu a C (doca).
   Só desenho; nada muda no programa. Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

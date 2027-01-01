@@ -17,7 +17,7 @@ sequer foi compilada.
 - **Aviso a quem vê** (`hub/blocked/unseen.rs`): enquanto o ecrã seguro está à frente, as janelas que mostram este
   computador dizem que há uma autorização à espera e que se responde nele. Não leva nada do que o UAC mostra. Repete-se a
   cada segundo e sai sozinho 4 s depois do último. Também com o acesso ligado (o ajudante trata do UAC sem
-  `Input::Blocked`). O celular ainda não o mostra. É uma faixa ao cimo, que não tapa a imagem, com «Encerrar projeção».
+  `Input::Blocked`). O celular ainda não o mostra. É uma faixa ao cimo, que não tapa a imagem, com «Encerrar projeção»; na janela própria do Windows é a folha da doca, na base.
 - **«Abortar pedido»** (`hub/uac/refuse.rs`): nessa faixa, quem pode controlar o Windows e tem lá a chave autorizada recusa o
   UAC. A janela só diz `UAC_REFUSE`; o agente assina um Escape, que no UAC é «Não», e nenhum outro gesto. O Windows
   (`uac_refusals`) só aceita isso de quem não tem o rato lá. Nunca aprova, nem serve no bloqueio ou nas janelas de

@@ -790,6 +790,11 @@ monitor escolhido, sem moldura nem barra de tarefas, e volta a ele quando os ecr
   trocar de janela e não deixa pôr avisos por cima.
 - **Som**: ligado, direto à saída do Windows; com mais de 60 ms à espera, salta para o presente.
 - **No monitor principal** não fica por cima de tudo: os avisos e pedidos deste computador têm de se poder ver.
+- **Doca** (`show/notes/`, proposta C): os avisos vivem na base do monitor, com o orbe do Bindnet. Sem nada a dizer ela não
+  existe no ecrã. Com um aviso sobe uma linha, ou uma folha se pede atenção (ligação caída, autorização à espera, sem imagem), e a
+  imagem **encolhe** para lhe dar lugar; o rato conta na imagem encolhida. Os comandos (Som, Como sair, Encerrar) sobem quando
+  o rato fica 0,4 s na última linha do monitor sem botão premido. Passam por cima da imagem e descem ao sair. «Som» só cala
+  esta janela. Cada cena é pura (`scene.rs`, `layout.rs`) e vê-se sem abrir janelas: `BINDNET_DOCK_SHOTS=<pasta> cargo test shots`.
 - **Por fazer**: largar ficheiros na janela. «Ver ecrã» e «Estender» continuam no navegador.
 
 Medido num Windows 11 com placa Intel, 1920×1080 a cerca de 58 imagens/s, do envio pelo agente até ao monitor, três corridas

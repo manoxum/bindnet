@@ -621,3 +621,4 @@ alteração parece alheia à rede:
 - 2027-01-01: faixa de largar no GNOME ao meio do monitor (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: hotspot na janela do Linux: perguntas e senha (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: limite de tentativas ao ligar o UAC na projeção, guardado entre arranques (só local, ainda sem uso). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: doca na projeção do Windows (só local). `MIN_COMPATIBLE` mantido.
