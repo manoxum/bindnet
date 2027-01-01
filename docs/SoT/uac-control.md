@@ -17,7 +17,11 @@ sequer foi compilada.
 - **Aviso a quem vê** (`hub/blocked/unseen.rs`): enquanto o ecrã seguro está à frente, as janelas que mostram este
   computador dizem que há uma autorização à espera e que se responde nele. Não leva nada do que o UAC mostra. Repete-se a
   cada segundo e sai sozinho 4 s depois do último. Também com o acesso ligado (o ajudante trata do UAC sem
-  `Input::Blocked`). O celular ainda não o mostra.
+  `Input::Blocked`). O celular ainda não o mostra. É uma faixa ao cimo, que não tapa a imagem, com «Encerrar projeção».
+- **«Abortar pedido»** (`hub/uac/refuse.rs`): nessa faixa, quem pode controlar o Windows e tem lá a chave autorizada recusa o
+  UAC. A janela só diz `UAC_REFUSE`; o agente assina um Escape, que no UAC é «Não», e nenhum outro gesto. O Windows
+  (`uac_refusals`) só aceita isso de quem não tem o rato lá. Nunca aprova, nem serve no bloqueio ou nas janelas de
+  administrador. Sem autorização, o pedido nem chega ao ajudante. Fica ativo 1 s depois de aparecer; sem efeito em 3 s, a faixa diz que o pedido continua aberto.
 - **Fase 2 (decidida, por escrever):** ver e responder ao UAC dentro da projeção, em [`uac-view.md`](uac-view.md).
 
 ## Janelas de administrador
@@ -133,7 +137,7 @@ decide); o agente atrasar ou reter gestos; engenharia social ao ligar.
   continua ligado e na grelha.
 - O ajudante larga o premido, em vez de o repetir, logo que as condições do gesto deixem de valer. O que o controlador
   tinha premido quando o ecrã bloqueou volta a largar-se depois de desbloquear.
-- **Agente controlador:** assina o que passa pela borda (nunca o que vem de um visor). Uma chave por computador em
+- **Agente controlador:** assina o que passa pela borda (de um visor, só o Escape de «Abortar pedido»). Uma chave por computador em
   `<pasta do agente>/uac/<nó>.key` (0600 no Linux), com o comando para a autorizar em `<nó>.txt`.
 
 ## Fluxo

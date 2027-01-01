@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Projeção (`bindnet-remote`): o aviso de um UAC no outro computador passou a uma faixa ao cimo, que não tapa a imagem, com
+  «Abortar pedido» (recusa, nunca aprova; só com este computador autorizado nesse Windows) e «Encerrar projeção». Falta vê-lo
+  num Windows real. Compatibilidade: campo `uac_refusals` opcional; com um Windows antigo não há «Abortar pedido».
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Painel (`bindnet-frontend`): um separador sempre à vista nunca avisava que havia versão nova, e continuava com falhas já
   corrigidas (arrastar um ecrã na grelha abria o «Enviar para»). Verifica agora de minuto a minuto. Compatibilidade: só local;
   `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
