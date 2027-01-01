@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Página de um nó redesenhada (`bindnet-frontend`) e nomes `*.local.com` tirados da zona do nó (`bindnet-backend`):
+  nada muda no que os nós trocam. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Janela própria de «Projetar neste monitor» no Windows (`bindnet-remote`): a conversa é entre o agente e a janela do
   mesmo computador, com as molduras que a página já usava. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Menu do ícone, nome do computador no aviso de UAC e registos do nginx fora da configuração (`bindnet-desktop`,

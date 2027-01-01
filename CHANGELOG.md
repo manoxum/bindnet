@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Página de um nó redesenhada (`bindnet-frontend`): topo com os dois lados, o tempo de resposta e os canais; separadores
+  Resumo, Acordo, Serviços e Ligação; acordo em duas colunas, «O que eu faço lá» e «O que ele faz aqui»; serviços com
+  pesquisa e favoritos (guardados no navegador). Só o painel muda. `MIN_COMPATIBLE` mantém-se.
 - Nomes `*.local.com` de outro nó (`bindnet-backend`): com um túnel por serviço, `loja.local.com` não nascia e `app.loja` ficava
   `app.local.com`. O nome sai agora da zona do nó, e os errados desaparecem sozinhos. `MIN_COMPATIBLE` mantém-se.
 - UAC (`bindnet-desktop`, `bindnet-remote`): quem autorizava um computador ficava a pensar que já podia aprovar dentro da projeção. Os

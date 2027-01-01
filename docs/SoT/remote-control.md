@@ -968,9 +968,14 @@ casos:
 
 ## Acordos nos detalhes do nó
 
-«Rever os acordos» abre três separadores e começa em **Em vigor**; à esquerda a proposta **Enviada**, à direita a
-**Recebida**. Em vigor junta o que é só desse nó: os acordos de controle e de ecrã, o que ele pode fazer neste
-computador, o PIN e as senhas e «Repor a sessão». A página Ecrãs fica com a grelha, os pedidos e o histórico.
+A página de um nó tem quatro separadores (`?tab=`): **Resumo** (pedidos, acordos em vigor, serviços favoritos e
+«Repor a sessão»), **Acordo**, **Serviços** e **Ligação** (canais e emparelhamento). O topo mostra os dois lados, o
+tempo de resposta e os canais, com as ações. O desenho é a proposta D de `docs/propose/designer/`.
+
+No Acordo há dois lados. «O que eu faço lá» decide-o o outro: mostra o que este nó sabe (controle, ecrã, serviços,
+SSH) e deixa pedir; ficheiros e pastas veem-se no painel dele, porque os nós ainda não trocam essa parte. «O que ele
+faz aqui» decide-se aqui: as permissões, o que já pode entrar, e o PIN e as senhas. O painel lateral (`?open=`)
+guarda só o que tem muitos dados. A página Ecrãs fica com a grelha, os pedidos e o histórico.
 
 Uma alteração que alarga um acordo ativo **não o tira**: o pedido leva `replaces`, o outro guarda-o à parte e
 responde `kept`; o que vigora continua até aceitar. Aceitar substitui o acordo; recusar ou cancelar apaga só a
