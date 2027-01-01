@@ -1552,3 +1552,11 @@ arrastam-se para ela, numa pasta copiam-se (nunca se movem nem substituem) e na 
 nada. Escape e queda de ligação acabam o transporte; no GNOME, o Escape com o rato em casa não chega à
 referência. No regresso, a porta é âmbar, com anéis tracejados e a seta para dentro (`hub/edgedrop/offer/`).
 
+**Por um vizinho até outro computador.** Com o botão premido, o rato pode atravessar um computador e seguir para o próximo da
+grelha: a referência sai do primeiro e aparece no segundo, com número novo, se este aceitar ficheiros; senão desiste-se. Só para
+ficheiros levados pelo rato deste computador, e nada se envia antes de largar.
+
+**No monitor que mostra um nó** («Projetar neste monitor», ou outra janela de visor): o que se traz por uma porta e se larga na
+janela é para esse nó e vai direto para as Transferências dele, com as regras da porta: interruptor ligado nos dois lados e este
+computador a controlá-lo. Sem elas, ou com dois visores de nós com o mesmo nome, vale o envio pela janela, que o outro lado
+aceita. Um arrasto do sistema feito diretamente para a janela continua a ser esse envio. **Por experimentar em máquinas reais.**
