@@ -13,7 +13,8 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 ## Página de um nó: para onde foi cada coisa
 
 Na D o topo e os separadores ficam sempre à vista, e cada linha abre o seu pormenor no painel lateral. Resumo: acordos, favoritos e
-repor a sessão. Permissões: cada grupo, PIN e senhas, autorizações do sistema e Terminal SSH. Serviços: os que se usam, os que se
+repor a sessão. Permissões, em duas colunas: «O que eu faço lá» (vê-se e pede-se;
+decide o outro) e «O que ele faz aqui» (decide-se aqui, com PIN e senhas, Terminal SSH e autorizações do sistema). Serviços: os que se usam, os que se
 oferecem e `*.local.com`. Ligação: canais, emparelhamento e identidade. O gráfico do
 tempo de resposta é a própria linha entre os dois computadores, no topo. Revogar: menu «…».
 
