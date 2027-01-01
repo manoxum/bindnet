@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Link público de uma pasta com página nova (`bindnet-backend`, `bindnet-frontend`, `bindnet-migration`, proposta D): **Início** com mosaicos,
+  **Galeria** com miniaturas e **Lista**, trocadas na doca; procurar, escolher vários e levá-los num só .zip, apresentar as imagens, e o
+  «voltar» do telefone anda dentro da pasta. No painel, cada link pode pedir **senha** e ter **prazo**; mudar a senha fecha logo a quem já
+  tinha entrado. Visto num Chrome à parte, no computador e em tamanho de telefone, com 4900 ficheiros; falta o uso real.
+  Não mostra a data dos ficheiros, que o servidor não conhece. Instalar a migração `20270101220000_file_link_rules` antes do backend: sem
+  ela nenhum link abre. Compatibilidade: as rotas antigas ficam; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Link público de um ficheiro com página nova (`bindnet-backend`, proposta C): o ficheiro vê-se em cima (imagem, vídeo, som, PDF e texto) e a
   doca, em baixo, tem o nome, o orbe que descarrega e «Noutro separador». Um programa traz um aviso em vez de se abrir. Os ficheiros
   guardados no Bindnet, que só se podiam descarregar, também se veem. Ver não conta como descarga. Visto num Chrome à parte com ficheiros

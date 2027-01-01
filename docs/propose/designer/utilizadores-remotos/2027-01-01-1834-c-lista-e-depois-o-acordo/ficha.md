@@ -22,6 +22,8 @@ Ver as [notas do ecrã](../README.md).
 
 ## Decisão
 
+Só no painel web: o utilizador decidiu em 2027-01-01 que não se repete nas janelas nativas de cada sistema.
+
 Aprovada em 2027-01-01.
 
 ## Para reutilizar

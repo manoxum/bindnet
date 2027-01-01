@@ -60,6 +60,9 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Senha e prazo nos links, e página nova da pasta (`bindnet-backend`, `bindnet-migration`, `bindnet-frontend`): tabela nova
+  `file_link_rules`, rota nova `PUT /api/files/links/{token}` e `POST` no link; só muda quem abre um link com senha. Sem impacto no protocolo
+  entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Página nova do link de um ficheiro (`bindnet-backend`): `?view=1` passa a servir também os ficheiros guardados; o resto das
   rotas fica igual. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Utilizadores remotos na janela do Windows (`bindnet-desktop`): rotas locais novas por cima das do painel; num servidor anterior a
