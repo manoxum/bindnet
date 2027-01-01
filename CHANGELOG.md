@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Painel (`bindnet-frontend`): um separador sempre à vista nunca avisava que havia versão nova, e continuava com falhas já
+  corrigidas (arrastar um ecrã na grelha abria o «Enviar para»). Verifica agora de minuto a minuto. Compatibilidade: só local;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Pen ou disco partilhado, visto num Windows (`bindnet-desktop`): aparecia como disco local, com «Formatar». A ordem nunca teve
   caminho até ao dono, mas a opção não devia existir: passa a unidade de rede. Uma unidade
   de outro computador toca o som do sistema ao chegar e ao sair, e no Windows ejeta-se pelo menu do Explorador, sem abrir o
