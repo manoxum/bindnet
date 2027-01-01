@@ -1,7 +1,7 @@
 // O ícone junto ao relógio e o seu menu. Só aparece o que se pode fazer agora.
 const icon = ({ on = true, wait = 0, live = false, mic = false }) => `<span class="icon ${on ? '' : 'rest'}"><img src="${LOGO}" alt="">${wait ? `<span class="num1">${wait}</span>` : ''}${mic || live ? `<span class="low ${mic ? 'mic' : ''}"></span>` : ''}</span>`;
 const now = () => ({ on: N.on, wait: N.on ? N.asks.length + N.inbox.length : 0, live: N.on && N.nodes.some(n => n.live), mic: N.on && N.micOn });
-const told = () => { const s = now(), live = N.nodes.filter(n => n.live); return !s.on ? 'Parado' : [s.wait && plural(s.wait, 'espera resposta', 'esperam resposta'), s.mic && 'microfone a captar', live.length && `a controlar ${live.map(n => n.name).join(', ')}`].filter(Boolean).join(' · ') || `${plural(N.nodes.filter(n => n.on).length, 'computador ligado', 'computadores ligados')}`; };
+const told = () => { const s = now(), live = N.nodes.filter(n => n.live); return !s.on ? 'Parado' : [s.wait && plural(s.wait, 'espera resposta', 'esperam resposta'), s.mic && 'microfone a captar', live.length && `a controlar ${live.map(n => n.name).join(', ')}`].filter(Boolean).join(' · ') || `${plural(N.nodes.filter(n => n.on).length, 'nó ligado', 'nós ligados')}`; };
 
 const line = (act, pic, text, cls = '', data = '', note = '') => `<button role="menuitem" data-act="${act}" data-in class="${cls}" ${data}><span class="ic">${pic ? ICONS[pic] : ''}</span><span>${text}${note ? `<small>${note}</small>` : ''}</span></button>`;
 const tick = (act, text, on, data = '') => `<button role="menuitemcheckbox" aria-checked="${!!on}" data-act="${act}" data-keep ${data}><span class="ic">${on ? ICONS.check : ''}</span><span>${text}</span></button>`;

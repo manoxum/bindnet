@@ -41,26 +41,26 @@ const MODE = [['quick', 'Rápido', 'Junto ao relógio, para o dia a dia'], ['sma
 const mark = () => `<button class="mark ${N.on ? 'on' : ''}" data-act="power" style="--t:${-(Date.now() / 1000 % 3.6).toFixed(2)}s" aria-label="${N.on ? 'Parar' : 'Iniciar'} o Bindnet" title="${N.on ? 'Parar' : 'Iniciar'} o Bindnet">${N.on ? '<i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i>' : ''}<span class="disc">${N.on ? `<img src="${LOGO}" alt="">` : ic('start')}</span></button>`;
 const ring = (text, name, part, color) => `<span class="ring" style="--p:${part};--c:var(--${color})"><b>${text}</b>${name}</span>`;
 const crown = rings => { const on = N.nodes.filter(n => n.on), ms = Math.min(...on.map(n => n.ms));
-  return `<div class="card crown ${N.on ? '' : 'off'}">${mark()}<h2>${N.on ? 'Bindnet a funcionar' : 'Bindnet parado'}</h2>${N.on ? `<div class="id"><span class="mono" title="ID deste computador">${N.ownId}</span>${round('copyId', 'Copiar o ID', 'copy', 'quiet sm')}${round('pair', 'Emparelhar', 'plus', 'quiet sm')}</div>${rings ? `<div class="rings">${ring(N.services[0], 'Serviços', 100, 'primary')}${ring(on.length, 'Ligados', on.length / N.nodes.length * 100, 'blue')}${ring(ms, 'ms', Math.max(ms, 4), 'warn')}</div>` : `<p class="small dim">${plural(on.length, 'computador ligado', 'computadores ligados')} · ${ms} ms</p>`}` : '<p class="small dim">Carregue no orbe para iniciar</p>'}</div>`; };
+  return `<div class="card crown ${N.on ? '' : 'off'}">${mark()}<h2>${N.on ? 'Bindnet a funcionar' : 'Bindnet parado'}</h2>${N.on ? `<div class="id"><span class="mono" title="ID deste computador">${N.ownId}</span>${round('copyId', 'Copiar o ID', 'copy', 'quiet sm')}${round('pair', 'Emparelhar', 'plus', 'quiet sm')}</div>${rings ? `<div class="rings">${ring(N.services[0], 'Serviços', 100, 'primary')}${ring(on.length, 'Ligados', on.length / N.nodes.length * 100, 'blue')}${ring(ms, 'ms', Math.max(ms, 4), 'warn')}</div>` : `<p class="small dim">${plural(on.length, 'nó ligado', 'nós ligados')} · ${ms} ms</p>`}` : '<p class="small dim">Carregue no orbe para iniciar</p>'}</div>`; };
 const modes = () => `<div class="modes" role="radiogroup" aria-label="Modo de ver">${MODE.map(m => `<button role="radio" data-act="mode" data-key="${m[0]}" aria-checked="${N.mode === m[0]}" aria-label="${m[1]}" title="${m[1]}: ${m[2].toLowerCase()}">${ic(m[0])}<span>${m[1]}</span></button>`).join('')}</div>`;
 const bar = lead => `<header class="bar1"><div class="lead">${lead}</div><div class="mid"><b>Bindnet</b></div><div class="end">${modes()}<div class="ctl">${N.mode === 'quick' ? '' : '<span class="win-only" aria-hidden="true">–</span><span class="win-only" aria-hidden="true">▢</span>'}<button data-act="hide" aria-label="Fechar" title="Fechar: o Bindnet continua no ícone">✕</button></div></div></header>`;
 const looks = () => head('Como quero ver') + `<div class="looks" role="radiogroup" aria-label="Como quero ver">${MODE.map(m => `<button role="radio" data-act="mode" data-key="${m[0]}" aria-checked="${N.mode === m[0]}"><span class="mini ${m[0] === 'quick' ? 'quick1' : m[0]}"></span><b>${m[1]}</b><small class="dim">${m[2]}</small></button>`).join('')}</div>` + list([li('quick', N.opts.tray ? 'ok' : '', 'O ícone abre sempre o modo rápido', N.opts.tray ? '' : 'Agora abre o último modo que usou. O botão direito abre o menu', sw('opt', !!N.opts.tray, 'O ícone abre sempre o modo rápido', 'data-key="tray"'))]);
 
 const count = key => { const n = key === 'nodes' ? N.asks.length : key === 'files' ? N.inbox.length : 0; return n ? `<span class="num1">${n}</span>` : ''; };
-const back = () => `<div class="row">${btn('back', 'Computadores', 'back', 'sm quiet')}</div>`;
+const back = () => `<div class="row">${btn('back', 'Nós', 'back', 'sm quiet')}</div>`;
 const pair = (a, b) => `<div class="pair"><div>${a}</div><div>${b}</div></div>`;
 const fast = (act, icon, text, on, cls = '') => `<button data-act="${act}" aria-pressed="${on}" class="${cls}">${ic(icon)}<span>${text}</span></button>`;
 
-const RAIL = [['nodes', 'nodes', 'Computadores'], ['screens', 'monitor', 'Ecrãs'], ['files', 'folder', 'Ficheiros e pastas'], ['sound', 'sound', 'Som e microfone'], ['access', 'shield', 'Permissões'], ['this', 'sliders', 'Este computador']];
+const RAIL = [['nodes', 'nodes', 'Nós'], ['screens', 'monitor', 'Ecrãs'], ['files', 'folder', 'Ficheiros e pastas'], ['sound', 'sound', 'Som e microfone'], ['access', 'shield', 'Permissões'], ['this', 'sliders', 'Este computador']];
 const WIDE = {
-  nodes: () => V.asks() + `<div class="row"><h1 class="grow">Computadores</h1>${V.add()}</div>` + V.nodes(), screens: () => '<h1>Ecrãs</h1>' + V.grid(),
+  nodes: () => V.asks() + `<div class="row"><h1 class="grow">Nós</h1>${V.add()}</div>` + V.nodes(), screens: () => '<h1>Ecrãs</h1>' + V.grid(),
   files: () => '<h1>Ficheiros e pastas</h1>' + pair(V.drop() + V.moving(), V.folders()), sound: () => '<h1>Som e microfone</h1>' + pair(V.sound(), V.mic()),
-  access: () => '<h1>Permissões</h1><p class="dim">Carregue num computador para mudar o que ele pode fazer aqui.</p>' + V.who() + pair(V.users(), head('O que este sistema autoriza') + V.front()), this: () => '<h1>Este computador</h1>' + looks() + V.opts() + V.service(),
+  access: () => '<h1>Permissões</h1><p class="dim">Carregue num nó para mudar o que ele pode fazer aqui.</p>' + V.who() + pair(V.users(), head('O que este sistema autoriza') + V.front()), this: () => '<h1>Este computador</h1>' + looks() + V.opts() + V.service(),
 };
-const BOTTOM = [['nodes', 'nodes', 'Computadores'], ['files', 'folder', 'Ficheiros'], ['this', 'sliders', 'Este computador']];
+const BOTTOM = [['nodes', 'nodes', 'Nós'], ['files', 'folder', 'Ficheiros'], ['this', 'sliders', 'Este computador']];
 const PART = { general: () => looks() + V.opts() + V.service(), sound: () => V.sound() + V.mic(), access: () => head('Quem pode o quê') + V.who() + V.users() + head('O que este sistema autoriza') + V.front() };
 const SMALL = {
-  nodes: () => crown(true) + V.asks() + head('Computadores', V.add()) + V.nodes() + head('Onde está cada ecrã') + V.grid(), files: () => V.drop() + V.moving() + V.folders(),
+  nodes: () => crown(true) + V.asks() + head('Nós', V.add()) + V.nodes() + head('Onde está cada ecrã') + V.grid(), files: () => V.drop() + V.moving() + V.folders(),
   this: () => `<div class="seg" role="tablist">${[['general', 'Geral'], ['sound', 'Som e microfone'], ['access', 'Acessos']].map(t => `<button role="tab" data-act="part" data-key="${t[0]}" aria-selected="${N.part === t[0]}">${t[1]}</button>`).join('')}</div>` + PART[N.part](),
 };
 // Cada modo junta os assuntos à sua maneira: trocar de modo mostra o mesmo assunto.
