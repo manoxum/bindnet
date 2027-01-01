@@ -1,14 +1,14 @@
 // O estado e o que se pode fazer com os ficheiros. Cada zona (`Z`) tem o seu sítio, a sua vista e a sua escolha.
 const zone = (id, path = '', view = 'list') => ({ id, path, view, sort: 'name', desc: false, sel: new Set(), at: '', from: '', back: [], ahead: [], q: '', wide: false, type: '', editing: '' });
 const S = { zones: [zone('atelier'), zone('here', 'Trabalho')], now: 0, two: false, jobs: [], clip: null, look: null, menu: null, open: true, state: 'normal', stars: [['atelier', 'Catálogo'], ['here', 'Trabalho/Loja nova']] };
-const Z = () => S.zones[S.now], other = () => S.zones[1 - S.now], off = z => !place(z.id).on || S.state === 'off' && z.id !== 'here', locked = z => !place(z.id).write || ['ro', 'link'].includes(S.state) && z.id !== 'here';
+const Z = () => S.zones[S.now], other = () => S.zones[1 - S.now], off = z => !place(z.id).on || S.state === 'off' && z.id !== 'here', locked = z => !place(z.id).write || (S.link || ['ro', 'link'].includes(S.state)) && z.id !== 'here';
 const key = (id, p) => id + '\n' + p, split = k => k.split('\n');
 const ORDER = { name: f => 0, size: (f, id) => -weight(id, f), when: f => f.t, type: f => KIND[kind(f)][0] };
 function shown(z) {
   if (off(z) || S.state === 'empty' && z.id !== 'here') return [];
   const q = z.q.trim().toLocaleLowerCase('pt'), fits = f => base(f.p).toLocaleLowerCase('pt').includes(q) && (!z.type || (z.type === 'recent' ? f.t < 7 && !f.d : z.type === 'big' ? f.s > 50 * MB : z.type === 'doc' ? ['pdf', 'office', 'text'].includes(kind(f)) : kind(f) === z.type));
-  const any = q || z.type, from = any && z.wide ? PLACES.filter(x => x.on).map(x => x.id) : [z.id];
-  const all = from.flatMap(id => list(id).filter(f => any ? (id !== z.id || z.wide || !z.path || f.p.startsWith(z.path + '/')) && fits(f) : up(f.p) === z.path).map(f => ({ ...f, id })));
+  const any = q || z.type || z.deep, from = any && z.wide ? PLACES.filter(x => x.on).map(x => x.id) : [z.id];
+  const all = from.flatMap(id => list(id).filter(f => any ? (id !== z.id || z.wide || !z.path || f.p.startsWith(z.path + '/')) && fits(f) : up(f.p) === z.path).map(f => ({ ...f, id }))).filter(f => !z.deep || !f.d);
   const by = ORDER[z.sort], way = z.desc ? -1 : 1;
   return all.sort((a, b) => (!!b.d - !!a.d) || way * ((x => typeof x === 'string' ? x.localeCompare(by(b, b.id), 'pt') : x - by(b, b.id))(by(a, a.id)) || base(a.p).localeCompare(base(b.p), 'pt', { numeric: true })));
 }

@@ -1,6 +1,6 @@
 // Monta a página e liga o rato, o teclado e o arrastar.
 const STATES = { normal: 'Normal', off: 'Sem ligação', ro: 'Só ver', empty: 'Pasta vazia', link: 'Página do link' };
-const linked = () => S.state === 'link';
+const linked = () => S.link || S.state === 'link'; // S.link: a página é só a do link público
 let draws = null, moving = null;
 const focusKey = el => !el || el === document.body ? '' : ['search', 'rename', 'act', 'id', 'p', 'view', 'sort', 'type', 'v', 'n', 'path'].filter(k => el.dataset?.[k] !== undefined).map(k => `[data-${k}${el.dataset[k] === '' ? '' : `="${CSS.escape(el.dataset[k])}"`}]`).join('') + (el.matches?.('.item') ? '.item' : '');
 function paint(fresh = false) {
@@ -30,11 +30,11 @@ function pick(z, f, e) {
   if (e.shiftKey && z.from) { const [a, b] = [all.indexOf(z.from), all.indexOf(k)].sort((x, y) => x - y); z.sel = new Set(all.slice(Math.max(a, 0), b + 1)); }
   else if (e.ctrlKey || e.metaKey) { z.sel.has(k) ? z.sel.delete(k) : z.sel.add(k); z.from = k; } else { z.sel = new Set([k]); z.from = k; } z.at = k; paint();
 }
-function begin(look1, all = 'abcde') {
+function begin(look1, all = 'abcdef') {
   draws = look1; try { document.documentElement.classList.toggle('light', localStorage.proposta === 'light'); } catch { /* sem memória */ }
   const here = document.title[9].toLowerCase();
   document.body.innerHTML = `<main id="app"></main><div class="look" hidden></div><div class="veil" data-act="no" hidden></div><div class="dialog" role="alertdialog" aria-modal="true" hidden></div><div class="menu" role="menu" hidden></div><div class="toasts"></div><div class="ghost" hidden></div>
-    <div class="picker">${[...all].map(x => `<a href="proposta-${x}.html" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}">${x.toUpperCase()}</a>`).join('')}<button data-act="state" class="tog" title="Trocar o estado"></button><button data-act="theme" aria-label="Claro ou escuro" title="Claro ou escuro">${ic('sun')}</button></div>`;
+    <div class="picker">${[...window.LETTERS ?? all].map(x => `<a href="../index.html#${x}" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}">${x.toUpperCase()}</a>`).join('')}<button data-act="state" class="tog" title="Trocar o estado"></button><button data-act="theme" aria-label="Claro ou escuro" title="Claro ou escuro">${ic('sun')}</button></div>`;
   paint(true); let last = performance.now(); setInterval(() => { const now = performance.now(); tick(Math.min(1, (now - last) / 1000)); last = now; }, 200);
   addEventListener('click', e => {
     const jump = e.target.closest('[data-proposal]'); if (jump && parent !== window) { e.preventDefault(); return parent.postMessage({ proposal: jump.dataset.proposal }, '*'); }

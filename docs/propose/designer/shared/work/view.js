@@ -19,7 +19,7 @@ const filters = z => z.q || z.type || z.filtering ? `<div class="chips"><span cl
 const label = (z, f) => z.editing === key(f.id, f.p) ? `<input class="rename" value="${esc(base(f.p))}" aria-label="Nome novo" data-rename ${data(f)}>` : `<span class="nm cut">${esc(base(f.p))}</span>`;
 const about = (z, f) => z.q || z.type ? `${f.id === z.id ? '' : place(f.id).name + ' · '}${up(f.p) || 'pasta principal'}` : '';
 const mark3 = (z, f) => `<span class="box" data-act="tick" ${data(f)} role="checkbox" aria-checked="${z.sel.has(key(f.id, f.p))}" aria-label="Escolher ${esc(base(f.p))}">${ic('check')}</span>`;
-const attrs = (z, f) => `${data(f)} draggable="true" role="option" tabindex="${z.at === key(f.id, f.p) ? 0 : -1}" aria-selected="${z.sel.has(key(f.id, f.p))}" ${f.d ? `data-into="${esc(f.p)}"` : ''}`;
+const attrs = (z, f) => `${data(f)} draggable="${!linked()}" role="option" tabindex="${z.at === key(f.id, f.p) ? 0 : -1}" aria-selected="${z.sel.has(key(f.id, f.p))}" ${f.d ? `data-into="${esc(f.p)}"` : ''}`;
 const more = f => `<button class="btn icon quiet sm reach" data-act="menu" ${data(f)} aria-label="Ações: ${esc(base(f.p))}" title="Ações">${ic('dots')}</button>`;
 const cut = f => S.clip?.move && S.clip.items.some(x => x.id === f.id && x.p === f.p) ? 'cutting' : '';
 
@@ -46,19 +46,19 @@ function preview(f) {
 }
 const facts = f => `<dl class="facts"><dt>Tipo</dt><dd>${KIND[kind(f)][0]}</dd><dt>Tamanho</dt><dd class="num">${size(weight(f.id, f) || 1)}</dd><dt>Alterado</dt><dd>${when(f.t)}</dd><dt>Onde está</dt><dd>${esc(linked() ? 'Partilha' : place(f.id).name)}${up(f.p) ? ' › ' + esc(up(f.p).replaceAll('/', ' › ')) : ''}</dd></dl>`;
 const mine = f => f.id === 'here';
-const acts = f => linked() ? `<div class="row wrap">${f.d ? '' : btn('fetch', 'Guardar', 'save', 'sm main', data(f))}</div>` : `<div class="row wrap">${f.d ? '' : mine(f) ? btn('run', 'Abrir', 'open', 'sm main', kind(f) === 'app' ? 'disabled' : data(f)) : btn('fetch', 'Guardar aqui', 'save', 'sm main', data(f))}${btn('reveal', 'Abrir pasta', 'folder', 'sm', data(f))}${round('menu', 'Mais ações', 'dots', 'sm', data(f))}</div>`;
+const acts = f => linked() ? `<div class="row wrap">${f.d ? '' : btn('fetch', 'Descarregar', 'save', 'sm main', data(f))}${f.d || kind(f) === 'app' ? '' : btn('newtab', 'Noutro separador', 'open', 'sm', data(f))}</div>` : `<div class="row wrap">${f.d ? '' : mine(f) ? btn('run', 'Abrir', 'open', 'sm main', kind(f) === 'app' ? 'disabled' : data(f)) : btn('fetch', 'Guardar aqui', 'save', 'sm main', data(f))}${btn('reveal', 'Abrir pasta', 'folder', 'sm', data(f))}${round('menu', 'Mais ações', 'dots', 'sm', data(f))}</div>`;
 const detail = f => `${preview(f)}<h3 class="wrapname">${esc(base(f.p))}</h3>${facts(f)}${acts(f)}`;
 
 function empty(z) {
   if (off(z)) return `<div class="void">${ic('unlink')}<b>${place(z.id).name} está sem ligação</b><p class="dim">O que ia a caminho continua sozinho quando voltar.</p>${btn('retry', 'Tentar de novo', 'history', 'sm')}</div>`;
   if (z.q || z.type) return `<div class="void">${ic('search')}<b>Nada encontrado</b><p class="dim">${z.wide ? 'Procurei em todos os nós ligados.' : 'Procurei só nesta pasta e dentro dela.'}</p>${z.wide ? btn('clear', 'Limpar', '', 'sm') : linked() ? btn('clear', 'Limpar', '', 'sm') : btn('wide', 'Procurar em todos os nós', 'search', 'sm', 'data-v="1"')}</div>`;
-  return `<div class="void">${ic('dir')}<b>Pasta vazia</b><p class="dim">${locked(z) ? 'Aqui só se pode ver.' : 'Arraste para aqui, ou cole com Ctrl V.'}</p></div>`;
+  return `<div class="void">${ic('dir')}<b>Pasta vazia</b><p class="dim">${linked() ? 'Ainda não há ficheiros.' : locked(z) ? 'Aqui só se pode ver.' : 'Arraste para aqui, ou cole com Ctrl V.'}</p></div>`;
 }
 function body(z) { const files = shown(z); if (!files.length && !(z.view === 'cols' && !z.q && !z.type && z.path)) return empty(z); return z.view === 'cols' && !z.q && !z.type ? columns(z) : z.view === 'grid' ? grid(z, files) : rows(z, files); }
 /** O que se faz aos escolhidos, sempre no mesmo sítio; sem escolha, o que se faz à pasta. */
 function bar(z, extra = '') {
   const picked = chosen(z), no = locked(z) || off(z) ? 'disabled' : '';
-  if (linked()) return `<div class="bar ${picked.length ? 'on' : ''}"><span class="small grow">${picked.length ? plural(picked.length, 'escolhido', 'escolhidos') : plural(shown(z).length, 'item', 'itens')}</span>${btn('fetchall', picked.length ? 'Guardar escolhidos' : 'Guardar tudo', 'save', 'sm main')}</div>`;
+  if (linked()) return `<div class="bar ${picked.length ? 'on' : ''}"><span class="small grow">${picked.length ? plural(picked.length, 'escolhido', 'escolhidos') : plural(shown(z).length, 'item', 'itens')}</span>${shown(z).length && (picked.length || !S.link) ? btn('fetchall', picked.length ? 'Descarregar escolhidos' : 'Descarregar tudo', 'save', 'sm main') : ''}</div>`;
   if (!picked.length) return `<div class="bar"><span class="small dim grow">${plural(shown(z).length, 'item', 'itens')}</span>${S.clip ? btn('paste', `Colar ${S.clip.items.length > 1 ? S.clip.items.length : ''}`, 'copy', 'sm', no) : ''}${btn('mkdir', 'Nova pasta', 'newfolder', 'sm', no)}${btn('upload', 'Enviar ficheiros', 'upload', 'sm', no)}</div>`;
   const sum = picked.reduce((a, f) => a + weight(f.id, f), 0);
   return `<div class="bar on"><span class="grow small"><b>${picked.length}</b> ${picked.length === 1 ? 'escolhido' : 'escolhidos'} · <span class="num">${size(sum || 1)}</span></span>${extra}${btn('give', 'Enviar para…', 'send', 'sm')}${round('copy', 'Copiar (Ctrl+C)', 'copy', 'sm')}${round('bin', 'Apagar (Delete)', 'trash', 'sm danger', no)}${round('none', 'Largar a escolha (Esc)', 'close', 'quiet sm')}</div>`;

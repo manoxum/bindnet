@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta B · Cartão ao lado: o trabalho continua à vista</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/explorer/orb.css"><link rel="stylesheet" href="../../shared/uac/uac.css">
+<style>
+/* B: a projeção encolhe e o pedido abre num cartão à direita, com tudo junto. */
+.split { flex: 1; min-height: 0; display: flex; } .aside { width: 27.5rem; flex: none; display: flex; flex-direction: column; gap: 1rem; padding: 1.2rem; overflow: auto; border-left: 1px solid hsl(var(--line)); } .aside > * { flex: none; } .aside .top1 { display: flex; align-items: center; gap: .9rem; } .aside .acts { display: flex; flex-wrap: wrap; gap: .5rem; } .aside .acts .btn { flex: 1; } .aside .uac { box-shadow: 0 0 0 1px hsl(var(--line)); width: 100%; } .aside .line1 { border-radius: 9px; overflow: hidden; } .aside .foot2 { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-top: auto; }
+.gone1 .aside { width: 0; padding-inline: 0; border: 0; overflow: hidden; transition: all .35s; }
+@media (max-width: 900px) { .split { flex-direction: column; } .aside { width: auto; border-left: 0; border-top: 1px solid hsl(var(--line)); max-height: 84%; padding: .7rem .8rem; gap: .55rem; } .aside .acts { order: 1; } .aside .uac { order: 2; } .aside .foot2, .aside .line1 { order: 3; } .aside .uac h3 { font-size: 1rem; } }
+</style></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/base/kit.js"></script><script src="../../shared/explorer/orb.js"></script><script src="../../shared/uac/data.js"></script><script src="../../shared/uac/app.js"></script>
+<script>
+// O cartão é da janela do Bindnet, nunca da imagem. O que se estava a fazer não fica tapado.
+begin(t => `<div class="split"><div class="stage">${desk(!calm())}</div><aside class="aside ${t.tone}"><div class="top1">${marks(!["lost", "changed", "shut"].includes(S.state))}<h2 class="grow">${t.h}</h2></div><p class="dim">${t.p}</p>${shows() ? prompt1() : ""}<div class="acts">${t.acts}</div>${shows() ? `<div class="foot2">${proof()}${clock()}</div><div class="line1"><i data-line></i></div>` : ""}</aside></div>`);
+</script></body></html>

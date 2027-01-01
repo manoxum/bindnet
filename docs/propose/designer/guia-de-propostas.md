@@ -12,7 +12,7 @@ Neste guia, «pessoa» é quem decide o desenho, e «agente» quem o faz.
 ## Desenho: primeiro a proposta, depois o código
 
 - Qualquer alteração ao desenho ou à estrutura de um ecrã começa por 1 a 3 propostas em HTML, em
-  `docs/propose/designer/<data>-<ecrã>/`. Não se escreve código real antes de a pessoa escolher.
+  `docs/propose/designer/<ecrã>/<data>-<hora>-<letra>-<nome>/`, com uma ficha: propósito, base, o que muda e decisão. Não se escreve código real antes de a pessoa escolher.
 - Cada proposta funciona: carrega-se, escreve-se, arrasta-se, e vê-se o resultado. Usa só dados inventados.
 - As propostas diferem na estrutura, não só na cor. Nenhuma perde uma função que o ecrã já tem.
 - Limpas, modernas, elegantes, fáceis de entender e de ler. O mais usado à vista, o raro a um toque.
@@ -37,7 +37,7 @@ Neste guia, «pessoa» é quem decide o desenho, e «agente» quem o faz.
    recomenda e porquê.
 7. **Ouvir e juntar.** É normal a pessoa querer «o topo da C com os separadores da A». Faz-se uma proposta nova com
    essa combinação, harmonizada, e mantêm-se as anteriores.
-8. **Aprovação explícita.** «Gostei» de uma parte não é aprovação do todo. Regista-se no índice a escolha e a data.
+8. **Aprovação explícita.** «Gostei» de uma parte não é aprovação do todo. Regista-se na ficha a escolha e a data.
 9. **Implementar** o que foi aprovado (secção 9). O que entrar depois disso é desenho novo, e pede aprovação.
 
 Dá para avançar com as partes aprovadas enquanto as outras esperam, desde que não dependam delas.
@@ -46,23 +46,30 @@ Dá para avançar com as partes aprovadas enquanto as outras esperam, desde que 
 
 ```text
 docs/propose/designer/
-  README.md                      índice: ecrã, propostas, escolha e data
+  README.md                      índice, feito a partir das fichas
   guia-de-propostas.md           este guia
-  join.py                        junta as propostas de uma pasta num só index.html
-  shared/                        cores, ícones, peças e dados inventados comuns
-  <aaaa-mm-dd>-<ecrã>/
-    proposta-a.html
-    proposta-b.html
-    proposta-c.html
-    index.html                   gerado: abre sozinho, sem servidor nem internet
+  new.py                         começa uma proposta a partir de outra
+  join.py                        prepara as propostas para se abrirem sozinhas
+  shared/<assunto>/              cores, ícones, peças e dados inventados comuns
+  <ecrã>/
+    README.md                    notas comuns às propostas do ecrã
+    index.html                   gerado: todas, com o seletor de letras
+    <aaaa-mm-dd>-<hhmm>-<letra>-<nome>/
+      ficha.md                   propósito, base, o que muda, estado e decisão
+      proposta.html              o que se edita
+      index.html                 gerado: cópia completa, que já não muda
 ```
 
-- **Uma pasta por assunto**, com a data. Nunca se reescreve uma proposta já mostrada: a nova leva a letra seguinte.
-- **Um só ficheiro para mostrar.** O `index.html` traz todas, com um seletor **A · B · C** ao fundo. Poupa separadores
-  abertos e funciona em qualquer computador.
+- **Uma pasta por ecrã e, lá dentro, uma por proposta**, com a data, a hora e a letra. Pelo nome vê-se a ordem e o assunto.
+- **Cada proposta leva a sua ficha.** Diz para que serve, de qual parte, o que muda, o que ainda não existe no código, o
+  estado (em desenho, à espera de decisão, aprovada, parte usada noutra, substituída) e o que a pessoa decidiu e quando.
+- **Um reajuste é uma proposta nova.** Parte-se da anterior com `new.py`, que a copia e regista a base. Nunca se reescreve
+  uma proposta já mostrada.
+- **A cópia fixa protege o que se mostrou.** As peças comuns continuam a melhorar sem mudar as propostas antigas.
+- **Um só ficheiro para mostrar.** O `index.html` do ecrã traz todas, com um seletor ao fundo. Poupa separadores abertos e
+  funciona em qualquer computador; `index.html#c` abre logo a C.
 - **Sem dependências da internet**: letras do sistema, ícones e imagens embutidos.
 - **Peças comuns em `shared/`**: as propostas comparam-se melhor quando só muda o que se está a decidir.
-- **No índice**, uma linha por pasta, com o que distingue cada proposta, qual foi escolhida e quando.
 - **«Para onde foi cada coisa».** Num redesenho, uma tabela com cada função de hoje e o sítio dela em cada proposta.
   Prova que nada se perdeu.
 - **Marcar o que é novo.** Uma lista do que a proposta mostra e o programa ainda não sabe fazer. Evita aprovar por

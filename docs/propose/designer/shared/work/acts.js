@@ -23,6 +23,7 @@ const ACT = {
   paste: (b, z) => { if (!S.clip) return; const { items, move } = S.clip; if (move) S.clip = null; carry(items.filter(f => find(f.id, f.p)), z.id, z.path, move); },
   give: (b, z) => { const r = b.getBoundingClientRect(); openMenu(giveMenu(z), r.left, r.bottom + 6); }, sendto: b => carry(chosen(Z()), b.dataset.id, b.dataset.path ?? (b.dataset.id === 'here' ? 'Transferências' : '')),
   fetchall: (b, z) => carry(chosen(z).length ? chosen(z) : shown(z), 'here', 'Transferências'),
+  newtab: b => say(`Abria «${base(b.dataset.p)}» noutro separador`, 'open'),
   fetch: b => carry([cell(b)], 'here', 'Transferências'), across: (b, z) => carry(chosen(z), other().id, other().path, b.dataset.move === '1'),
   bin: (b, z) => bin(chosen(z)), rename: (b, z) => { z.editing = key(b.dataset.id, b.dataset.p); paint(); const box = $('.rename'), dot = box?.value.lastIndexOf('.'); box?.focus(); box?.setSelectionRange(0, dot > 0 ? dot : box.value.length); },
   mkdir: (b, z) => { if (locked(z)) return; const p = free(z.id, join(z.path, 'Nova pasta')); FS[z.id].push({ p, d: true, t: 0 }); z.at = key(z.id, p); z.sel = new Set([z.at]); ACT.rename({ dataset: { id: z.id, p } }, z); },

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta C · Foco: só o pedido, em grande</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/explorer/orb.css"><link rel="stylesheet" href="../../shared/uac/uac.css">
+<style>
+/* C: a projeção sai da frente; fica o orbe, o pedido e a resposta. */
+.focus { flex: 1; min-height: 0; overflow: auto; display: grid; place-content: center; justify-items: center; text-align: center; gap: .9rem; padding: 1.2rem; background: radial-gradient(60% 60% at 50% 30%, hsl(var(--primary) / .1), transparent), hsl(var(--shell)); } .focus h1 { font-size: 1.5rem; } .focus > p { max-width: 34rem; } .focus .uac { text-align: left; margin: .4rem 0; } .focus .acts { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; } .focus .acts .btn { height: 2.9rem; padding: 0 1.4rem; } .focus .foot2 { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; justify-content: center; } .mark.half { --s: 7rem; }
+.peek { position: relative; flex: 1; min-height: 0; display: none; } .gone1 .peek { display: block; } .gone1 .focus { display: none; }
+@media (max-width: 760px) { .focus { padding: .8rem; gap: .6rem; } .focus h1 { font-size: 1.2rem; } .mark.half { --s: 5rem; } }
+</style></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/base/kit.js"></script><script src="../../shared/explorer/orb.js"></script><script src="../../shared/uac/data.js"></script><script src="../../shared/uac/app.js"></script>
+<script>
+// A imagem da projeção não aparece enquanto se decide: não há nada com que confundir o pedido.
+begin(t => `<section class="focus ${t.tone}">${mark(!["lost", "changed", "shut"].includes(S.state), shows() ? "half" : "mid")}<h1>${t.h}</h1><p class="dim">${t.p}</p>${shows() ? prompt1() : ""}<div class="acts">${t.acts}</div>${shows() ? `<div class="foot2">${proof()}${clock()}</div>` : ""}</section><div class="peek">${desk()}</div>`);
+</script></body></html>

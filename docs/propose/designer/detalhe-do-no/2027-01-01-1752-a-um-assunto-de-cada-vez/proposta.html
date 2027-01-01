@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta A · Um assunto de cada vez</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/base/parts.css">
+<style>
+.head { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; padding: .4rem .2rem 1.1rem; }
+.tabs { position: relative; display: flex; gap: .2rem; border-bottom: 1px solid hsl(var(--line)); margin-bottom: 1.1rem; overflow-x: auto; scrollbar-width: none; }
+.tabs button { padding: .7rem .95rem; color: hsl(var(--dim)); font-weight: 500; white-space: nowrap; transition: color .15s; } .tabs button[aria-selected=true] { color: hsl(var(--fg)); } .tabs button:hover { color: hsl(var(--fg)); }
+.tabs i { position: absolute; bottom: 0; left: 0; height: 2px; width: 1px; background: hsl(var(--primary)); transform-origin: left; transition: transform .28s cubic-bezier(.3, .9, .3, 1); }
+.two { display: grid; gap: 1rem; grid-template-columns: 1.25fr 1fr; align-items: start; } .big { font-size: 2rem; font-weight: 500; line-height: 1.1; }
+.link { display: flex; align-items: center; gap: .85rem; width: 100%; padding: .65rem 0; border-top: 1px solid hsl(var(--line)); } .link:first-of-type { border-top: 0; } .link:hover .turn { transform: translateX(3px); }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } } @media (max-width: 700px) { .acts { width: 100%; } .acts > .btn { flex: 1; } }
+</style></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/node/data.js"></script><script src="../../shared/base/kit.js"></script><script src="../../shared/node/app.js"></script>
+<script>
+const actions = `<div class="row wrap acts">${btn("control", "Controlar", "mouse", "main")}${btn("extend", "Estender", "extend")}${btn("send", "Enviar", "send")}<div style="position:relative">${round("more", "Mais ações", "more")}</div></div>`;
+let tab = location.hash.slice(1) || "resumo";
+const card = (icon, text, body, side) => `<section class="card">${title(icon, text, side)}${body}</section>`;
+const go = (to, icon, text, live_) => `<button class="link" data-act="tab" data-tab="${to}"><span class="tile">${ic(icon)}</span><span class="grow"><span>${text}</span><span class="small dim cut">${live(live_)}</span></span><span class="turn">${ic("right")}</span></button>`;
+const TABS = {
+  resumo: ["Resumo", () => `<div class="two enter"><div class="stack">${card("pulse", "A decorrer", `<div data-part="sessions">${P.sessions()}</div>`)}
+      ${card("star", "Serviços favoritos", `<div class="sites" data-part="sites" data-limit="6" data-fav>${P.sites(6, true)}</div>`, btn("tab", "Ver todos", "", "sm quiet", `data-tab="servicos"`))}</div>
+    <div class="stack">${card("zap", "Ligação", `<div class="row" style="align-items:end"><div class="grow"><div class="big num">${live("ms")}</div><div class="small dim">Internet direta</div></div><div class="small dim num" style="text-align:right">recebe ${live("down")}<br>envia ${live("up")}</div></div><svg class="spark" viewBox="0 0 300 50" preserveAspectRatio="none"></svg>`, btn("tab", "Canais", "", "sm quiet", `data-tab="ligacao"`))}
+      ${card("shield", `O que o ${S.name} pode`, go("permissoes", "sliders", "Permissões", "perms") + go("permissoes", "key", "PIN e senhas", "access") + go("permissoes", "monitor", "Autorizações do sistema", "system"))}</div></div>`],
+  permissoes: ["Permissões", () => `<div class="two enter">${card("sliders", `${S.name} pode, neste computador`, P.perms("files"))}<div class="stack">${card("key", "PIN e senhas", `<div data-part="access">${P.access()}</div>`, btn("addAccess", "Novo", "plus", "sm"))}${card("monitor", "Autorizações do sistema", `<div data-part="system">${P.system()}</div>`)}<section class="card">${P.restore()}</section></div></div>`],
+  servicos: ["Serviços", () => `<div class="stack enter">${card("grid", "Serviços que uso", P.finder() + `<div class="sites" data-part="sites">${P.sites()}</div>`)}<div class="two">${card("share", "O que lhe ofereço", `<div data-part="offer">${P.offer()}</div>`, btn("offer", "Adicionar", "plus", "sm"))}<section class="card stack">${P.local()}${P.ssh()}</section></div></div>`],
+  ligacao: ["Ligação", () => `<div class="two enter">${card("zap", "O que passa por cada canal", P.channels())}${card("hand", "Emparelhamento", P.facts())}</div>`],
+};
+const line = () => { const on = $(".tabs [aria-selected=true]"), bar = $(".tabs i"); if (on) bar.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth})`; };
+start(() => `<header class="head">${round("back", "Voltar", "back", "quiet")}<span class="orb">${ic("server")}</span><div class="grow" style="min-width:11rem"><h1>${S.name}</h1><div class="row small" style="gap:.5rem;margin-top:.3rem"><span class="pill ok">Ligado</span><span class="dim num">Internet direta · ${live("ms")}</span></div></div>${actions}</header>
+  <div class="tabs" role="tablist">${Object.entries(TABS).map(([key, [name]]) => `<button role="tab" data-act="tab" data-tab="${key}" aria-selected="${key === tab}">${name}</button>`).join("")}<i></i></div><div id="body">${(TABS[tab] ?? TABS.resumo)[1]()}</div>`,
+  { tab: b => { tab = b.dataset.tab; S.query = ""; S.onlyFav = false; if (location.protocol !== "about:") history.replaceState(null, "", "#" + tab); $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === tab)); $("#body").innerHTML = TABS[tab][1](); line(); } });
+line(); addEventListener("resize", line); document.fonts?.ready.then(line);
+</script></body></html>

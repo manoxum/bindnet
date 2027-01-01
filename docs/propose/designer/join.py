@@ -1,36 +1,78 @@
 #!/usr/bin/env python3
-"""Junta as propostas de uma pasta num só index.html, que abre sozinho em qualquer navegador.
+"""Prepara as propostas para se abrirem sozinhas, sem servidor nem internet.
 
-Uso: python3 docs/propose/designer/join.py docs/propose/designer/<data>-<ecrã>
+Uso: python3 docs/propose/designer/join.py <ecrã> [letra…]
+
+Cada proposta fica com o seu index.html, que traz tudo lá dentro e não volta a mudar: só se refaz quando se dá a letra.
+Depois junta as do ecrã num só index.html, com o seletor de letras, e atualiza o índice no README.md.
 """
 import json
 import pathlib
 import re
 import sys
 
-folder = pathlib.Path(sys.argv[1])
+home = pathlib.Path(__file__).resolve().parent
+
+
+def record(folder):
+    """O cabeçalho da ficha: «chave: valor», entre duas linhas «---»."""
+    head = (folder / 'ficha.md').read_text().split('---\n')[1]
+    return dict(line.split(': ', 1) for line in head.splitlines() if ': ' in line)
+
+
+def proposals(screen):
+    """As propostas de um ecrã, por letra."""
+    found = [(record(card.parent), card.parent) for card in screen.glob('*/ficha.md')]
+    return sorted(found, key=lambda pair: pair[0]['letra'])
 
 
 def whole(page):
     """A página com os estilos e os scripts lá dentro."""
-    text = page.read_text()
+    text, folder = page.read_text(), page.parent
     text = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: f'<style>{(folder / m[1]).read_text()}</style>', text)
     return re.sub(r'<script src="([^"]+)"></script>', lambda m: f'<script>{(folder / m[1]).read_text()}</script>', text)
 
 
-pages = {page.stem[-1]: whole(page) for page in sorted(folder.glob('proposta-?.html'))}
-# «</» e «<!--» dentro de um script acabariam com ele.
-data = json.dumps(pages, ensure_ascii=False).replace('</', '<\\/').replace('<!--', '<\\!--')
-(folder / 'index.html').write_text(f'''<!doctype html>
+def join(screen, again):
+    """Congela as que faltam e junta todas numa página."""
+    pages, found = {}, proposals(screen)
+    letters = ''.join(card['letra'] for card, _ in found).lower()
+    for card, folder in found:
+        alone = folder / 'index.html'
+        if not alone.exists() or card['letra'] in again:
+            alone.write_text(whole(folder / 'proposta.html'))
+        pages[card['letra'].lower()] = alone.read_text().replace('<head>', f'<head><script>window.LETTERS = "{letters}"</script>', 1)
+    # «</» e «<!--» dentro de um script acabariam com ele.
+    data = json.dumps(pages, ensure_ascii=False).replace('</', '<\\/').replace('<!--', '<\\!--')
+    (screen / 'index.html').write_text(f'''<!doctype html>
 <html lang="pt">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Propostas de desenho</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Propostas · {found[0][0]['ecrã']}</title>
 <!-- Gerado por docs/propose/designer/join.py: não editar à mão. -->
 <style>html, body {{ margin: 0; height: 100%; background: #07090f; }} iframe {{ display: block; width: 100%; height: 100%; border: 0; }}</style></head>
 <body><iframe title="Proposta"></iframe>
 <script>
 const PAGES = {data};
-const show = one => {{ if (PAGES[one]) document.querySelector('iframe').srcdoc = PAGES[one]; }};
+const show = one => {{ if (!PAGES[one]) return; document.querySelector('iframe').srcdoc = PAGES[one]; history.replaceState(null, '', '#' + one); }};
 addEventListener('message', event => show(event.data.proposal));
-show(Object.keys(PAGES).pop());
+addEventListener('hashchange', () => show(location.hash[1]));
+show(PAGES[location.hash[1]] ? location.hash[1] : Object.keys(PAGES).pop());
 </script></body></html>
 ''')
+
+
+def index():
+    """A tabela do README.md, feita a partir das fichas."""
+    rows = ['| Ecrã | Proposta | Data e hora | O que é | Baseada em | Estado |', '|---|---|---|---|---|---|']
+    for screen in sorted(path for path in home.iterdir() if path.is_dir() and proposals(path)):
+        for card, folder in proposals(screen):
+            letter, at = card['letra'], f'{screen.name}/{folder.name}'
+            rows.append(f"| [{card['ecrã']}]({screen.name}/README.md) | [{letter}]({screen.name}/index.html#{letter.lower()}) · [ficha]({at}/ficha.md) | {card['data']} | {card['nome']} | {card['base']} | {card['estado']} |")
+    page = home / 'README.md'
+    start, end = '<!-- propostas -->\n', '<!-- fim -->'
+    text = page.read_text()
+    page.write_text(text[:text.index(start) + len(start)] + '\n'.join(rows) + '\n' + text[text.index(end):])
+
+
+if __name__ == '__main__':
+    join(home / pathlib.Path(sys.argv[1]).name, {letter.upper() for letter in sys.argv[2:]})
+    index()

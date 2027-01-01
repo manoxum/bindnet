@@ -202,7 +202,7 @@ linha ser gravada; a cópia expira, a linha fica.
 
 Decidido pelo utilizador em 2027-01-01. Vale para o painel, o portal, os programas nativos e a app.
 
-1. Antes de mudar o desenho ou a estrutura de um ecrã, criam-se **1 a 3 propostas** em `docs/propose/designer/<data>-<ecrã>/`.
+1. Antes de mudar o desenho ou a estrutura de um ecrã, criam-se **1 a 3 propostas** em `docs/propose/designer/<ecrã>/<data>-<hora>-<letra>-<nome>/`.
 2. Cada proposta é uma página HTML animada que abre sozinha, sem servidor nem internet, com funções e efeitos o mais perto
    possível do real: interruptores, separadores, janelas, procura, tema claro e escuro, telemóvel, tablet e computador.
 3. Têm de ser limpas, fáceis de usar, agradáveis, modernas, elegantes, fáceis de entender e de ler, e seguir o padrão do
@@ -211,7 +211,7 @@ Decidido pelo utilizador em 2027-01-01. Vale para o painel, o portal, os program
 5. **Painel lateral só para muitos dados.** Uma opção só fica na própria linha; poucas abrem por baixo dela; o painel lateral
    guarda-se para listas ou textos longos que não cabem na página (pedido do utilizador em 2027-01-01).
 6. Só dados inventados: nada de nomes, endereços, códigos ou impressões verdadeiros.
-7. **O utilizador escolhe.** Até lá, o ecrã verdadeiro não muda. A escolha fica escrita no README da pasta.
+7. **O utilizador escolhe.** Até lá, o ecrã verdadeiro não muda. A escolha, com a data, fica na ficha da proposta. Um reajuste é uma proposta nova, feita a partir da anterior com `new.py`.
 
 Não precisa de proposta: corrigir um texto, um erro de alinhamento ou uma falha sem mudar o desenho.
 

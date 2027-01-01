@@ -67,6 +67,9 @@
   servir, abre o navegador como antes. Falta: largar ficheiros nela. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Instalador do Windows: `windows-payload.ps1` usa o `tar` do próprio Windows, para funcionar também a partir de um Git Bash. Falta
   confirmar num Windows. Compatibilidade: só a compilação.
+- Propostas de desenho arrumadas: uma pasta por ecrã e, lá dentro, uma por proposta, com data, hora, letra e uma ficha (propósito, base, o que
+  muda, estado e decisão). `new.py` começa uma a partir de outra, sem a mudar. Novas: explorador F (junta a D e a E, com as páginas do
+  link público de uma pasta e de um ficheiro) e três para o pedido UAC e o ecrã bloqueado na projeção. Só desenho: o programa não muda.
 - Desenho: toda a alteração de um ecrã começa por 1 a 3 propostas em `docs/propose/designer/`, e o utilizador escolhe. As
   primeiras quatro são da página de um nó (a D junta partes das outras três). Só documentação; a página verdadeira ainda não mudou.
 - Ícone da bandeja (`bindnet-desktop`): o menu já não é refeito de 5 em 5 segundos; só muda a linha que mudou e, no Windows,

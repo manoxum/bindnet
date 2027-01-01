@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta B · Galeria com miniaturas, centrada no orbe</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/base/parts.css"><link rel="stylesheet" href="../../shared/native/native.css"><link rel="stylesheet" href="../../shared/explorer/orb.css"><link rel="stylesheet" href="../../shared/explorer/base.css"><link rel="stylesheet" href="../../shared/explorer/parts.css">
+<style>
+/* B: o orbe ao centro, as pastas em fichas e os ficheiros em miniaturas grandes; abre-se em cinema, com os vizinhos por baixo. */
+.wrap1 { --w: 72rem; --cell: 12rem; } .hero1 { display: grid; justify-items: center; text-align: center; gap: .35rem; padding-top: .3rem; } .hero1 .mark { margin: -.6rem 0 -.5rem; } .hero1 .row { flex-wrap: wrap; justify-content: center; gap: .4rem; } .hero1 h1 { font-size: 1.6rem; }
+.bar2 { position: sticky; top: .5rem; z-index: 15; background: hsl(var(--card) / .94); border: 1px solid hsl(var(--line)); border-radius: 1rem; padding: .5rem; box-shadow: 0 8px 24px hsl(0 0% 0% / .18); } .bar2 .field { height: 2.3rem; }
+.dirs { display: flex; flex-wrap: wrap; gap: .6rem; } .dirs > li { display: flex; align-items: center; gap: .2rem; flex: 1 1 13rem; max-width: 18rem; padding: .4rem .3rem .4rem .5rem; border-radius: .9rem; background: hsl(var(--card)); border: 1px solid hsl(var(--line)); } .dirs > li:hover { border-color: hsl(var(--primary) / .6); }
+.shelf { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: thin; } .shelf > li { display: flex; align-items: center; gap: .3rem; flex: 0 0 auto; max-width: 19rem; padding: .4rem .4rem .4rem .5rem; border-radius: .9rem; border: 1px solid hsl(var(--primary) / .35); background: hsl(var(--primary) / .07); } .shelf .opens { gap: .6rem; } .shelf img.tile { object-fit: cover; }
+@media (max-width: 640px) { .hero1 .mark.big1 { --s: 6.6rem; } .hero1 h1 { font-size: 1.25rem; } .bar2 { position: static; } .shelf { flex-wrap: wrap; } }
+</style></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/base/kit.js"></script><script src="../../shared/explorer/data.js"></script><script src="../../shared/explorer/orb.js"></script><script src="../../shared/explorer/view.js"></script><script src="../../shared/explorer/viewer.js"></script><script src="../../shared/explorer/app.js"></script><script src="../../shared/explorer/begin.js"></script>
+<script>
+// A galeria separa pastas de ficheiros; na lista e na árvore usa-se o desenho comum.
+const gallery = () => { if (S.view !== 'grid') return listing();
+  const list = shown(); if (!list.length) return none();
+  const dirs = list.filter(f => f.d), rest = list.filter(f => !f.d);
+  return (dirs.length ? `<ul class="dirs">${dirs.map(f => `<li><button class="grow opens" ${openAttrs(f)}>${tile(f)}<span class="grow"><span class="nm cut">${esc(base(f.p))}</span><span class="small dim nt">${meta(f)}</span></span></button>${acts(f)}</li>`).join('')}</ul>` : '') + (rest.length ? `<ul class="grid1">${rest.map(card).join('')}</ul>` : ''); };
+const shelf = () => !link() && S.saved.length ? head('Já neste computador') + `<ul class="shelf">${S.saved.map(f => `<li><button class="opens" data-act="local" data-p="${esc(f.p)}">${tile(f, true)}<span class="cut" style="max-width:10rem">${esc(base(f.p))}</span></button>${round('reveal', `Abrir pasta: ${esc(base(f.p))}`, 'folder', 'sm quiet', `data-p="${esc(f.p)}"`)}</li>`).join('')}</ul>` : '';
+const head = t => `<div class="sec"><h2>${t}</h2></div>`;
+ACT.local = b => find(b.dataset.p) ? ACT.open(b) : say('Abria o ficheiro guardado');
+begin({ view: 'grid', split: true, strip: true, sheet: 'theatre', view1: inside => {
+  const top = `<header class="hero1">${mark(online(), 'big1')}<h1>${S.st === 'gone' ? 'Partilha' : SHARE}</h1><p class="small dim">${from()}</p><div class="row">${S.st === 'gone' ? '' : state() + chips()}</div><div class="row">${online() ? writes() + zip() + refresh() : ''}</div></header>`;
+  if (!online()) return `<div class="wrap1 enter">${top}${broken()}${shelf()}${dock()}</div>`;
+  const list = inside ? `<div class="split1">${listing()}<div class="card solo">${S.open ? pane(find(S.open), false) : `<div class="void">${ic('eye')}<b>Escolha um ficheiro para o ver aqui</b></div>`}</div></div>` : gallery();
+  return `<div class="wrap1 enter">${top}${notice()}<div class="tools bar2">${search()}${sorter()}${views()}</div><div class="row wrap">${crumbs()}<span class="grow"></span>${pickAll()}</div>${list}${shelf()}${dock()}</div>`;
+} });
+</script></body></html>

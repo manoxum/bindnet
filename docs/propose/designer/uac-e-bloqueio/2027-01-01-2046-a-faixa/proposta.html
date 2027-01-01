@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta A · Faixa: o pedido aparece no seu lugar</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/explorer/orb.css"><link rel="stylesheet" href="../../shared/uac/uac.css">
+<style>
+/* A: uma faixa fora da imagem diz o que se passa; o pedido fica no meio do ecrã, como no Windows. */
+.strip { display: flex; align-items: center; gap: 1rem; padding: .5rem 1rem; flex: none; min-height: 5.4rem; } .strip p { font-size: .84rem; } .strip .acts { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; } .stage > .uac { position: relative; margin: 1rem; width: min(25rem, calc(100% - 2rem)); } .strip .proof { margin-top: .15rem; }
+.gone1 .strip { min-height: 0; max-height: 0; padding-block: 0; overflow: hidden; transition: all .35s; }
+@media (max-width: 760px) { .strip { flex-wrap: wrap; } .strip .grow { flex-basis: 60%; } .strip .acts { flex: 1 0 100%; } .strip .acts .btn { flex: 1; } }
+</style></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/base/kit.js"></script><script src="../../shared/explorer/orb.js"></script><script src="../../shared/uac/data.js"></script><script src="../../shared/uac/app.js"></script>
+<script>
+// A faixa fica sempre fora da imagem, também em ecrã inteiro: nada do que a projeção desenhe a pode imitar.
+begin(t => `<section class="strip ${t.tone}">${marks(!["lost", "changed"].includes(S.state) && S.state !== "shut")}<div class="grow"><h2>${t.h}</h2><p class="dim">${t.p}</p>${shows() ? proof() : ""}</div>${shows() ? clock() : ""}<div class="acts">${t.acts}</div></section>${shows() ? `<div class="line1"><i data-line></i></div>` : ""}<div class="stage">${desk(!calm())}${shows() ? prompt1() : ""}</div>`);
+</script></body></html>
