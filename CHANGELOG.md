@@ -6,6 +6,9 @@
   voltava no fim, com 22 s de corte medidos. Passa a ficar a correr sozinho durante a troca, com os últimos acordos, e sai quando o
   novo arranca. Vale a partir da atualização seguinte à que o instala. Falta medir numa instalação real. O cartão de um ficheiro
   arrastado deixa de sumir no GNOME sobre uma projeção em ecrã inteiro (por confirmar). Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Arrastar uma janela para o monitor que mostra outro computador (`bindnet-remote`, `bindnet-desktop`): passa para esse computador em
+  vez de ficar por cima da projeção. Num monitor sem projeção é só o sistema a mudá-la. Escape desiste. Falta confirmar em máquinas
+  reais. Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Página de um nó redesenhada (`bindnet-frontend`): topo com os dois lados, o tempo de resposta e os canais; separadores
   Resumo, Acordo, Serviços e Ligação; acordo em duas colunas, «O que eu faço lá» e «O que ele faz aqui»; serviços com
   pesquisa e favoritos (guardados no navegador). Só o painel muda. `MIN_COMPATIBLE` mantém-se.

@@ -632,6 +632,12 @@ e devolver rato e teclado. A aplicação continua a correr na origem.
   ainda de poder controlar a origem e ver o ecrã. O visor aparece onde o contorno foi largado (no GNOME move-o a
   extensão, que no GNOME é também quem avisa que o ponteiro parou na borda). Com um nó sem `window_ghost`, a janela
   passa como antes. **Por experimentar em máquinas reais.**
+- **Largar no monitor que mostra um nó** («Projetar neste monitor»): a janela passa para esse nó, como se tivesse entrado
+  pela porta dele, com os mesmos acordos e o mesmo caminho do contorno. Abre lá no lugar normal dos visores, ainda não
+  no ponto onde foi largada, e vê-se na projeção. Num monitor só deste computador o Bindnet não faz nada: quem muda a
+  janela é o sistema. Desistir com Escape não a envia. Sem acordo que o cubra, fica cá e o painel diz porquê. Se outra
+  janela daqui já tapar a projeção, largar ali também envia (por afinar). Igual em Linux e Windows; o fim do arrasto foi
+  ensaiado num GNOME 50 à parte com dois monitores. **Por experimentar em máquinas reais.**
 - **Faixa lateral na origem:** enquanto a janela está solta, uma pega na borda direita do ecrã abre um painel com a
   miniatura ao vivo, «Desvincular» (como puxá-la de volta: o visor do outro fecha-se) e «Fechar» (pede à aplicação
   que feche). Uma janela de cada vez. Os gestos presos à janela não saem dela. A janela fica no sítio, tapada pela
