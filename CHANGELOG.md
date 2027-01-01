@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- «Abortar pedido» e autorização do UAC (`bindnet-remote`, `bindnet-desktop`): o botão aparecia também a quem não estava autorizado naquele
+  Windows, e carregar nele não fazia nada. Agora só aparece a quem foi autorizado lá (também se o for com o pedido à frente); aos outros a
+  faixa diz para autorizar lá este computador. O menu e as janelas dizem em que computador se autoriza e quem já está autorizado, porque era
+  fácil dar o acesso ao computador errado. Só testes automáticos; falta o uso real. Compatibilidade: sem moldura nem campo novo entre nós; um
+  visor antigo também deixa de ver o botão que não funcionava. `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Explorador de ficheiros do programa (`bindnet-desktop`, proposta F): página nova com os nós em cima, um lado ou dois, atalhos, procura,
   copiar e mover entre nós com pausa, e apagar para o lixo com «Anular». Visto num Chrome à parte com o programa verdadeiro e pastas de ensaio;
   faltam o telefone, o lixo do Windows, o toque e o arrastar com rato verdadeiro. Compatibilidade: usa as partilhas de sempre, sem mudança no
