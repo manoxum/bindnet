@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Janela do Linux (`bindnet-desktop`) comparada com a proposta D e corrigida: «Bindnet a funcionar» antes do ID, copiar e emparelhar só com
+  ícone, «Recusar» e «Permitir» por extenso, título em cada página do completo, miniaturas em «Como quero ver», quadro de acessos com caixas,
+  e «Utilizadores remotos» a abrir o painel. Faltam o microfone e «O que este sistema autoriza», que o programa ainda não tem.
+  Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do Windows (`bindnet-desktop`) comparada com a proposta D e corrigida: o estado antes do ID, «Recusar» e «Permitir» por extenso,
   títulos e contadores mais visíveis, seta nas linhas dos nós e atalhos do nó com o nome inteiro. A página do nó
   tem três partes (o que ele faz aqui, o que eu faço lá e a ligação), com as permissões a mudar no sítio, e «Quem pode o quê» mostra
