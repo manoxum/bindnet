@@ -12,7 +12,7 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 |---|---|---|---|
 | [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado · [D](2027-01-01-detalhe-do-no/proposta-d.html): topo da C, separadores da A, painel lateral da B | A, B e C: o utilizador escolheu uma parte de cada; a D junta-as e foi **aprovada** em 2027-01-01 |
 | [2027-01-01-utilizadores-remotos](2027-01-01-utilizadores-remotos/index.html) | Utilizadores remotos (página nova) | [A](2027-01-01-utilizadores-remotos/proposta-a.html): lista à esquerda, utilizador à direita · [B](2027-01-01-utilizadores-remotos/proposta-b.html): todos lado a lado num quadro · [C](2027-01-01-utilizadores-remotos/proposta-c.html): primeiro a lista, e ao abrir um utilizador o quadro da B só com ele e o padrão | A e B: o utilizador pediu uma combinação, sem lista fixa ao lado; a C junta-as e foi **aprovada** em 2027-01-01 |
-| [2027-01-01-explorador-ficheiros](2027-01-01-explorador-ficheiros/index.html) | Explorador web de ficheiros: pasta recebida e página do link | [A](2027-01-01-explorador-ficheiros/proposta-a.html): lista limpa com o caminho no topo · [B](2027-01-01-explorador-ficheiros/proposta-b.html): galeria de miniaturas, o orbe ao centro · [C](2027-01-01-explorador-ficheiros/proposta-c.html): «lá» e «neste computador», o orbe no meio | espera a escolha do utilizador |
+| [2027-01-01-explorador-ficheiros](2027-01-01-explorador-ficheiros/index.html) | Explorador web de ficheiros: pasta recebida e página do link | [A](2027-01-01-explorador-ficheiros/proposta-a.html): lista limpa com o caminho no topo · [B](2027-01-01-explorador-ficheiros/proposta-b.html): galeria de miniaturas, o orbe ao centro · [C](2027-01-01-explorador-ficheiros/proposta-c.html): «lá» e «neste computador», o orbe no meio · **mais funcionais, pedidas em 2027-01-01:** [D](2027-01-01-explorador-ficheiros/proposta-d.html): dois lados, para copiar e mover entre quaisquer nós · [E](2027-01-01-explorador-ficheiros/proposta-e.html): nós em cima, colunas e pré-visualização | espera a escolha do utilizador, entre D e E |
 | [2027-01-01-painel-nativo](2027-01-01-painel-nativo/index.html) | Programa nativo, no Windows e no Linux | [A](2027-01-01-painel-nativo/proposta-a.html): janela pequena com três páginas, primeiro os computadores · [B](2027-01-01-painel-nativo/proposta-b.html): janela larga com os assuntos ao lado · [C](2027-01-01-painel-nativo/proposta-c.html): painel rápido no ícone, e a janela só para configurar · [D](2027-01-01-painel-nativo/proposta-d.html), pedida depois: as três num só programa, como modos de ver, sempre com o orbe | **D aprovada** em 2027-01-01, com a gestão dos clientes do hotspot, aprovada no mesmo dia |
 
 `shared/` serve todas as pastas.
@@ -49,6 +49,26 @@ Novo em todas: favoritos nos serviços, «Administrador do Windows» (UAC) e as 
 um canal estar desligado abre-se ao carregar em «Sem ligação agora».
 
 ## Explorador de ficheiros
+
+### D e E: mais funcionais
+
+Pedidas a 2027-01-01 por A, B e C mostrarem bem mas deixarem fazer pouco. Funcionam de verdade, com dados inventados
+(`shared/work/`): as três anteriores ficam como estavam.
+
+| | D | E |
+|---|---|---|
+| Estrutura | dois lados, cada um num nó ou pasta à escolha | nós em cima, uma pasta por baixo |
+| Serve melhor para | copiar e mover muito entre dois sítios | procurar, ver e enviar para qualquer nó |
+| Vistas | lista e miniaturas | colunas com pré-visualização, lista e miniaturas |
+| Levar um ficheiro | «Copiar para a direita», «Mover» ou arrastar | largar em cima do nó, ou «Enviar para…» |
+
+Nas duas: procurar em todos os nós, filtros, ordenar, escolher vários (Ctrl, Shift ou a caixa), menu do botão direito, copiar,
+cortar e colar, mudar o nome, nova pasta, apagar com «Anular», favoritos, criar link, perguntar quando já existe (manter os
+dois, substituir ou saltar), fila com pausa e cancelar, e teclado completo. Carregar no nome abre; na linha, escolhe.
+Valem as mesmas regras de segurança. Não existem hoje no código: mudar o nome, apagar, mover e criar pastas noutro nó,
+procurar em todos os nós, e a pausa. Cada uma pede a permissão de escrita da pasta, e nunca mais do que isso.
+
+### A, B e C
 
 Redesenho das duas páginas de hoje: a pasta recebida, aberta pelo programa, e a página do link. Em baixo troca-se
 **Recebida / Link**, o estado (normal, só leitura, vazia, sem ligação; no link também um só ficheiro e link apagado) e o tema.
