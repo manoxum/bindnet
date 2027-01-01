@@ -31,6 +31,6 @@ data = json.dumps(pages, ensure_ascii=False).replace('</', '<\\/').replace('<!--
 const PAGES = {data};
 const show = one => {{ if (PAGES[one]) document.querySelector('iframe').srcdoc = PAGES[one]; }};
 addEventListener('message', event => show(event.data.proposal));
-show('a');
+show(Object.keys(PAGES).pop());
 </script></body></html>
 ''')

@@ -8,9 +8,13 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 
 | Pasta | Ecrã | Propostas | Escolha |
 |---|---|---|---|
-| [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado | por escolher |
+| [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado · [D](2027-01-01-detalhe-do-no/proposta-d.html): topo da C, separadores da A, painel lateral da B | A, B e C: o utilizador escolheu uma parte de cada; a D junta-as e espera aprovação |
 
 ## Página de um nó: para onde foi cada coisa
+
+Na D o topo e os separadores ficam sempre à vista, e cada linha abre o seu pormenor no painel lateral. Resumo: acordos, favoritos e
+repor a sessão. Permissões: cada grupo, PIN e senhas, autorizações do sistema e Terminal SSH. Serviços: os que se usam, os que se
+oferecem e `*.local.com`. Ligação: canais, tempo de resposta, emparelhamento e identidade. Revogar: menu «…».
 
 | Hoje | A | B | C |
 |---|---|---|---|
@@ -23,5 +27,5 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 | Emparelhamento, identidade, certificado, rotas | Ligação | Emparelhamento e identidade | «Emparelhamento, identidade e recuperação» |
 | Revogar | menu «…» | sob os botões | menu «…» |
 
-Novo nas três: favoritos nos serviços, «Administrador do Windows» (UAC) e as autorizações do sistema na mesma lista. A razão de
+Novo em todas: favoritos nos serviços, «Administrador do Windows» (UAC) e as autorizações do sistema na mesma lista. A razão de
 um canal estar desligado abre-se ao carregar em «Sem ligação agora».

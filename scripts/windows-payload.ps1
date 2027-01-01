@@ -7,6 +7,8 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+# O do Windows pelo caminho inteiro: num Git Bash o do Git vem primeiro e nao entende "C:".
+$tar = "$env:SystemRoot\System32\tar.exe"
 
 function Log([string]$msg) { Write-Host "[windows-payload] $msg" }
 
@@ -57,7 +59,7 @@ try {
   Copy-Item (Join-Path $cache 'postgres.jar') "$stage\jar\pg.zip"
   Expand-Archive "$stage\jar\pg.zip" "$stage\jar\x"
   $txz = Get-ChildItem "$stage\jar\x" -Recurse -Filter *.txz | Select-Object -First 1
-  tar -xJf $txz.FullName -C "$stage\app\postgres"
+  & $tar -xJf $txz.FullName -C "$stage\app\postgres"
   Check 'extrair o PostgreSQL'
   # Sem uso: as bibliotecas graficas do StackBuilder, que nada importa, e as traducoes das mensagens
   # (a base cria-se com --no-locale, que as fixa em ingles).
@@ -142,7 +144,7 @@ try {
   Remove-Item -Force $output -ErrorAction SilentlyContinue
   # O tar do Windows escreve os caminhos com "/", como o zip do Bash; o Compress-Archive nem sempre.
   $top = Get-ChildItem -Name "$stage\app"
-  tar -a -cf $output -C "$stage\app" $top
+  & $tar -a -cf $output -C "$stage\app" $top
   Check 'compactar o pacote'
   Log ('pronto: {0:N0} bytes' -f (Get-Item $output).Length)
 } finally {

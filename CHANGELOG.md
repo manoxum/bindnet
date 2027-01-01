@@ -2,8 +2,10 @@
 
 ## Unreleased
 
+- Instalador do Windows: `windows-payload.ps1` usa o `tar` do próprio Windows, para funcionar também a partir de um Git Bash. Falta
+  confirmar num Windows. Compatibilidade: só a compilação.
 - Desenho: toda a alteração de um ecrã começa por 1 a 3 propostas em `docs/propose/designer/`, e o utilizador escolhe. As
-  primeiras três são da página de um nó. Só documentação; a página verdadeira ainda não mudou.
+  primeiras quatro são da página de um nó (a D junta partes das outras três). Só documentação; a página verdadeira ainda não mudou.
 - Ícone da bandeja (`bindnet-desktop`): o menu já não é refeito de 5 em 5 segundos; só muda a linha que mudou e, no Windows,
   nunca com o menu aberto. Falta confirmar num Windows real que deixou de se fechar sozinho. Compatibilidade: só local.
 - Projeção (`bindnet-remote`): o aviso de UAC diz em que computador se responde. Só texto local; `MIN_COMPATIBLE` mantém-se.
