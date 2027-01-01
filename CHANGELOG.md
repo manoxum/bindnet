@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Emparelhamento (`bindnet-backend`, `bindnet-frontend`, `bindnet-desktop`, `bindnet-android`): os dois lados veem por que
+  caminho se encontraram (rede local, VPN, gateway, internet direta, malha…), quanto demorou e o que mais se tentou, com o
+  resultado e o tempo de cada um. Aparece na procura, ao aceitar, ao comparar o código e no emparelhamento, e fica no diário.
+  Nunca mostra endereços. Por confirmar entre duas redes reais. Compatibilidade: campo opcional `way` no pedido, que um nó
+  antigo ignora; de um nó antigo vê-se só o caminho por onde o pedido chegou; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - UAC e ecrã bloqueado na projeção (`bindnet-remote`): o Windows não os deixa ir na imagem, e quem só via o ecrã não sabia que
   havia uma autorização à espera. Agora aparece um aviso sobre a imagem, no visor de Linux e no navegador, até ser respondida
   no próprio computador. Compatibilidade: campo opcional `unseen`, só para quem diz `shows_unseen`; os dois lados precisam desta

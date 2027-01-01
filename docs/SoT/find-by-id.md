@@ -55,6 +55,9 @@ backend, as linhas «pelo ID:» dizem cada passo dos dois lados (porta vista pel
 candidatos, furo, apresentação), sem ID nem nomes e com o IP cortado a dois octetos. Para um encontro que não se dá,
 leem-se os dois diários.
 
+Este diário é o pormenor de uma procura; o resumo que os dois lados veem está em
+[pairing.md](pairing.md#por-que-caminho-se-encontraram-pairingpath).
+
 ## NAT simétrico: a varredura de portas (2027-01-01)
 
 **O que impedia o encontro.** Num NAT simétrico (CGNAT de operadora) a porta anunciada é a que o STUN viu, e as batidas

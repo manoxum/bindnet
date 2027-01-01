@@ -45,6 +45,30 @@ emparelhamento ativo não trocam rotas nem serviços.
   servidor, e a recusa dele não revoga nada. Um Bindnet mais antigo, sem
   `/identity`, nunca fica revogado por este caminho.
 
+## Por que caminho se encontraram (`pairing/path`)
+
+Cada pedido regista o caminho usado, o tempo desde que a pessoa pediu e o que mais se tentou. Os dois lados veem-no: ao
+aceitar, ao comparar o código, durante a procura e, depois, no emparelhamento (painel, janelas do computador e app).
+
+| Caminho | O que é |
+| --- | --- |
+| `lan`, `vpn`, `internet` | canal direto: rede local, VPN (100.64/10) ou endereço público |
+| `gateway` | o endereço `https://` do outro |
+| `opened` | uma ligação que o outro já tinha aberta até aqui |
+| `public` | procura na rede pública (DHT): só localiza, nunca é o caminho usado |
+| `p2p` | internet direta (UDP furado) |
+| `mesh` | através de outros Bindnets |
+
+- Cada alternativa diz o resultado (não o encontrou, sem resposta, respondeu por outra porta…) e o tempo que levou. «Ainda
+  sem resposta quando o pedido seguiu» quer dizer que outro caminho serviu antes.
+- **Nunca leva endereços, nomes nem IDs**, só tipos e tempos.
+- O emissor manda-o no pedido, em `way` (opcional, não assinado, só para mostrar). O recetor fica com as tentativas do
+  emissor, mas o caminho usado é o que ele próprio viu o pedido fazer; palavras desconhecidas deitam-se fora.
+- Guarda-se no JSON de `mesh_pairings.handshake` e fica depois de ativo; é o do emparelhamento, não muda se mais tarde
+  passarem a falar por outro canal (esse está em «Canais»). Um emparelhamento anterior, ou vindo de um nó antigo, mostra
+  só o que se sabe.
+- No diário: `[backend] emparelhamento: pedido enviado: …; alternativas: …`, e o mesmo para recebido e não entregue.
+
 ## Sincronização em tempo real
 
 - Quando uma oferta muda (`PUT /api/mesh/pairings/{id}/offer`), o backend avisa o

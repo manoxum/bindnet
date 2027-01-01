@@ -24,6 +24,8 @@ encaminha para terceiros e não entra na busca de servidores da malha. O emparel
 - Três entradas no app: procura na rede local (começa sozinha ao abrir o ecrã),
   **QR** do painel (Bindnets → Parear celular) e endereço escrito (IP ou gateway). O dono aceita sempre no
   painel. O pedido leva `mobile: true`.
+- O app mostra por que caminho os dois se encontraram e o que mais tentou: no pedido, na espera, no código e em «Avançado»
+  ([regras](pairing.md#por-que-caminho-se-encontraram-pairingpath)).
 - **Começado no computador** (Bindnets → Procurar celular): o app, enquanto está
   aberto e sem computador (ou no ecrã de emparelhar outro), atende na porta **8532** da rede local só o nome e o
   fingerprint (`GET /discover/info`, a busca do `worker` com essa porta) e um
