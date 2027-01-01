@@ -55,12 +55,56 @@ backend, as linhas «pelo ID:» dizem cada passo dos dois lados (porta vista pel
 candidatos, furo, apresentação), sem ID nem nomes e com o IP cortado a dois octetos. Para um encontro que não se dá,
 leem-se os dois diários.
 
+## NAT simétrico: a varredura de portas (2027-01-01)
+
+**O que impedia o encontro.** Num NAT simétrico (CGNAT de operadora) a porta anunciada é a que o STUN viu, e as batidas
+saem por outra. O NAT do outro lado, que filtra por porta, deita-as fora, e as dele vão para a porta errada: ninguém
+recebe nada e cada furo expira. Visto no diário em 2027-01-01: 80 furos expirados para duas portas do mesmo bloco de 512,
+com este lado a enviar pela porta certa. Até aqui os ensaios davam este caso como «não liga».
+
+**O que se faz** (`punch/sweep.go`). Ao fim de 4 s sem resposta, o lado de NAT **estável** (mesma porta em dois
+servidores STUN) bate também às portas em redor da anunciada: as 64 seguintes, o resto do bloco de 512 e o bloco
+seguinte. Cada batida abre o NAT deste lado para essa porta, e a do outro entra por uma delas. Quem responde de outra
+porta passa a ser seguido nessa (`seeks`). Basta o lado estável ter esta versão.
+
+- 16 batidas de 41 octetos por 250 ms (cerca de 3 KB/s), uma varredura de cada vez; três voltas e depois uma a cada 2 min.
+- Limites por hora e por IP (`punch/laps`): 20 voltas se alguém está à espera, 12 (uma a cada 5 min) para um par que se
+  perdeu de vista, 6 para quem **procura este nó** (uma por tentativa, 12 ao todo). Quem está à espera passa à frente. Um
+  endereço falso na DHT não serve para varrer terceiros sem fim, e um par desligado não tira a vez aos outros.
+- Com o NAT do Linux e portas ao acaso num bloco de 512 (`punch/nat/run.sh`): ligou em 7,7 s.
+- **Não resolve:** portas ao acaso em todas as 64 mil, nem dois NAT simétricos um contra o outro. Nesses só a malha,
+  abaixo, ou um gateway.
+
+## Pela malha: através de nós conhecidos (`meet/via`, `meet/byid/across.go`)
+
+A procura D; B conhece C e C conhece D. Ao mesmo tempo que procura na DHT, A pergunta aos seus pares, e estes aos deles.
+Quem tem o ID responde com o endereço por onde a internet o vê. Os dois tentam primeiro a ligação direta (20 s); se não
+der, o QUIC entre A e D segue **pelo mesmo caminho da pergunta**. Serve sem DHT e sem UDP.
+
+- Rota assinada `GET /api/mesh/pairing/{id}/via` (`Upgrade: bindnet-via`), só por dentro do TLS dos dois nós. Um nó
+  antigo não a conhece e recusa-a: procura-se pelos outros.
+- **Só ajuda quem tem «Encontrar pelo ID» ligado**, tanto para responder como para levar.
+- Até 3 ligações de distância (A–B–C–D); cada pergunta leva um número que impede voltas; 12 perguntas por minuto e por
+  par, 4 ligações de outros ao mesmo tempo (2 por par).
+- Se a resposta vier do próprio alvo, por um caminho que já se tem (gateway ou rede local), só se trocam os endereços:
+  levar a ligação por aí só a tornava mais lenta.
+- Quem está pelo meio só copia octetos cifrados: não fica com o emparelhamento nem com acesso a nada. Revogado um dos
+  emparelhamentos do caminho, ou desligada a opção, a ligação acaba em até 5 s.
+- O emparelhamento é o de sempre: aceitação do outro lado e código de 6 dígitos.
+- Conta como **gateway** nas regras de meios (há alguém pelo meio), nunca como internet direta. Fica atrás de
+  todos os caminhos próprios, gateway incluído, e continua-se a tentar a direta, que a substitui.
+
+## Voltar a encontrar um par (`meet/again`)
+
+Caída a ligação, bate-se 30 s ao último endereço; depois procura-se pelo ID (DHT e malha) durante 2 min, sem deixar de
+bater devagar no endereço, até 10 min, e recomeça-se. Não precisa de ninguém, e não acaba enquanto o emparelhamento valer.
+
 ## NAT em cadeia
 
 Dois NAT seguidos (um computador atrás do hotspot de outro, este atrás do router) resultam se **ambos** mantiverem a
 mesma porta de fora para todos os destinos; o de fora decide o que o STUN vê. O que impede o furo:
 
-- um NAT que dê outra porta a cada destino (simétrico, CGNAT móvel) contra um NAT que filtre por porta;
+- um NAT que dê outra porta a cada destino (simétrico, CGNAT móvel) contra um NAT que filtre por porta (ver a varredura, acima);
 - o NAT do Linux quando a porta já está tomada ou quando as batidas do outro chegam **antes** de este lado mandar e
   são aceites pelo router (`INPUT` aberto na interface de fora): fica uma ligação no conntrack e a porta de saída
   muda. Com `INPUT` a descartar, não acontece;
@@ -120,13 +164,20 @@ dar o mesmo ID, senão o pedido cancela-se. Se, nos 6 s a seguir à primeira res
 - Quem souber o ID consegue o fingerprint e o nome deste Bindnet, e pode enviar pedidos de emparelhamento (que
   ficam por aceitar).
 - Quem inunde as chaves pode impedir o encontro. Fica o gateway, o endereço P2P colado à mão ou a rede local.
-- NAT simétrico (dados móveis) contra NAT restrito, ou rede sem UDP: não liga, como no «Endereço P2P».
+- **A pergunta pela malha mostra a outros** o ID procurado e o IP público de quem procura: a todos os nós com a opção
+  ligada até 3 ligações de distância.
+- Antes de emparelhar, quem leva a ligação pode pôr-se no meio dela. Como na DHT, a defesa é comparar o código; depois,
+  o TLS dos dois nós prova quem está do outro lado.
+- Quem sai pelo mesmo IP público do procurado (CGNAT) pode responder às batidas em vez dele e receber o nome e o
+  fingerprint deste nó; não consegue passar por um par.
+- Dois NAT simétricos, ou uma rede sem UDP, sem nenhum nó em comum na malha: não liga. Precisa de um gateway.
 
 ## Por fazer
 
-Reencontrar pela DHT um par já emparelhado cujo endereço mudou. O telefone não usa isto.
+O telefone não usa isto. Confirmar a varredura entre duas redes reais.
 
 ## Ensaios
 
 `pairing/dht` (vários nós falsos em memória) e `pairing/meet/byid` (os mesmos, com o punch sobre a internet falsa
-de `punch/punchtest`). Sem rede real.
+de `punch/punchtest`). Sem rede real. `behind/nat/mesh_db_test.go` faz quatro nós inteiros A–B–C–D, com A e D atrás de
+NAT simétrico e sem DHT: emparelham-se pela malha em cerca de 8 s (precisa de `BINDNET_TEST_DATABASE_URL_A` a `_D`).

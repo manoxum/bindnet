@@ -368,14 +368,15 @@ o NAT dava portas diferentes e o endereço mostrado não servia.
 - **Ordem.** Rede local, internet direta, gateway. A ligação do agente e esta são o mesmo meio. Se esta não
   abrir, fica 30 s para o fim, em vez de cada pedido esperar por ela.
 - **Voltar a ligar.** `panel_config.pairing_direct_links` guarda a porta local e o endereço de cada par. Depois de
-  cair, os dois batem à porta um do outro. O endereço de um par revogado só se esquece depois de ele o saber. Se um endereço mudou e os dois NAT são restritos, colam-se de novo.
+  cair, os dois batem à porta um do outro. O endereço de um par revogado só se esquece depois de ele o saber. Se um
+  endereço mudou, procura-se pelo ID, com a opção ligada nos dois ([find-by-id.md](find-by-id.md), «Voltar a encontrar um par»).
 - **Quem está exposto.** Com o STUN vazio («Internet direta» desligada) não há socket. Um desconhecido só é
   atendido com o endereço à vista (90 s) ou durante uma procura: 8 ligações por provar, 2 por IP, 20 por minuto,
   6 pedidos ao mesmo tempo, apresentação até 4 KB em 5 s. Antes disso, quem
   não é esperado nem tem o endereço à vista é recusado sem se gastar memória; as ligações por apresentar são no
   máximo 8 (3 por IP) e 10 por segundo, com contas à parte para quem se espera, e todos provam primeiro o endereço. Uma batida e a resposta têm o mesmo tamanho.
-- **Não resulta** com NAT simétrico (comum em dados móveis) contra um NAT restrito, nem sem UDP; o painel avisa do
-  primeiro. Um Bindnet em Docker atrás de um router que não deita fora o que não conhece tem de colar primeiro.
+- **NAT simétrico** (comum em operadoras) contra um NAT restrito: resulta quando o outro é estável e as portas andam
+  por um bloco, pela varredura ([find-by-id.md](find-by-id.md)). **Não resulta** com dois simétricos, nem sem UDP. Um Bindnet em Docker atrás de um router que não deita fora o que não conhece tem de colar primeiro.
 
 Ensaios: `behind/nat` (dois nós, internet em memória) e `punch/nat/run.sh` (NAT do Linux num contentor sem rede).
 

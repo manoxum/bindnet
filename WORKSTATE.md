@@ -3,6 +3,29 @@
 Ponto de partida para a próxima sessão. Ler primeiro [AGENTS.md](AGENTS.md) e depois este ficheiro; não é
 preciso o histórico da conversa. Atualizar as secções «Estado» e «Próximos passos» no fim de cada sessão.
 
+## Encontro entre Bindnets sem gateway e Windows bloqueado (2027-01-01)
+
+**Porque nunca ligava.** Diário do backend deste computador, 06:16–08:13: a DHT funcionou (o outro anunciou-se e foi
+lido), mas 80 furos expiraram com «nada chegou de lá» (41 para a porta 31779, 39 para a 31780). O conntrack mostrava este
+lado a sair pela porta certa. As portas caem todas no mesmo bloco de 512 (31744–32255): **forte indício, não prova**, de
+CGNAT simétrico do lado de Finanças. Os ensaios davam esse caso por impossível.
+
+**O que se fez.** Varredura de portas, procura pela malha e reencontro pelo ID: ver `docs/SoT/find-by-id.md`. Provado em
+memória, com o NAT do Linux (bloco de 512, portas ao acaso: 7,7 s) e com quatro nós inteiros. **Falta a prova real**
+entre Homex e Finanças. Se falhar, ler nos dois Windows `C:\ProgramData\Bindnet\logs\backend.log` (como administrador) a
+linha «NAT deste computador: outra porta a cada destino». Se der `true` nos dois, só a malha ou um gateway resolvem.
+
+**UAC e ecrã bloqueado.** O serviço `BindnetUac` nunca tinha sido ativado no Homex (só se ligava por linha de comandos) e o
+ecrã bloqueado estava fora do desenho. Agora autoriza-se na janela do programa: ver `docs/SoT/uac-control.md`.
+
+**Revisto** (latência e segurança) e corrigido. Volta da ligação direta igual antes e depois (0,09–0,14 ms contra 0,08–0,14 ms).
+
+**Por fazer, por esta ordem:** (1) instalar o backend neste computador; (2) instalador do Windows, compilado pela sessão
+«Controle assimétrico com Homex» — é lá que o Rust e o C# se compilam a sério pela primeira vez; (3) com o utilizador à
+frente, ensaiar UAC e bloqueio no Homex: o primeiro a ver é se o `agent.log` diz «canal do bindnet-uac recusado»;
+(4) procurar pelo ID entre Homex e Finanças. Alterações de outra sessão por gravar: `contentstore/categories.go` e as
+entradas «Consumo do PostgreSQL» no CHANGELOG e em `compatibility.md`.
+
 ## Migração da base de dados: PostgreSQL → SQLite (2026-12-31, decidido avançar por fases)
 
 Avaliação completa em `/home/zootakuxy/Downloads/analize-db-migration.md` (116 linhas de ensaios e matriz ponderada)

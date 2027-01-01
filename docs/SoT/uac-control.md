@@ -1,19 +1,20 @@
-# Controlo remoto dos ecrãs de UAC e das janelas de administrador no Windows
+# Controlo remoto do UAC, das janelas de administrador e do ecrã bloqueado no Windows
 
-Estado (2026-12-31): UAC (fase 1) e janelas de administrador escritos e verificados por testes e pela compilação para
-Windows; **nunca correram num Windows**.
+Estado (2027-01-01): UAC (fase 1), janelas de administrador e ecrã bloqueado escritos e verificados por testes (no
+Linux) e pela verificação de tipos para Windows; **nunca correram num Windows**. A janela nativa do Windows (C#) nem
+sequer foi compilada.
 
-## O que faz (fase 1)
+## O que faz
 
-- O controlo passa **pela borda**, com o ecrã do Windows **à vista da pessoa**: quando aparece um UAC, o rato e
-  três teclas (Enter, Escape, Tab) continuam a responder-lhe. Não há imagem remota do UAC.
+- O controlo passa **pela borda**, com o ecrã do Windows **à vista da pessoa**: não há imagem remota do UAC nem do
+  ecrã bloqueado (escreve-se às cegas se o ecrã não estiver à vista).
+- Num **UAC** respondem o rato e três teclas (Enter, Escape, Tab); nas **janelas de administrador** e no **ecrã
+  bloqueado**, o rato e o teclado inteiro.
 - Desligado por omissão. Liga-se em cada Windows, à frente dele, com UAC, para os computadores escolhidos.
-- **Fora:** bloqueio, início de sessão e Ctrl+Alt+Del (lá escreve-se a senha que abre a sessão inteira); escrever
-  texto (um UAC que pede senha responde-se no teclado do próprio computador); celular como controlador.
-- **Janelas de administrador** (pedido do utilizador, 2026-12-31): ver a secção própria. Não se usa `uiAccess`, que
-  exigiria assinar o agente e instalá-lo em Program Files: ele é grande, fala com a rede e vive numa pasta escrevível.
-- **Fase 2 (não feita):** ver o UAC à distância. Exige captura pelo próprio ajudante e imagem autenticada e cifrada,
-  porque o agente não é de confiança: podia mostrar um ecrã falso e levar o controlador a carregar em «Sim».
+- **Fora:** início de sessão (depois de reiniciar ou terminar a sessão), Ctrl+Alt+Del, celular como controlador,
+  «Ver ecrã». Não se usa `uiAccess`, que exigiria assinar o agente e instalá-lo em Program Files: ele é grande, fala
+  com a rede e vive numa pasta escrevível.
+- **Fase 2 (não feita):** ver o ecrã seguro à distância. Ver «O que falta para ver o ecrã seguro».
 
 ## Janelas de administrador
 
@@ -32,52 +33,119 @@ nesse Windows tudo o que um administrador faz.
   assine e valem as regras de `remote-control.md` (clicar noutra janela). Quem decide é sempre o ajudante.
 - **Só pela borda.** Dentro de «Ver ecrã», e a partir do celular, as janelas de administrador continuam fechadas.
 
+## Ecrã bloqueado
+
+Decisão do dono (2027-01-01): revoga-se a exclusão anterior do bloqueio. Mantém-se a autorização explícita.
+
+- Autoriza-se **à parte** (`enable-full`), numa só elevação que inclui UAC e janelas de administrador. A pergunta
+  mostra a impressão da chave, diz que o outro computador poderá escrever o PIN ou a senha e abrir a sessão, e tem
+  «Não» por omissão. `enable` e `enable-windows` **retiram** o bloqueio à mesma chave.
+- O serviço lança o ajudante `lock` em `winsta0\Winlogon` da sessão da consola só quando há chaves em «Lock» e o
+  Windows diz com certeza que a sessão está bloqueada (`WTSSessionInfoEx`, `SessionFlags == 0`). Na dúvida, não.
+- Antes de cada gesto: secretária «Winlogon», sessão bloqueada e **nenhum** `consent.exe` genuíno. Um UAC e o
+  bloqueio usam a mesma secretária, por isso nenhum dos dois modos serve no outro (`consent`, `unlocked`, `locked`).
+- O desafio tem a marca 4 e o domínio de assinatura é «lock»: um gesto assinado para um modo nunca serve noutro,
+  mesmo que o agente troque a marca do desafio. Vida de 1 hora, e nada se carrega nos primeiros 200 ms.
+- Ao desbloquear, o ajudante sai e larga o que estiver premido, já na secretária que passou a receber.
+- Canal `\\.\pipe\bindnet-uac-lock`, com as mesmas permissões dos outros.
+- Sem ninguém com sessão iniciada (ecrã de entrada) o ajudante não é lançado. Enquanto espera, só consulta o estado
+  da sessão (200 ms) e a lista de HKLM (1 s); a verificação completa faz-se antes de cada gesto. Se não se conseguir
+  saber se há um `consent.exe`, o bloqueio recusa (e o UAC também).
+- **Quem não está autorizado** (ou é um nó antigo) volta a casa, como antes: o agente compara a chave que o nó disse
+  ter com a lista de HKLM e só a esse pede que assine. Quem decide é sempre o ajudante, pela assinatura.
+- Não se regista o que se escreve, nem no agente nem no ajudante: só quando, quem (impressão) e quantos gestos.
+
+## Ligar sem linha de comandos
+
+1. O controlador diz a sua chave **pública** para aquele nó na apresentação já autenticada (`uac_key`, só a um
+   Windows que pode controlar). O controlado só a guarda (em memória, por nó) se forem 64 algarismos hexadecimais e
+   se o acordo o deixar mexer aqui.
+2. O programa de computador mostra, por nó, as impressões: no controlador, «a minha impressão, a comparar lá»; no
+   Windows controlado, «Permitir responder ao UAC e ao ecrã bloqueado…». Está no menu da bandeja (Windows; no Linux só
+   a impressão), na janela local («Nós») e na janela nativa do Windows. Não está no painel web. «Retirar o acesso»
+   aparece nos três sítios enquanto HKLM tiver alguma chave, mesmo sem nenhum nó ligado.
+3. O programa lança `%ProgramFiles%\Bindnet\app\bin\bindnet-uac.exe enable-full <chave>` (ou `disable`, que retira
+   **todos**). A janela só diz de que nó se trata; a chave vem do agente **deste** computador. Nada se liga sozinho: é
+   o `bindnet-uac` que pede elevação e pergunta.
+
+**Encerrar o acordo não retira a chave.** Ela fica em HKLM até «Retirar o acesso», `bindnet-uac disable` ou a
+desinstalação. Sem acordo não há ligação e o agente não entrega gestos desse computador; mas o ajudante só confere a
+assinatura, não o acordo: quem ainda tenha a chave privada e um programa na conta da pessoa que lhe sirva de
+transporte continuaria a ser aceite. E se o mesmo computador voltar a emparelhar com a mesma chave, tem o acesso sem
+nova pergunta. Para retirar a confiança, encerrar **e** «Retirar o acesso».
+
+A chave recebida não vale nada sozinha. Um programa na conta da pessoa pode mostrar outra: **a defesa é comparar a
+impressão** com a que o computador do controlador mostra. A linha de comandos continua a funcionar (`uac/<nó>.txt`).
+
 ## Ameaças
 
-O adversário é um programa na conta da pessoa controlada, incluindo código injetado no agente. Quer aprovar um UAC.
+O adversário é um programa na conta da pessoa controlada, incluindo código injetado no agente. Quer aprovar um UAC ou
+abrir a sessão.
 
 | Ameaça | Defesa |
 | --- | --- |
-| Fabricar um clique | cada gesto é assinado (ed25519); a chave pública está em HKLM, só de administradores |
-| Repetir um gesto ou uma sessão | sessão ao acaso por UAC, contador que só sobe, 2 minutos de vida |
+| Fabricar um clique ou uma tecla | cada gesto é assinado (ed25519); a chave pública está em HKLM, só de administradores |
+| Repetir um gesto ou uma sessão | sessão ao acaso, contador que só sobe, vida limitada |
 | Entregar só alguns gestos, para compor outra coisa | contador sem buracos e um só fluxo por sessão: faltando um, ou vindo de outro fluxo, larga-se tudo e começa outra sessão |
+| Usar num modo o gesto feito para outro | um domínio de assinatura por modo |
 | Usar num computador o gesto feito para outro | o controlador tem uma chave por computador controlado |
-| Um clique a caminho quando o UAC aparece | nos primeiros 800 ms nada se carrega |
-| Usar o ajudante fora do UAC | antes de cada gesto: ecrã seguro, `consent.exe` de System32 como SYSTEM, sessão desbloqueada |
+| Um clique a caminho quando o ecrã muda | nos primeiros 800 ms (UAC) ou 200 ms nada se carrega |
+| Usar o ajudante fora do seu ecrã | condições conferidas antes de cada gesto (no bloqueio, o estado é visto há menos de 50 ms; a secretária, sempre) |
+| Chave hostil vinda do outro nó | só 64 hex, reescrita a partir dos bytes, e impressão a comparar |
+| Nó trancado pelo PIN do Bindnet, ou que só vê | os gestos assinados dele são recusados |
 | Atacar o ajudante (corre como SYSTEM) | mensagens de tamanho fixo, sem chave privada, só `ring`; 16 erradas fecham |
+| Canal falso, criado por um programa da pessoa antes do ajudante, para receber o PIN | o agente só fala com um canal cujo dono é o SYSTEM; na dúvida, recusa. O canal falso ainda pode impedir o ajudante de criar o seu (nada se controla, e nada se entrega) |
 | Trocar o executável do serviço | só se liga a partir de Program Files |
 
 Só nas janelas de administrador: um programa na conta da pessoa não fabrica teclas, mas pode trazer uma janela de
 administrador já aberta para a frente enquanto o controlador escreve, ou tapá-la com outra. A pessoa vê o ecrã e é o
 mesmo risco de escrever no próprio teclado. Com o ecrã seguro do UAC desligado no Windows, o pedido aparece na
 secretária da pessoa e quem tem `enable-windows` responde-lhe sem a espera de 800 ms. Com dois controladores
-autorizados ao mesmo tempo, mexe o primeiro; o outro segue as regras de quem não está autorizado.
+autorizados ao mesmo tempo, mexe o primeiro.
+
+**Riscos próprios do ecrã bloqueado, que se aceitam ao ligar:**
+
+- **O PIN ou a senha passam pelo agente.** Os gestos são assinados, não cifrados até ao ajudante: um programa malicioso
+  que se injete no agente (conta da pessoa) pode **ler** o que se escreve no ecrã bloqueado, coisa que a secretária
+  segura do Windows impede no teclado local. Não pode fabricar nem trocar teclas. Fechar isto exige cifrar do
+  controlador ao ajudante, com a identidade do ajudante fixada no controlador (por fazer).
+- A rede não os lê (o canal entre nós é cifrado e autenticado), mas o computador do controlador sim.
+- Quem controlar o computador do controlador abre a sessão do controlado sem ninguém lá, e torna-se administrador se a
+  conta o for. Bloquear o ecrã deixa de proteger contra quem tenha essa chave.
+- Quem vir o monitor do controlado vê os pontos do PIN a aparecer e o que se faz a seguir.
 
 **O que não se defende:** quem controla o computador do controlador (tem a chave); quem já é administrador no
 controlado; um programa que pede o seu próprio UAC à espera que o aprovem (a pessoa vê o ecrã verdadeiro e
-decide); o agente atrasar todos os gestos (chegam mais tarde, pela mesma ordem); engenharia social ao ligar.
+decide); o agente atrasar ou reter gestos; engenharia social ao ligar.
 
 ## Peças
 
-- **`bindnet-uac.exe`** (`services/bindnet-remote/uac/`): serviço `BindnetUac` (`LocalSystem`) e, lançado por ele em
-  `winsta0\Winlogon` da sessão da consola, o ajudante, que vive o tempo de um UAC. O serviço `Bindnet` não ganha
-  direitos. Canal `\\.\pipe\bindnet-uac`: só SYSTEM e o utilizador da sessão, sem clientes da rede, uma instância.
-- **Agente controlado:** com o ecrã seguro e chaves em HKLM, liga-se ao canal e só transporta (`UAC`,
-  `UAC_GESTURE`). Sem ajudante em 3 s, avisa como sempre (`remote-control.md`, «Janelas de administrador»).
+- **`bindnet-uac.exe`** (`services/bindnet-remote/uac/`): serviço `BindnetUac` (`LocalSystem`) e, lançados por ele na
+  sessão da consola, os ajudantes do UAC e do bloqueio (`winsta0\Winlogon`) e das janelas de administrador
+  (`winsta0\Default`). O serviço `Bindnet` não ganha direitos. Canais `\\.\pipe\bindnet-uac`, `-window` e `-lock`: só
+  SYSTEM e o utilizador da sessão, sem clientes da rede, uma instância cada. O dono é o SYSTEM, e o agente confere-o ao abrir.
+- **Agente controlado:** com chaves em HKLM, liga-se ao canal que houver e só transporta (`UAC`, `UAC_GESTURE`). Sem
+  ajudante de UAC em 3 s, avisa como sempre (`remote-control.md`, «Janelas de administrador»). Ao bloquear, o nó
+  continua ligado e na grelha.
+- O ajudante larga o premido, em vez de o repetir, logo que as condições do gesto deixem de valer. O que o controlador
+  tinha premido quando o ecrã bloqueou volta a largar-se depois de desbloquear.
 - **Agente controlador:** assina o que passa pela borda (nunca o que vem de um visor). Uma chave por computador em
   `<pasta do agente>/uac/<nó>.key` (0600 no Linux), com o comando para a autorizar em `<nó>.txt`.
 
 ## Fluxo
 
-1. **Ligar** (uma vez): no controlador, abrir `uac/<nó>.txt`. No Windows, à frente dele, correr
+1. **Ligar** (uma vez): pela janela ou pelo menu (ver «Ligar sem linha de comandos»), ou, no Windows, com
    `bindnet-uac enable <chave>`: pede elevação, mostra a impressão (SHA-256) da chave, que se compara com a do
-   ficheiro, e só com «Sim» (omissão: Não) grava em `HKLM\SOFTWARE\Bindnet\Uac` e cria o serviço.
+   controlador, e só com «Sim» (omissão: Não) grava em `HKLM\SOFTWARE\Bindnet\Uac` e cria o serviço.
 2. **UAC:** o ajudante confere as condições, abre o canal e envia o desafio (sessão). O agente passa-o a quem
    controla e se apresentou capaz (`signs_uac`). O que estava premido larga-se.
 3. Cada gesto vai assinado; o ajudante confere assinatura, contador e condições e faz `SendInput`.
 4. O UAC sai ou passam 2 minutos: o ajudante larga o premido e acaba. O seguinte é outra sessão.
 5. **Janelas de administrador:** o mesmo com `bindnet-uac enable-windows <chave>`, que inclui os UAC.
-6. **Desligar:** `bindnet-uac disable`, para tudo, ou a desinstalação.
+6. **Ecrã bloqueado:** o mesmo com `bindnet-uac enable-full <chave>`, que inclui os dois anteriores. Bloqueada a
+   sessão, o controlador autorizado continua ou volta a entrar, carrega numa tecla para abrir o ecrã de entrada e
+   escreve o PIN; desbloqueada, volta o controlo normal.
+7. **Desligar:** `bindnet-uac disable`, para tudo, ou a desinstalação.
 
 Registo (`Program Files\Bindnet\uac.log`): ligar, desligar, abertura, impressão de quem controlou e contagens.
 **Nunca** teclas, posições nem chaves.
@@ -88,10 +156,36 @@ Registo (`Program Files\Bindnet\uac.log`): ligar, desligar, abertura, impressão
   desinstalar retira o serviço e as chaves.
 - Sem certificado de assinatura de código: a confiança vem de estar em Program Files; o UAC mostra «editor
   desconhecido» ao ligar.
-- `MIN_COMPATIBLE`: sem alteração. `signs_uac` e `signs_windows` são capacidades novas; um nó antigo não as diz e não
-  recebe nada.
+- `MIN_COMPATIBLE`: sem alteração. `signs_uac`, `signs_windows`, `signs_lock` e o campo `uac_key` são aditivos e
+  opcionais: um nó antigo não os diz nem os lê. Controlador antigo com Windows novo: no bloqueio volta a casa, como
+  antes, e não há botão (liga-se pela linha de comandos). Windows antigo: não recebe nada de novo.
+- O modo de um `bindnet-uac` antigo não conhece `enable-full`: o agente e o ajudante vão juntos no mesmo instalador.
+
+## Limites
+
+- **Início de sessão depois de reiniciar ou de terminar a sessão fica de fora:** o agente corre na sessão da pessoa;
+  sem ela não há ligação.
+- Se a política do Windows exigir Ctrl+Alt+Del para desbloquear, não se consegue (`SendInput` não o produz).
+- Só a sessão da consola. Um computador suspenso não está ligado. Com um UAC pendente na altura do bloqueio, o modo de
+  bloqueio espera que ele desista (cerca de 2 minutos).
+
+## O que falta para ver o ecrã seguro
+
+A captura é do agente, com `Windows.Graphics.Capture` (`src/screen/win/capture.rs`), na sessão e na secretária da
+pessoa: não vê a «Winlogon». Faltaria: o ajudante (SYSTEM, nessa secretária) captar ele (GDI ou DXGI Desktop
+Duplication, recriada a cada troca de secretária); uma identidade do ajudante fixada no controlador na inscrição; um
+acordo de chaves autenticado entre os dois, para o agente só transportar imagem cifrada (senão podia mostrar um ecrã
+falso e levar a carregar em «Sim», ou guardar o que vê); codificar sem pôr um codificador grande a correr como SYSTEM
+(imagens paradas comprimidas, só o que muda, bastam para este caso); e o visor trocar de fonte e voltar, medindo a
+latência antes e depois. A mesma troca de chaves fecharia a leitura do PIN pelo agente.
 
 ## Por provar num Windows real
 
-Carregar no ecrã seguro e escrever numa janela de administrador; o gasto do ajudante à espera (olha 25 vezes por segundo); a deteção das três condições; mudança de utilizador e RDP; permissões do canal, do registo
-e do ficheiro de registo; o serviço a lançar o ajudante na sessão; o antivírus; o atraso até o ajudante estar pronto.
+Carregar no ecrã seguro e escrever numa janela de administrador; o gasto do ajudante à espera (olha 25 vezes por
+segundo); a deteção das condições; mudança de utilizador e RDP; permissões dos canais, do registo e do ficheiro de
+registo; a conferência do dono do canal (que `O:SY` é aceite e que o agente o consegue ler); o serviço a lançar o ajudante na sessão; o antivírus; o atraso até o ajudante estar pronto.
+
+No bloqueio: que a secretária que recebe é a «Winlogon» em todos os estados do ecrã bloqueado do Windows 10 e 11
+(cortina incluída; se não for, nada é injetado); que o `SendInput` chega ao campo do PIN; o rato lá; o ecrã apagado; o
+que acontece às teclas premidas no instante do desbloqueio; o atraso entre bloquear e poder escrever (e se o ponteiro
+vai a casa e tem de voltar a entrar). Os botões e menus novos do programa de computador e a compilação da janela C#.

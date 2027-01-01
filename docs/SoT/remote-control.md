@@ -545,6 +545,7 @@ seguro. Não se contorna; deteta-se e avisa-se.
 - **Windows controlado**: o que estava premido é largado (e a largada repete-se quando voltar a ser aceite). Os dois
   veem o aviso; o outro recebe a moldura `BLOCKED` (72), se anunciar `hears_blocked`. O resto depende do que é:
   - **Ecrã seguro** (UAC, bloqueio): o ponteiro do outro volta para casa e teclas e botões ignoram-se até ele sair.
+    Só fica, e responde, quem o dono autorizou nesse Windows ([uac-control.md](uac-control.md)).
   - **Janela de administrador em foco**: o ponteiro **fica** e os botões continuam; só as teclas se ignoram. Clicar
     numa janela comum tira o foco à de administrador e tudo volta. Até 2026-12-31 tratava-se como o ecrã seguro: bastava
     abrir um programa como administrador para, à distância, não haver como sair dele. Como o Windows pode ignorar o

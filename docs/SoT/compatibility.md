@@ -60,6 +60,13 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Ecrã bloqueado do Windows (`bindnet-remote`, `bindnet-desktop`): capacidade `signs_lock` e campo `uac_key`,
+  aditivos e opcionais. Um controlador antigo volta a casa no bloqueio, como antes; um Windows antigo não recebe nada de
+  novo. Sem subir o mínimo: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Varredura de portas, procura pela malha e reencontro pelo ID (`bindnet-backend`): a batida do furo e a
+  apresentação não mudam. Rota assinada nova `GET /api/mesh/pairing/{id}/via` (`Upgrade: bindnet-via`); um nó antigo
+  responde que não a conhece e pergunta-se aos outros. A ligação levada por outros nós usa o QUIC e as rotas de sempre e
+  conta como gateway. Sem subir o mínimo: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Discos inteiros, unidades externas e permissões por item (`bindnet-backend`, `bindnet-desktop`,
   `bindnet-android`). `removable` já existia na oferta e passa a ir preenchido; um nó antigo ignora-o e mostra uma pasta
   por aceitar. As permissões são locais: um nó antigo só vê um 403 com a explicação. Rota assinada nova só para o

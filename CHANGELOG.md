@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Encontrar outro Bindnet sem gateway (`bindnet-backend`): liga também quando um dos dois está atrás do NAT simétrico de
+  uma operadora, que era o que fazia falhar todas as tentativas; basta o outro lado ter esta versão. Nova procura pelos nós
+  conhecidos (A→B→C→D), que leva a ligação cifrada se a direta não der. Um par que mude de endereço volta a ser encontrado
+  sozinho pelo ID. Por confirmar entre duas redes reais. Compatibilidade: rota assinada nova (`/via`), que um nó antigo
+  recusa sem consequências; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Controlar o Windows com o ecrã **bloqueado** e no pedido de administrador (`bindnet-remote`, `bindnet-desktop`), pela
+  borda. Autoriza-se uma vez em cada Windows, num botão do programa, comparando a impressão dos dois computadores; já não é
+  preciso a linha de comandos. Desligado por omissão. Um nó que só vê, ou trancado pelo PIN, já não consegue enviar gestos
+  assinados. Não dá imagem do ecrã bloqueado nem serve antes do primeiro início de sessão. Nunca correu num Windows.
+  Compatibilidade: `signs_lock` e `uac_key` são opcionais; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Partilhar um disco inteiro, uma pen ou um disco externo (`bindnet-desktop`), desde que não seja o do sistema, que se
   reconhece pelo próprio sistema. As pens e discos externos montam-se e saem sozinhos entre os nós, também quando a
   ligação cai e volta. Corrige a oferta, que nunca dizia ao outro nó que era uma unidade: por isso a montagem automática
