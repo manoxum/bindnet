@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Explorador de ficheiros do programa (`bindnet-desktop`, proposta F): página nova com os nós em cima, um lado ou dois, atalhos, procura,
+  copiar e mover entre nós com pausa, e apagar para o lixo com «Anular». Visto num Chrome à parte com o programa verdadeiro e pastas de ensaio;
+  faltam o telefone, o lixo do Windows, o toque e o arrastar com rato verdadeiro. Compatibilidade: usa as partilhas de sempre, sem mudança no
+  protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Acordo de um nó no painel (`bindnet-frontend`, proposta G): «Já pode entrar aqui» passa a uma faixa no cartão do topo, à vista em todos os
+  separadores, com «×» para encerrar; «Entrar sem esperar» é uma linha em cada lado. O pedido leva só o PIN ou a senha, porque o servidor
+  reconhece o utilizador por ele. O aviso de «Encerrar» diz agora que o controle e o ecrã externo acabam juntos. Visto num Chrome à parte com
+  dados inventados; falta o uso real. Compatibilidade: as rotas de sempre; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Menu do ícone no Linux (`bindnet-desktop`): um submenu aberto já não se fecha sozinho quando uma linha muda; as mudanças esperam que o menu
+  feche, como no Windows. A biblioteca da bandeja passa a ser uma cópia em `third_party`. Visto num GNOME à parte, com e sem a correção.
+  Compatibilidade: só o menu; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Testes do monitor extra (`bindnet-remote`): só correm no Linux, o único sistema que o cria; no Windows falhavam sempre. Compatibilidade: só
   testes; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Projeção no Linux (`bindnet-remote`): traço verde ao meio da base, a dizer que a doca sobe dali, e a imagem parada escurece enquanto a ligação

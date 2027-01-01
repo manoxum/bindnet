@@ -60,6 +60,10 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: explorador de ficheiros novo no programa do computador (`bindnet-desktop`): página e motor locais sobre as partilhas de sempre.
+  Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Acordo de um nó redesenhado (`bindnet-frontend`) e menu do ícone no Linux que não se fecha (`bindnet-desktop`): só aspeto e
+  menu, com as rotas de sempre. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: testes do monitor extra só no Linux (só testes). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: Ligação e latência na doca da projeção (`bindnet-remote`): moldura nova `PATH` (132), só entre o agente e a janela do mesmo
   computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

@@ -16,13 +16,16 @@ Pôr quem já pode entrar aqui no cartão do topo, à vista em todos os separado
 
 - «Já pode entrar aqui» passa para o cartão do topo, resumido, à vista em todos os separadores. A seta abre os detalhes.
 - «Entrar sem esperar» deixou de ser uma secção à parte: é a última linha de cada coluna. Em «O que eu faço lá» entra-se com o
-  utilizador e o PIN que ele deu; em «O que ele faz aqui» veem-se os utilizadores remotos que entram, com «Gerir».
+  PIN ou a senha que ele deu; em «O que ele faz aqui» veem-se os utilizadores remotos que entram, com «Gerir».
 - Cada acordo diz o que é («Controla este computador»), em vez de repetir o nome do nó.
 
-## O que ainda não existe no código
+## Como ficou no código
 
-- Entrar com utilizador e PIN a partir da própria linha; hoje faz-se ao pedir controle.
-- A faixa no topo, fora dos separadores.
+Feita no painel em 2027-01-01. O que difere do desenho:
+
+- entra-se com um só campo, «PIN ou senha»: o servidor reconhece o utilizador por ele;
+- «agora» só aparece em «Controla», o único que o servidor diz estar a decorrer;
+- ficaram de fora «Administrador do Windows» e «Autorizações deste computador».
 
 ## Decisão
 

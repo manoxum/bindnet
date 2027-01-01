@@ -30,6 +30,12 @@ A hora é a do primeiro registo no repositório.
 <!-- propostas -->
 | Ecrã | Proposta | Data e hora | O que é | Baseada em | Estado |
 |---|---|---|---|---|---|
+| [App Android](app-android/README.md) | [A](app-android/index.html#a) · [ficha](app-android/2027-01-02-0150-a-tudo-a-volta-do-orbe/ficha.md) | 2027-01-02 01:50 | Tudo à volta do orbe | app atual e linguagem das páginas aprovadas | à espera de escolha |
+| [App Android](app-android/README.md) | [B](app-android/index.html#b) · [ficha](app-android/2027-01-02-0150-b-ligacao-e-separadores/ficha.md) | 2027-01-02 01:50 | Ligação e separadores | app atual e linguagem das páginas aprovadas | à espera de escolha |
+| [App Android](app-android/README.md) | [C](app-android/index.html#c) · [ficha](app-android/2027-01-02-0150-c-orbe-ao-polegar/ficha.md) | 2027-01-02 01:50 | Orbe ao polegar | app atual e linguagem das páginas aprovadas | à espera de escolha |
+| [Janela «O código é o mesmo?»](codigo-de-emparelhamento/README.md) | [A](codigo-de-emparelhamento/index.html#a) · [ficha](codigo-de-emparelhamento/2027-01-02-0110-a-os-dois-ligados/ficha.md) | 2027-01-02 01:10 | Os dois ligados | janela atual e página de um nó (D com o Acordo G) | à espera de escolha |
+| [Janela «O código é o mesmo?»](codigo-de-emparelhamento/README.md) | [B](codigo-de-emparelhamento/index.html#b) · [ficha](codigo-de-emparelhamento/2027-01-02-0110-b-dois-ecras/ficha.md) | 2027-01-02 01:10 | Dois ecrãs | janela atual e página de um nó (D com o Acordo G) | à espera de escolha |
+| [Janela «O código é o mesmo?»](codigo-de-emparelhamento/README.md) | [C](codigo-de-emparelhamento/index.html#c) · [ficha](codigo-de-emparelhamento/2027-01-02-0110-c-escolher-o-codigo/ficha.md) | 2027-01-02 01:10 | Escolher o código | janela atual e página de um nó (D com o Acordo G) | à espera de escolha |
 | [Página de um nó](detalhe-do-no/README.md) | [A](detalhe-do-no/index.html#a) · [ficha](detalhe-do-no/2027-01-01-1752-a-um-assunto-de-cada-vez/ficha.md) | 2027-01-01 17:52 | Um assunto de cada vez | nenhuma | parte usada na D |
 | [Página de um nó](detalhe-do-no/README.md) | [B](detalhe-do-no/index.html#b) · [ficha](detalhe-do-no/2027-01-01-1752-b-lista-com-painel-ao-lado/ficha.md) | 2027-01-01 17:52 | Lista simples com painel ao lado | nenhuma | parte usada na D |
 | [Página de um nó](detalhe-do-no/README.md) | [C](detalhe-do-no/index.html#c) · [ficha](detalhe-do-no/2027-01-01-1752-c-os-dois-lado-a-lado/ficha.md) | 2027-01-01 17:52 | Os dois computadores, lado a lado | nenhuma | parte usada na D |
