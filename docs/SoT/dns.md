@@ -162,7 +162,9 @@ Regras:
   como seu encaminha para o `dns-provider` só cada um destes nomes (`SHARED_NAMES`, lido dos sites `bindnet-tunnel-*`), nunca o domínio
   inteiro. O registo do backend diz, só com números, quantos nasceram e porque faltam os outros («nomes *.local.com: …»). O
   backend cria um túnel com esse nome (site, certificado da CA deste computador, linha em `mesh_tunnels`), e o pedido segue
-  para o dono com o nome da malha. Quem não partilha tudo não acrescenta nenhum sozinho. Os automáticos desligam-se
+  para o dono com o nome da malha. O nome tira-se da **zona do nó** (`zones.Scope.NodeZone`: um rótulo abaixo da raiz da malha), e não do
+  domínio do túnel, que pode ser o de um só serviço: `app.loja.ana.bnet.com` dá `app.loja.local.com`. Num nó com uma zona mais funda
+  (`casa.ana.bnet.com`) o nome leva esse rótulo a mais. Quem não partilha tudo não acrescenta nenhum sozinho. Os automáticos desligam-se
   no cartão (`local_names_off`), e um escolhido ganha a um automático.
   - Não sai um nome igual, acima ou abaixo de um site, registo manual, zona local ou nome do painel deste computador, nem os
     que os sistemas procuram sozinhos (`wpad`, `admin`…), nem um igual em dois nós, mesmo com um deles desligado.
