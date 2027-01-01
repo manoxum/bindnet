@@ -1,6 +1,6 @@
 # Ver e responder a um UAC dentro da projeção (desenho)
 
-Estado (2027-01-01): **decidido pelo dono, a começar pela fase 0; ainda nada escrito em código.** Parte de `uac-control.md`, que continua a valer.
+Estado (2027-01-01): **decidido pelo dono, a começar pela fase 0; ainda nada escrito em código.** O ensaio da fase 0 correu no Finanças (ver «Por fases»). Parte de `uac-control.md`, que continua a valer.
 
 ## O que passa a ser possível
 
@@ -201,6 +201,11 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
    responde a isto: o GDI capta o pedido e lê-se? Quanto demora? Sabe-se qual é a janela dele? O que muda nela sozinho?
    O que acontece com vários `consent.exe`, com Ctrl+Alt+Del durante um pedido e ao bloquear com um pendente? Quanto se
    atrasa o estado de bloqueio? Se falhar a captura ou a janela, acaba aqui.
+   **Resultado (2027-01-01, Finanças):** o GDI capta o pedido (40 imagens, nenhuma de uma só cor). A primeira chega 267 ms
+   depois de ver o `consent.exe`; cada captura leva 25 ms em média e 41,6 ms no máximo. A janela reconhece-se
+   («Credential Dialog Xaml Host», do próprio `consent.exe`), mas nasce do tamanho do ecrã e só 74 ms depois passa a
+   456×376: **espera-se pelo tamanho final antes de enviar**. Gasto: 7,9 % de um núcleo e 31,8 MB. Por medir: se a imagem
+   se lê (a pessoa confirma), o que muda sozinho em 20 s, vários pedidos, Ctrl+Alt+Del e bloquear com um pendente.
 1. Chaves, desafio e cifra, na parte pura de `bindnet-uac`, com testes no Linux e no Windows.
 2. Captura, comparação e envio no ajudante.
 3. Janela da projeção no Linux: barra, imagem, cliques com número.
@@ -212,4 +217,7 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
 
 1. **Sim, em «Projetar» e em «Ver ecrã»**, se o acordo do outro nó o permitir.
 2. **Rede local ou também internet** é uma escolha de cada acordo, e não uma regra fixa.
-3. **A partir de um Windows:** só na janela nativa que o Homex está a fazer. Até lá, de Windows para Windows, fica o aviso.
+3. **Também as janelas de administrador dentro da projeção** (dito no Finanças), «de acordo com as permissões». É uma
+   permissão própria de cada acordo, desligada, que só se confirma à frente do Windows; a que já vale pela borda não passa
+   sozinha a valer aqui. Vem **depois** do UAC, com desenho e revisão próprios. Ecrã bloqueado, PIN e senhas ficam de fora.
+4. **A partir de um Windows:** só na janela nativa que o Homex está a fazer. Até lá, de Windows para Windows, fica o aviso.

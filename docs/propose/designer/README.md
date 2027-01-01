@@ -10,6 +10,7 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 |---|---|---|---|
 | [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado · [D](2027-01-01-detalhe-do-no/proposta-d.html): topo da C, separadores da A, painel lateral da B | A, B e C: o utilizador escolheu uma parte de cada; a D junta-as e foi **aprovada** em 2027-01-01 |
 | [2027-01-01-utilizadores-remotos](2027-01-01-utilizadores-remotos/index.html) | Utilizadores remotos (página nova) | [A](2027-01-01-utilizadores-remotos/proposta-a.html): lista à esquerda, utilizador à direita · [B](2027-01-01-utilizadores-remotos/proposta-b.html): todos lado a lado num quadro · [C](2027-01-01-utilizadores-remotos/proposta-c.html): primeiro a lista, e ao abrir um utilizador o quadro da B só com ele e o padrão | A e B: o utilizador pediu uma combinação, sem lista fixa ao lado; a C junta-as e foi **aprovada** em 2027-01-01 |
+| [2027-01-01-painel-nativo](2027-01-01-painel-nativo/index.html) | Programa nativo, no Windows e no Linux | [A](2027-01-01-painel-nativo/proposta-a.html): janela pequena com três páginas, primeiro os computadores · [B](2027-01-01-painel-nativo/proposta-b.html): janela larga com os assuntos ao lado · [C](2027-01-01-painel-nativo/proposta-c.html): painel rápido no ícone, e a janela só para configurar | espera a escolha do utilizador |
 
 `shared/` serve todas as pastas.
 
@@ -43,3 +44,23 @@ tempo de resposta é a própria linha entre os dois computadores, no topo. Revog
 
 Novo em todas: favoritos nos serviços, «Administrador do Windows» (UAC) e as autorizações do sistema na mesma lista. A razão de
 um canal estar desligado abre-se ao carregar em «Sem ligação agora».
+
+## Programa nativo: para onde foi cada coisa
+
+Hoje são sete páginas (Início, Transferir, Pastas, Nós, Som, Projetos, Definições), e tudo o que é de um computador está no fundo
+da grelha de ecrãs. Nas três propostas abre-se o computador e está lá tudo: ações, o que ele faz aqui, o que eu faço lá e a ligação.
+O botão Windows/Linux, em baixo, troca a moldura e as permissões que só existem num deles.
+
+| Hoje | A | B | C |
+|---|---|---|---|
+| Início, pedidos | Computadores | Computadores | painel do ícone |
+| Nós › Ecrãs (grelha) | Computadores, por baixo da lista | Ecrãs | janela, Ecrãs |
+| Painel do nó, sessões, meios, permissões, PIN | dentro de cada computador | dentro de cada computador | dentro de cada computador |
+| Transferir, Pastas | Ficheiros | Ficheiros e pastas | janela, Ficheiros; o que está a passar, no ícone |
+| Som | Este computador › Som e microfone | Som e microfone | janela, Som; ligar e desligar, no ícone |
+| UAC (menu do ícone) | dentro de cada computador e em Acessos | dentro de cada computador e em Permissões | dentro de cada computador e em Acordos |
+| Definições, Projetos, parar e reiniciar | Este computador › Geral | Este computador | janela, Definições |
+
+Novo em todas: o microfone deste computador, a escolha das placas de som também no Windows, «Permitido desde…» com «Retirar» em
+cada computador, e as janelas de administrador dentro da projeção como permissão à parte. Câmara e celular passam para dentro do
+respetivo celular. Projetos, histórico, hotspot e câmara abrem os diálogos de hoje: aqui só se vê onde ficam.
