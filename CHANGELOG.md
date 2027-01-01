@@ -6,11 +6,9 @@
   dela, «Responder» e «Respondo lá». Um clique só conta depois de «Responder» e da espera, sobre a imagem que está à vista e sem arrastar. As
   cenas viram-se desenhadas em ficheiro, com um pedido inventado; falta um UAC verdadeiro, a ligação inicial e as cenas de falha. Compatibilidade:
   molduras 133 e 134 só entre o agente e a janela do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
-<<<<<<< HEAD
 - Ver e responder ao UAC na projeção (`bindnet-uac`): escrita a parte que capta o pedido, o leva cifrado ao outro computador e só
   carrega se ele ainda for o que se viu. Está desligada: ainda não há como a ligar nem onde a ver. Compatibilidade: mensagens 80 e 81, só para quem
   disser `shows_uac`, e ainda ninguém o diz; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
-=======
 - «Abortar pedido» e autorização do UAC (`bindnet-remote`, `bindnet-desktop`): o botão aparecia também a quem não estava autorizado naquele
   Windows, e carregar nele não fazia nada. Agora só aparece a quem foi autorizado lá antes de o pedido aparecer; aos outros a
   faixa diz para autorizar lá este computador. O menu e as janelas dizem em que computador se autoriza e quem já está autorizado, porque era
@@ -39,7 +37,6 @@
   o rato 1 s ao meio da base aparecem Som, Como sair e Encerrar, por onde vem a imagem, a latência e quantas pessoas lá estão. Um traço
   verde mostra onde sobem, e a imagem parada escurece. Medida num Windows real, não atrasa a imagem. **Falta vê-la numa projeção real.**
   Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
->>>>>>> origin/main
 - Doca da projeção no Linux (`bindnet-remote`): ao abrir, mostra a ligação por onde vem a imagem e a latência («USB · 1 ms») e quantas pessoas
   lá estão; avisa também quando alguém está a usar o computador. «Ecrã preto» fica de fora, para não atrasar a imagem.
   Compatibilidade: a moldura `PATH` (132) só existe entre o agente e a janela do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
