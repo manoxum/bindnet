@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- «Projetar neste monitor» no Linux (`bindnet-remote`): mudar a ordem na grelha reposiciona os monitores, e o GNOME levava a
+  janela do outro computador para o ecrã errado. Agora volta ao monitor escolhido. Compatibilidade: só local;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Expor um serviço na malha (`bindnet-backend`): um site desligado que declarasse `*.nome` impedia de expor o site ativo desse
   mesmo nome. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Partilhar todos os serviços locais com um só Bindnet (`bindnet-backend`, `bindnet-worker`, `bindnet-frontend`,

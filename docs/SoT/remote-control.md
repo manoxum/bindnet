@@ -121,6 +121,8 @@ pede a sessão se ainda não existir; arrastar move ou troca.
   o píxel do canto comum. Sem nó no meio, os monitores que não se tocam ligam-se pelo salto do agente.
 - **Nó projetado num monitor daqui** («Projetar neste monitor»): vive na célula desse monitor e só nela; a que tinha
   gravada não conta enquanto durar. Arrastá-lo muda o lugar do monitor, e só sai da grelha ao deixar de o projetar.
+  No Linux a janela fica presa a esse monitor (`screen/native/pin.py`): mudar a disposição fazia o GNOME levá-la para outro, e
+  ela volta 0,3 s depois de os monitores assentarem. Com o monitor desligado, espera que ele volte.
 - **Quem entra só anda pelo que tem no seu mapa** (`input/edge/fence.rs`): entrando num monitor separado, fica nele;
   entrando no nó inteiro, anda em todos menos nos que aqui mostram outro nó. Custa 19 a 24 ns por movimento (17 ns sem cerca).
   A cerca é de quem está a mexer: um gesto recusado não a altera e refaz-se quando mudam os monitores ou o que eles mostram.
