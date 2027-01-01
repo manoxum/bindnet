@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Link público de um ficheiro com página nova (`bindnet-backend`, proposta C): o ficheiro vê-se em cima (imagem, vídeo, som, PDF e texto) e a
+  doca, em baixo, tem o nome, o orbe que descarrega e «Noutro separador». Um programa traz um aviso em vez de se abrir. Os ficheiros
+  guardados no Bindnet, que só se podiam descarregar, também se veem. Ver não conta como descarga. Visto num Chrome à parte com ficheiros
+  a sério; falta o uso real. A página das pastas muda a seguir (proposta D, aprovada).
+  Compatibilidade: as rotas e o `curl` ficam como estavam; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Utilizadores remotos na janela do Windows (`bindnet-desktop`), em Permissões: a lista, e ao abrir cada um o PIN, a senha, de onde entra e
   o acordo ao lado do padrão. Na página de um nó vê-se quem entra a partir dele. Substitui a lista de senhas. Visto com dados inventados,
   no compacto e no completo; falta o uso real. As rotas do programa da bandeja (`/api/users`, `user-save`, `user-delete`,

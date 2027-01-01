@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Página nova do link de um ficheiro (`bindnet-backend`): `?view=1` passa a servir também os ficheiros guardados; o resto das
+  rotas fica igual. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Utilizadores remotos na janela do Windows (`bindnet-desktop`): rotas locais novas por cima das do painel; num servidor anterior a
   lista diz que não foi possível ler. Sem impacto entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Doca na projeção do Linux e no «Ver ecrã» (`bindnet-remote`): só o desenho de quem vê, com as molduras de sempre. Sem impacto

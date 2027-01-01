@@ -40,6 +40,14 @@ dispositivos:
 - Cada ficheiro tem um link público `http://bindnet.local.com/api/files/s/<token>`
   (token de 48 hex, com QR no painel). Quem tiver o link descarrega sem
   login. «Gerar link novo» troca o token e revoga o anterior.
+- **Página do link de um ficheiro** (`files/pages/single`, desenho C de
+  `docs/propose/designer/explorador-publico`): a mesma para os ficheiros
+  guardados (`/s/<token>`) e para os que passam pela aba de quem partilha
+  (`/r/<token>`). Um browser recebe a página; `curl`, `wget` e `?download=1`
+  recebem o ficheiro. `?view=1` mostra-o sem contar como descarga: o tipo sai
+  da extensão, HTML vai como texto, e uma CSP com `sandbox` impede que o
+  conteúdo corra (o PDF fica sem ela, senão o browser não o abre). A página não
+  mostra caminhos nem nomes de nós.
 - **Caixas de receção** (`file_drop_boxes`): link/QR temporário (1–168 h)
   para `http://bindnet.local.com/enviar/<token>`, uma página do portal onde
   um telemóvel envia ficheiros sem login (máx. 200 ficheiros por caixa).

@@ -4,7 +4,7 @@ letra: B
 nome: Galeria que se percorre
 data: 2027-01-01 21:26
 base: F do explorador web (só os links públicos)
-estado: à espera de decisão
+estado: parte usada na D
 ---
 # Proposta B · Galeria que se percorre
 
@@ -29,7 +29,7 @@ Ver tudo sem entrar e sair de pastas. Serve melhor quando há muitas imagens.
 
 ## Decisão
 
-Por decidir.
+Em 2027-01-01 o utilizador pediu a união das três para a pasta: está na D.
 
 ## Para reutilizar
 
