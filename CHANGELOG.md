@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Testes do monitor extra (`bindnet-remote`): só correm no Linux, o único sistema que o cria; no Windows falhavam sempre. Compatibilidade: só
+  testes; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Projeção no Linux (`bindnet-remote`): traço verde ao meio da base, a dizer que a doca sobe dali, e a imagem parada escurece enquanto a ligação
   não volta, como no desenho. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Doca da projeção no Linux (`bindnet-remote`): ao abrir, mostra a ligação por onde vem a imagem e a latência («USB · 1 ms») e quantas pessoas
