@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Porta dentro da projeção (`bindnet-remote`): a Esc anula o arrasto, um ícone da primeira coluna pode ir a direito até à porta, e um
+  pedido de ficheiros já vencido não volta a valer. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Utilizadores remotos na janela do Windows (`bindnet-desktop`), em Permissões: a lista, e ao abrir cada um o PIN, a senha, de onde entra e
   o acordo ao lado do padrão. Na página de um nó vê-se quem entra a partir dele. Substitui a lista de senhas. Visto com dados inventados,
   no compacto e no completo; falta o uso real. As rotas do programa da bandeja (`/api/users`, `user-save`, `user-delete`,
