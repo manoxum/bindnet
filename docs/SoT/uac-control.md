@@ -18,7 +18,7 @@ sequer foi compilada.
   computador dizem que há uma autorização à espera e que se responde nele. Não leva nada do que o UAC mostra. Repete-se a
   cada segundo e sai sozinho 4 s depois do último. Também com o acesso ligado (o ajudante trata do UAC sem
   `Input::Blocked`). O celular ainda não o mostra.
-- **Fase 2 (não feita):** ver o ecrã seguro à distância. Ver «O que falta para ver o ecrã seguro».
+- **Fase 2 (só desenho):** ver e responder ao UAC dentro da projeção, em [`uac-view.md`](uac-view.md).
 
 ## Janelas de administrador
 
@@ -175,13 +175,8 @@ Registo (`Program Files\Bindnet\uac.log`): ligar, desligar, abertura, impressão
 
 ## O que falta para ver o ecrã seguro
 
-A captura é do agente, com `Windows.Graphics.Capture` (`src/screen/win/capture.rs`), na sessão e na secretária da
-pessoa: não vê a «Winlogon». Faltaria: o ajudante (SYSTEM, nessa secretária) captar ele (GDI ou DXGI Desktop
-Duplication, recriada a cada troca de secretária); uma identidade do ajudante fixada no controlador na inscrição; um
-acordo de chaves autenticado entre os dois, para o agente só transportar imagem cifrada (senão podia mostrar um ecrã
-falso e levar a carregar em «Sim», ou guardar o que vê); codificar sem pôr um codificador grande a correr como SYSTEM
-(imagens paradas comprimidas, só o que muda, bastam para este caso); e o visor trocar de fonte e voltar, medindo a
-latência antes e depois. A mesma troca de chaves fecharia a leitura do PIN pelo agente.
+Desenho em [`uac-view.md`](uac-view.md) (só o UAC; sem código). O ecrã bloqueado fica de fora. A mesma troca de chaves
+fecharia a leitura do PIN pelo agente, se um dia se decidir.
 
 ## Por provar num Windows real
 

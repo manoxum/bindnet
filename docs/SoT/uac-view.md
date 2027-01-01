@@ -1,0 +1,196 @@
+# Ver e responder a um UAC dentro da projeção (desenho)
+
+Estado (2027-01-01): **só desenho, nada escrito em código.** O dono pediu só o desenho; o código espera por uma decisão à
+parte, depois de responder a «Decisões do dono». Parte de `uac-control.md`, que continua a valer.
+
+## O que passa a ser possível
+
+Quem projeta um Windows vê o pedido de administrador na própria janela, com o nome do programa e do editor, e responde
+«Sim» ou «Não» ali. Hoje só vê um aviso e responde no próprio computador.
+
+- **Desligado por omissão.** Liga-se em cada Windows, à frente dele e com UAC, só para os computadores escolhidos.
+- **Fora:** ecrã bloqueado, PIN e senhas, início de sessão, janelas de administrador dentro da projeção, celular e nós
+  que só veem. Num UAC que peça senha não se escrevem letras; se ela já tiver sido escrita no próprio computador, um
+  Enter daqui confirma-a.
+- Sem esta autorização tudo fica como está: o aviso sobre a imagem.
+
+Depois de aprovado, o programa pode abrir uma janela de administrador. Essa continua a só se controlar pela borda.
+
+## Porque não basta mandar a imagem
+
+O agente corre na conta da pessoa e é ele que o adversário pode controlar. Se a imagem passasse por ele em claro, podia
+mostrar um pedido inofensivo enquanto o verdadeiro era outro, e quem está longe carregava em «Sim» às cegas. Pela borda
+isto não acontece, porque a pessoa olha para o ecrã verdadeiro.
+
+Por isso a regra é uma só: **um clique só vale para a imagem que quem carregou viu, e essa imagem vem do ajudante.**
+
+## Como funciona
+
+```
+ajudante (SYSTEM, «Winlogon»)  ── cifrado ──>  agente do Windows  ──>  agente de quem controla  ──>  janela da projeção
+        confere e injeta       <── cifrado ──     só transporta    <──   assina e cifra          <──  cliques
+```
+
+1. **Aparece o UAC.** O serviço lança o ajudante, como hoje. O desafio atual **não muda** (os controladores de hoje exigem
+   o tamanho exato). À parte, o ajudante oferece a visão: uma mensagem assinada com a identidade dele e com uma chave
+   X25519 só desta sessão.
+2. **Quem controla confere** a assinatura com a identidade que fixou ao ligar. Não bate: não mostra nada, fica o aviso e
+   diz que a identidade mudou, **sem botão para aceitar a nova**. Bate: responde com a sua chave X25519, assinada.
+3. **O ajudante confere** se essa chave está autorizada a ver. Só então capta e envia a primeira imagem.
+4. **Imagem e gestos** seguem cifrados entre os dois. O agente do Windows não os lê nem os troca.
+5. **Acaba** quando o UAC sai, ao fim de 2 minutos, quando a janela fecha ou ao fim de 3 s sem sinal autenticado, **em
+   qualquer dos sentidos**. As chaves apagam-se, a janela larga a imagem e pede uma imagem inteira da projeção normal.
+
+Enquanto alguém responde pela projeção, o ajudante recusa gestos pela borda: esses não dizem que imagem foi vista.
+
+### Chaves
+
+| Chave | Onde | Para quê |
+| --- | --- | --- |
+| Identidade do ajudante (ed25519, nova) | subchave de HKLM legível só por SYSTEM e administradores | assinar o desafio |
+| Identidade de quem controla (ed25519, já existe) | `uac/<nó>.key` | assinar a resposta e os gestos |
+| Identidade do ajudante, fixada | `uac/<nó>.pin`, em quem controla | saber que a imagem é mesmo dele |
+| Chaves da sessão (X25519, HKDF-SHA256, ChaCha20-Poly1305) | só em memória | cifrar; uma por sentido, com contador |
+
+- A chave da sessão depende de tudo o que os dois disseram (versão, modo, sessão, as duas identidades, as duas chaves).
+  O domínio de assinatura é novo, `view`: nada do que se assina aqui serve nos outros modos, nem o contrário.
+- Contadores estritos **nos dois sentidos**. Um buraco fecha a sessão; a seguinte tem chaves novas dos dois lados, limpa a
+  janela e começa por uma imagem inteira. Sem isto, o agente podia retirar pedaços e deixar o nome de um pedido por cima
+  de outro.
+- Uma imagem só se mostra completa.
+- Só `ring`, que já lá está. Nenhuma dependência nova no ajudante.
+- A subchave **não** pode herdar as permissões de `SOFTWARE\Bindnet\Uac`, que o agente lê.
+
+### Ligar
+
+`bindnet-uac enable-view`, ou «Permitir ver e responder ao UAC na projeção…» no menu. Ver é uma **marca à parte**: não dá nem
+retira janelas de administrador ou ecrã bloqueado, e `enable`, `enable-windows` e `enable-full` dizem se a mantêm.
+
+1. A pessoa começa nos dois computadores. Quem controla só fixa uma identidade num pedido que ele próprio começou.
+2. As duas chaves trocam-se **com compromisso prévio**: quem controla compromete-se com a sua chave e um número ao acaso
+   antes de ver os do Windows, e só depois os revela. O processo elevado do Windows trata da parte dele; o agente só
+   transporta.
+3. Das duas chaves e dos dois números sai um **código de 8 algarismos**. Quem controla mostra-o; a pessoa **escreve-o na
+   janela elevada** do Windows. Só se bater certo é que se grava. Depois confirma no lado de quem controla, que fixa a
+   identidade.
+
+Escrever o código obriga a comparar tudo. Uma impressão única das duas chaves não servia: quem estivesse no meio podia
+preparar com antecedência um par de chaves que coincidisse na parte para onde a pessoa olha. Com o compromisso só tem uma
+tentativa, e acerta uma vez em cem milhões. Cada código errado recomeça tudo; ao fim de 3, espera-se um minuto.
+
+A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso cria outra e obriga a repetir isto.
+«Retirar o acesso» apaga também estas autorizações e a identidade. **Encerrar o acordo não as apaga**, como hoje.
+
+### O clique vale para o que se viu
+
+- Cada imagem tem um número. Um clique é **uma só mensagem** (premir e largar, sem arrasto), com a posição, a sessão e o
+  número da última imagem **mostrada**. Posições fora do pedido não valem.
+- O ajudante compara o **pedido inteiro** com essa imagem, e não só a zona do botão: «Sim» é igual em todos os pedidos, o
+  que muda é o nome. Diferente: recusa e manda uma imagem nova. O que se mexe sozinho (o botão realçado) tem de se
+  medir na fase 0, para não recusar tudo.
+- **Uma sessão por `consent.exe`**: pedido novo, sessão nova. É esta a defesa principal contra a troca.
+- **A imagem nasce desarmada.** Arma-se com um botão fora dela, «Responder aqui», com tudo largado, e só 800 ms depois de
+  quem vê confirmar que mostrou a primeira imagem. Assim, quem estava a clicar ou a escrever quando o pedido apareceu não
+  o aprova sem querer. A janela não rouba o foco nem sobe sozinha.
+- Aceitam-se o rato, Enter, Escape e Tab, todos com esta regra.
+
+### Como se sabe que é verdadeiro
+
+A janela mostra, **fora da imagem**, uma barra: «Pedido de administrador em <nó> · confirmado», com uma palavra escolhida
+neste computador e **nunca enviada**.
+
+- Só aparece depois de decifrada a primeira imagem, e sai após 3 s sem sinal autenticado do ajudante.
+- Em ecrã inteiro («Projetar neste monitor») reserva-se espaço para ela. Sem isso, a projeção normal podia desenhar uma
+  barra e um UAC falsos.
+- Um falso não aprova nada, porque os cliques nele não são assinados, mas podia levar a escrever lá uma senha. A palavra é
+  o que o distingue, **se a pessoa reparar nela**.
+- Em nenhum sistema a imagem ou os cliques passam pela página web local, nem no Linux quando a janela nativa falha. Sem
+  janela nativa visível, não se responde ao ajudante e fica o aviso.
+
+### Captar e enviar
+
+- Capta o ajudante, em «Winlogon», com GDI. A alternativa, DXGI Desktop Duplication, carrega o controlador da placa num
+  processo SYSTEM: só se o GDI não servir.
+- **Só se capta a janela do pedido**: a que está em primeiro plano e pertence ao `consent.exe` desta sessão, conferida
+  antes e depois. Não se sabendo qual é, **não vai imagem nenhuma**. Nunca vai o ecrã inteiro: é a mesma secretária do
+  ecrã bloqueado e do Ctrl+Alt+Del, conferir antes e depois não é instantâneo, e pode haver um pedido à espera por trás.
+- Nada de H.264 no ajudante. Quadrados de 64 píxeis, só os que mudaram, com uma compressão simples e sem perdas em Rust
+  seguro, com tamanhos e ritmo limitados.
+- No máximo 10 imagens por segundo, e nenhuma se nada mudar. Procurar o `consent.exe` custa cerca de 7 ms por conferência:
+  guarda-se o identificador dele e espera-se pelo seu fim, em vez de percorrer os processos a cada imagem.
+- O canal de hoje é síncrono, e uma leitura à espera impede de escrever: usam-se dois canais ou E/S sobreposta.
+- Nos agentes, a imagem segue em pedaços, fora do ciclo do `hub`, e nunca passa à frente dos gestos, do som e da projeção.
+
+## Ameaças
+
+O adversário é o mesmo: um programa na conta da pessoa, incluindo código dentro do agente do Windows.
+
+| Ameaça | Defesa |
+| --- | --- |
+| Mostrar um pedido falso e levar a aprovar o verdadeiro | só é «confirmado» o que o ajudante cifrou; uma sessão por pedido; o pedido inteiro comparado com a imagem vista |
+| Compor uma imagem com pedaços de dois pedidos | contadores estritos nos dois sentidos; sessão nova limpa a janela |
+| Fazer aparecer o pedido quando se está a clicar ou a escrever | imagem desarmada, botão à parte e 800 ms |
+| Imitar a barra na projeção normal | espaço reservado e palavra que nunca sai deste computador |
+| Ler o que o pedido mostra | cifrado do ajudante até quem controla |
+| Trocar chaves ao ligar | compromisso prévio e código escrito na janela elevada |
+| Ler a chave privada do ajudante | só SYSTEM e administradores; quem já é administrador não precisa dela |
+| Repetir uma oferta ou uma sessão antiga | chaves novas dos dois lados; sem imagem decifrada não há barra |
+| Cortar a ligação ou esconder a função | fica o aviso; não se aprova nada |
+| Captar o ecrã bloqueado ou o Ctrl+Alt+Del | só a janela do pedido, ou nada |
+| Atacar o ajudante com mensagens | tamanhos fixos na entrada, assinatura antes de tudo, 16 erradas fecham |
+| Dois computadores ao mesmo tempo | vê e mexe o primeiro autorizado; os outros ficam com o aviso |
+
+**Riscos que se aceitam ao ligar:**
+
+- **Quem controlar o computador autorizado torna-se administrador deste Windows, de longe.** Pela borda exigia ter o ecrã
+  à vista; aqui não. É o maior risco, e a pergunta ao ligar tem de o dizer.
+- Um programa pode pedir o seu próprio UAC à espera de um «Sim» distraído. O nome e o editor são verdadeiros mas **não
+  bastam**: um `cmd` ou PowerShell pedido por ele aparece como Microsoft verificado, e o comando só se vê em «Mostrar mais
+  detalhes».
+- Quem está à frente do Windows vê o pedido ser respondido sem lhe tocar. Fica no registo quem foi (impressão) e quando,
+  sem imagens nem posições.
+- O ajudante passa a guardar uma chave privada e a tratar imagens, e hoje não faz nem uma coisa nem outra.
+
+## O que isto revoga em `uac-control.md`
+
+Quando houver código, e só para quem tiver esta autorização: «não há imagem remota do UAC»; «Ver ecrã» fora de alcance;
+assinar «nunca o que vem de um visor»; o ajudante sem chave privada e só com mensagens de tamanho fixo (passa a ser só na
+entrada). Para o ecrã bloqueado e as janelas de administrador tudo isso continua.
+
+## Compatibilidade
+
+Campos opcionais na apresentação (`shows_uac` em quem vê, a identidade do ajudante no Windows) e mensagens novas, só para
+quem os diz. Nós antigos ficam com o aviso. `MIN_COMPATIBLE` não precisa de subir. Agente e ajudante seguem no mesmo
+instalador.
+
+## Limites a cumprir
+
+| O quê | Limite |
+| --- | --- |
+| Do ajudante pronto à primeira imagem mostrada | 500 ms na rede local |
+| Do clique ao efeito visto | 200 ms na rede local |
+| Projeção normal, sem UAC | nenhuma mudança medida de latência ou fluidez |
+| Ajudante durante um UAC | 5 % do processador e 50 MB |
+
+## Por fases
+
+Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando uma, para-se.
+
+0. **Provar que se consegue**, antes de escrever o resto: um programa de ensaio, no Windows e com a pessoa presente, que
+   responde a isto: o GDI capta o pedido e lê-se? Quanto demora? Sabe-se qual é a janela dele? O que muda nela sozinho?
+   O que acontece com vários `consent.exe`, com Ctrl+Alt+Del durante um pedido e ao bloquear com um pendente? Quanto se
+   atrasa o estado de bloqueio? Se falhar a captura ou a janela, acaba aqui.
+1. Chaves, desafio e cifra, na parte pura de `bindnet-uac`, com testes no Linux e no Windows.
+2. Captura, comparação e envio no ajudante.
+3. Janela da projeção no Linux: barra, imagem, cliques com número.
+4. Ligar e retirar o acesso, nos dois lados.
+5. Ensaio real: aprovar, recusar, dois pedidos seguidos, bloquear a meio, cortar a rede a meio, agente alterado a tentar
+   trocar a imagem.
+
+## Decisões do dono
+
+1. **Quem controla a partir de um Windows.** Lá a projeção abre no navegador, por onde isto nunca passa. É preciso fazer
+   primeiro uma janela nativa no Windows. Proposta: começar pelo Linux a ver Windows e fazer essa janela a seguir; até lá,
+   de um Windows para outro, fica o aviso.
+2. **Pela internet também?** Proposta: na primeira versão, só na rede local. Quem aplica isto é o computador que controla;
+   o ajudante não sabe por onde vem a ligação, por isso não é uma barreira contra o adversário.
