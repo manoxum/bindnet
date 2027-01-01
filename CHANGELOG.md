@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Janela do Windows (`bindnet-desktop`) comparada com a proposta D e corrigida: o estado antes do ID, «Recusar» e «Permitir» por extenso,
+  títulos e contadores mais visíveis, seta nas linhas dos nós e atalhos do nó com o nome inteiro. Ficam por fazer os três separadores da
+  página do nó e o microfone. Visto com dados inventados. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Link público de uma pasta com página nova (`bindnet-backend`, `bindnet-frontend`, `bindnet-migration`, proposta D): **Início** com mosaicos,
   **Galeria** com miniaturas e **Lista**, trocadas na doca; procurar, escolher vários e levá-los num só .zip, apresentar as imagens, e o
   «voltar» do telefone anda dentro da pasta. No painel, cada link pode pedir **senha** e ter **prazo**; mudar a senha fecha logo a quem já
