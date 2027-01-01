@@ -29,6 +29,6 @@ const TABS = {
 const line = () => { const on = $(".tabs [aria-selected=true]"), bar = $(".tabs i"); if (on) bar.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth})`; };
 start(() => `<header class="head">${round("back", "Voltar", "back", "quiet")}<span class="orb">${ic("server")}</span><div class="grow" style="min-width:11rem"><h1>${S.name}</h1><div class="row small" style="gap:.5rem;margin-top:.3rem"><span class="pill ok">Ligado</span><span class="dim num">Internet direta · ${live("ms")}</span></div></div>${actions}</header>
   <div class="tabs" role="tablist">${Object.entries(TABS).map(([key, [name]]) => `<button role="tab" data-act="tab" data-tab="${key}" aria-selected="${key === tab}">${name}</button>`).join("")}<i></i></div><div id="body">${(TABS[tab] ?? TABS.resumo)[1]()}</div>`,
-  { tab: b => { tab = b.dataset.tab; S.query = ""; S.onlyFav = false; history.replaceState(null, "", "#" + tab); $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === tab)); $("#body").innerHTML = TABS[tab][1](); line(); } });
+  { tab: b => { tab = b.dataset.tab; S.query = ""; S.onlyFav = false; if (location.protocol !== "about:") history.replaceState(null, "", "#" + tab); $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === tab)); $("#body").innerHTML = TABS[tab][1](); line(); } });
 line(); addEventListener("resize", line); document.fonts?.ready.then(line);
 </script></body></html>

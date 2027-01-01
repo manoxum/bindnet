@@ -67,13 +67,14 @@ const ACT = {
 function start(page, more = {}) {
   Object.assign(ACT, more);
   try { document.documentElement.classList.toggle('light', localStorage.proposta === 'light'); } catch { /* sem memória */ }
-  const here = location.pathname.split('/').pop(), nav = [['nodes', 'Ligados'], ['folder', 'Pastas'], ['monitor', 'Ecrãs'], ['sound', 'Som'], ['terminal', 'Terminal'], ['phone', 'Celular'], ['cam', 'Câmara e micro']];
+  const here = document.title[9].toLowerCase(), nav = [['nodes', 'Ligados'], ['folder', 'Pastas'], ['monitor', 'Ecrãs'], ['sound', 'Som'], ['terminal', 'Terminal'], ['phone', 'Celular'], ['cam', 'Câmara e micro']];
   draw = () => { $('#page').innerHTML = page(); refresh(); };
   document.body.innerHTML = `<div class="shell"><div class="top"><nav aria-hidden="true">${nav.map(n => `<span>${ic(n[0])}${n[1]}</span>`).join('')}</nav></div><main id="page"></main></div>
     <div class="veil" data-act="shut"></div><aside class="drawer" role="dialog" aria-label="Detalhes"></aside><div class="veil high" data-act="no"></div><div class="dialog" role="alertdialog" aria-modal="true"></div><div class="toasts"></div>
-    <div class="picker">${['a', 'b', 'c'].map(x => `<a href="proposta-${x}.html" ${here === `proposta-${x}.html` ? 'aria-current="page"' : ''}>Proposta ${x.toUpperCase()}</a>`).join('')}<button data-act="theme" aria-label="Claro ou escuro">${ic('sun')}</button></div>`;
+    <div class="picker">${['a', 'b', 'c'].map(x => `<a href="proposta-${x}.html" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''}>Proposta ${x.toUpperCase()}</a>`).join('')}<button data-act="theme" aria-label="Claro ou escuro">${ic('sun')}</button></div>`;
   draw();
-  document.addEventListener('click', event => { const b = event.target.closest('[data-act]'); if (!b || ACT[b.dataset.act]?.(b) !== 'keep') closeMenus(); refresh(); });
+  // No index.html as três vivem num só ficheiro: quem troca é a página de fora.
+  document.addEventListener('click', event => { const other = event.target.closest('[data-proposal]'); if (other && parent !== window && location.href.startsWith('about:')) { event.preventDefault(); parent.postMessage({ proposal: other.dataset.proposal }, '*'); } const b = event.target.closest('[data-act]'); if (!b || ACT[b.dataset.act]?.(b) !== 'keep') closeMenus(); refresh(); });
   document.addEventListener('input', event => { if (event.target.matches('[data-search]')) { S.query = event.target.value; part('sites'); } });
   document.addEventListener('change', event => { const key = event.target.dataset.choice; if (key) { allPerms().find(i => i.key === key).value = event.target.selectedIndex; refresh(); say('Guardado'); } });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') $('.dialog.on') ? unask() : $('.drawer.on') ? undrawer() : closeMenus(); });

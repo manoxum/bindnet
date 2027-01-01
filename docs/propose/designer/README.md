@@ -3,11 +3,12 @@
 Aqui nascem as alterações de desenho, antes de qualquer código. A regra está em
 [admin-panel.md](../../SoT/admin-panel.md#alterações-de-desenho): 1 a 3 propostas, e o utilizador escolhe.
 
-Cada pasta chama-se `<data>-<ecrã>` e abre-se no navegador sem servidor. `shared/` tem o que é comum às propostas dessa pasta.
+Cada pasta chama-se `<data>-<ecrã>`. Abra o `index.html`: traz todas as propostas num só ficheiro, sem servidor nem internet.
+Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs/propose/designer/join.py <pasta>`.
 
 | Pasta | Ecrã | Propostas | Escolha |
 |---|---|---|---|
-| [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado | por escolher |
+| [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado | por escolher |
 
 ## Página de um nó: para onde foi cada coisa
 
