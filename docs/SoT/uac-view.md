@@ -129,6 +129,8 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
 - Aceitam-se o rato, Enter, Escape e Tab, todos com esta regra.
 - **A imagem que muda debaixo do dedo:** se a janela do pedido mudar de tamanho, os 800 ms recomeçam. Se mudar o quadrado do clique ou um
   vizinho, o clique só conta 300 ms depois de mostrado. Enter e Tab esperam 300 ms por qualquer mudança; Escape não.
+- **Todas as esperas contam-se até quando a resposta foi escrita**, e não até chegar: o agente podia reter um clique cedo demais até ele servir.
+- Capta-se um retângulo do ecrã: o centro e os cantos têm de pertencer à janela do pedido, antes e depois. Retirar quem vê fecha a conversa aberta.
 - **Só há imagem nos pedidos de «Sim» ou «Não».** Num que peça senha, o ritmo das imagens dizia ao agente quantas teclas se escreviam. Sabe-se
   pelo que o Windows tem definido (`Asking`: administrador com o acesso reduzido, `ConsentPromptBehaviorAdmin` 2, 4 ou 5, e sem a proteção de
   administrador; lido em cada pedido, duas vezes por segundo enquanto se vê e antes de cada clique; **um valor em falta é dúvida**); na dúvida conta como pedindo senha e fica o aviso, com «Abortar pedido».
@@ -155,10 +157,11 @@ neste computador e **nunca enviada**.
   ecrã bloqueado e do Ctrl+Alt+Del, conferir antes e depois não é instantâneo, e pode haver um pedido à espera por trás.
 - Nada de H.264 no ajudante. Quadrados de 64 píxeis, só os que mudaram, com uma compressão simples e sem perdas em Rust
   seguro, com tamanhos e ritmo limitados.
-- No máximo 10 imagens por segundo, e nenhuma se nada mudar. Procurar o `consent.exe` custa cerca de 7 ms por conferência:
+- Depois da primeira, olha-se de meio em meio segundo, sempre ao mesmo ritmo e mesmo depois de um clique: uma imagem que saísse logo que algo
+  muda dizia ao agente quando se carrega numa tecla. Não vai nenhuma se nada mudar. Procurar o `consent.exe` custa cerca de 7 ms por conferência:
   guarda-se o identificador dele e espera-se pelo seu fim, em vez de percorrer os processos a cada imagem.
 - O canal de hoje é síncrono, e uma leitura à espera impede de escrever: a visão tem o seu, `bindnet-uac-view`, com E/S sobreposta. Entre dois
-  pedaços o ajudante ouve sempre; senão, os dois lados ficavam à espera um do outro. Quem se liga tem de o pôr em modo de mensagens.
+  pedaços o ajudante ouve sempre; senão, os dois lados ficavam à espera um do outro. Cada mensagem do ajudante traz à frente o seu comprimento.
 - A primeira mensagem desse canal é o desafio dele, e a segunda a oferta. O desafio é próprio: o dos gestos da borda muda quando se perde um.
 - Nos agentes, a imagem segue em pedaços, fora do ciclo do `hub`, e nunca passa à frente dos gestos, do som e da projeção.
 
@@ -184,7 +187,9 @@ O adversário é o mesmo: um programa na conta da pessoa, incluindo código dent
 **Limite conhecido: quem fez o pedido.** O Windows não tem maneira documentada de o dizer. Um programa de outra pessoa na mesma sessão
 («Executar como») faz o pedido levar senha, mesmo com a pessoa da sessão administradora. Por isso não há imagem se a sessão tiver algum programa
 que não seja dela ou do Windows, ou de dono desconhecido. Escapam dois casos: o programa pediu e saiu antes de se olhar, e um programa da própria
-pessoa aberto com direitos ainda mais reduzidos. Neles podia sair a imagem de um pedido com senha, e o agente via o ritmo da escrita, nunca as letras.
+pessoa aberto com direitos ainda mais reduzidos. Neles podia sair a imagem de um pedido com senha. O agente
+só via se algo mudou em cada meio segundo; mas **quem vê, que está autorizado, via quantas letras há e, com o botão que mostra a senha, as próprias letras**. Os dois
+casos provam-se no ensaio final, e o dono decide com isso à frente antes de se ligar para uso real.
 
 **Riscos que se aceitam ao ligar:**
 
@@ -214,7 +219,7 @@ instalador.
 | O quê | Limite |
 | --- | --- |
 | Do ajudante pronto à primeira imagem mostrada | 500 ms na rede local |
-| Do clique ao efeito visto | 200 ms na rede local |
+| Do clique ao pedido fechado, visto | 200 ms na rede local (outra mudança espera pelo ritmo, até 500 ms) |
 | Projeção normal, sem UAC | nenhuma mudança medida de latência ou fluidez |
 | Ajudante durante um UAC | 5 % do processador e 50 MB |
 
@@ -240,7 +245,9 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
 2. Captura, comparação e envio no ajudante. **A parte pura está feita** (`uac/src/view/picture`, `uac/src/view/answer`): quadrados sem perdas,
    uma imagem de cada vez, e um clique só vale para o pedido (processo, hora a que nasceu e janela) e para a imagem que se viram.
    **O ajudante também** (`uac/src/windows/helper/view`, `observe/request`): capta a janela, confere tudo depois da captura e outra vez
-   antes de carregar. Testado com o canal verdadeiro e um ecrã a fingir; **com um UAC verdadeiro, ainda não**. Falta o transporte nos agentes.
+   antes de carregar. Testado com o canal verdadeiro e um ecrã a fingir; **com um UAC verdadeiro, ainda não**.
+   **O transporte também** (`src/hub/uac/view`, `src/input/windows/uac/view.rs`): `UAC_VIEW` (80) do Windows para quem vê, `UAC_ANSWER` (81) ao contrário.
+   Oferece-se a um de cada vez; quem não responde em 1,2 s ou recusa dá a vez ao seguinte. Nenhum computador diz ainda `shows_uac`, por não haver janela.
 3. Janela da projeção no Linux: barra, imagem, cliques com número.
 4. Ligar e retirar o acesso, nos dois lados.
 5. Ensaio real: aprovar, recusar, dois pedidos seguidos, bloquear a meio, cortar a rede a meio, agente alterado a tentar

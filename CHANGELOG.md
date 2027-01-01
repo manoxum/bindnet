@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Ver e responder ao UAC na projeção (`bindnet-uac`): escrita a parte que capta o pedido, o manda sem perdas e só carrega se ele ainda
-  for o que se viu. Está desligada: ainda não há como a ligar nem onde a ver. Compatibilidade: nenhuma mensagem nova entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Ver e responder ao UAC na projeção (`bindnet-uac`): escrita a parte que capta o pedido, o leva cifrado ao outro computador e só
+  carrega se ele ainda for o que se viu. Está desligada: ainda não há como a ligar nem onde a ver. Compatibilidade: mensagens 80 e 81, só para quem
+  disser `shows_uac`, e ainda ninguém o diz; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Doca da projeção no Linux (`bindnet-remote`): ao abrir, mostra a ligação por onde vem a imagem e a latência («USB · 1 ms») e quantas pessoas
   lá estão; avisa também quando alguém está a usar o computador. Falta o mesmo no Windows; «ecrã preto» fica de fora, para não atrasar a imagem.
   Compatibilidade: a moldura `PATH` (132) só existe entre o agente e a janela do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
