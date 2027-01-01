@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Responder ao UAC na projeção, fase 1 (`bindnet-remote`): chaves, apresentação assinada, cifra e código de 8 algarismos ao ligar, na
+  parte pura de `bindnet-uac`. Nada a usa ainda: no programa tudo fica igual. Três testes de `p2p` que falhavam no Windows por contarem
+  com o que só o Linux faz ficam certos. Compatibilidade: nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Marcas dos aparelhos em falta nos instaladores feitos num Windows (`scripts`): o site da IEEE recusava (418) a descarga do PowerShell e o
   guião escondia o erro. Descarrega-se agora com o `curl` do Windows, guarda-se por 7 dias, e uma falha diz porquê sem parar a compilação.
   Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

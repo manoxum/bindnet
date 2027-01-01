@@ -610,3 +610,4 @@ alteração parece alheia à rede:
 - 2027-01-01: o codificador da placa gráfica desliga-se ao fechar a captura no Windows (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: janela do Windows em três modos (só local, entre o programa e a sua janela). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: lista de fabricantes (`oui.csv`) nos instaladores feitos num Windows: só o guião que compila. `MIN_COMPATIBLE` mantido.
+- 2027-01-01: chaves e cifra para ver um UAC na projeção, ainda sem uso, e testes de `p2p` no Windows. `MIN_COMPATIBLE` mantido.

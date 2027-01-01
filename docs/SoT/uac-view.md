@@ -1,6 +1,6 @@
 # Ver e responder a um UAC dentro da projeção (desenho)
 
-Estado (2027-01-01): **decidido pelo dono, a começar pela fase 0; ainda nada escrito em código.** O ensaio da fase 0 correu no Finanças (ver «Por fases»). Parte de `uac-control.md`, que continua a valer.
+Estado (2027-01-01): **decidido pelo dono, por fases; a fase 1 (chaves e cifra) está em `bindnet-uac`, ainda sem nada que a use.** O ensaio da fase 0 correu no Finanças (ver «Por fases»). Parte de `uac-control.md`, que continua a valer.
 
 ## O que passa a ser possível
 
@@ -78,6 +78,13 @@ Enquanto alguém responde pela projeção, o ajudante recusa gestos pela borda: 
 - Contadores estritos **nos dois sentidos**. Um buraco fecha a sessão; a seguinte tem chaves novas dos dois lados, limpa a
   janela e começa por uma imagem inteira. Sem isto, o agente podia retirar pedaços e deixar o nome de um pedido por cima
   de outro.
+- **Autêntico não quer dizer recente.** O agente podia guardar as mensagens e soltar uma de vez em quando. Por isso cada uma
+  diz qual foi a última recebida, e só conta como sinal de vida a hora a que essa foi enviada daqui. Cada lado manda um
+  sinal, mesmo vazio, pelo menos quatro vezes por segundo. O ajudante recusa um clique que possa ter mais de 1,5 s, ou cuja idade não se saiba. Um
+  pedaço só se cifra quando vai sair, para não envelhecer na fila.
+- Para o ajudante vai sempre o mesmo tamanho: o agente não distingue um clique de um sinal.
+- O fim normal diz-se numa mensagem cifrada. Acabando sem ela, quem vê lê «não se sabe o resultado».
+- Uma conversa nova para o mesmo `consent.exe` mantém o prazo de 2 minutos e as mensagens erradas já contadas.
 - Uma imagem só se mostra completa.
 - Só `ring`, que já lá está. Nenhuma dependência nova no ajudante.
 - A subchave **não** pode herdar as permissões de `SOFTWARE\Bindnet\Uac`, que o agente lê.
@@ -98,6 +105,8 @@ retira janelas de administrador ou ecrã bloqueado, e `enable`, `enable-windows`
 Escrever o código obriga a comparar tudo. Uma impressão única das duas chaves não servia: quem estivesse no meio podia
 preparar com antecedência um par de chaves que coincidisse na parte para onde a pessoa olha. Com o compromisso só tem uma
 tentativa, e acerta uma vez em cem milhões. Cada código errado recomeça tudo; ao fim de 3, espera-se um minuto.
+**Começar e não acabar também conta**: quem está no meio sabe o código antes de o revelar, e podia recomeçar às escondidas
+até calhar o que queria. Pela mesma razão nenhum dos lados recomeça sozinho: é preciso outro gesto da pessoa.
 
 A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso cria outra e obriga a repetir isto.
 «Retirar o acesso» apaga também estas autorizações e a identidade. **Encerrar o acordo não as apaga**, como hoje.
