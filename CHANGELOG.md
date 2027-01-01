@@ -2,11 +2,46 @@
 
 ## Unreleased
 
+- Pedido de UAC na doca da projeção (`bindnet-remote`, Windows, ainda desligado): a doca mostra a imagem do pedido, a palavra de prova fora
+  dela, «Responder» e «Respondo lá». Um clique só conta depois de «Responder» e da espera, sobre a imagem que está à vista e sem arrastar. As
+  cenas viram-se desenhadas em ficheiro, com um pedido inventado; falta um UAC verdadeiro, a ligação inicial e as cenas de falha. Compatibilidade:
+  molduras 133 e 134 só entre o agente e a janela do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+<<<<<<< HEAD
 - Ver e responder ao UAC na projeção (`bindnet-uac`): escrita a parte que capta o pedido, o leva cifrado ao outro computador e só
   carrega se ele ainda for o que se viu. Está desligada: ainda não há como a ligar nem onde a ver. Compatibilidade: mensagens 80 e 81, só para quem
   disser `shows_uac`, e ainda ninguém o diz; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+=======
+- «Abortar pedido» e autorização do UAC (`bindnet-remote`, `bindnet-desktop`): o botão aparecia também a quem não estava autorizado naquele
+  Windows, e carregar nele não fazia nada. Agora só aparece a quem foi autorizado lá antes de o pedido aparecer; aos outros a
+  faixa diz para autorizar lá este computador. O menu e as janelas dizem em que computador se autoriza e quem já está autorizado, porque era
+  fácil dar o acesso ao computador errado. Só testes automáticos; falta o uso real. Compatibilidade: sem moldura nem campo novo entre nós; um
+  visor antigo também deixa de ver o botão que não funcionava. `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Explorador de ficheiros (`bindnet-desktop`): com dois lados numa janela estreita, a barra dos escolhidos tapava a lista; agora ocupa duas
+  linhas. Num Windows, com pastas de ensaio, viram-se mover a arrastar, copiar, nome repetido, Reciclagem e «Anular».
+  Compatibilidade: só o aspeto da página; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Explorador de ficheiros do programa (`bindnet-desktop`, proposta F): página nova com os nós em cima, um lado ou dois, atalhos, procura,
+  copiar e mover entre nós com pausa, e apagar para o lixo com «Anular». Visto num Chrome à parte com o programa verdadeiro e pastas de ensaio;
+  faltam o telefone, o toque e o arrastar com rato verdadeiro. Compatibilidade: usa as partilhas de sempre, sem mudança no
+  protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Acordo de um nó no painel (`bindnet-frontend`, proposta G): «Já pode entrar aqui» passa a uma faixa no cartão do topo, à vista em todos os
+  separadores, com «×» para encerrar; «Entrar sem esperar» é uma linha em cada lado. O pedido leva só o PIN ou a senha, porque o servidor
+  reconhece o utilizador por ele. O aviso de «Encerrar» diz agora que o controle e o ecrã externo acabam juntos. Visto num Chrome à parte com
+  dados inventados; falta o uso real. Compatibilidade: as rotas de sempre; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Menu do ícone no Linux (`bindnet-desktop`): um submenu aberto já não se fecha sozinho quando uma linha muda; as mudanças esperam que o menu
+  feche, como no Windows. A biblioteca da bandeja passa a ser uma cópia em `third_party`. Visto num GNOME à parte, com e sem a correção.
+  Compatibilidade: só o menu; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Testes do monitor extra (`bindnet-remote`): só correm no Linux, o único sistema que o cria; no Windows falhavam sempre. Compatibilidade: só
+  testes; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Projeção no Linux (`bindnet-remote`): traço verde ao meio da base, a dizer que a doca sobe dali, e a imagem parada escurece enquanto a ligação
+  não volta, como no desenho. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Doca na projeção do Windows (`bindnet-remote`): os avisos deixam de tapar a imagem. Sobem da base do monitor, com o orbe do Bindnet, e a
+  imagem encolhe para lhes dar lugar. A ligação caída mostra o tempo que falta num anel; «Ainda não há imagem» ganha «Tentar de novo». Com
+  o rato 1 s ao meio da base aparecem Som, Como sair e Encerrar, por onde vem a imagem, a latência e quantas pessoas lá estão. Um traço
+  verde mostra onde sobem, e a imagem parada escurece. Medida num Windows real, não atrasa a imagem. **Falta vê-la numa projeção real.**
+  Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+>>>>>>> origin/main
 - Doca da projeção no Linux (`bindnet-remote`): ao abrir, mostra a ligação por onde vem a imagem e a latência («USB · 1 ms») e quantas pessoas
-  lá estão; avisa também quando alguém está a usar o computador. Falta o mesmo no Windows; «ecrã preto» fica de fora, para não atrasar a imagem.
+  lá estão; avisa também quando alguém está a usar o computador. «Ecrã preto» fica de fora, para não atrasar a imagem.
   Compatibilidade: a moldura `PATH` (132) só existe entre o agente e a janela do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Hotspot na janela do Linux (`bindnet-desktop`): com a janela tapada, o código da rede fecha-se e a senha do formulário esconde-se, sem perder
   o que já foi escrito. Sem resposta do hotspot, o modo rápido pergunta de minuto a minuto, e não de 10 em 10 segundos.

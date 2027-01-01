@@ -17,11 +17,12 @@ sequer foi compilada.
 - **Aviso a quem vê** (`hub/blocked/unseen.rs`): enquanto o ecrã seguro está à frente, as janelas que mostram este
   computador dizem que há uma autorização à espera e que se responde nele. Não leva nada do que o UAC mostra. Repete-se a
   cada segundo e sai sozinho 4 s depois do último. Também com o acesso ligado (o ajudante trata do UAC sem
-  `Input::Blocked`). O celular ainda não o mostra. É uma faixa ao cimo, que não tapa a imagem, com «Encerrar projeção».
+  `Input::Blocked`). O celular ainda não o mostra. É uma faixa ao cimo, que não tapa a imagem, com «Encerrar projeção»; na janela própria do Windows é a folha da doca, na base.
 - **«Abortar pedido»** (`hub/uac/refuse.rs`): nessa faixa, quem pode controlar o Windows e tem lá a chave autorizada recusa o
   UAC. A janela só diz `UAC_REFUSE`; o agente assina um Escape, que no UAC é «Não», e nenhum outro gesto. O Windows
   (`uac_refusals`) só aceita isso de quem não tem o rato lá. Nunca aprova, nem serve no bloqueio ou nas janelas de
-  administrador. Sem autorização, o pedido nem chega ao ajudante. Fica ativo 1 s depois de aparecer; sem efeito em 3 s, a faixa diz que o pedido continua aberto.
+  administrador. Sem autorização da chave **deste** controlador não se oferece o botão, e a faixa diz para
+  autorizar lá este computador; um gesto que chegue na mesma não passa ao ajudante. Fica ativo 1 s depois de aparecer; sem efeito em 3 s, a faixa diz que o pedido continua aberto.
 - **Fase 2 (decidida, por escrever):** ver e responder ao UAC dentro da projeção, em [`uac-view.md`](uac-view.md).
 
 ## Janelas de administrador
@@ -68,8 +69,9 @@ Decisão do dono (2027-01-01): revoga-se a exclusão anterior do bloqueio. Mant�
 1. O controlador diz a sua chave **pública** para aquele nó na apresentação já autenticada (`uac_key`, só a um
    Windows que pode controlar). O controlado só a guarda (em memória, por nó) se forem 64 algarismos hexadecimais e
    se o acordo o deixar mexer aqui.
-2. O programa de computador mostra, por nó, as impressões: no controlador, «a minha impressão, a comparar lá»; no
-   Windows controlado, «Permitir UAC e ecrã bloqueado, só com o rato pela borda…». Está no menu da bandeja (Windows; no Linux só
+2. O programa de computador mostra, por nó, as impressões: no controlador, «Para este computador mexer em X,
+   autorize lá»; no Windows controlado, «Permitir que X responda ao UAC e ao ecrã bloqueado DESTE computador…», ou que X já
+   está autorizado (só com a chave nas três listas). Está no menu da bandeja (Windows; no Linux só
    a impressão), na janela local («Nós») e na janela nativa do Windows. Não está no painel web. «Retirar o acesso»
    aparece nos três sítios enquanto HKLM tiver alguma chave, mesmo sem nenhum nó ligado.
 3. O programa lança `%ProgramFiles%\Bindnet\app\bin\bindnet-uac.exe enable-full <chave>` (ou `disable`, que retira

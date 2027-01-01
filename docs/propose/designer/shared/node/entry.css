@@ -1,0 +1,11 @@
+/* Quem já pode entrar aqui: um cartão por acordo, lado a lado se couberem. */
+.entries { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.entry { border: 1px solid hsl(var(--line)); border-radius: .85rem; padding: .85rem .95rem; min-width: 0; } .entry .row { gap: .85rem; } .entry .name { gap: .55rem; flex-wrap: wrap; row-gap: 0; }
+.tile.ok { background: hsl(var(--primary) / .14); color: hsl(var(--primary)); }
+.under { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .9rem; margin-top: .6rem; padding-left: 3.5rem; min-height: 1.8rem; }
+.ways { display: inline-flex; gap: .4rem; color: hsl(var(--dim)); } .ways svg { width: .95rem; height: .95rem; }
+.copying { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; }
+.live-tag { display: inline-flex; align-items: center; gap: .4rem; font-size: .75rem; font-weight: 500; padding: .1rem .55rem; border-radius: 99px; background: hsl(var(--primary) / .14); color: hsl(var(--primary)); } .live-tag i { width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; animation: beat 1.6s ease-in-out infinite; } @keyframes beat { 50% { opacity: .3; } }
+.enterform { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; align-items: center; margin-top: .6rem; } .enterform .field { min-width: 0; width: 100%; }
+@media (max-width: 620px) { .under { padding-left: 0; } .enterform { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .live-tag i { animation: none; } }

@@ -7,7 +7,7 @@ set -euo pipefail
 MAX_LINES=150
 MAX_FILES=10
 CODE='\.(go|ts|tsx|js|mjs|css|rs|kt|py|sh)$'
-EXCLUDED='(snx_install_linux30\.sh|/prisma/(migrations|generated)/|/gradle/|package-lock\.json)'
+EXCLUDED='(snx_install_linux30\.sh|/prisma/(migrations|generated)/|/gradle/|/third_party/|package-lock\.json)'
 
 log() { echo "[check-structure] $*"; }
 

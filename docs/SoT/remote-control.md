@@ -786,6 +786,7 @@ ecrã» (`screen/page`, `viewer.html`); no Windows está em curso.
 - Tudo o que há para dizer sobe da base e a imagem encolhe: nunca fica tapada. Na janela do Linux isto não pede outro tamanho ao outro nó.
 - Com várias coisas a dizer mostra-se a mais urgente (`ORDER`); ao sair, volta a seguinte.
 - Em projeção e em ecrã inteiro a doca esconde-se. Abre com o rato parado 1 s ao meio da última linha da imagem, sem botões premidos.
+- Em projeção, um traço verde ao meio da base diz que a doca sobe dali. A imagem parada, ou com a ligação caída, fica a 60 % da luz.
 - Na projeção do Linux, a doca aberta diz a ligação por onde vem a imagem, a latência dela (ida e volta, não o atraso da imagem) e quantas
   pessoas lá estão. O agente manda-o na moldura `PATH`, só quando muda e no máximo uma vez por segundo; nunca abre a doca.
 - Um UAC daqui só se recusa, e «Recusar» fica pronto 1 s depois do pedido. Responder «Sim» daqui ainda não existe ([uac-view.md](uac-view.md)).
@@ -803,6 +804,21 @@ monitor escolhido, sem moldura nem barra de tarefas, e volta a ele quando os ecr
   trocar de janela e não deixa pôr avisos por cima.
 - **Som**: ligado, direto à saída do Windows; com mais de 60 ms à espera, salta para o presente.
 - **No monitor principal** não fica por cima de tudo: os avisos e pedidos deste computador têm de se poder ver.
+- **Doca** (`show/notes/`, proposta C): os avisos vivem na base do monitor, com o orbe do Bindnet. Sem nada a dizer ela não
+  existe no ecrã. Com um aviso sobe uma linha, ou uma folha se pede atenção (ligação caída, autorização à espera, sem imagem), e a
+  imagem **encolhe** para lhe dar lugar; o rato conta na imagem encolhida. Os comandos (Som, Como sair, Encerrar) sobem quando
+  o rato fica 1 s ao meio (180 px) da última linha do monitor sem botão premido. Passam por cima da imagem e descem ao sair. «Som» só cala
+  esta janela. Cada cena é pura (`scene.rs`, `layout.rs`) e vê-se sem abrir janelas: `BINDNET_DOCK_SHOTS=<pasta> cargo test shots`.
+- **Quem e por onde** (`show/notes/company.rs`): a linha de baixo dos comandos junta o que dizem PATH e CROWD, como «USB · 1 ms · 3 pessoas».
+  Quando alguém se senta ao outro computador, ou ele recusa um gesto, diz-se durante 4 s. Só se redesenha se a cena à vista mudar.
+- **Pega da doca** (`show/image/handle.rs`): um traço verde de 80×4 ao meio da base diz onde os comandos sobem. É pintado na própria
+  imagem, antes de ela ir ao monitor, porque uma janela por cima podia tirá-la do modo direto. Não aparece com um aviso à vista.
+- **Imagem parada** (`show/notes/veil.rs`): com a ligação caída ou sem imagens novas, um véu preto escurece-a para 60 % até o aviso
+  sair. Deixa passar o rato, e em uso normal está escondido.
+- **O orbe fica quieto enquanto chega imagem**: a redesenhar-se 30 vezes por segundo atrasava-a. Medido em blocos alternados de 100
+  (`show/measure/compare.rs`), metade das imagens até: aviso antigo 11,8 ms, orbe a mexer 18,5 ms. Com ele quieto, 11,9 ms contra
+  11,6 ms do aviso antigo na mesma corrida; numa corrida anterior, dois de quatro blocos foram piores (16,5 e 20,5 ms), sem causa
+  encontrada. Com a doca escondida a diferença ficou dentro da variação entre blocos.
 - **Por fazer**: largar ficheiros na janela. «Ver ecrã» e «Estender» continuam no navegador.
 
 Medido num Windows 11 com placa Intel, 1920×1080 a cerca de 58 imagens/s, do envio pelo agente até ao monitor, três corridas

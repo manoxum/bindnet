@@ -135,6 +135,15 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
   pelo que o Windows tem definido (`Asking`: administrador com o acesso reduzido, `ConsentPromptBehaviorAdmin` 2, 4 ou 5, e sem a proteção de
   administrador; lido em cada pedido, duas vezes por segundo enquanto se vê e antes de cada clique; **um valor em falta é dúvida**); na dúvida conta como pedindo senha e fica o aviso, com «Abortar pedido».
 
+### A janela (Windows)
+
+`screen/win/show/notes/ask/`, na doca. A imagem vem em tamanho natural, ou mais pequena se não couber em metade do monitor.
+- «Vi» só se diz depois de a doca a pintar inteira. «Responder» larga primeiro o que estiver premido na projeção.
+- As esperas têm folga sobre as do ajudante: 950 ms depois de «Responder», 400 ms depois de a imagem mudar e entre cliques.
+- Com «Responder» carregado, Enter, Esc e Tab são do pedido; mantida 3 s, a Esc continua a ser a saída da projeção.
+- «Respondo lá»: o mesmo pedido não volta a aparecer aqui.
+- Por fazer: não confirmado e sem resposta ainda fecham o pedido sem dizer porquê, e no Linux não há janela.
+
 ### Como se sabe que é verdadeiro
 
 A janela mostra, **fora da imagem**, uma barra: «Pedido de administrador em <nó> · confirmado», com uma palavra escolhida

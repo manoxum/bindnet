@@ -27,6 +27,13 @@ Aceitar **não monta**. Quem aceita escolhe:
   sessão da janela): ver, guardar, enviar, criar pasta, mudar o nome e apagar, conforme a partilha. Não precisa
   de WinFsp nem de montagem. O painel web pede-o ao programa (`POST /api/folders/choose?place=explore:<id>`)
   e abre no computador do Bindnet. O descarregado vai sempre como anexo, nunca interpretado pela página.
+  A página mostra os nós em cima, este computador incluído, e um lado ou dois. Regras do motor
+  (`internal/folders/work`):
+  - copiar e mover entre quaisquer dois locais corre no programa, não na página, com pausa e cancelar; o que já
+    existe nunca se substitui sem a pessoa o pedir;
+  - apagar espera uns segundos por «Anular» e vai para o lixo; se o outro nó não tiver lixo, falha, e só então se
+    oferece «Apagar de vez», com confirmação própria e só enquanto o item continuar como estava;
+  - só se escreve onde a partilha o permite, e isso confere-se outra vez na hora de gravar ou apagar.
 - **Montar** — na pasta de sempre ou numa vazia à escolha.
 
 No celular, a pasta aceite abre-se na app Ficheiros; não há montagem.

@@ -23,3 +23,8 @@ tempo de resposta é a própria linha entre os dois computadores, no topo. Revog
 
 Novo em todas: favoritos nos serviços, «Administrador do Windows» (UAC) e as autorizações do sistema na mesma lista. A razão de
 um canal estar desligado abre-se ao carregar em «Sem ligação agora».
+
+## Ajuste do Acordo: E, F e G
+
+Partem da D e mudam só o separador Acordo. Nas três, «Entrar sem esperar» é uma linha de cada coluna. Muda o lugar de «Já pode entrar
+aqui»: E numa faixa por cima das colunas; F debaixo de «Controle e ecrã»; G no cartão do topo, em todos os separadores.

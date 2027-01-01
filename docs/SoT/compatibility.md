@@ -60,6 +60,12 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: barra dos escolhidos do explorador em janela estreita (`bindnet-desktop`): só aspeto. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: explorador de ficheiros novo no programa do computador (`bindnet-desktop`): página e motor locais sobre as partilhas de sempre.
+  Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Acordo de um nó redesenhado (`bindnet-frontend`) e menu do ícone no Linux que não se fecha (`bindnet-desktop`): só aspeto e
+  menu, com as rotas de sempre. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: testes do monitor extra só no Linux (só testes). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: Ligação e latência na doca da projeção (`bindnet-remote`): moldura nova `PATH` (132), só entre o agente e a janela do mesmo
   computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Senha e prazo nos links, e página nova da pasta (`bindnet-backend`, `bindnet-migration`, `bindnet-frontend`): tabela nova
@@ -636,7 +642,13 @@ alteração parece alheia à rede:
 - 2027-01-01: faixa de largar no GNOME ao meio do monitor (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: hotspot na janela do Linux: perguntas e senha (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: limite de tentativas ao ligar o UAC na projeção, guardado entre arranques (só local, ainda sem uso). `MIN_COMPATIBLE` mantido.
+- 2027-01-01: doca na projeção do Windows (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: porta dentro da projeção (`shown_ways`, `CARRY` 9 e 10, só a quem a anuncia). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: arrasto verdadeiro logo depois de uma faixa vazia (só local). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: retoques na porta dentro da projeção (só local). `MIN_COMPATIBLE` mantido.
+<<<<<<< HEAD
 - 2027-01-01: imagem e cliques de um UAC na projeção, ainda sem uso (mensagens 80 e 81, só para quem disser `shows_uac`). `MIN_COMPATIBLE` mantido.
+=======
+- 2027-01-01: «Abortar pedido» só oferecido a quem está autorizado naquele Windows, e textos da autorização do UAC (sem moldura nem campo novo). `MIN_COMPATIBLE` mantido.
+>>>>>>> origin/main
+- 2027-01-01: pedido de UAC na doca da projeção, ainda desligado (molduras 133 e 134, só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
