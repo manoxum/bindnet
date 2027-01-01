@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Controlo que se perdia ao arrancar o outro computador (`bindnet-remote`): ele ainda não estava pronto quando abria os canais, e a
+  apresentação «não me deixo controlar», atrasada num deles, chegava depois da boa e ficava a valer. A nova segue agora por todos os
+  canais, e é sempre a última palavra. Basta atualizar o computador que deixava de ser controlado. Falta confirmar em máquinas reais.
+  Compatibilidade: a mesma mensagem, repetida por canal; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Instalar no Windows sem perder o controlo à distância (`bindnet-desktop`, `bindnet-remote`): o agente era fechado no início e só
   voltava no fim, com 22 s de corte medidos. Passa a ficar a correr sozinho durante a troca, com os últimos acordos, e sai quando o
   novo arranca. Vale a partir da atualização seguinte à que o instala. Falta medir numa instalação real. O cartão de um ficheiro

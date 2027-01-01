@@ -131,6 +131,8 @@ pede a sessão se ainda não existir; arrastar move ou troca.
   num monitor vai para o vizinho desse monitor. No Windows, com um botão premido, o rato passa ao monitor encostado em vez de
   saltar para o nó (uma janela levada à porta vai na mesma para o nó), e um monitor ligado ou retirado é visto de 2 em 2 s. Por fazer: um nó do meio só tem porta do lado por
   onde se entrou, porque não conhece a grelha de quem o controla.
+- **A apresentação nova segue por todos os canais** (`link/direct.rs introduce`): cada canal abre com uma, e só por um a antiga ainda
+  a caminho noutro chegava depois e ficava a valer (o outro julgava que este computador não se deixa controlar).
 - **Arrastar na grelha é um gesto da própria janela**, não um arrasto do sistema: não abre as portas de transferência.
   A mudança grava-se ao largar e o agente aplica-a logo.
 - **Aspeto de cada ecrã**, igual em todas as grelhas: a controlar (azul, borda grossa), ligado (verde), nos dois sentidos

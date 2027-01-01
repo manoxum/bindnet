@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Apresentação nova por todos os canais (`bindnet-remote`): o `HELLO` de sempre, que um nó já recebia uma vez por canal
+  aberto. Um nó antigo também passa a ficar com a última. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: O agente antigo fica até o novo o render, numa instalação no Windows (`bindnet-remote`, `bindnet-desktop`): a passagem é
   entre dois processos do mesmo computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Janela largada no monitor que mostra um nó (`bindnet-remote`, extensão do `bindnet-desktop`): usa o `WINDOW_OPEN` de
