@@ -10,7 +10,8 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 |---|---|---|---|
 | [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado · [D](2027-01-01-detalhe-do-no/proposta-d.html): topo da C, separadores da A, painel lateral da B | A, B e C: o utilizador escolheu uma parte de cada; a D junta-as e foi **aprovada** em 2027-01-01 |
 | [2027-01-01-utilizadores-remotos](2027-01-01-utilizadores-remotos/index.html) | Utilizadores remotos (página nova) | [A](2027-01-01-utilizadores-remotos/proposta-a.html): lista à esquerda, utilizador à direita · [B](2027-01-01-utilizadores-remotos/proposta-b.html): todos lado a lado num quadro · [C](2027-01-01-utilizadores-remotos/proposta-c.html): primeiro a lista, e ao abrir um utilizador o quadro da B só com ele e o padrão | A e B: o utilizador pediu uma combinação, sem lista fixa ao lado; a C junta-as e foi **aprovada** em 2027-01-01 |
-| [2027-01-01-painel-nativo](2027-01-01-painel-nativo/index.html) | Programa nativo, no Windows e no Linux | [A](2027-01-01-painel-nativo/proposta-a.html): janela pequena com três páginas, primeiro os computadores · [B](2027-01-01-painel-nativo/proposta-b.html): janela larga com os assuntos ao lado · [C](2027-01-01-painel-nativo/proposta-c.html): painel rápido no ícone, e a janela só para configurar · [D](2027-01-01-painel-nativo/proposta-d.html), pedida depois: as três num só programa, como modos de ver, sempre com o orbe | espera a escolha do utilizador |
+| [2027-01-01-explorador-ficheiros](2027-01-01-explorador-ficheiros/index.html) | Explorador web de ficheiros: pasta recebida e página do link | [A](2027-01-01-explorador-ficheiros/proposta-a.html): lista limpa com o caminho no topo · [B](2027-01-01-explorador-ficheiros/proposta-b.html): galeria de miniaturas, o orbe ao centro · [C](2027-01-01-explorador-ficheiros/proposta-c.html): «lá» e «neste computador», o orbe no meio | espera a escolha do utilizador |
+| [2027-01-01-painel-nativo](2027-01-01-painel-nativo/index.html) | Programa nativo, no Windows e no Linux | [A](2027-01-01-painel-nativo/proposta-a.html): janela pequena com três páginas, primeiro os computadores · [B](2027-01-01-painel-nativo/proposta-b.html): janela larga com os assuntos ao lado · [C](2027-01-01-painel-nativo/proposta-c.html): painel rápido no ícone, e a janela só para configurar · [D](2027-01-01-painel-nativo/proposta-d.html), pedida depois: as três num só programa, como modos de ver, sempre com o orbe | **D aprovada** em 2027-01-01; a parte do hotspot, acrescentada depois, espera a aprovação |
 
 `shared/` serve todas as pastas.
 
@@ -44,6 +45,33 @@ tempo de resposta é a própria linha entre os dois computadores, no topo. Revog
 
 Novo em todas: favoritos nos serviços, «Administrador do Windows» (UAC) e as autorizações do sistema na mesma lista. A razão de
 um canal estar desligado abre-se ao carregar em «Sem ligação agora».
+
+## Explorador de ficheiros
+
+Redesenho das duas páginas de hoje: a pasta recebida, aberta pelo programa, e a página do link. Em baixo troca-se
+**Recebida / Link**, o estado (normal, só leitura, vazia, sem ligação; no link também um só ficheiro e link apagado) e o tema.
+
+| | A | B | C |
+|---|---|---|---|
+| Estrutura | uma coluna | galeria | duas zonas |
+| Vista por omissão | lista | grelha | lista |
+| Abrir um ficheiro | ecrã inteiro | cinema, com os vizinhos por baixo | janela ao centro |
+| Já neste computador | gaveta por baixo da lista | prateleira | zona da direita, viva mesmo sem ligação |
+
+Em todas há lista, grelha e árvore (em A e B, com a árvore e o ecrã largo, o ficheiro vê-se ao lado, como hoje na página do link).
+
+- **Segurança:** um ficheiro de outro nó nunca é interpretado como página na origem do painel. Só há pré-visualização de imagem
+  (SVG apenas em `<img>`), som, vídeo, PDF e texto simples. Um programa nunca se abre: mostra-se só a pasta onde fica. «Noutro
+  separador» existe apenas no link, como hoje. Na variante link não aparecem nomes de nós nem caminhos.
+- **Nova** (não existe no código de hoje):
+  - na pasta recebida: pesquisa, ordenar, lista/grelha/árvore, pré-visualização ao carregar, miniaturas, «Guardar e abrir» e
+    «Guardar e abrir a pasta», «Já neste computador», marca «Neste computador», estado da ligação e canal;
+  - nas duas: seleção de vários com ações em conjunto (no link, descarregar um a um os escolhidos), «Abrir pasta», «Tentar de
+    novo», barra de progresso e cancelar, filme de vizinhos (B), arrastar para «Neste computador» (C);
+  - só na pasta recebida: arrastar ficheiros do computador para enviar.
+- **Cuidado ao implementar:** «Abrir pasta» e «Guardar e abrir» pedem ações novas ao programa; o progresso do envio pede saber
+  quantos bytes já foram; miniaturas e pré-visualização na pasta recebida pedem que o programa sirva o ficheiro com o tipo
+  decidido por ele, sem o deixar correr como página (hoje vai sempre como anexo).
 
 ## Programa nativo: para onde foi cada coisa
 
@@ -88,3 +116,8 @@ Pedida pelo utilizador para juntar A, B e C. O modo muda a moldura; o assunto ab
 - **«Abrir pasta»** em cada ficheiro (a enviar e recebido), pasta e pen: abre o gestor de ficheiros no sítio onde está. Uma pasta desligada
   não se abre.
 - **Por confirmar no GNOME:** se a extensão dos ícones separa o clique do botão direito. Se não, um clique abre o menu, que começa por «Abrir o Bindnet».
+- **Hotspot, pedido depois:** tem página própria no Completo, é um separador de «Este computador» no Compacto e, no Rápido, uma linha com
+  o interruptor. Em cima: ligar e desligar, senha, mudar a rede e ligar um aparelho. Por baixo, os clientes ligados, ausentes e bloqueados.
+  Carregar num cliente abre, no mesmo sítio, o perfil, cortar ou repor a internet, mudar o nome, dar mais tempo e bloquear.
+- **«Ligar» um cliente** mostra o código e a rede: é o aparelho que entra, daqui não se pode obrigar. **«Desligar»** tira-o da rede sem o
+  bloquear e é a única ação que o serviço ainda não tem à parte; as outras já existem no painel web.

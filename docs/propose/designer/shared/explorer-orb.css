@@ -1,0 +1,6 @@
+/* O orbe de hoje, copiado sem alterações da proposta D do programa nativo. */
+.mark { --s: 9rem; position: relative; flex: none; display: grid; place-items: center; width: var(--s); height: var(--s); border-radius: 50%; }
+.mark .disc { position: relative; z-index: 1; display: grid; place-items: center; width: calc(var(--s) * var(--k, .6)); height: calc(var(--s) * var(--k, .6)); border-radius: 50%; border: max(2px, calc(var(--s) * .018)) solid hsl(var(--primary)); background: #f4f8f5; overflow: hidden; transition: transform .2s; } .mark:hover .disc { transform: scale(1.04); } .mark:active .disc { transform: scale(.97); } .mark img { width: calc(var(--s) * var(--k, .6) * .64); }
+.mark.on { background: radial-gradient(closest-side, hsl(var(--primary) / .34), transparent); } .mark > i { position: absolute; inset: 20%; border: 2px solid hsl(var(--primary)); border-radius: 50%; opacity: 0; animation: pulse 3.6s linear infinite; animation-delay: calc(var(--t) - var(--n) * 1.2s); pointer-events: none; } @keyframes pulse { from { opacity: .65; transform: scale(1); } to { opacity: 0; transform: scale(1.64); } }
+.mark:not(.on) .disc { background: hsl(var(--muted)); border-color: hsl(var(--line)); color: hsl(var(--dim)); } .mark:not(.on) .disc svg { width: 40%; height: 40%; }
+@media (prefers-reduced-motion: reduce) { .mark > i { animation: none; } }
