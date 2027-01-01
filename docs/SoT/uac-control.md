@@ -14,6 +14,10 @@ sequer foi compilada.
 - **Fora:** início de sessão (depois de reiniciar ou terminar a sessão), Ctrl+Alt+Del, celular como controlador,
   «Ver ecrã». Não se usa `uiAccess`, que exigiria assinar o agente e instalá-lo em Program Files: ele é grande, fala
   com a rede e vive numa pasta escrevível.
+- **Aviso a quem vê** (`hub/blocked/unseen.rs`): enquanto o ecrã seguro está à frente, as janelas que mostram este
+  computador dizem que há uma autorização à espera e que se responde nele. Não leva nada do que o UAC mostra. Repete-se a
+  cada segundo e sai sozinho 4 s depois do último. Também com o acesso ligado (o ajudante trata do UAC sem
+  `Input::Blocked`). O celular ainda não o mostra.
 - **Fase 2 (não feita):** ver o ecrã seguro à distância. Ver «O que falta para ver o ecrã seguro».
 
 ## Janelas de administrador

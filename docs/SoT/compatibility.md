@@ -584,3 +584,4 @@ alteração parece alheia à rede:
 - 2027-01-01: Correções da grelha e pausa do som que não arranca: nenhum campo nem moldura nova; `width` e `height` da apresentação passam a contar só os monitores por onde quem entra pode andar. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Todos os serviços locais só para um acordo (`offer_local`): coluna e campo opcional só do painel; entre nós continuam a ir apenas nomes oferecidos. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: A janela da projeção volta ao seu monitor quando a disposição muda: só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Aviso de UAC ou bloqueio sobre a imagem: campo opcional `unseen` em `ViewInfo`, só para quem diz `shows_unseen`. O telefone não o diz e não o recebe. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- UAC e ecrã bloqueado na projeção (`bindnet-remote`): o Windows não os deixa ir na imagem, e quem só via o ecrã não sabia que
+  havia uma autorização à espera. Agora aparece um aviso sobre a imagem, no visor de Linux e no navegador, até ser respondida
+  no próprio computador. Compatibilidade: campo opcional `unseen`, só para quem diz `shows_unseen`; os dois lados precisam desta
+  versão para o aviso aparecer; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - «Projetar neste monitor» no Linux (`bindnet-remote`): mudar a ordem na grelha reposiciona os monitores, e o GNOME levava a
   janela do outro computador para o ecrã errado. Agora volta ao monitor escolhido. Compatibilidade: só local;
   `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
