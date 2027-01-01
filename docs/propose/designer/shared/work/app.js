@@ -6,7 +6,7 @@ const focusKey = el => !el || el === document.body ? '' : ['search', 'rename', '
 function paint(fresh = false) {
   const was = document.activeElement, box = was?.closest?.('#app .zone'), find1 = was?.closest?.('#app') ? focusKey(was) : '', caret = was?.selectionStart, tops = $$('.items').map(x => [x.scrollTop, x.scrollLeft]);
   $('#app').innerHTML = draws() + queue(); $('#app').classList.toggle('enter', fresh);
-  $$('.items').forEach((x, i) => tops[i] && ([x.scrollTop, x.scrollLeft] = tops[i])); $$('.items.cols').forEach(x => x.scrollLeft = x.scrollWidth);
+  $$('.items').forEach((x, i) => tops[i] && ([x.scrollTop, x.scrollLeft] = tops[i])); $$('.items.cols, .crumbs').forEach(x => x.scrollLeft = x.scrollWidth);
   $$('.zone').forEach(z => { if (!$('.item[tabindex="0"]', z)) $('.item', z)?.setAttribute('tabindex', 0); });
   if (find1) { const back = $((box ? `.zone[data-zone="${box.dataset.zone}"] ` : '') + find1) ?? $('.zone.now .item[tabindex="0"]'); back?.focus({ preventScroll: true }); if (caret != null && back?.matches('input')) back.setSelectionRange(caret, caret); }
   $('[data-act=state]').textContent = STATES[S.state]; tick(0);

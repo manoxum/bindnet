@@ -33,3 +33,5 @@ body { padding: 0; height: 100dvh; overflow: hidden; } #app { height: 100dvh; di
 @media (pointer: coarse) { .reach, .grid .box[aria-checked=false] { opacity: 1; } .item { min-height: 3rem; } }
 @container zone (max-width: 620px) { .item .w2, .item .w3, .thead .w2, .thead .w3 { display: none; } } @container zone (max-width: 480px) { .item .w1, .thead .w1 { display: none; } .narrow { display: block; } .bar .btn:not(.icon):not(.main) { padding: 0 .6rem; } } .zone { container: zone / inline-size; }
 @media (max-width: 760px) { #app { padding: .6rem .6rem 4.2rem; } .col { flex-basis: 78vw; } .tools kbd { display: none; } .left { min-width: 0; } .job .row { flex-wrap: wrap; } }
+/* Em janela estreita os favoritos descem de linha, para o caminho se ler, e vê-se sempre o fim dele. */
+@container zone (max-width: 1000px) { .stars { order: 9; width: 100%; } .tools:has(.stars) .crumbs { flex-basis: 12rem; } }
