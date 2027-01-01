@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt" data-users>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta E · Quem entra, numa faixa em cima</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/base/parts.css"><link rel="stylesheet" href="../../shared/node/lines.css"><link rel="stylesheet" href="../../shared/node/entry.css">
+<style>
+.hero { padding: 0; margin-bottom: 1rem; overflow: hidden; }
+.pair { position: relative; display: grid; grid-template-columns: 1fr minmax(9rem, 1.6fr) 1fr; align-items: center; gap: 1rem; padding: 2rem 1.5rem 1.5rem; text-align: center; }
+.pair .orb { margin: 0 auto .7rem; } .pair .back { position: absolute; left: .7rem; top: .7rem; } .pair .tools { grid-column: 1 / -1; display: flex; justify-content: center; margin-top: .7rem; }
+/* A linha entre os dois é o tempo de resposta dos últimos segundos; os traços que correm mostram que está viva. */
+.wire .flow { height: 3.6rem; margin: .3rem 0 .1rem; -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.flow path:nth-child(2) { opacity: .4; } .flow path:nth-child(3) { stroke-width: 3; stroke-linecap: round; stroke-dasharray: 5 13; animation: run 1.1s linear infinite; } @keyframes run { to { stroke-dashoffset: -18; } }
+.wire strong { font-weight: 500; font-size: 1.25rem; }
+.lanes { display: flex; justify-content: center; gap: .4rem; margin-top: .5rem; flex-wrap: wrap; } .lane { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: .65rem; color: hsl(var(--dim) / .55); border: 1px solid hsl(var(--line)); transition: .15s; } .lane:hover { border-color: hsl(var(--primary)); transform: translateY(-1px); } .lane.on { color: hsl(var(--fg)); } .lane.now { background: hsl(var(--primary) / .15); border-color: transparent; color: hsl(var(--primary)); }
+.tabs { position: relative; display: flex; justify-content: center; border-top: 1px solid hsl(var(--line)); background: hsl(var(--bg) / .45); overflow-x: auto; scrollbar-width: none; }
+.tabs button { display: flex; align-items: center; gap: .5rem; padding: .85rem 1.15rem; color: hsl(var(--dim)); font-weight: 500; white-space: nowrap; transition: color .15s; } .tabs button:hover, .tabs button[aria-selected=true] { color: hsl(var(--fg)); } .tabs button[aria-selected=true] .ic { color: hsl(var(--primary)); } .tabs button:focus-visible { outline-offset: -3px; }
+.tabs i { position: absolute; bottom: 0; left: 0; height: 2px; width: 1px; background: hsl(var(--primary)); transform-origin: left; transition: transform .28s cubic-bezier(.3, .9, .3, 1); }
+.dot { width: .5rem; height: .5rem; border-radius: 50%; background: hsl(var(--warn)); }
+.two { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; align-items: start; } .wide { grid-column: 1 / -1; }
+.side { display: flex; align-items: center; gap: .85rem; padding: .3rem .3rem 0; } .way { display: inline-flex; align-items: center; gap: .15rem; padding: .45rem .6rem; border-radius: .7rem; background: hsl(var(--primary) / .12); color: hsl(var(--primary)); } .way .arrow svg { width: .9rem; height: .9rem; animation: nudge 1.8s ease-in-out infinite; } @keyframes nudge { 50% { transform: translateX(2px); } }
+.wide .lead { margin: -.3rem 0 .9rem; }
+.needs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .8rem; } .need { display: flex; align-items: center; gap: .75rem; min-height: 3.4rem; padding: .6rem .85rem; border-radius: .75rem; border: 1px solid hsl(var(--line)); min-width: 0; } .need > .ic { color: hsl(var(--primary)); } .need.miss { border-color: hsl(var(--warn) / .35); background: hsl(var(--warn) / .07); } .need.miss > .ic { color: hsl(var(--warn)); }
+.uses { display: flex; gap: .35rem; color: hsl(var(--dim) / .35); } .uses .on { color: hsl(var(--primary)); }
+.drawer .title h2 { font-size: 1.15rem; } .lead { color: hsl(var(--dim)); margin-bottom: 1rem; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .pair { align-items: start; gap: .4rem; padding: 3rem .7rem 1rem; grid-template-columns: 1fr 1fr 1fr; } .pair h1 { font-size: 1rem; } .pair .orb { width: 3.4rem; height: 3.4rem; } .acts { width: 100%; } .acts > .btn { flex: 1; } .wire .num .small { display: block; } .wire { display: contents; } .wire .num { margin-top: .9rem; } .pair > :nth-child(4) { order: 1; } .wire .flow { order: 2; grid-column: 1 / -1; } .wire .lanes { order: 3; grid-column: 1 / -1; margin: 0; } .pair .tools { order: 4; } .tabs { justify-content: flex-start; } .tabs button { flex: 1; justify-content: center; padding: .8rem .55rem; } .tabs .ic, .uses { display: none; } }
+</style></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/node/data.js"></script><script src="../../shared/base/kit.js"></script><script src="../../shared/node/app.js"></script><script src="../../shared/node/lines.js"></script><script src="../../shared/node/entry.js"></script>
+<script>
+let tab = location.hash.slice(2) || "acordo", at = "";
+const actions = `<div class="row wrap acts">${btn("control", "Controlar", "mouse", "main")}${btn("extend", "Estender", "extend")}${btn("send", "Enviar", "send")}<div style="position:relative">${round("more", "Mais ações", "more")}</div></div>`;
+const card = (icon, text, body, side) => `<section class="card">${title(icon, text, side)}${body}</section>`;
+const group = key => S.perms.find(g => g.key === key), channel = key => S.channels.find(c => c.key === key);
+
+P.groups = () => S.perms.map(g => item("perm:" + g.key, g.icon, g.name, live("perm-" + g.key), g.native ? "" : sw("group", g.on, g.name, `data-key="${g.key}"`), `data-tile="${g.key}"`)).join("") + plain("terminal", "Terminal SSH", live("ssh"), btn("who", "Quem entra", "", "sm quiet") + sw("ssh", S.ssh, "Terminal SSH"), S.ssh ? 'style="background:hsl(var(--primary) / .14);color:hsl(var(--primary))"' : "") + aloneHere();
+P.system = () => S.system.map(s => `<div class="need ${s.on ? "" : "miss"}"><span class="ic">${ICONS[s.on ? "check" : "info"]}</span><span class="grow"><span>${s.name}</span><span class="small dim cut">${s.note}</span></span>${s.on ? "" : btn("grant", "Autorizar", "", "sm", `data-key="${s.key}"`)}</div>`).join("");
+P.lines = () => S.channels.map(c => item("channel:" + c.key, c.icon, c.name, c.open ? c.note : "Sem ligação agora", `<span class="uses">${S.uses.map(u => `<span class="ic ${c.allow.includes(u[0]) ? "on" : ""}" title="${u[1]}: ${c.allow.includes(u[0]) ? "passa" : "não passa"}">${ICONS[u[2]]}</span>`).join("")}</span><span class="num small" style="min-width:3.2rem;text-align:right">${c.open ? (c.key === "p2p" ? live("ms") : c.ms + " ms") : "—"}</span>`, c.open ? 'style="background:hsl(var(--primary) / .14);color:hsl(var(--primary))"' : "")).join("");
+
+// O que o outro lado me deixa fazer: só se vê e se pede, porque é ele quem decide.
+const THERE = [
+  { key: "files", icon: "file", name: "Ficheiros", items: [["Enviar-lhe ficheiros", 1], ["Enviar para a área de transferência dele", 1], ["Ver os ficheiros que ele partilha", 1]] },
+  { key: "folders", icon: "folder", name: "Pastas e pens", items: [["Oferecer-lhe pastas", 1], ["Usar as pens que ele partilha", 0]] },
+  { key: "control", icon: "mouse", name: "Controle e ecrã", items: [["Controlar, com ecrã e som", 1], ["Usar o ecrã dele como monitor", 1]] },
+  { key: "admin", icon: "shield", name: "Administrador do Windows", items: [["Responder a pedidos de administrador (UAC)", 0], ["Mexer em janelas de administrador", 0], ["Desbloquear o ecrã", 0]] },
+  { key: "ssh", icon: "terminal", name: "Terminal SSH", items: [["Abrir uma linha de comandos lá", 0]] },
+].map(g => ({ ...g, items: g.items.map(([name, state]) => ({ name, state })) }));
+// 0: não deixa; 1: deixa; 2: pedido feito.
+const allowed = g => { const on = g.items.filter(i => i.state === 1).length, asked = g.items.some(i => i.state === 2); return asked ? "À espera da resposta dele" : on === g.items.length ? "Pode fazer tudo" : on ? `Pode ${on} de ${g.items.length}` : "Ainda não pode"; };
+P.there = () => THERE.map(g => { const on = g.items.some(i => i.state === 1); const tile = on ? 'style="background:hsl(var(--primary) / .14);color:hsl(var(--primary))"' : "";
+  // Uma só opção não precisa de abrir nada.
+  return g.items.length === 1 ? plain(g.icon, g.name, allowed(g), `<span style="padding-right:.4rem">${wish(g, g.items[0], 0)}</span>`, tile) : item("there:" + g.key, g.icon, g.name, allowed(g), "", tile); }).join("") + aloneThere();
+const wish = (g, i, n) => i.state === 1 ? '<span class="small dim">Permitido</span>' : btn("request", i.state ? "Cancelar" : "Pedir", "", i.state ? "sm quiet" : "sm", `data-key="${g.key}:${n}"`);
+const side = (from, to, name, note) => `<div class="side"><span class="way">${ic(from)}<span class="ic arrow">${ICONS.right}</span>${ic(to)}</span><div><h2>${name}</h2><div class="small dim">${note}</div></div></div>`;
+
+const INSIDE = {
+  alone: key => alone[key](),
+  there: key => { const g = THERE.find(x => x.key === key); return `<ul class="list">${g.items.map((i, n) => `<li><span class="grow">${i.name}</span>${wish(g, i, n)}</li>`).join("")}</ul>${g.key === "admin" ? `<p class="small dim">A confirmação faz-se no próprio Windows do ${S.name}.</p>` : ""}`; },
+  perm: key => { const g = group(key); return `<ul class="list" ${g.on ? "" : 'style="opacity:.45"'}>${g.items.map(i => `<li class="wrap"><div class="grow" style="min-width:10rem"><div>${i.name}</div>${i.note ? `<div class="small dim">${i.note}</div>` : ""}</div>${i.choice ? `<select data-choice="${i.key}" aria-label="${i.name}">${i.choice.map((c, n) => `<option ${n === i.value ? "selected" : ""}>${c}</option>`).join("")}</select>` : sw(i.native ? "admin" : "perm", i.on, i.name, `data-key="${i.key}" ${g.on ? "" : "disabled"}`)}</li>`).join("")}</ul>`; },
+  channel: key => { const c = channel(key); return `${c.open ? "" : `<p class="small dim">${c.why}</p>`}<ul class="list">${S.uses.map(u => `<li><span class="grow">${{ services: "Serviços", control: "Controle remoto", display: "Ecrã externo" }[u[0]]}</span>${sw("allow", c.allow.includes(u[0]), u[1], `data-channel="${c.key}" data-use="${u[0]}"`)}</li>`).join("")}</ul>`; },
+};
+const PANELS = {
+  facts: () => ["finger", "Emparelhamento e identidade", "Confirme que o código é igual no outro painel.", P.facts()],
+};
+const see = () => { const [kind, key] = at.split(":"), [icon, name, lead, body] = PANELS[kind](key); return `<div class="title">${ic(icon)}<h2>${name}</h2>${round("shut", "Fechar", "close", "quiet sm")}</div><p class="lead">${lead}</p>${body}`; };
+// Depois de mudar: atualiza as linhas e o painel aberto, sem repetir a entrada.
+const redraw = () => { const focus = document.activeElement?.dataset, same = focus?.act && `#body [data-act="${focus.act}"]${focus.key ? `[data-key="${focus.key}"]` : ""}${focus.use ? `[data-use="${focus.use}"]` : ""}`; part("groups"); part("there"); part("lines"); refresh(); if (same) $(same)?.focus(); };
+
+const TABS = {
+  resumo: ["Resumo", "pulse", () => `<div class="two enter">${card("pulse", "A decorrer", `<div data-part="sessions">${P.sessions()}</div>`)}${card("star", "Serviços favoritos", `<div class="sites" data-part="sites" data-limit="4" data-fav>${P.sites(4, true)}</div>`, btn("tab", "Ver todos", "", "sm quiet", `data-tab="servicos"`))}<section class="card wide">${P.restore()}</section></div>`],
+  acordo: ["Acordo", "hand", () => `<div class="two enter">
+    <section class="card wide" data-when-entries ${S.entries.length ? "" : "hidden"}>${title("hand", "Já pode entrar aqui")}<div class="entries" data-part="entries">${P.entries()}</div></section>
+    <div class="stack">${side("monitor", "server", "O que eu faço lá", `Quem decide é o ${S.name}; daqui pode pedir.`)}<section class="card set" data-part="there">${P.there()}</section></div>
+    <div class="stack">${side("server", "monitor", "O que ele faz aqui", "Quem decide é você, neste computador.")}<section class="card set" data-part="groups">${P.groups()}</section></div>
+    <section class="card wide">${title("monitor", "Autorizações deste computador")}<div class="needs" data-part="system">${P.system()}</div></section></div>`],
+  servicos: ["Serviços", "grid", () => `<div class="stack enter">${card("grid", `Serviços de ${S.name}`, P.finder() + `<div class="sites" data-part="sites">${P.sites()}</div>`)}<div class="two">${card("share", "O que lhe ofereço", `<div data-part="offer">${P.offer()}</div>`, btn("offer", "Adicionar", "plus", "sm"))}<section class="card">${P.local()}</section></div></div>`],
+  ligacao: ["Ligação", "zap", () => `<div class="two enter"><div class="stack"><p class="label">Canais, e o que passa em cada um</p><section class="card set" data-part="lines">${P.lines()}</section></div><div class="stack"><p class="label">Confiança</p><section class="card set">${line("facts", "finger", "Emparelhamento e identidade", live("seenText"))}</section></div></div>`],
+};
+LIVE.seenText = () => `Último contacto há ${LIVE.seen()} s`;
+const mark = () => { const on = $(".tabs [aria-selected=true]"), bar = $(".tabs i"); if (on) { bar.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth})`; on.scrollIntoView({ block: "nearest", inline: "nearest" }); } };
+
+start(() => `<section class="card hero"><div class="pair"><div class="back">${round("back", "Voltar", "back", "quiet sm")}</div>
+    <div><span class="orb">${ic("monitor")}</span><h1>Este computador</h1><div class="small dim num">recebe ${live("down")}</div></div>
+    <div class="wire"><div class="num"><strong>${live("ms")}</strong> <span class="small dim">Internet direta</span></div><svg class="spark flow" viewBox="0 0 300 50" preserveAspectRatio="none" role="img" aria-label="Tempo de resposta nos últimos segundos"></svg><div class="lanes">${S.channels.map(c => `<button class="lane ${c.key === "p2p" ? "now" : c.open ? "on" : ""}" data-act="goto" data-key="channel:${c.key}" aria-label="${c.name}" title="${c.name}: ${c.open ? c.note : "sem ligação agora"}">${ic(c.icon)}</button>`).join("")}</div></div>
+    <div><span class="orb">${ic("server")}</span><h1>${S.name}</h1><div class="small dim num">recebe ${live("up")}</div></div><div class="tools">${actions}</div></div>
+    <div class="tabs" role="tablist">${Object.entries(TABS).map(([key, [name, icon]]) => `<button role="tab" data-act="tab" data-tab="${key}" aria-selected="${key === tab}">${ic(icon)}${name}${key === "resumo" ? '<span class="dot" title="Um pedido à espera"></span>' : ""}</button>`).join("")}<i></i></div></section>
+  <div id="body">${(TABS[tab] ?? TABS.resumo)[2]()}</div>`, {
+  ...ENTRY_ACTS,
+  tab: b => { tab = b.dataset.tab; S.query = ""; S.onlyFav = false; $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === tab)); $("#body").innerHTML = TABS[tab][2](); mark(); },
+  goto: b => { open.clear(); open.add(b.dataset.key); ACT.tab({ dataset: { tab: "ligacao" } }); $(`[data-item="${b.dataset.key}"]`).scrollIntoView({ block: "nearest", behavior: "smooth" }); },
+  see: b => { at = b.dataset.see; drawer(see()); },
+  users: () => say("Abria a página Utilizadores remotos"),
+  ssh: () => { S.ssh = !S.ssh; redraw(); },
+  request: b => { const [key, n] = b.dataset.key.split(":"), item = THERE.find(g => g.key === key).items[n]; item.state = item.state ? 0 : 2; redraw(); say(item.state ? `Pedido enviado ao ${S.name}` : "Pedido cancelado"); },
+  group: b => { const g = group(b.dataset.key); g.on = !g.on; redraw(); },
+  allow: b => { const c = channel(b.dataset.channel), u = b.dataset.use, on = c.allow.includes(u); if (on && S.channels.filter(x => x.allow.includes(u)).length === 1) return say("Tem de ficar pelo menos um canal"); c.allow = on ? c.allow.filter(x => x !== u) : [...c.allow, u]; redraw(); },
+});
+document.addEventListener("click", () => { const waiting = S.asked.some(a => !a.mine), dot = $(".dot"); if (dot) { dot.hidden = !waiting; mark(); } });
+mark(); addEventListener("resize", mark); document.fonts?.ready.then(mark);
+</script></body></html>
