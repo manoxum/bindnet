@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Partilhar um disco inteiro, uma pen ou um disco externo (`bindnet-desktop`), desde que não seja o do sistema, que se
+  reconhece pelo próprio sistema. As pens e discos externos montam-se e saem sozinhos entre os nós, também quando a
+  ligação cai e volta. Corrige a oferta, que nunca dizia ao outro nó que era uma unidade: por isso a montagem automática
+  nunca tinha funcionado. Por confirmar num Windows real.
+- Permissões de cada acordo, item a item e em árvore (`bindnet-backend`, `bindnet-frontend`, `bindnet-desktop`,
+  `bindnet-android`, `bindnet-migration`): ficheiros, pastas, unidades, controle e ecrã; no celular também o hotspot e o
+  «Encontrar pelo ID». Migração nova `20270101090000_mesh_permissions`. Compatibilidade: campos opcionais, rotas e tabela
+  novas; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Controlar também **dentro** das janelas de administrador do Windows (`bindnet-uac`), pela borda, com rato e teclado
   inteiro. Desligado por omissão: autoriza-se em cada Windows com `bindnet-uac enable-windows <chave>`, à parte do UAC.
   Gestos assinados; nada fica premido se a ligação cair. Nunca correu num Windows. Compatibilidade: capacidade nova

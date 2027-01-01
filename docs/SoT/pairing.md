@@ -437,6 +437,30 @@ Cada pasta partilhada é um acordo próprio, preso ao emparelhamento: acaba com 
 meios aceites. Rotas `POST /api/mesh/pairing/{id}/folders` e `GET /api/mesh/pairing/{id}/folder/{share}`, as
 duas assinadas. Ver [folders.md](folders.md).
 
+## Permissões por item
+
+O que o acordo com um nó o deixa fazer, numa árvore. Fonte única: `services/bindnet-backend/internal/permissions`
+(`catalog.go`); painel, programa e app desenham o que o servidor lhes dá, sem conhecer as chaves.
+
+| Grupo | Item | Por omissão |
+|---|---|---|
+| Ficheiros | Receber ficheiros; receber na área de transferência; ver os partilhados aqui | ligado |
+| Pastas e unidades | Oferecer-me pastas (fechado, também não entram unidades) | ligado |
+| → Pens e discos externos | Partilhar os daqui ao ligá-los (decidir em cada unidade, nunca, só ver, ver e alterar) | decidir |
+| → Pens e discos externos | Montar aqui os dele (só computadores) | ligado |
+| Controle e ecrã | Pedir controle; pedir ecrã externo | ligado |
+| Este computador (só celulares) | Gerir o hotspot; ligar «Encontrar pelo ID» | desligado |
+
+- Cada nó decide sobre si: não se negoceia nem se envia. Impõe-se em quem recebe o pedido, que responde 403.
+- Um **grupo desligado fecha tudo** o que tem dentro. Com a base de dados a falhar, recusa-se.
+- Fechar «Pedir controle» ou «Oferecer-me pastas» não acaba com o que já está acordado: isso encerra-se à parte. Fechar
+  as unidades retira logo as que cá estão.
+- Tabela `mesh_permissions` (`choices`, só o que difere da omissão). Os dois itens do celular continuam nas tabelas
+  `mesh_mobile_hotspot` e `mesh_mobile_find_by_id`, que os cartões próprios também mudam.
+- `GET/PUT /api/mesh/pairings/{id}/permissions` (sessão, com auditoria; `{"values":{"drives.share":"read"}}`, tudo ou
+  nada). `GET /api/mesh/pairing/{id}/permissions`, assinado: o celular lê o que pode fazer, sem o poder mudar.
+- Dentro do controle (rato, teclado e som em separado) ainda não há permissões por item: é o agente que as teria de impor.
+
 ## Painel
 
 - Página Servidores: caixa de pedidos recebidos (rever e aceitar, recusar)

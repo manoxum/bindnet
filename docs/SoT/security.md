@@ -207,6 +207,9 @@ decorrer vai até ao fim.
 - Quem recebe uma pasta só chega ao que está dentro dela. O backend só leva bytes cifrados entre os dois
   programas, mas conhece a chave da partilha. Revogar corta a meio de um ficheiro. Só leitura e sem gateway por
   omissão. Regras e recusas em [folders.md](folders.md#segurança).
+- Um volume inteiro só se partilha se não for o do sistema, reconhecido pelo sistema operativo e não pela letra ou nome
+  ([folders.md](folders.md#discos-inteiros-pens-e-discos-externos)). Partilhar unidades ao ligá-las vem desligado.
+- As [permissões por item](pairing.md#permissões-por-item) são impostas por quem recebe o pedido, e recusam se a base falhar.
 - No macOS a pasta é servida por NFS num socket de ficheiro `0700`, nunca numa porta. No Windows a DLL do
   WinFsp é carregada pelo caminho completo lido do registo.
 - `GET /api/folders/stream/{ticket}` não pede sessão: vale o bilhete, aleatório de 128 bits, de uma só vez e de

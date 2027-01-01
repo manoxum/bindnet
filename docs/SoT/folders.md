@@ -50,25 +50,40 @@ Na listagem, cada pasta partilhada mostra por baixo quem a vê (cada nó e, se h
 link») e ícones do que cada um pode fazer. O link público cria-se nas janelas de Linux e Windows e na página
 local.
 
-## Pens e discos USB (unidades removíveis)
+## Discos inteiros, pens e discos externos
 
-São pastas partilhadas como as outras, com a raiz da unidade. O código está em
-`bindnet-desktop/internal/folders/removable`.
+São pastas partilhadas como as outras, com a raiz do volume. Código em `bindnet-desktop/internal/folders`: `disk`
+(reconhecer volumes), `guard` (o que se pode partilhar), `removable` (acompanhar as unidades) e `absent.go`.
 
-- **O que conta**: no Linux, o que está montado em `/media` ou `/run/media`, num disco por USB ou de suporte
-  removível; no Windows, letras removíveis ou de discos ligados por USB. Nunca o disco do sistema nem os
-  internos. No macOS ainda não se reconhecem. O guard só deixa partilhar uma raiz se for a de uma destas.
-- **Modo** (nas definições): «Perguntar» (por omissão; um aviso, e partilha-se na página das pastas, com a
-  opção «Sempre para esta unidade»), «Automático» (com os computadores escolhidos, ou com o único
-  emparelhado) e «Só manual». Só computadores emparelhados diretamente: nunca celulares, links ou gateway.
-- **Do outro lado**: a oferta leva `removable`; o programa aceita-a sozinho (menos em «Só manual», onde fica à
-  espera) e monta-a: no Linux em `~/Bindnet-pastas/<nó>/<nome>`, no Windows numa letra livre a partir de `Z:`.
-  Lê e altera.
-- **Retirar ou ejetar**: a partilha acaba. No Linux o aviso de desmontagem do GNOME (gvfs) larga os ficheiros
-  antes de desmontar; no Windows é o pedido de remoção do dispositivo. Um `umount` num terminal não avisa e
-  responde que está ocupada: pare primeiro a partilha. Depois de «Parar», só volta a pedido.
-- **Lembrar**: o «sempre» guarda o número do sistema de ficheiros em `drives.json`, na pasta do programa neste
-  computador. Quem copiar esse número para outra unidade é tratado como ela.
+- **Nunca o disco do sistema.** Decide o sistema, não a letra nem o nome: no Linux, o volume onde estão `/`, `/boot`,
+  `/usr`, `/var`, `/home` e afins, em qualquer sítio onde também esteja montado; no Windows, o do Windows, o de arranque
+  (`SYSTEM\Setup\SystemPartition`) e os de tipo reservado, EFI ou recuperação. Uma partição de dados no mesmo disco
+  físico partilha-se. Uma pasta dentro do disco do sistema continua a poder, com as regras de sempre. Por link, nenhum
+  disco inteiro. Também se recusa um volume com **outro** sistema instalado (dois sistemas no mesmo computador).
+- **Dentro do volume**, `System Volume Information`, `$RECYCLE.BIN`, `lost+found`, `.Trash-*` e afins, na raiz, não
+  existem para o outro nó, nem por nome curto. Ligações simbólicas e junções não se seguem. Num volume inteiro também
+  não aparece o que lá esteja montado de outro sítio, incluindo pastas juntadas com `mount --bind`.
+- **A instalação do Bindnet** nunca se vê, por mais funda que esteja na pasta ou no volume (`guard/veil.go`).
+- **Partilhar sozinho** é do acordo com cada nó ([permissões](pairing.md#permissões-por-item)): «Decidir em cada
+  unidade» (por omissão), «Nunca», «Só ver» ou «Ver e alterar». «Nunca» vale sempre; fora isso, a escolha feita para uma
+  unidade («Sempre para esta unidade») vale mais do que o acordo; «Parar de partilhar» cala-a até a voltar a partilhar. Mudar o acordo muda as partilhas já feitas; sem mudança não se mexe nelas. Sem acordo,
+  avisa-se ao ligar («Perguntar») ou não. Só nós emparelhados diretamente, celulares incluídos; nunca pelo gateway.
+- **Do outro lado**: a oferta leva `removable` e o programa aceita-a e monta-a se as permissões dele o deixarem (por
+  omissão sim): no Linux em `~/Bindnet-pastas/<nó>/<nome>`, no Windows numa letra livre a partir de `Z:`. O celular
+  aceita-a sozinho e ela aparece nas Pastas (desliga-se em Computador → Avançado).
+- **A ligação entre os nós cai**: a unidade fica montada 35 s, mais do que uma gravação espera pela rede; depois sai, e
+  nenhum programa fica preso a ela. Quando a ligação volta, monta-se outra vez. Só as unidades fazem isto: as outras
+  pastas ficam montadas, como sempre.
+- **Retirar ou ejetar**: a partilha acaba no outro nó. No Linux o aviso de desmontagem do GNOME (gvfs) larga os ficheiros
+  antes de desmontar; no Windows é o pedido de remoção do dispositivo. Um `umount` num terminal não avisa e responde que
+  está ocupada: pare primeiro a partilha.
+- **Arrancada sem ejetar**: um ficheiro a meio de ser reescrito fica como estava. O que já se deu por gravado foi antes
+  forçado a ir ao disco (só nas unidades externas, por isso gravar nelas é mais lento).
+- **Identificador**: o UUID ou número de série do sistema de ficheiros, guardado em `drives.json` na pasta do programa.
+  Muda de porta ou de letra e é a mesma; outra no mesmo sítio não herda nada. Um disco **fixo** partilhado inteiro
+  também fica preso ao seu: se sair deixa de se servir, e volta com ele, sem acabar a partilha. Quem copiar o número para
+  outra unidade é tratado como ela.
+- No macOS ainda não se reconhecem.
 
 ## Juntar pastas dentro de uma partilhada (Linux)
 
@@ -184,7 +199,7 @@ Programa → backend → canal direto (rede local ou internet direta) → backen
 
 - Só se abre pela raiz (`os.Root`): `..`, ligações simbólicas para fora e trocas a meio não saem da pasta.
 - Nunca passam setuid, setgid nem sticky. Só leitura é imposta pelo dono, não por quem recebe.
-- **Nunca se partilham** (salvo a raiz de uma unidade removível, acima): o disco, a pasta pessoal inteira, as do sistema, as de configuração (tudo o que na
+- **Nunca se partilham** (salvo a raiz de um volume que não seja do sistema, acima): o disco do sistema, a pasta pessoal inteira, as do sistema, as de configuração (tudo o que na
   pasta pessoal começa por ponto), as de chaves e a instalação do Bindnet. Dentro de uma pasta partilhada, os
   pastas `.ssh` e `.gnupg` não aparecem, nem por um nome alternativo (curto do Windows, outras maiúsculas).
   Um `.env` ou uma chave com outro nome aparecem, com aviso ao partilhar.
@@ -212,17 +227,17 @@ Para quem for fazer outro cliente ou dono (Android, por exemplo). Fonte: `intern
 ([pairing.md](pairing.md)), corpo até 4 KiB:
 
 ```json
-{"action":"offer","shareId":"<32 hex>","name":"Fotos","write":false,"minutes":0,"gateway":false}
+{"action":"offer","shareId":"<32 hex>","name":"Fotos","write":false,"minutes":0,"gateway":false,"removable":false}
 ```
 
 `action`: `offer` (cria um pedido no destino), `accept`, `end` (recusar, cancelar ou encerrar; repete-se até
-haver resposta) e `route` (o dono abre ou fecha o gateway). Respostas: 204, ou 400/401/409/410; 404 quer dizer
+haver resposta) e `route` (o dono abre ou fecha o gateway). Respostas: 204, ou 400/401/403/409/410 (403: as permissões desse nó não o deixam); 404 quer dizer
 um Bindnet sem pastas. O id é escolhido pelo programa do dono; o caminho no disco nunca é enviado.
 
 ### 2. Programa ↔ o seu Bindnet (sessão do painel)
 
 - `GET /api/folders/agent?tag=T`: espera até 20 s por uma mudança e responde
-  `{"tag","folders":[...],"calls":[{"shareId","ticket"}],"choose"}`. Cada pasta: `id`, `pairingId`, `node`,
+  `{"tag","folders":[...],"calls":[{"shareId","ticket"}],"choose","drives":{"<pairingId>":{"share","mount"}}}`. Cada pasta: `id`, `pairingId`, `node`,
   `direction` (`out` = é deste computador), `name`, `write`, `gateway`, `minutes`, `state` (`pending_out`,
   `pending_in`, `active`, `declined`, `ended`), `expiresAt`, `linked` e, só ativa, `key` (64 hex). Quem não
   estiver a pedir há mais de 3 s conta como «programa fechado».
@@ -318,7 +333,7 @@ O celular emparelha com um Bindnet, não é um, e **não recebe ligações**: no
 computador. O acordo usa as rotas entre nós, com os pedidos assinados dele:
 
 - `GET /api/mesh/pairing/{id}/folders` (só para um celular; um nó recebe 404): resposta assinada
-  `{"folders":[{"id","name","write","gateway","state":"pending"|"active","expiresAt"}],"mine":[...]}`: em `folders`
+  `{"folders":[{"id","name","write","gateway","state":"pending"|"active","expiresAt","removable"}],"mine":[...]}`: em `folders`
   as pastas do computador, em `mine` as do celular, com os mesmos campos. O que acabou deixa de vir. Ao celular nada se envia: ele pergunta.
 - `POST /api/mesh/pairing/{id}/folders` com `accept`, `end` (recusar, deixar de usar ou parar a
   partilha) ou `offer` (uma pasta do celular).
