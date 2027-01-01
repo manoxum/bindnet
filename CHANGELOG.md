@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Expor um serviço na malha (`bindnet-backend`): um site desligado que declarasse `*.nome` impedia de expor o site ativo desse
+  mesmo nome. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Partilhar todos os serviços locais com um só Bindnet (`bindnet-backend`, `bindnet-worker`, `bindnet-frontend`,
   `bindnet-migration`): em «O que lhe ofereço», por baixo de «Todos», há agora «Também todos os meus serviços locais». Cada
   `*.local.com` fica acessível a esse nó como `<nome>.<zona da malha>`, sem aparecer aos outros. O painel, a gestão do nginx e
