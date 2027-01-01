@@ -11,6 +11,12 @@
   controlar, e a borda de quem controla fecha por instantes; quando o pedido sai, volta tudo. Para **responder** ao UAC à
   distância continua a ser preciso autorizar nesse Windows. Os testes do agente passam a compilar no Windows.
   Compatibilidade: segundo byte opcional em `BLOCKED`, que um nó antigo ignora; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Grelha de ecrãs (`bindnet-remote`, `bindnet-desktop`, `bindnet-frontend`): o rato segue a ordem da grelha mesmo quando há um
+  nó entre dois monitores encostados, e um monitor que mostra um nó conta na célula dele. Arrastar um ecrã na grelha já não
+  abre as portas de transferência, aplica-se ao largar e funciona também nos ecrãs projetados. As portas só aparecem no
+  monitor e no lado onde há vizinho. Quem controla de fora só anda nos ecrãs que tem no seu mapa. Cada estado tem o seu
+  aspeto. No GNOME, com um nó no meio, os dois monitores ficam na diagonal nas definições de ecrã. Por confirmar numa sessão
+  real, no Windows e no macOS. Compatibilidade: nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - A página Definições do programa (`bindnet-desktop`) volta a abrir: lia um campo das unidades que já não existe. Compatibilidade:
   só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Encontrar outro Bindnet sem gateway (`bindnet-backend`): liga também quando um dos dois está atrás do NAT simétrico de

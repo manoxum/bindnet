@@ -114,6 +114,21 @@ pede a sessão se ainda não existir; arrastar move ou troca.
 - Clicar num nó mostra controlar, projetar e a velocidade do ponteiro. A página Ecrãs só
   tem a grelha; as senhas e quem usa este computador estão em Bindnets (na janela do
   computador, no separador Bindnet).
+- **A grelha manda, mesmo com monitores encostados**: se entre dois monitores daqui houver um nó, o rato passa por ele
+  e não de um para o outro (`hub/pilot/routes.rs`; `through` em `input/edge/borders.rs`). No GNOME, que não deixa captar
+  entre monitores que se tocam, os dois ficam na diagonal enquanto houver nó no meio (`portal/layout/arrange.rs`), o que
+  se vê nas definições de ecrã; depois de um monitor extra sair nesta sessão isso já não se pode aplicar. Fica por vedar
+  o píxel do canto comum. Sem nó no meio, os monitores que não se tocam ligam-se pelo salto do agente.
+- **Nó projetado num monitor daqui** («Projetar neste monitor»): vive na célula desse monitor e só nela; a que tinha
+  gravada não conta enquanto durar. Arrastá-lo muda o lugar do monitor, e só sai da grelha ao deixar de o projetar.
+- **Quem entra só anda pelo que tem no seu mapa** (`input/edge/fence.rs`): entrando num monitor separado, fica nele;
+  entrando no nó inteiro, anda em todos menos nos que aqui mostram outro nó. Custa 30 a 42 ns por movimento (17 ns sem cerca).
+- **Arrastar na grelha é um gesto da própria janela**, não um arrasto do sistema: não abre as portas de transferência.
+  A mudança grava-se ao largar e o agente aplica-a logo.
+- **Aspeto de cada ecrã**, igual em todas as grelhas: a controlar (azul, borda grossa), ligado (verde), nos dois sentidos
+  (violeta com setas), à espera (âmbar tracejado), com problema (vermelho, borda grossa), sem sessão ou desligado
+  (esbatido), monitor daqui (neutro). A mostrar um nó: moldura interior e o nome do monitor. Escolhido: anel e visto.
+- O celular não tem grelha e tem um ecrã só: nele não há nada a ordenar nem a vedar.
 - Os monitores virtuais (`Meta-*`) não contam como monitores deste computador.
 - A mesma grelha existe no painel web, na janela nativa do Linux
   (`bindnet-desktop/internal/window/native/linux`) e do Windows (`bindnet-desktop/native-window/windows`) e na janela web (`panel/static/grid`).
@@ -411,6 +426,8 @@ meio (240 px ao longo da borda, 120 para dentro). **Só o que entra na porta pas
 sistema faz (mudar de área de trabalho, mosaico, encostar). Ao chegar ao outro computador aparece a outra metade, à
 mesma altura relativa. Sem arrasto, o ponteiro passa pela borda toda, como antes.
 
+- **Cada porta é de um monitor** (`on`, a área dele) e só aparece no lado em que a grelha tem lá um nó. Com alguém a
+  controlar de fora, só a do lado por onde entrou. Uma extensão do GNOME antiga ignora `on` até se voltar a iniciar sessão.
 - GNOME (`extension/door`): o arrasto de ficheiros vê-se pelo ícone que o segue (sem relógio em repouso); enquanto
   dura, a barreira da captura encolhe à porta. Dentro dela, `actionMoveWindow` (usado por extensões como o Desktop
   Cube) e o mosaico do `tiling-assistant` não atuam, e o mosaico do próprio GNOME desfaz-se. A extensão confirma com

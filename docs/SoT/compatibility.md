@@ -579,3 +579,5 @@ alteração parece alheia à rede:
 
 - 2026-12-31: Janela de administrador em foco no Windows: o ponteiro do outro fica. A moldura `BLOCKED` não muda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2026-12-31: Janelas de administrador controladas por gestos assinados (`signs_windows`, desafio 3 na moldura `UAC`). Um nó antigo não a anuncia e segue as regras de antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
+- 2027-01-01: Ordem da grelha com nós entre monitores, cerca de quem entra e portas por monitor: só local, nenhuma moldura nem rota muda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
