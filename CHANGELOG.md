@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Janela do Windows (`bindnet-desktop`): um aviso escondido já não deixa um espaço vazio nos diálogos. Compatibilidade: só aspeto;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do Linux (`bindnet-desktop`) comparada com a proposta D e corrigida: «Bindnet a funcionar» antes do ID, copiar e emparelhar só com
   ícone, «Recusar» e «Permitir» por extenso, título em cada página do completo, miniaturas em «Como quero ver», quadro de acessos com caixas,
   e «Utilizadores remotos» a abrir o painel. Faltam o microfone e «O que este sistema autoriza», que o programa ainda não tem.
