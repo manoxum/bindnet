@@ -8,6 +8,14 @@
   Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Propostas do explorador público (`docs/propose/designer/explorador-publico`): três desenhos para quem abre um link de pasta ou de ficheiro.
   Só desenho. Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Utilizadores remotos (`bindnet-backend`, `bindnet-migration`, `bindnet-frontend`, proposta C): em vez de senhas soltas, cada pessoa tem
+  nome, PIN e/ou senha, de onde entra e o que pode fazer, com um acordo padrão ou um seu. Suspender, apagar ou dar menos acesso encerra
+  logo o que ela tiver aberto; «Encerrar tudo» suspende todos em vez de desligar as senhas. As senhas que já havia passam a utilizadores
+  sem se perder nada: ensaiado em bases descartáveis. O painel tem a página (Nós → Utilizadores); as janelas e o app ainda mostram a lista
+  antiga, e ficheiros, pastas, administrador e SSH continuam por nó. Um PIN novo passa a ter 6 algarismos e uma senha nova 10 caracteres.
+  Compatibilidade: quem pede prova o segredo como sempre e as rotas antigas continuam; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Hotspot na janela do Windows (`bindnet-desktop`): desligado, ou com a janela escondida, deixa de perguntar ao servidor; a senha revelada
+  esconde-se ao sair da página. Visto com dados inventados. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Propostas de desenho da projeção, do «Ver ecrã» e do UAC (`docs/propose/designer/projecao-e-ver-ecra`): três ideias novas com todas as
   cenas, no Linux, no Windows e no Mac. As três anteriores do UAC ficam guardadas como recusadas. O utilizador escolheu a C (doca).
   Só desenho; nada muda no programa. Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
