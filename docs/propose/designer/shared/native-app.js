@@ -33,7 +33,10 @@ const ACT = {
   mic: () => { N.micOn = !N.micOn; paint(); say(N.micOn ? 'Microfone a captar' : 'Microfone desligado'); }, micTo: b => { N.micTo[b.dataset.id] = !N.micTo[b.dataset.id]; paint(); },
   opt: b => { N.opts[b.dataset.key] = b.getAttribute('aria-checked') !== 'true'; paint(); }, channel: b => { const c = N.channels.find(x => x[0] === b.dataset.key); c[2] = !c[2]; paint(); },
   folder: b => { const f = N.folders.find(x => x.id === b.dataset.id); f.on = !f.on; paint(); }, eject: () => { N.pens = []; paint(); say('Pode retirar a pen'); }, share: () => say('Abria a escolha da pasta e de quem a vê'),
-  takeFile: () => { N.inbox = []; paint(); say('Guardado em Transferências'); }, dropFile: () => { N.inbox = []; paint(); say('Recusado'); }, cancel: () => { N.moving = []; paint(); say('Envio cancelado'); },
+  mute: () => { N.muted = !N.muted; paint(); }, clean: () => { N.saved = []; paint(); }, reveal: () => say('Abria a pasta do ficheiro'), open: () => say('Abria: escolher o que partilhar e até quando'),
+  unmirror: () => say('Janelas repostas'), past: () => say('Abria o histórico'), all: () => ask('Encerrar tudo?', 'Acaba com todas as sessões de controle e de ecrã.', 'Encerrar tudo', () => { N.nodes.forEach(n => { n.live = ''; }); paint(); say('Tudo encerrado'); }),
+  none: () => ask('Retirar a todos?', 'Nenhum computador responde mais a pedidos de administrador neste. Para voltar a dar, é preciso estar à frente dele.', 'Retirar a todos', () => { N.rules.filter(r => r.front).forEach(r => N.nodes.forEach(n => { N.given[n.id][r.key] = 0; })); paint(); say('Retirado a todos'); }),
+  takeFile: () => { N.saved.unshift({ id: 's' + Date.now(), name: N.inbox[0].name, note: `De ${N.inbox[0].who}, agora mesmo` }); N.inbox = []; paint(); say('Guardado em Transferências'); }, dropFile: () => { N.inbox = []; paint(); say('Recusado'); }, cancel: () => { N.moving = []; paint(); say('Envio cancelado'); },
   grant: b => { Object.assign(N.system[N.os][+b.dataset.i], { 2: 'Ativa', 3: 1 }); paint(); say('Ativado'); }, users: () => say('Abria os utilizadores remotos'), panel: () => say('Abria o painel no navegador'), restart: () => say('A reiniciar…'), address: () => say('Abria o endereço e o ID'), projects: () => say('Abria os projetos a correr'), leave: () => say('Terminava a sessão'), quit: () => say('O Bindnet continua a funcionar sem este programa'),
   revoke: () => ask('Revogar o emparelhamento?', 'Acessos, pastas e serviços param já, e o outro é avisado.', 'Revogar', () => go('nodes')),
   menu: () => { N.menu = !N.menu; paint(); },
@@ -67,7 +70,7 @@ function begin(view) {
     if (other && parent !== window && location.href.startsWith('about:')) { event.preventDefault(); parent.postMessage({ proposal: other.dataset.proposal }, '*'); return; }
     const one = event.target.closest('[data-act]'); if (one && !one.disabled) ACT[one.dataset.act]?.(one);
   });
-  document.addEventListener('change', event => { const d = event.target.dataset; if (d.rule) give(d.rule, d.id, +event.target.value); if ('mic' in d) { N.mic = event.target.value; say('Microfone trocado'); } });
+  document.addEventListener('change', event => { const d = event.target.dataset; if (d.rule) give(d.rule, d.id, +event.target.value); if ('mic' in d) { N.mic = event.target.value; paint(); say('Entrada trocada'); } });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') answer ? unask() : N.menu && ACT.menu(); });
   setInterval(() => { for (const f of N.moving) f.part = f.part >= 99 ? 12 : f.part + 1; $$('[data-part]').forEach(x => { x.textContent = N.moving[0]?.part; }); $$('.bar i').forEach(x => { x.style.width = N.moving[0]?.part + '%'; }); }, 700);
 }

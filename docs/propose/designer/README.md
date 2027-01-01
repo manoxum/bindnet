@@ -62,5 +62,6 @@ O botão Windows/Linux, em baixo, troca a moldura e as permissões que só exist
 | Definições, Projetos, parar e reiniciar | Este computador › Geral | Este computador | janela, Definições |
 
 Novo em todas: o microfone deste computador, a escolha das placas de som também no Windows, «Permitido desde…» com «Retirar» em
-cada computador, e as janelas de administrador dentro da projeção como permissão à parte. Câmara e celular passam para dentro do
+cada computador, e as janelas de administrador dentro da projeção como permissão à parte. A autorização de hoje (administrador e ecrã bloqueado, pela borda)
+fica à parte e **não passa para a projeção**. O painel do ícone só fecha ao carregar fora ou no ícone, e mudar um estado não o redesenha. Câmara e celular passam para dentro do
 respetivo celular. Projetos, histórico, hotspot e câmara abrem os diálogos de hoje: aqui só se vê onde ficam.

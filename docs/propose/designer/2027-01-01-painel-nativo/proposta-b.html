@@ -16,12 +16,11 @@ const pair = (a, b) => `<div class="pair"><div>${a}</div><div>${b}</div></div>`;
 const node = n => `<div class="row">${round('back', 'Voltar', 'back', 'sm')}<div class="grow"></div></div>${V.hero(n)}${pair(head('O que eu faço lá') + V.lost(n.id) + head('Ligação') + V.link(n), head('O que ele faz aqui') + V.here(n.id))}`;
 const view = {
   nodes: () => V.asks() + `<div class="row"><h1 class="grow">Computadores</h1>${V.add()}</div>` + V.nodes(),
-  screens: () => '<h1>Ecrãs</h1>' + V.grid() + `<div class="row wrap">${btn('unmirror', 'Desfazer espelho', 'unlink', 'sm')}${btn('past', 'Histórico', 'history', 'sm')}${btn('all', 'Encerrar tudo', '', 'sm danger')}</div>`,
+  screens: () => '<h1>Ecrãs</h1>' + V.grid(),
   files: () => '<h1>Ficheiros e pastas</h1>' + pair(V.drop() + V.moving(), V.folders()),
   sound: () => '<h1>Som e microfone</h1>' + pair(V.sound(), V.mic()),
   access: () => '<h1>Permissões</h1><p class="dim">O que cada um pode fazer neste computador. Carregue num computador para mudar.</p>' + V.who() + pair(V.users(), head('O que este sistema autoriza') + V.front()),
   this: () => '<h1>Este computador</h1>' + V.status() + V.opts() + V.service(),
 };
-Object.assign(ACT, { unmirror: () => say('Janelas repostas'), past: () => say('Abria o histórico'), all: () => ask('Encerrar tudo?', 'Acaba com todas as sessões de controle e de ecrã.', 'Encerrar tudo', () => { N.nodes.forEach(n => { n.live = ''; }); paint(); say('Tudo encerrado'); }) });
 begin(() => `<section class="win">${chrome('Bindnet')}<div class="split"><nav class="rail">${PAGES.map(p => `<button data-act="go" data-key="${p[0]}" title="${p[2]}" class="${N.page === p[0] ? 'at' : ''}">${ic(p[1])}<span>${p[2]}</span>${p[0] === 'nodes' && N.asks.length ? `<span class="num1">${N.asks.length}</span>` : p[0] === 'files' && N.inbox.length ? `<span class="num1">${N.inbox.length}</span>` : ''}</button>`).join('')}<div class="foot"><span class="grow small dim">${N.on ? 'Ligado' : 'Parado'}</span>${sw('power', N.on, 'Bindnet')}</div></nav><div class="body"><div class="stack enter">${N.node ? node(me(N.node)) : view[N.page]()}</div></div></div></section>`);
 </script></body></html>
