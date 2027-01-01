@@ -22,6 +22,9 @@
   `bindnet-android`, `bindnet-migration`): ficheiros, pastas, unidades, controle e ecrã; no celular também o hotspot e o
   «Encontrar pelo ID». Migração nova `20270101090000_mesh_permissions`. Compatibilidade: campos opcionais, rotas e tabela
   novas; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Consumo do PostgreSQL (`bindnet-backend`): saber se uma categoria de conteúdo tem domínios passa a usar o índice. A cada 30 s
+  lia a tabela inteira (3 milhões de linhas, 2,1 s); agora 3,5 ms. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em
+  `v1.0.1.0`.
 - Controlar também **dentro** das janelas de administrador do Windows (`bindnet-uac`), pela borda, com rato e teclado
   inteiro. Desligado por omissão: autoriza-se em cada Windows com `bindnet-uac enable-windows <chave>`, à parte do UAC.
   Gestos assinados; nada fica premido se a ligação cair. Nunca correu num Windows. Compatibilidade: capacidade nova

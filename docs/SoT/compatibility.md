@@ -71,6 +71,9 @@ alteração parece alheia à rede:
   `bindnet-android`). `removable` já existia na oferta e passa a ir preenchido; um nó antigo ignora-o e mostra uma pasta
   por aceitar. As permissões são locais: um nó antigo só vê um 403 com a explicação. Rota assinada nova só para o
   celular. Sem subir o mínimo: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2026-12-31: Consulta das categorias de conteúdo pelo índice (`bindnet-backend`): só muda a leitura local. Sem impacto no protocolo
+  entre nós; `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+
 - 2026-12-31: Capturas de ecrã durante uma sessão e teclas do sistema na projeção (`bindnet-remote`): nenhuma
   moldura nem campo novo. A imagem passa a ir quando se copia, e quem tem o ecrã de um nó aberto aceita-a sem a
   pedir; um par antigo recusa-a e fica como antes. As teclas vão pelo `KEY` de sempre. Sem subir o mínimo:
