@@ -10,7 +10,7 @@ Edita-se em `proposta-?.html` e `shared/`, e volta a juntar-se com `python3 docs
 |---|---|---|---|
 | [2027-01-01-detalhe-do-no](2027-01-01-detalhe-do-no/index.html) | Página de um nó (`/bindnets/<nó>`) | [A](2027-01-01-detalhe-do-no/proposta-a.html): separadores, um assunto de cada vez · [B](2027-01-01-detalhe-do-no/proposta-b.html): lista simples com painel ao lado · [C](2027-01-01-detalhe-do-no/proposta-c.html): os dois computadores lado a lado · [D](2027-01-01-detalhe-do-no/proposta-d.html): topo da C, separadores da A, painel lateral da B | A, B e C: o utilizador escolheu uma parte de cada; a D junta-as e foi **aprovada** em 2027-01-01 |
 | [2027-01-01-utilizadores-remotos](2027-01-01-utilizadores-remotos/index.html) | Utilizadores remotos (página nova) | [A](2027-01-01-utilizadores-remotos/proposta-a.html): lista à esquerda, utilizador à direita · [B](2027-01-01-utilizadores-remotos/proposta-b.html): todos lado a lado num quadro · [C](2027-01-01-utilizadores-remotos/proposta-c.html): primeiro a lista, e ao abrir um utilizador o quadro da B só com ele e o padrão | A e B: o utilizador pediu uma combinação, sem lista fixa ao lado; a C junta-as e foi **aprovada** em 2027-01-01 |
-| [2027-01-01-painel-nativo](2027-01-01-painel-nativo/index.html) | Programa nativo, no Windows e no Linux | [A](2027-01-01-painel-nativo/proposta-a.html): janela pequena com três páginas, primeiro os computadores · [B](2027-01-01-painel-nativo/proposta-b.html): janela larga com os assuntos ao lado · [C](2027-01-01-painel-nativo/proposta-c.html): painel rápido no ícone, e a janela só para configurar | espera a escolha do utilizador |
+| [2027-01-01-painel-nativo](2027-01-01-painel-nativo/index.html) | Programa nativo, no Windows e no Linux | [A](2027-01-01-painel-nativo/proposta-a.html): janela pequena com três páginas, primeiro os computadores · [B](2027-01-01-painel-nativo/proposta-b.html): janela larga com os assuntos ao lado · [C](2027-01-01-painel-nativo/proposta-c.html): painel rápido no ícone, e a janela só para configurar · [D](2027-01-01-painel-nativo/proposta-d.html), pedida depois: as três num só programa, como modos de ver, sempre com o orbe | espera a escolha do utilizador |
 
 `shared/` serve todas as pastas.
 
@@ -65,3 +65,22 @@ Novo em todas: o microfone deste computador, a escolha das placas de som também
 cada computador, e as janelas de administrador dentro da projeção como permissão à parte. A autorização de hoje (administrador e ecrã bloqueado, pela borda)
 fica à parte e **não passa para a projeção**. O painel do ícone só fecha ao carregar fora ou no ícone, e mudar um estado não o redesenha. Câmara e celular passam para dentro do
 respetivo celular. Projetos, histórico, hotspot e câmara abrem os diálogos de hoje: aqui só se vê onde ficam.
+
+### D: um só programa, três modos de ver
+
+Pedida pelo utilizador para juntar A, B e C. O modo muda a moldura; o assunto aberto, os dados e o orbe ficam.
+
+| Modo | Vem de | Orbe | Para quê |
+|---|---|---|---|
+| Rápido | C | ao cimo do painel, junto ao relógio | o dia a dia |
+| Compacto | A | grande na primeira página, pequeno na barra das outras | tudo numa janela pequena |
+| Completo | B | sempre ao cimo da lista de assuntos | mais à vista |
+
+- **O orbe é o de hoje e não muda:** disco claro com o logótipo, brilho, três ondas de 3,6 s, e carregar nele para ou inicia o Bindnet.
+  Por baixo ficam o ID, copiar, emparelhar e os três anéis (no Rápido, uma linha).
+- **Trocar de modo:** no canto de cima de qualquer modo, em «Este computador» ou no menu do ícone. O último usado fica guardado.
+- **Ícone junto ao relógio, no Windows e no Linux:** o logótipo de hoje, com um número (pedidos e ficheiros à espera), um ponto verde
+  (sessão a decorrer) ou vermelho (microfone a captar), e a cinzento quando está parado. Carregar abre o último modo; o botão direito abre o menu.
+- **Menu:** o de hoje, só com o que se pode fazer agora. Novo: modo de ver, microfone, não incomodar e, no Windows, retirar a cada
+  computador a permissão de administrador, com a data. No Windows os submenus abrem ao lado; no Linux, por baixo da linha.
+- **Por confirmar no GNOME:** se a extensão dos ícones separa o clique do botão direito. Se não, um clique abre o menu, que começa por «Abrir o Bindnet».
