@@ -4,7 +4,7 @@ letra: B
 nome: Palco: letra grande e imagem ao fundo
 data: 2027-01-01 20:59
 base: nenhuma
-estado: à espera de decisão
+estado: não escolhida
 ---
 # Proposta B · Palco: letra grande e imagem ao fundo
 
@@ -24,7 +24,7 @@ Ver as [notas do ecrã](../README.md#o-que-é-novo).
 
 ## Decisão
 
-Por decidir. Substitui as três do [UAC](../../uac-e-bloqueio/README.md), recusadas em 2027-01-01.
+Não escolhida em 2027-01-01: ficou a C. Substitui as três do [UAC](../../uac-e-bloqueio/README.md), recusadas em 2027-01-01.
 
 ## Para reutilizar
 

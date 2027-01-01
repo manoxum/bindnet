@@ -4,7 +4,7 @@ letra: C
 nome: Doca: tudo na base, ao alcance do rato
 data: 2027-01-01 20:59
 base: nenhuma
-estado: à espera de decisão
+estado: aprovada
 ---
 # Proposta C · Doca: tudo na base, ao alcance do rato
 
@@ -24,7 +24,7 @@ Ver as [notas do ecrã](../README.md#o-que-é-novo).
 
 ## Decisão
 
-Por decidir. Substitui as três do [UAC](../../uac-e-bloqueio/README.md), recusadas em 2027-01-01.
+Aprovada em 2027-01-01: «Vamos usar a proposta C». Substitui as três do [UAC](../../uac-e-bloqueio/README.md), recusadas em 2027-01-01.
 
 ## Para reutilizar
 

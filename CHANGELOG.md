@@ -3,8 +3,15 @@
 ## Unreleased
 
 - Propostas de desenho da projeção, do «Ver ecrã» e do UAC (`docs/propose/designer/projecao-e-ver-ecra`): três ideias novas com todas as
-  cenas, no Linux, no Windows e no Mac. As três anteriores do UAC ficam guardadas como recusadas. Só desenho; nada muda no programa.
-  Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+  cenas, no Linux, no Windows e no Mac. As três anteriores do UAC ficam guardadas como recusadas. O utilizador escolheu a C (doca).
+  Só desenho; nada muda no programa. Compatibilidade: sem impacto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Largar na borda no GNOME (`bindnet-desktop`): com a barra de cima ou uma doca, a faixa não cobria a porta toda, e um arrasto que
+  entrasse por uma ponta não era recebido. Visto num GNOME à parte: a ponta de cima falhava e agora recebe. Não está provado que
+  fosse a causa de todos os arrastos falhados; falta o uso real.
+  Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Hotspot na janela do Linux (`bindnet-desktop`): desligado, o modo rápido deixa de perguntar ao servidor de 10 em 10 s; a senha revelada
+  esconde-se ao sair da página. As páginas abrem com o GTK real; falta o uso real. O código QR aberto
+  ainda não se fecha sozinho. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Portas de um ficheiro que passa por um computador a caminho de outro (`bindnet-remote`): levado pelo rato de outro computador, o
   ficheiro saía pela borda certa mas a porta não se via. Quem leva o rato diz agora ao computador onde a referência está para onde ela
   pode seguir, com o nome de cada destino, e o Windows mostra essas portas; no Linux ainda não. Testado com computadores simulados;
@@ -14,6 +21,8 @@
   separador de «Este computador» no compacto e numa linha no rápido. Um duplo clique em «Dar mais 1 hora» pede uma só vez; a senha e o
   código QR só se pedem a pedido e não vão para registos. Visto com dados inventados; falta o ensaio num hotspot verdadeiro.
   Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Ligar o UAC na projeção (`bindnet-remote`, ainda sem uso): o limite de três tentativas por minuto passa a poder guardar-se entre
+  arranques, em vez de recomeçar com cada janela elevada. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Responder ao UAC na projeção, fase 1 (`bindnet-remote`): chaves, apresentação assinada, cifra e código de 8 algarismos ao ligar, na
   parte pura de `bindnet-uac`. Nada a usa ainda: no programa tudo fica igual. Três testes de `p2p` que falhavam no Windows por contarem
   com o que só o Linux faz ficam certos. Compatibilidade: nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
