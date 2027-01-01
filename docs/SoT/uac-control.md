@@ -69,7 +69,7 @@ Decisão do dono (2027-01-01): revoga-se a exclusão anterior do bloqueio. Mant�
    Windows que pode controlar). O controlado só a guarda (em memória, por nó) se forem 64 algarismos hexadecimais e
    se o acordo o deixar mexer aqui.
 2. O programa de computador mostra, por nó, as impressões: no controlador, «a minha impressão, a comparar lá»; no
-   Windows controlado, «Permitir responder ao UAC e ao ecrã bloqueado…». Está no menu da bandeja (Windows; no Linux só
+   Windows controlado, «Permitir UAC e ecrã bloqueado, só com o rato pela borda…». Está no menu da bandeja (Windows; no Linux só
    a impressão), na janela local («Nós») e na janela nativa do Windows. Não está no painel web. «Retirar o acesso»
    aparece nos três sítios enquanto HKLM tiver alguma chave, mesmo sem nenhum nó ligado.
 3. O programa lança `%ProgramFiles%\Bindnet\app\bin\bindnet-uac.exe enable-full <chave>` (ou `disable`, que retira
