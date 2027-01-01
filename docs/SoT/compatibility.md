@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: O agente antigo fica até o novo o render, numa instalação no Windows (`bindnet-remote`, `bindnet-desktop`): a passagem é
+  entre dois processos do mesmo computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Página de um nó redesenhada (`bindnet-frontend`) e nomes `*.local.com` tirados da zona do nó (`bindnet-backend`):
   nada muda no que os nós trocam. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Ficheiros levados por um vizinho ou largados no monitor que mostra um nó (`bindnet-remote`): sem molduras nem campos

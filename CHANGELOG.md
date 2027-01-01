@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Instalar no Windows sem perder o controlo à distância (`bindnet-desktop`, `bindnet-remote`): o agente era fechado no início e só
+  voltava no fim, com 22 s de corte medidos. Passa a ficar a correr sozinho durante a troca, com os últimos acordos, e sai quando o
+  novo arranca. Vale a partir da atualização seguinte à que o instala. Falta medir numa instalação real. O cartão de um ficheiro
+  arrastado deixa de sumir no GNOME sobre uma projeção em ecrã inteiro (por confirmar). Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Página de um nó redesenhada (`bindnet-frontend`): topo com os dois lados, o tempo de resposta e os canais; separadores
   Resumo, Acordo, Serviços e Ligação; acordo em duas colunas, «O que eu faço lá» e «O que ele faz aqui»; serviços com
   pesquisa e favoritos (guardados no navegador). Só o painel muda. `MIN_COMPATIBLE` mantém-se.

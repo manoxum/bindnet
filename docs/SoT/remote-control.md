@@ -988,6 +988,20 @@ um dos lados, o pedido substitui o acordo como antes. Celulares não mudam.
 só depois se fecham os programas: do outro lado lê-se que este está a atualizar. A janela já aberta espera até
 5 minutos e volta sozinha. A primeira atualização a partir de uma versão antiga ainda não avisa.
 
+**No Windows, o agente fica durante a troca** (`handover.rs`). O instalador fecha o programa de computador, mas não o agente, que
+passa a correr sozinho com os últimos acordos. O agente novo, mal recebe os acordos dele do Bindnet já atualizado, pede-lhe o lugar
+por um evento do Windows, só dentro da sessão da mesma pessoa, e espera até 2 s que saia. Regras:
+
+- Só fica com uma atualização anunciada há menos de 10 minutos; fora disso, fechar o programa fecha o agente, como sempre.
+- Sem ninguém que o renda, sai ao fim de 5 minutos. Entretanto não recebe acordos novos nem revogações: o Bindnet daqui está parado.
+- Nada se guarda em disco, nem chaves nem acordos; o agente novo passa por todas as verificações de sempre.
+- Não abre o `adb` nem usa a pasta do programa, que está a ser trocada.
+- A janela do instalador é de administrador: o rato chega-lhe, mas as teclas só com a autorização de `uac-control.md`. O pedido de
+  autorização do Windows tem também as regras desse documento.
+
+Medido antes: 22 s sem controlo. Ensaiado com dois agentes sem acordos: o antigo fica, e sai entre 0,1 e 0,6 s depois de o novo arrancar.
+**Por medir numa instalação real**, e só a partir da segunda: a primeira ainda parte de um agente que não sabe ficar.
+
 **Proposta, por fases** (a decidir):
 
 1. **Fechar só no fim.** Descompactar e preparar tudo com o programa a correr e fechá-lo só para a troca. No Linux
