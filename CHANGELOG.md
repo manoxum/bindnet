@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Levar um ficheiro pelas portas até ao monitor que mostra outro computador (`bindnet-remote`): ao largar na imagem, segue direto
+  para as Transferências dele, sem um segundo arrasto que falhava se o rato mexesse. Passar por um computador vizinho com o botão
+  premido já não perde o ficheiro: a referência segue até ao seguinte. O registo diz onde cada travessia acabou e se o destino a
+  aceitou. Falta confirmar em máquinas reais. Compatibilidade: sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Nomes `*.local.com` de outro nó (`bindnet-backend`): com um túnel por serviço, `loja.local.com` não nascia e `app.loja` ficava
   `app.local.com`. O nome sai agora da zona do nó, e os errados desaparecem sozinhos. `MIN_COMPATIBLE` mantém-se.
 - UAC (`bindnet-desktop`, `bindnet-remote`): quem autorizava um computador ficava a pensar que já podia aprovar dentro da projeção. Os
