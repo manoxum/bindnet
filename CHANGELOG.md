@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Projeção no Linux (`bindnet-remote`): traço verde ao meio da base, a dizer que a doca sobe dali, e a imagem parada escurece enquanto a ligação
+  não volta, como no desenho. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Doca da projeção no Linux (`bindnet-remote`): ao abrir, mostra a ligação por onde vem a imagem e a latência («USB · 1 ms») e quantas pessoas
   lá estão; avisa também quando alguém está a usar o computador. Falta o mesmo no Windows; «ecrã preto» fica de fora, para não atrasar a imagem.
   Compatibilidade: a moldura `PATH` (132) só existe entre o agente e a janela do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
