@@ -30,7 +30,7 @@ correspondente na mesma alteração.
 | [edge-and-ca-page.md](edge-and-ca-page.md) | nginx de borda, gateway e página pública da CA |
 | [edge-nginx-and-apps.md](edge-nginx-and-apps.md) | zero exposição de portas, gestão do nginx, aplicações integradas e setup inicial |
 | [data.md](data.md) | PostgreSQL, CloverDB, ficheiros em disco e migrations |
-| [admin-panel.md](admin-panel.md) | responsabilidades do painel, backend e worker |
+| [admin-panel.md](admin-panel.md) | responsabilidades do painel, backend e worker; regra das alterações de desenho (propostas primeiro) |
 | [cross-cutting.md](cross-cutting.md) | regras que atravessam todo o stack |
 | [architecture.md](architecture.md) | composição do sistema, responsabilidades e fronteiras entre serviços |
 | [narto.md](narto.md) | site HTTPS Narto Studio, DNS e certificado local |

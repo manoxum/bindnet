@@ -87,6 +87,10 @@ painel (1 h, 8 h ou enquanto durar o emparelhamento).
 Se o programa fechar (por exemplo numa reinstalação), a janela antiga fecha-se ao fim
 de 4 s: o programa novo atende noutra porta.
 
+O menu do ícone só mexe numa linha quando ela muda (`internal/tray/row`) e, no Windows, nada muda enquanto estiver aberto: o que
+chegar entretanto aparece ao fechá-lo. Antes, cada volta de 5 s refazia todas as linhas e o menu podia fechar-se sozinho. A
+passagem das configurações do ícone para os painéis está por desenhar (proposta primeiro).
+
 A aba **Som** projeta o som deste computador para outras saídas e outros nós (no Windows e no
 macOS só para outros nós, numa cópia de tudo o que toca)
 ([remote-control.md](remote-control.md)).

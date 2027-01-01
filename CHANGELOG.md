@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Desenho: toda a alteração de um ecrã começa por 1 a 3 propostas em `docs/propose/designer/`, e o utilizador escolhe. As
+  primeiras três são da página de um nó. Só documentação; a página verdadeira ainda não mudou.
+- Ícone da bandeja (`bindnet-desktop`): o menu já não é refeito de 5 em 5 segundos; só muda a linha que mudou e, no Windows,
+  nunca com o menu aberto. Falta confirmar num Windows real que deixou de se fechar sozinho. Compatibilidade: só local.
+- Projeção (`bindnet-remote`): o aviso de UAC diz em que computador se responde. Só texto local; `MIN_COMPATIBLE` mantém-se.
 - Windows (`bindnet-backend`, `bindnet-desktop`): a procura dos sites lia o registo de acessos do nginx inteiro (320 MB medidos)
   de cada vez, gastava memória e deixava o mapa em «A carregar…». Salta agora registos, temporários e ficheiros acima de 1 MB;
   os registos do nginx aparam-se aos 10 MB, guardando o último 1 MB. O DNS (`bindnet-worker`) deixa também de ler registos como configuração: o texto

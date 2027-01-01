@@ -198,6 +198,21 @@ outra vez, e só ocupa disco depois de o original ser apagado. Não tem cifra pr
 (tabelas `trace_copies` e `trace_copy_config`). A linha do rasto guarda a referência em `BackupRef`, gerada antes de a
 linha ser gravada; a cópia expira, a linha fica.
 
+## Alterações de desenho
+
+Decidido pelo utilizador em 2027-01-01. Vale para o painel, o portal, os programas nativos e a app.
+
+1. Antes de mudar o desenho ou a estrutura de um ecrã, criam-se **1 a 3 propostas** em `docs/propose/designer/<data>-<ecrã>/`.
+2. Cada proposta é uma página HTML animada que abre sozinha, sem servidor nem internet, com funções e efeitos o mais perto
+   possível do real: interruptores, separadores, janelas, procura, tema claro e escuro, telemóvel, tablet e computador.
+3. Têm de ser limpas, fáceis de usar, agradáveis, modernas, elegantes, fáceis de entender e de ler, e seguir o padrão do
+   produto: as cores, letras, raios e ícones de `services/bindnet-frontend/src/styles`.
+4. Nenhuma função do ecrã atual se perde; se uma muda de lugar, a proposta diz para onde.
+5. Só dados inventados: nada de nomes, endereços, códigos ou impressões verdadeiros.
+6. **O utilizador escolhe.** Até lá, o ecrã verdadeiro não muda. A escolha fica escrita no README da pasta.
+
+Não precisa de proposta: corrigir um texto, um erro de alinhamento ou uma falha sem mudar o desenho.
+
 ## Áreas de trabalho e navegação
 
 - O menu está agrupado por área: **Geral** (Dashboard), **Rede local**,

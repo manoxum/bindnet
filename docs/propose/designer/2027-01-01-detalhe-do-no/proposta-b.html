@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta B · Lista simples com painel ao lado</title>
+<link rel="stylesheet" href="shared/base.css"><link rel="stylesheet" href="shared/parts.css">
+<style>
+.two { display: grid; gap: 1.1rem; grid-template-columns: 19rem 1fr; align-items: start; } .side { position: sticky; top: 1rem; text-align: center; display: grid; justify-items: center; gap: .5rem; } .side .orb { width: 5.5rem; height: 5.5rem; margin: .9rem 0 .6rem; } .side .orb .ic svg { width: 2.1rem; height: 2.1rem; }
+.side .btn { width: 100%; } .side .acts { width: 100%; display: grid; gap: .5rem; margin-top: .9rem; grid-template-columns: 1fr 1fr; } .side .acts > :first-child { grid-column: 1 / -1; }
+.set { padding: .25rem; } .set > button { display: flex; align-items: center; gap: .95rem; width: 100%; padding: .8rem .9rem; border-radius: .6rem; transition: background .15s; } .set > button:hover { background: hsl(var(--muted)); } .set > button:hover .turn { transform: translateX(3px); } .set > button + button { position: relative; } .set > button + button::before { content: ""; position: absolute; top: 0; left: 4.2rem; right: .9rem; height: 1px; background: hsl(var(--line)); }
+.label { color: hsl(var(--dim)); font-size: .8rem; font-weight: 500; margin: .2rem .3rem -.5rem; } .drawer .title h2 { font-size: 1.15rem; } .drawer .matrix .tile { display: none; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } .side { position: relative; top: 0; } }
+</style></head>
+<body><script src="shared/icons.js"></script><script src="shared/data.js"></script><script src="shared/kit.js"></script><script src="shared/app.js"></script>
+<script>
+
+const sub = text => `<h3 style="margin:1.5rem 0 .4rem">${text}</h3>`;
+const ROWS = {
+  sessions: ["pulse", "Controle e ecrã externo", "sessions", () => `<div data-part="sessions">${P.sessions()}</div><div style="margin-top:1rem;border-top:1px solid hsl(var(--line));padding-top:1rem">${P.restore()}</div>`],
+  perms: ["sliders", "O que ele pode fazer aqui", "perms", () => P.perms("files")],
+  access: ["key", "PIN e senhas", "access", () => `<div data-part="access">${P.access()}</div>${btn("addAccess", "Novo acesso", "plus", "sm")}`],
+  system: ["monitor", "Autorizações deste computador", "system", () => `<div data-part="system">${P.system()}</div>`],
+  sites: ["grid", "Serviços", "sites", () => P.finder() + `<div class="sites" data-part="sites">${P.sites()}</div>` + sub("O que lhe ofereço") + `<div data-part="offer">${P.offer()}</div><div style="margin:.8rem 0 1.4rem">${btn("offer", "Adicionar", "plus", "sm")}</div>` + P.local()],
+  ssh: ["terminal", "Terminal SSH", "ssh", () => P.ssh()],
+  channels: ["zap", "Canais", "channels", () => P.channels()],
+  facts: ["finger", "Emparelhamento e identidade", "seenText", () => P.facts()],
+};
+LIVE.seenText = () => "Último contacto há " + LIVE.seen() + " s";
+const set = (name, keys) => `<p class="label">${name}</p><section class="card set">${keys.map(k => `<button data-act="see" data-key="${k}"><span class="tile">${ic(ROWS[k][0])}</span><span class="grow"><span>${ROWS[k][1]}</span><span class="small dim cut">${live(ROWS[k][2])}</span></span><span class="turn">${ic("right")}</span></button>`).join("")}</section>`;
+start(() => `<div class="two enter"><aside class="card side"><div style="position:absolute;left:.7rem;top:.7rem">${round("back", "Voltar", "back", "quiet sm")}</div><span class="orb">${ic("server")}</span><h1>${S.name}</h1><span class="pill ok">Ligado</span><span class="small dim num">Internet direta · ${live("ms")}</span><svg class="spark" viewBox="0 0 300 50" preserveAspectRatio="none"></svg>
+    <div class="acts">${btn("control", "Controlar", "mouse", "main")}${btn("extend", "Estender", "extend")}${btn("send", "Enviar", "send")}</div><button class="btn quiet sm" data-act="revoke">${ic("unlink")}Revogar</button></aside>
+  <div class="stack"><p class="label">Mais usados</p><div class="sites" data-part="sites" data-limit="3" data-fav>${P.sites(3, true)}</div>${set("Entre os dois computadores", ["sessions", "sites", "ssh"])}${set("Permissões", ["perms", "access", "system"])}${set("Ligação", ["channels", "facts"])}</div></div>`,
+  { see: b => { const [icon, name, , body] = ROWS[b.dataset.key]; S.query = ""; S.onlyFav = false; drawer(`<div class="title">${ic(icon)}<h2>${name}</h2>${round("shut", "Fechar", "close", "quiet sm")}</div>${body()}`); } });
+</script></body></html>

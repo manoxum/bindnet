@@ -111,6 +111,12 @@ melhor:
 
 ## Convenções do projeto
 
+- **Desenho: primeiro a proposta, depois o código.** Qualquer alteração ao desenho ou à estrutura de um ecrã (painel,
+  portal, programas nativos, app) começa por **1 a 3 propostas** em HTML animado em
+  [`docs/propose/designer/`](docs/propose/designer/README.md), e **só se mexe no ecrã verdadeiro depois de o utilizador
+  escolher uma**. As propostas são limpas, fáceis de usar, agradáveis, modernas, elegantes, fáceis de entender e de ler;
+  seguem o padrão do produto; funcionam o mais perto possível do real; e mantêm todas as funções que o ecrã já tem.
+  Regra completa: [admin-panel.md](docs/SoT/admin-panel.md#alterações-de-desenho).
 - Scripts shell começam com `set -euo pipefail` (bash) ou `set -eu`
   (`sh`/`services/bindnet-worker/dns/docker-entrypoint.sh`), falham alto com
   mensagem clara e `exit 1` em vez de continuar em estado

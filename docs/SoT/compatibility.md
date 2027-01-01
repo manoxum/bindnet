@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-01: Menu do ícone, nome do computador no aviso de UAC e registos do nginx fora da configuração (`bindnet-desktop`,
+  `bindnet-remote`, `bindnet-backend`, `bindnet-worker`): sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - 2027-01-01: Feitio do NAT com um segundo servidor STUN (`bindnet-backend`): muda só o que este nó pergunta para decidir se
   varre portas; nada muda entre nós. Sem impacto no protocolo: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Entrada recusada com o ecrã seguro do Windows à frente (`bindnet-remote`): a moldura `BLOCKED` ganha um segundo
