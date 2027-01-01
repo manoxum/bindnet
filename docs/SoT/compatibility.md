@@ -586,3 +586,5 @@ alteração parece alheia à rede:
 - 2027-01-01: A janela da projeção volta ao seu monitor quando a disposição muda: só local. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Aviso de UAC ou bloqueio sobre a imagem: campo opcional `unseen` em `ViewInfo`, só para quem diz `shows_unseen`. O telefone não o diz e não o recebe. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: Caminho usado para emparelhar e alternativas: campo opcional `way` no pedido, fora da assinatura. Um nó antigo ignora-o, e o pedido dele mostra só o caminho por onde chegou. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: rato durante um UAC ou o bloqueio (o nó repete `BLOCKED` `[1, 1]` a cada segundo enquanto durar; um nó antigo já o lê
+  e mantém a borda fechada por 1 s de cada vez) e vista geral do GNOME por baixo da projeção (só local). `MIN_COMPATIBLE` mantido.

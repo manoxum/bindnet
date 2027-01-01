@@ -7,6 +7,14 @@
   resultado e o tempo de cada um. Aparece na procura, ao aceitar, ao comparar o código e no emparelhamento, e fica no diário.
   Nunca mostra endereços. Por confirmar entre duas redes reais. Compatibilidade: campo opcional `way` no pedido, que um nó
   antigo ignora; de um nó antigo vê-se só o caminho por onde o pedido chegou; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Rato durante um UAC ou o ecrã bloqueado do Windows (`bindnet-remote`): ficava lento, dava saltos ou parava. Sem o acesso ao UAC,
+  cada movimento era recusado pelo Windows e, à saída, o cursor podia saltar para o canto; pela borda, o rato entrava e era
+  devolvido a cada segundo. Agora esses movimentos não se dão e a borda fica fechada até ao fim. Com o acesso ligado, o ajudante
+  move o cursor sem a aceleração do Windows, como nas outras janelas. Compatibilidade: nenhuma mensagem nova, e a borda só fica
+  fechada se o Windows tiver esta versão; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- «Projetar neste monitor» no GNOME (`bindnet-desktop`): a tecla Super mostrava a vista geral também no monitor que projeta outro
+  computador. Esse monitor continua agora a mostrar só a projeção, salvo se for o principal. A extensão nova só entra em vigor
+  depois de terminar e voltar a iniciar a sessão. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - UAC e ecrã bloqueado na projeção (`bindnet-remote`): o Windows não os deixa ir na imagem, e quem só via o ecrã não sabia que
   havia uma autorização à espera. Agora aparece um aviso sobre a imagem, no visor de Linux e no navegador, até ser respondida
   no próprio computador. Compatibilidade: campo opcional `unseen`, só para quem diz `shows_unseen`; os dois lados precisam desta
