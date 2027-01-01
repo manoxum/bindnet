@@ -122,7 +122,13 @@ pede a sessão se ainda não existir; arrastar move ou troca.
 - **Nó projetado num monitor daqui** («Projetar neste monitor»): vive na célula desse monitor e só nela; a que tinha
   gravada não conta enquanto durar. Arrastá-lo muda o lugar do monitor, e só sai da grelha ao deixar de o projetar.
 - **Quem entra só anda pelo que tem no seu mapa** (`input/edge/fence.rs`): entrando num monitor separado, fica nele;
-  entrando no nó inteiro, anda em todos menos nos que aqui mostram outro nó. Custa 30 a 42 ns por movimento (17 ns sem cerca).
+  entrando no nó inteiro, anda em todos menos nos que aqui mostram outro nó. Custa 19 a 24 ns por movimento (17 ns sem cerca).
+  A cerca é de quem está a mexer: um gesto recusado não a altera e refaz-se quando mudam os monitores ou o que eles mostram.
+  Quem mexe sem ter entrado (o celular como rato) não tem mapa e anda por todos. O tamanho anunciado na apresentação deixa de
+  fora o monitor que mostra outro nó. Um nó com UAC ou bloqueio à frente é passado por cima, como um desligado. O que se larga
+  num monitor vai para o vizinho desse monitor. No Windows, com um botão premido, o rato passa ao monitor encostado em vez de
+  saltar para o nó (uma janela levada à porta vai na mesma para o nó), e um monitor ligado ou retirado é visto de 2 em 2 s. Por fazer: um nó do meio só tem porta do lado por
+  onde se entrou, porque não conhece a grelha de quem o controla.
 - **Arrastar na grelha é um gesto da própria janela**, não um arrasto do sistema: não abre as portas de transferência.
   A mudança grava-se ao largar e o agente aplica-a logo.
 - **Aspeto de cada ecrã**, igual em todas as grelhas: a controlar (azul, borda grossa), ligado (verde), nos dois sentidos

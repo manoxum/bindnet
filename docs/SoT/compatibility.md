@@ -581,3 +581,4 @@ alteração parece alheia à rede:
 - 2026-12-31: Janelas de administrador controladas por gestos assinados (`signs_windows`, desafio 3 na moldura `UAC`). Um nó antigo não a anuncia e segue as regras de antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 
 - 2027-01-01: Ordem da grelha com nós entre monitores, cerca de quem entra e portas por monitor: só local, nenhuma moldura nem rota muda. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-01: Correções da grelha e pausa do som que não arranca: nenhum campo nem moldura nova; `width` e `height` da apresentação passam a contar só os monitores por onde quem entra pode andar. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

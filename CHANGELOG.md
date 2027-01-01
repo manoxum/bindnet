@@ -17,6 +17,12 @@
   monitor e no lado onde há vizinho. Quem controla de fora só anda nos ecrãs que tem no seu mapa. Cada estado tem o seu
   aspeto. No GNOME, com um nó no meio, os dois monitores ficam na diagonal nas definições de ecrã. Por confirmar numa sessão
   real, no Windows e no macOS. Compatibilidade: nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Grelha de ecrãs, correções da revisão (`bindnet-remote`): com UAC ou bloqueio no nó do meio passa-se na mesma para o outro
+  monitor; o que se larga numa porta vai para o vizinho desse monitor; a cerca já não prende o rato nem muda com um gesto
+  recusado; o Windows dá por um monitor ligado ou retirado. O tamanho anunciado deixa de fora o monitor que mostra outro nó.
+  Compatibilidade: nada muda no formato; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Som de outro nó (`bindnet-remote`): sem GStreamer, ou sem placa de som, tentava arrancar a cada 5 ms e enchia o registo.
+  Espera agora 30 s entre tentativas. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - A página Definições do programa (`bindnet-desktop`) volta a abrir: lia um campo das unidades que já não existe. Compatibilidade:
   só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Encontrar outro Bindnet sem gateway (`bindnet-backend`): liga também quando um dos dois está atrás do NAT simétrico de
