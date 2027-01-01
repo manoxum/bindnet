@@ -778,6 +778,17 @@ Origem, janela 1280×650:
 
 O limite de 50 MB e de 5 % de CPU do projeto **ainda não se cumpre** no destino com um visor completo.
 
+## A doca da projeção e do «Ver ecrã»
+
+Proposta C (`docs/propose/designer/projecao-e-ver-ecra`). Feita na janela da projeção do Linux (`screen/native/dock`) e na página do «Ver
+ecrã» (`screen/page`, `viewer.html`); no Windows está em curso.
+
+- Tudo o que há para dizer sobe da base e a imagem encolhe: nunca fica tapada. Na janela do Linux isto não pede outro tamanho ao outro nó.
+- Com várias coisas a dizer mostra-se a mais urgente (`ORDER`); ao sair, volta a seguinte.
+- Em projeção e em ecrã inteiro a doca esconde-se. Abre com o rato parado 1 s ao meio da última linha da imagem, sem botões premidos.
+- Um UAC daqui só se recusa, e «Recusar» fica pronto 1 s depois do pedido. Responder «Sim» daqui ainda não existe ([uac-view.md](uac-view.md)).
+- Com o PIN pedido, as teclas voltam sempre à caixa e nenhuma carregada segue para o outro nó.
+
 ## Janela da projeção no Windows
 
 «Projetar neste monitor» abre no Windows uma janela própria (`src/screen/win/show/`), como o visor do Linux: cobre logo o
@@ -868,14 +879,13 @@ Docker: `kaxf bin build remote-agent` gera Linux e macOS (amd64 e arm64) e Windo
 
 ## PIN e senha de acesso
 
-O computador controlado pode definir um PIN, uma senha, ou os dois, **por nó** (painel em
-**Ecrãs** ou janela da bandeja). Quem entra com um deles fica ativo sem ninguém aceitar; sem
+O computador controlado dá a cada [utilizador remoto](#utilizadores-remotos) um PIN, uma senha, ou os dois. Quem entra com um deles fica ativo sem ninguém aceitar; sem
 eles, o pedido continua a ser aprovado à mão.
 
 | | Abre a quem vem de | Tamanho |
 | --- | --- | --- |
-| **PIN** | perto: rede local, cabo USB ou Bluetooth | 4 a 12 algarismos |
-| **Senha** | qualquer sítio, também gateway e internet direta | 8 a 128 caracteres |
+| **PIN** | perto: rede local, cabo USB ou Bluetooth | 6 a 12 algarismos |
+| **Senha** | qualquer sítio, também gateway e internet direta | 10 a 128 caracteres |
 
 - O pedido é igual nos dois casos. Quem confere vê por onde chegou (`near.go`; no celular
   `Nearby.kt`) e, de longe, nem experimenta o PIN: a resposta não diz se estava certo.
@@ -884,9 +894,9 @@ eles, o pedido continua a ser aprovado à mão.
 
 - Exige o emparelhamento aceite: a senha não substitui o emparelhamento.
 - No controle abre «o outro controla este» ou os dois sentidos, nunca só o contrário. A validade é a escolhida por quem pede;
-  o ecrã e o som só se a senha os incluir.
-- Abre também o ecrã externo: projetar neste computador com qualquer senha; ver nele uma extensão deste, só com
-  uma senha que inclua o ecrã. Um Bindnet anterior a isto ignora a prova e pergunta ao dono.
+  o ecrã e o som só se o acordo de quem entra os incluir.
+- Abre também o ecrã externo: projetar neste computador só se o acordo deixar usar este ecrã como monitor; ver nele
+  uma extensão deste, só se deixar ver o ecrã. Um Bindnet anterior a isto ignora a prova e pergunta ao dono.
 - Guarda-se a chave derivada (PBKDF2-SHA256, 200 000 voltas, sal por emparelhamento),
   nunca a senha. Pela rede vai uma prova ligada ao pedido (`proof`), que não serve
   para outro nem reabre um controle encerrado.
@@ -903,7 +913,7 @@ eles, o pedido continua a ser aprovado à mão.
   /api/remote-control/nodes/{id}/password/reset`, só com sessão de administrador, com auditoria) e, para o bloqueio
   que o celular aplica, no app. Nunca há rota entre nós para isto, e é recusado enquanto o nó bloqueado controla
   quem repõe.
-- Retirar ou mudar a senha não encerra um controle já ativo: encerre-o à parte.
+- Mudar o PIN ou a senha não encerra um controle já ativo; suspender, apagar ou dar menos acesso encerra-o.
 - A tabela entra na cópia de segurança.
 
 ### Voltar a entrar com o ecrã apagado
@@ -1083,14 +1093,32 @@ uma não mexe nas outras, e pode pedir-se de novo mais tarde.
 - A validade dos serviços retira só a oferta: o emparelhamento e as outras
   sessões continuam. Um emparelhamento pode nascer sem serviços.
 
-## Senhas de acesso centrais
+## Utilizadores remotos
 
-Criam-se à parte (nome, PIN, senha, ecrã sim/não) e ligam-se a um ou vários nós
-(`/api/remote-control/passwords`). Cada ligação grava em `mesh_remote_password`
-a chave derivada daquele nó, a mesma conta de sempre: quem pede não muda. Um nó
-tem uma senha de cada vez. Para se poderem ligar mais nós depois, a senha fica
-guardada em `mesh_access_password` (como a do WebDAV, em claro na base de dados);
-a API nunca a devolve. As senhas por nó criadas antes continuam a valer.
+Quem entra neste computador sem ninguém aceitar é um **utilizador remoto** (painel, **Nós → Utilizadores**;
+`internal/remotecontrol/users`). Tem nome, PIN e/ou senha, de onde pode entrar (qualquer nó emparelhado, ou só
+alguns), um acordo, e pode ser suspenso sem se apagar.
+
+- **Quem entrou sabe-se pelo segredo**: por isso dois utilizadores que entram do mesmo nó não podem ter o mesmo PIN
+  nem a mesma senha. Fica registado quando e por que nó entrou pela última vez.
+- **Acordo padrão**: um só por computador. Quem o segue muda com ele; quem tem um **específico** guarda só as
+  diferenças. Mudar uma linha na página de um utilizador cria-lhe um específico e nunca mexe no padrão.
+- **O que o acordo decide hoje**: mexer no rato e no teclado (ligado de origem), ver o ecrã e ouvir o som (ligado) e
+  usar este ecrã como monitor (desligado). Sem rato, entra só para ver. Ficheiros, pastas, administrador do Windows
+  e SSH **não** estão no acordo de um utilizador: continuam a decidir-se por nó.
+- **Tirar acesso vale logo**: suspender, apagar ou dar menos encerra o que esse utilizador abriu. Mudar o nome, o PIN
+  ou a senha não encerra nada. Uma sessão aceite à mão não pertence a nenhum utilizador e não é tocada.
+- Os erros contam-se **por nó**, não por utilizador: 5 seguidos bloqueiam o nó 15 minutos.
+- As senhas que já havia passam sozinhas a utilizadores na primeira leitura, com as mesmas chaves, os mesmos nós e o
+  mesmo que davam antes (um acordo específico, se for diferente do padrão). Uma senha criada só para um nó fica com
+  o nome dele; quando não se sabe o segredo, só se pode trocar ou retirar.
+- Cada ligação a um nó guarda a chave derivada desse nó (`mesh_remote_user_node`), a conta de sempre: quem pede não
+  muda. O segredo fica em `mesh_access_password`, em claro na base de dados, para se poderem ligar mais nós depois. A
+  API só diz se existe.
+- **Rotas**, só com sessão do painel: `GET` e `POST /api/remote-users`, `PUT` e `DELETE /api/remote-users/{id}`,
+  `PUT /api/remote-users/standard`. As antigas (`/api/remote-control/passwords` e `/nodes/{id}/password`) continuam
+  a responder, por cima dos utilizadores, para as janelas e o app.
+- **Por fazer**: as janelas do Windows e do Linux e o app ainda mostram a lista antiga.
 
 ## Acesso ao emparelhar, e a senha depois
 
@@ -1109,12 +1137,12 @@ O que falhar avisa à parte e não desfaz o emparelhamento.
 - Se os dois querem sentidos contrários, juntam-se num acordo «nos dois sentidos» (`crossed`):
   cada pessoa só confirma a parte que ainda não aceitou. Recusar a do outro mantém a própria.
 
-Assim que o emparelhamento vale, cada lado oferece criar o seu PIN ou senha (pode dizer «Agora não»).
-Fica sempre em «PIN e senha para entrar aqui», na página de cada nó (no app, em Nós e no ecrã do
-computador). Pode ser a mesma nos dois lados, ou cada um a sua:
+Assim que o emparelhamento vale, cada lado oferece criar o seu PIN ou senha (pode dizer «Agora não»); o painel não
+pergunta se já há quem entre de qualquer nó. Fica sempre em «Utilizadores remotos» no painel (no app, em Nós e no
+ecrã do computador). Pode ser a mesma nos dois lados, ou cada um a sua:
 
-- **Nova**: cria uma senha central já ligada a esse nó.
-- **Já criada**: liga o nó a uma senha central existente. No celular escolhe-se uma das últimas
+- **Nova**: cria um utilizador que só entra a partir desse nó.
+- **Já criada**: deixa um utilizador que já existe entrar também a partir dele. No celular escolhe-se uma das últimas
   dez criadas nele, guardadas no estado cifrado do app.
 - O backend recusa ligar uma senha a um nó cujo emparelhamento ainda não vale (`errNotTrusted`).
 
@@ -1549,8 +1577,8 @@ Cada nó guarda o seu registo de quem controlou ou viu o ecrã de quem, dos dois
 
 `POST /api/remote-control/end-all` (botão no painel, nas três janelas e, para o que é seu, no app):
 
-1. desliga dos nós as senhas de acesso, para nenhum pedido novo ser aceite sozinho. As senhas centrais continuam na lista e voltam a
-   ligar-se; uma senha criada só para um nó tem de ser criada outra vez;
+1. suspende todos os utilizadores remotos, para nenhum pedido novo ser aceite sozinho. Continuam na lista, com o PIN, a senha e o
+   acordo, e voltam a entrar quando os ligar;
 2. encerra todos os acordos e pedidos de controle e de ecrã externo, nos dois sentidos, pelo mesmo `End` de cada sessão: valem logo
    neste nó, e o aviso ao outro repete-se até ser entregue. Um «aceito» que chegue depois é recusado;
 3. fecha as sessões no histórico e escreve `remote_control_end_all` na auditoria.

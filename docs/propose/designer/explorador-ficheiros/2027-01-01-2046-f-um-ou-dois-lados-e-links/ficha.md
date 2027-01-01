@@ -4,7 +4,7 @@ letra: F
 nome: Nós em cima, um lado ou dois, e os links públicos
 data: 2027-01-01 20:46
 base: D e E
-estado: à espera de decisão
+estado: explorador aceite; links públicos refeitos
 ---
 # Proposta F · Nós em cima, um lado ou dois, e os links públicos
 
@@ -26,7 +26,8 @@ Juntar a D e a E, e mostrar como ficam o link público de uma pasta e o de um fi
 
 ## Decisão
 
-Por decidir.
+Em 2027-01-01 o utilizador pediu para redesenhar só o explorador público. O resto da F toma-se como aceite; os links passam para
+`explorador-publico/`.
 
 ## Para reutilizar
 
