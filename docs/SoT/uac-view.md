@@ -248,6 +248,8 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
    antes de carregar. Testado com o canal verdadeiro e um ecrã a fingir; **com um UAC verdadeiro, ainda não**.
    **O transporte também** (`src/hub/uac/view`, `src/input/windows/uac/view.rs`): `UAC_VIEW` (80) do Windows para quem vê, `UAC_ANSWER` (81) ao contrário.
    Oferece-se a um de cada vez; quem não responde em 1,2 s ou recusa dá a vez ao seguinte. Nenhum computador diz ainda `shows_uac`, por não haver janela.
+   Tem fila própria em cada canal: por ordem, sem saltar nada, atrás dos gestos e do som, e em pedaços entre os quais eles passam.
+   Simulado, com 512 KB: o clique dado logo a seguir esperava 2 s no Bluetooth e 213 ms numa rede de 2 MB/s; agora 17 ms e 2 ms. Por UDP falta medir.
 3. Janela da projeção no Linux: barra, imagem, cliques com número.
 4. Ligar e retirar o acesso, nos dois lados.
 5. Ensaio real: aprovar, recusar, dois pedidos seguidos, bloquear a meio, cortar a rede a meio, agente alterado a tentar
