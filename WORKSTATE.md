@@ -20,7 +20,10 @@ ecrã bloqueado estava fora do desenho. Agora autoriza-se na janela do programa:
 
 **Revisto** (latência e segurança) e corrigido. Volta da ligação direta igual antes e depois (0,09–0,14 ms contra 0,08–0,14 ms).
 
-**Por fazer, por esta ordem:** (1) instalar o backend neste computador; (2) instalador do Windows, compilado pela sessão
+**Instalado** neste computador em 2027-01-01 09:12 (só o contentor do backend; imagem anterior em
+`bindnet-previous-backend:2027-01-01-0911`). NAT deste computador: estável, por isso é daqui que a varredura parte.
+
+**Por fazer, por esta ordem:** (1) procurar daqui o ID de Finanças, que pode continuar com a versão antiga; (2) instalador do Windows, compilado pela sessão
 «Controle assimétrico com Homex» — é lá que o Rust e o C# se compilam a sério pela primeira vez; (3) com o utilizador à
 frente, ensaiar UAC e bloqueio no Homex: o primeiro a ver é se o `agent.log` diz «canal do bindnet-uac recusado»;
 (4) procurar pelo ID entre Homex e Finanças. Alterações de outra sessão por gravar: `contentstore/categories.go` e as
