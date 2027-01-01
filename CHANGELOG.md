@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Partilhar todos os serviços locais com um só Bindnet (`bindnet-backend`, `bindnet-worker`, `bindnet-frontend`,
+  `bindnet-migration`): em «O que lhe ofereço», por baixo de «Todos», há agora «Também todos os meus serviços locais». Cada
+  `*.local.com` fica acessível a esse nó como `<nome>.<zona da malha>`, sem aparecer aos outros. O painel, a gestão do nginx e
+  os projetos em desenvolvimento ficam de fora. Exige a migração `20270101150000_mesh_offer_local` e o `dns-provider` novo.
+  Compatibilidade: nada muda entre nós, o outro lado pode ter uma versão antiga; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Encontrar outro Bindnet (`bindnet-backend`): um computador cuja rede deita fora o UDP para a porta 53 nunca sabia o feitio
   do seu NAT e por isso nunca varria portas. Passa a comparar com um segundo endereço do mesmo fornecedor de STUN e volta a
   ver de 5 em 5 minutos enquanto não o vir estável. Por confirmar entre as duas redes reais. Compatibilidade: só local;

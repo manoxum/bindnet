@@ -148,6 +148,12 @@ Regras:
   reconcilia ao ligar/desligar e a cada minuto quando os sites, `DOMAINS`
   ou os TLDs mudam; desligar remove só as exposições automáticas. Painel,
   nginx-ui nunca são expostos automaticamente.
+- **Serviços locais só para alguns acordos** (`offer_local` em `mesh_pairings`): com a exposição automática desligada, basta um
+  acordo ativo e dentro do prazo que os receba para o backend criar as mesmas exposições com `source = 'local'`. Quem não tem
+  `offer_local` não as vê nem as usa, mesmo com «todos» ou com um nome de cima oferecido; também não saem em `/discover/info`.
+  O último acordo que as queira, ao acabar, retira-as (logo na mudança, ou no ciclo de um minuto quando expira). O
+  `dns-provider` já não lê os sites `bindnet-expose-*`: esses nomes vêm só do Postgres. O outro computador usa
+  `<subdomínio>.<zona da malha>`, não `*.local.com`, que é a zona local de cada um.
 - **Túnel local para os Bindnets remotos** (`services/bindnet-backend/internal/meshtunnel`):
   os nomes de outro nó (`flowcore.ahmed.bnet.com`) não resolvem para o
   IP do servidor remoto, mas para um IP deste nó — loopback

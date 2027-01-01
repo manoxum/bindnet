@@ -265,6 +265,8 @@ Cada lado decide, ao emitir e ao aceitar:
 
 - se o outro pode usar os seus serviços e **quais** (nomes de
   `mesh_exposures`; um nome de zona cobre os subdomínios);
+- se, com «todos», dá também **todos os serviços locais** (`offer_local`, só entre Bindnets e só na oferta de um acordo
+  ativo): cada `*.local.com` deste computador ganha um nome na zona da malha que só esse acordo vê e usa;
 - se quer usar os serviços do outro;
 - a validade dos serviços que oferece (`offerExpiresAt`).
 
