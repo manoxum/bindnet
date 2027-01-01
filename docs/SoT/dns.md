@@ -156,7 +156,11 @@ Regras:
   `dns-provider` já não lê os sites `bindnet-expose-*`: esses nomes vêm só do Postgres. O outro computador usa
   `<subdomínio>.<zona da malha>`, não `*.local.com`, que é a zona local de cada um, salvo o seguinte.
 - **Nomes locais de outro nó** (`local_names` em `mesh_pairings`, `internal/meshtunnel/tunnels/alias.go`): os serviços
-  de quem partilha «todos os meus serviços locais» (`offerLocal` no `status`), e os que quem recebe escolher, abrem também como `<subdomínio>.<domínio local>` (`loja.ana.bnet.com` como `loja.local.com`). O
+  de quem partilha «todos os meus serviços locais» (`offerLocal` no `status`), e os que quem recebe escolher, abrem também como `<subdomínio>.local.com` (`loja.ana.bnet.com` como `loja.local.com`), **também
+  quando o domínio base deste computador é outro** (`domain.Shared`, fixo: se viesse do outro nó, ele podia pedir nomes de um site da
+  Internet). `bindnet`, `admin.bindnet` e `nginx.local.com` ficam sempre reservados. No Linux, quem não tem `local.com`
+  como seu encaminha para o `dns-provider` só cada um destes nomes (`SHARED_NAMES`, lido dos sites `bindnet-tunnel-*`), nunca o domínio
+  inteiro. O registo do backend diz, só com números, quantos nasceram e porque faltam os outros («nomes *.local.com: …»). O
   backend cria um túnel com esse nome (site, certificado da CA deste computador, linha em `mesh_tunnels`), e o pedido segue
   para o dono com o nome da malha. Quem não partilha tudo não acrescenta nenhum sozinho. Os automáticos desligam-se
   no cartão (`local_names_off`), e um escolhido ganha a um automático.
@@ -203,7 +207,8 @@ Regras:
   porque só assim se criam regras, lê `mesh_tunnels` de 10 em 10 s e cria uma regra NRPT por zona
   (`zona` e `.zona`, servidor `127.0.0.1`, comentário `bindnet`; nas outras regras não mexe). Valida
   de novo cada nome: recusa `.`, sufixos públicos, domínios registáveis, os nomes locais, o domínio
-  base e tudo o que não esteja abaixo de uma raiz de `DOMAINS`; no máximo 100 zonas. As regras saem
+  base e tudo o que não esteja abaixo de uma raiz de `DOMAINS`, exceto os `<nome>.local.com` de outros nós: uma regra por nome,
+  nunca `local.com` inteiro, que é um domínio público; no máximo 100 zonas. As regras saem
   quando o Bindnet para e na desinstalação. Risco aceite: com a raiz `bnet.com`, um nó emparelhado
   pode anunciar um nome ainda não usado sob esse domínio público e este computador passa a
   resolvê-lo pelo Bindnet. Por experimentar num Windows verdadeiro.

@@ -2,12 +2,16 @@
 
 ## Unreleased
 
+- Serviços de outro Bindnet com o nome local (`bindnet-backend`, `bindnet-desktop`, `bindnet-worker`): num computador com outro domínio base, o nome
+  nascia com esse domínio, e no Windows a regra do DNS recusava-o. Passa a ser sempre `<nome>.local.com`, com uma regra por
+  nome no Windows e no Linux, e o registo do backend diz porque algum falta. Num computador com outro domínio base, os nomes `<nome>.<domínio base>` deixam de ser criados. Falta confirmar no Windows.
+  Compatibilidade: só quem recebe muda; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Instalador do Windows: `windows-payload.ps1` usa o `tar` do próprio Windows, para funcionar também a partir de um Git Bash. Falta
   confirmar num Windows. Compatibilidade: só a compilação.
 - Desenho: toda a alteração de um ecrã começa por 1 a 3 propostas em `docs/propose/designer/`, e o utilizador escolhe. As
   primeiras quatro são da página de um nó (a D junta partes das outras três). Só documentação; a página verdadeira ainda não mudou.
 - Ícone da bandeja (`bindnet-desktop`): o menu já não é refeito de 5 em 5 segundos; só muda a linha que mudou e, no Windows,
-  nunca com o menu aberto. Falta confirmar num Windows real que deixou de se fechar sozinho. Compatibilidade: só local.
+  nunca com o menu aberto. Confirmado num Windows real: fica aberto mais de 30 s. Compatibilidade: só local.
 - Projeção (`bindnet-remote`): o aviso de UAC diz em que computador se responde. Só texto local; `MIN_COMPATIBLE` mantém-se.
 - Windows (`bindnet-backend`, `bindnet-desktop`): a procura dos sites lia o registo de acessos do nginx inteiro (320 MB medidos)
   de cada vez, gastava memória e deixava o mapa em «A carregar…». Salta agora registos, temporários e ficheiros acima de 1 MB;
