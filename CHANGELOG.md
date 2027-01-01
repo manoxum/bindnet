@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ligar o UAC na projeção (`bindnet-remote`, ainda sem uso): o limite de três tentativas por minuto passa a poder guardar-se entre
+  arranques, em vez de recomeçar com cada janela elevada. Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Responder ao UAC na projeção, fase 1 (`bindnet-remote`): chaves, apresentação assinada, cifra e código de 8 algarismos ao ligar, na
   parte pura de `bindnet-uac`. Nada a usa ainda: no programa tudo fica igual. Três testes de `p2p` que falhavam no Windows por contarem
   com o que só o Linux faz ficam certos. Compatibilidade: nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

@@ -107,6 +107,8 @@ preparar com antecedência um par de chaves que coincidisse na parte para onde a
 tentativa, e acerta uma vez em cem milhões. Cada código errado recomeça tudo; ao fim de 3, espera-se um minuto.
 **Começar e não acabar também conta**: quem está no meio sabe o código antes de o revelar, e podia recomeçar às escondidas
 até calhar o que queria. Pela mesma razão nenhum dos lados recomeça sozinho: é preciso outro gesto da pessoa.
+A conta fica guardada na subchave da identidade, antes de sair a resposta, e só um processo de cada vez a usa: fechar e abrir
+outra janela elevada não devolve tentativas. Guardada mas estragada, conta como esgotada.
 
 A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso cria outra e obriga a repetir isto.
 «Retirar o acesso» apaga também estas autorizações e a identidade. **Encerrar o acordo não as apaga**, como hoje.
