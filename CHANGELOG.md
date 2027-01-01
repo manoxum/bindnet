@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Janela do Windows em três modos (`bindnet-desktop`, proposta D): rápido junto ao relógio, compacto e completo, com o mesmo orbe. Cada
+  nó tem uma página com tudo o que é dele; um ficheiro, pasta ou pen abre-se ao carregar, com «Abrir pasta» ao lado. Não há ainda
+  envio do micro nem tabela única de permissões, e o hotspot fica como estava. Vista com dados de ensaio; falta o uso real.
+  Compatibilidade: só local; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Controlo que se perdia ao arrancar o outro computador (`bindnet-remote`): ele ainda não estava pronto quando abria os canais, e a
   apresentação «não me deixo controlar», atrasada num deles, chegava depois da boa e ficava a valer. A nova segue agora por todos os
   canais, e é sempre a última palavra. Basta atualizar o computador que deixava de ser controlado. Falta confirmar em máquinas reais.

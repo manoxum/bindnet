@@ -51,8 +51,7 @@ No Linux e no Windows a janela é nativa, sem motor web, e fala com a mesma API 
 
 - Linux: GTK 4 e libadwaita (`internal/window/native/linux`).
 - Windows: WPF no .NET Framework 4.8, que vem com o sistema (`native-window/windows`,
-  compilada em Docker por `kaxf bin build native-window`). Só foi experimentada em Wine, não num
-  Windows real.
+  compilada por `kaxf bin build native-window`).
 
 Sem ela, e no macOS, usa o motor web do sistema: WebView2 (Windows), WKWebView (macOS),
 WebKitGTK (Linux, pacote `gir1.2-webkit-6.0`). Se faltar, abre um navegador Chromium em modo
@@ -60,9 +59,28 @@ de aplicação e, por fim, o navegador normal. No macOS não há ícone na bande
 programa termina quando a janela fecha. O programa de macOS leva o agente de controle remoto
 (macOS 13 ou posterior), ainda não experimentado num Mac real.
 
+## Modos da janela nativa
+
+O programa guarda o modo escolhido (`look` no estado, ação `look` na API local); a janela só o mostra. Em todos, o orbe diz o
+estado e pára ou inicia o Bindnet.
+
+| Modo | Onde aparece | O que mostra |
+| --- | --- | --- |
+| **Rápido** | junto ao relógio, sem moldura, sempre à frente | pedidos, som, enviar, colar lá, não incomodar, ficheiros a chegar e nós |
+| **Compacto** | janela pequena, menu em baixo | Nós, Ficheiros, Este computador (Geral, Som, Permissões) |
+| **Completo** | janela larga, menu e orbe ao lado | Nós, Ecrãs, Ficheiros, Som, Permissões, Este computador |
+
+- O rápido fecha-se com Escape, ou ao passar para outro programa; um diálogo dele não o fecha. Um envio a meio acaba primeiro.
+- Mudar de modo mantém o assunto e o nó abertos. Do rápido, o que precisa de mais espaço abre no último modo grande usado.
+- Um nó abre uma página com tudo o que é dele: ações, sessões, permissões, canais, lugar e, num telefone, câmara, micro e avisos.
+- Carregar num ficheiro, pasta ou pen abre-o; **Abrir pasta** está à vista ao lado. Um executável nunca se abre daqui: mostra-se a pasta.
+- «Como quero ver», em **Este computador**, escolhe o modo, o que o ícone abre e o «Não incomodar».
+
+No Windows foi vista com dados de ensaio, nos dois temas; falta o uso num dia normal. No Linux está por fazer.
+
 ## Hotspot na janela nativa
 
-Em **Definições**, no Linux e no Windows, com sessão iniciada: estado, ligar e desligar (com confirmação), nome da rede,
+Em **Este computador** (Windows) e **Definições** (Linux), com sessão iniciada: estado, ligar e desligar (com confirmação), nome da rede,
 «Mostrar senha», mudar nome e senha e os dispositivos ligados. Usa as rotas `/api/hotspot/*` que o painel web já usa
 (`internal/hotspot`); a senha só se pede quando a pessoa a quer ver ou mudar. Com o hotspot desligado, guardar não o
 liga; por cabo, o nome e a senha mudam-se no router. A janela web local (macOS) não a tem.
