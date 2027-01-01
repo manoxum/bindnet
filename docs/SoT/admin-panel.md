@@ -208,8 +208,10 @@ Decidido pelo utilizador em 2027-01-01. Vale para o painel, o portal, os program
 3. Têm de ser limpas, fáceis de usar, agradáveis, modernas, elegantes, fáceis de entender e de ler, e seguir o padrão do
    produto: as cores, letras, raios e ícones de `services/bindnet-frontend/src/styles`.
 4. Nenhuma função do ecrã atual se perde; se uma muda de lugar, a proposta diz para onde.
-5. Só dados inventados: nada de nomes, endereços, códigos ou impressões verdadeiros.
-6. **O utilizador escolhe.** Até lá, o ecrã verdadeiro não muda. A escolha fica escrita no README da pasta.
+5. **Painel lateral só para muitos dados.** Uma opção só fica na própria linha; poucas abrem por baixo dela; o painel lateral
+   guarda-se para listas ou textos longos que não cabem na página (pedido do utilizador em 2027-01-01).
+6. Só dados inventados: nada de nomes, endereços, códigos ou impressões verdadeiros.
+7. **O utilizador escolhe.** Até lá, o ecrã verdadeiro não muda. A escolha fica escrita no README da pasta.
 
 Não precisa de proposta: corrigir um texto, um erro de alinhamento ou uma falha sem mudar o desenho.
 
