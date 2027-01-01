@@ -2,17 +2,14 @@
 
 ## Unreleased
 
-<<<<<<< HEAD
 - Doca na projeção do Windows (`bindnet-remote`): os avisos deixam de tapar a imagem. Sobem da base do monitor, com o orbe do Bindnet, e a
   imagem encolhe para lhes dar lugar. A ligação caída mostra o tempo que falta num anel; «Ainda não há imagem» ganha «Tentar de novo». Com
   o rato 1 s ao meio da base aparecem Som, Como sair e Encerrar. Dizem por onde
   vem a imagem, a latência e quantas pessoas lá estão. Um traço verde ao meio da base mostra onde sobem, e a imagem parada escurece. O orbe só se mexe quando não chega imagem: a mexer atrasava-a. No UAC tudo se responde como antes. Cenas desenhadas e vistas; falta
   usá-la numa projeção real. Compatibilidade: só local, nada muda entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
-=======
 - Doca da projeção no Linux (`bindnet-remote`): ao abrir, mostra a ligação por onde vem a imagem e a latência («USB · 1 ms») e quantas pessoas
-  lá estão; avisa também quando alguém está a usar o computador. Falta o mesmo no Windows; «ecrã preto» fica de fora, para não atrasar a imagem.
+  lá estão; avisa também quando alguém está a usar o computador. «Ecrã preto» fica de fora, para não atrasar a imagem.
   Compatibilidade: a moldura `PATH` (132) só existe entre o agente e a janela do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
->>>>>>> origin/main
 - Hotspot na janela do Linux (`bindnet-desktop`): com a janela tapada, o código da rede fecha-se e a senha do formulário esconde-se, sem perder
   o que já foi escrito. Sem resposta do hotspot, o modo rápido pergunta de minuto a minuto, e não de 10 em 10 segundos.
   Compatibilidade: só a janela; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
