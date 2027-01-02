@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- UAC na projeção quando há alguém no próprio computador (`bindnet-uac`, `bindnet-remote`, ainda desligado): se o rato ou o teclado de lá mexerem
+  com o pedido aberto, da projeção só se pode recusar, com a Esc, e a doca diz «Responda no outro computador». Também não há imagem nem resposta
+  enquanto o ecrã do Ctrl+Alt+Del ou do bloqueio estiver a correr, nem com uma janela do tamanho do ecrã à frente. Só testes automáticos.
+  Compatibilidade: mensagens novas só na conversa do UAC, que nenhuma versão tem ligada; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Encerrar um acordo retira também a autorização desse computador para ver e responder aos UAC na projeção (`bindnet-uac`, `bindnet-remote`,
   `bindnet-desktop`, ainda desligado), mesmo que tenha acabado com o Bindnet parado; mudar os termos conta como acabar. Um acordo novo volta a pedir o
   código. O acesso dado pela borda do ecrã não muda. Só testes automáticos. Compatibilidade: só dentro do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

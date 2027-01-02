@@ -171,6 +171,10 @@ janela elevada. Não ganha com isso mais do que já tinha, mas «à frente do co
 - **Só há imagem nos pedidos de «Sim» ou «Não».** Num que peça senha, o ritmo das imagens dizia ao agente quantas teclas se escreviam. Sabe-se
   pelo que o Windows tem definido (`Asking`: administrador com o acesso reduzido, `ConsentPromptBehaviorAdmin` 2, 4 ou 5, e sem a proteção de
   administrador; lido em cada pedido, duas vezes por segundo enquanto se vê e antes de cada clique; **um valor em falta é dúvida**); na dúvida conta como pedindo senha e fica o aviso, com «Abortar pedido».
+- **Com alguém no próprio computador, responde-se lá.** Havendo entrada que não foi o ajudante a injetar desde que começou a ver este pedido
+  (`GetLastInputInfo`, `inject/local.rs`), da projeção só passa a Esc, até o pedido fechar, e quem vê fica a saber porquê. O Windows não diz de quem
+  foi a entrada: a de outro programa de acesso remoto conta como local. **Por medir:** se o Ctrl+Alt+Del conta como entrada, e se o rato que o agente
+  injeta a partir da própria projeção também conta; se contar, este travão impedia a resposta e tem de mudar.
 
 ### A janela (Windows)
 
@@ -239,7 +243,8 @@ O adversário é o mesmo: um programa na conta da pessoa, incluindo código dent
 | Ler a chave privada do ajudante | só SYSTEM e administradores; quem já é administrador não precisa dela |
 | Repetir uma oferta ou uma sessão antiga | chaves novas dos dois lados; sem imagem decifrada não há barra |
 | Cortar a ligação ou esconder a função | fica o aviso; não se aprova nada |
-| Captar o ecrã bloqueado ou o Ctrl+Alt+Del | só a janela do pedido, ou nada |
+| Captar o ecrã bloqueado ou o Ctrl+Alt+Del | só a janela do pedido, ou nada: nem com um `LogonUI.exe` a correr na sessão (ou na dúvida), nem com a janela tão larga ou alta como o ecrã |
+| Responder de longe quando a pessoa está a mexer no próprio computador | qualquer entrada que não seja do ajudante deixa só a Esc |
 | Atacar o ajudante com mensagens | tamanhos fixos na entrada, assinatura antes de tudo, 16 erradas fecham |
 | Dois computadores ao mesmo tempo | vê e mexe o primeiro autorizado; os outros ficam com o aviso |
 

@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: UAC na projeção, ainda desligado: aviso novo (6) na conversa cifrada e (5) do agente à janela, quando alguém mexe no próprio computador. Nenhuma versão anterior tem a função ligada. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: encerrar o acordo retira a autorização de ver o UAC (canal `bindnet-uac-retire` e campo `listed`, só dentro do mesmo computador).
   `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: revisão da ligação inicial do UAC na projeção, desligada: só dentro do mesmo computador (`uacClear`, `uacAdmits.accepted` e `problem`, entre o
