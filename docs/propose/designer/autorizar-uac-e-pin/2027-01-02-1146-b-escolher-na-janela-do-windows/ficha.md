@@ -4,7 +4,7 @@ letra: B
 nome: Escolher na janela do Windows
 data: 2027-01-02 11:46
 base: Acordo da página de um nó (G)
-estado: à espera de decisão
+estado: aprovada
 ---
 # Proposta B · Escolher na janela do Windows
 
@@ -22,8 +22,8 @@ Escolher e confirmar num só sítio, o que nenhum programa comum consegue mudar.
 ## O que ainda não existe no código
 
 - O PIN na autorização, na janela de administrador e no que se grava.
-- «Voltar a permitir», depois de 6 PIN errados seguidos.
+- «Voltar a permitir», depois de 6 PIN errados.
 
 ## Decisão
 
-À espera.
+Aprovada pelo utilizador em 2027-01-02.

@@ -4,7 +4,7 @@ letra: A
 nome: Escolher no acordo
 data: 2027-01-02 11:46
 base: Acordo da página de um nó (G)
-estado: à espera de decisão
+estado: não escolhida
 ---
 # Proposta A · Escolher no acordo
 
@@ -22,7 +22,7 @@ Ligar cada coisa com um interruptor, na linha do acordo, como as outras permiss�
 ## O que ainda não existe no código
 
 - O PIN na autorização, na janela de administrador e no que se grava.
-- «Voltar a permitir», depois de 6 PIN errados seguidos.
+- «Voltar a permitir», depois de 6 PIN errados.
 
 ## Cuidado
 
@@ -30,4 +30,4 @@ Um programa na conta da pessoa pode ligar um interruptor antes dela. Só a janel
 
 ## Decisão
 
-À espera.
+Não escolhida em 2027-01-02: ficou a B.

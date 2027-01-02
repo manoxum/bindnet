@@ -26,7 +26,7 @@ Quem projeta um Windows bloqueado vê um aviso com o botão «Desbloquear», esc
 - Canal, domínio de assinatura, chaves e marcas próprios: uma autorização de ver um UAC ou de controlar pela borda não serve aqui.
 - Chaves novas em cada tentativa. Uma oferta dura **10 s** e serve um só PIN: guardado pelo agente, não desbloqueia mais tarde.
 - Cada oferta responde a um número ao acaso de quem a pediu, que vale 10 s e uma só vez: o agente não pode mostrar uma antiga como se fosse de agora.
-- **3 tentativas por bloqueio e 6 falhas seguidas**, entre todos. Um desbloqueio normal repõe só as 3. As seguidas só
+- **3 tentativas por bloqueio e 6 falhas ao todo**, entre todos. Um desbloqueio, de perto ou de longe, repõe só as 3. As 6 acumulam-se e só
   se repõem com «Voltar a permitir» à frente do computador. Um PIN que abre não conta como falha, mas não apaga as de antes: pode ter sido a cara ou o dedo do dono.
 - **«Não tentei» devolve a tentativa**, só se o PIN nunca começou a ser escrito. A meio, na dúvida, ou se a devolução não se gravar, fica gasta.
   Quem controla pede outra oferta para mostrar quantas restam.
@@ -42,7 +42,7 @@ Quem projeta um Windows bloqueado vê um aviso com o botão «Desbloquear», esc
 | Guardar o PIN e usá-lo depois | oferta de 10 s, de um só uso, com chaves novas |
 | Ajudante falso a pedir o PIN | só se cifra para a identidade fixada ao ligar |
 | Campo de PIN falso desenhado na projeção | o orbe e os pontos ficam na doca, que a imagem nunca ocupa, com a palavra combinada |
-| Adivinhar o PIN de longe | 3 por bloqueio e 6 seguidas, e só chaves autorizadas |
+| Adivinhar o PIN de longe | 3 por bloqueio e 6 ao todo, e só chaves autorizadas |
 | Contar os algarismos pela hora da última tecla | o PIN vai todo num só `SendInput` |
 | Escrever o PIN na janela errada | o bloqueio pergunta-se ao Windows (estado da sessão, nunca só por haver `LogonUI.exe`) várias vezes enquanto o ecrã acorda, e logo antes de escrever |
 | Alguém sentado no próprio computador | ao primeiro sinal local depois de o PIN chegar, não se escreve, nem se carrega no Enter |
@@ -63,10 +63,13 @@ Cada fase acaba com testes e revisão de segurança.
 2. No ajudante, desligado. **Escrita; com um ecrã de bloqueio verdadeiro, ainda não se provou.** Um ajudante à parte (`bindnet-uac unlock`), só com
    a sessão bloqueada e alguém na lista `Unlock` de HKLM, atende em `bindnet-uac-unlock`. Acorda o ecrã com um Backspace, espera 1,5 s,
    escreve pela fila de cima do teclado e, 0,9 s depois, se ainda estiver bloqueado, carrega uma vez no Enter. Ao fim de 8 s sem abrir, não abriu.
-   Se alguém mexeu no computador nos 10 s antes de o PIN chegar, não se tenta. Ao desbloquear, o serviço repõe as do bloqueio.
+   Se alguém mexeu no computador nos 10 s antes de o PIN chegar, não se tenta.
+   O rato que o ajudante da borda moveu não é ninguém: di-lo ao do PIN por uma memória comum só do SYSTEM (`inject/moves.rs`). Um clique ou uma
+   tecla pela borda contam. Limite: uma tecla de alguém cá, a menos de 32 ms de um desses movimentos, pode passar despercebida. Ao desbloquear, o serviço repõe as do bloqueio.
    Quem controla fala com ele por `UNLOCK_PIN` (83) e `UNLOCK_TOLD` (84). O agente do Windows confere que o outro projeta, pode controlar e está
    na rede local, e entrega por ordem. Resposta vazia é «não aceite». Com o PIN já entregue e o canal fechado não responde: não se sabe.
    **A medir no ensaio:** se o Backspace acorda o ecrã, se 1,5 s chegam, se o Enter faz falta, e um teclado que não seja o português.
+   **Antes de chegar a utilizadores:** «Voltar a permitir» e não escrever no campo da senha.
    **Limites conhecidos:** se o Windows estiver a pedir a senha em vez do PIN, os algarismos vão para lá e a tentativa gasta-se; e uma cara ou um dedo
    reconhecido nesses 8 s conta como se fosse o PIN a abrir.
 3. Permissão, ligação inicial e «Voltar a permitir» no próprio computador.
