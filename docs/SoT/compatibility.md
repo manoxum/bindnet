@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: caminho final das pastas no Windows (`bindnet-desktop`): só neste computador, sem molduras nem rotas novas. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: escolher um só ecrã de um nó ao ocupar uma célula da grelha (`bindnet-desktop`, `bindnet-frontend`): grava as células por monitor (`screens`) que já existiam, sem moldura nem rota nova. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: o menu da bandeja deixa de ter o UAC e o ecrã bloqueado (`bindnet-desktop`): só neste computador, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: backup proposto ao KXF antes de atualizar (`kaxf.yml`): só neste computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

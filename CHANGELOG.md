@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Caminho final no Windows (`bindnet-desktop`): ao partilhar uma pasta, por nó ou por link, e ao escolher onde aparece a de outro, pergunta-se ao
+  próprio Windows onde ela fica, e confirma-se depois de aberta. Uma pasta deste computador escrita como pasta de rede deixa de se aceitar; as
+  do OneDrive e as de outros computadores continuam. Ao apagar, «a pasta ainda tem coisas» volta a dizer-se no Windows. Os testes do programa
+  passam todos no Windows, e os que lá eram saltados correm, menos um. Compatibilidade: só neste computador, sem impacto no protocolo entre nós;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Escolher um só ecrã de um computador ao ocupar uma célula da grelha (`bindnet-desktop`, `bindnet-frontend`): com um nó que tem vários
   monitores, a janela «Célula» passa a ter o campo «Ecrã», com «Todos juntos» e cada monitor pelo nome e tamanho (por exemplo, o HDMI). Os
   outros ficam onde o nó já estava. Antes só se separavam na página do nó, no fim da «Ligação». Igual no Linux, no Windows e no painel web.
