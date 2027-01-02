@@ -75,6 +75,8 @@ estado e pára ou inicia o Bindnet.
   classe e pelo título da janela («Bindnet (rápido)»). Arrastado, fica onde o puserem até mudar de modo.
 - Se a sessão do Linux acabar e o programa continuar (serviços da pessoa sempre ativos), espera pela sessão seguinte e recomeça nela, só com o ícone.
   Antes acaba as transferências a correr (uma parada há um minuto não conta) e espera que o agente antigo termine.
+- Se o GNOME parar a partilha, retirar a autorização ou a pergunta for recusada, nada volta sozinho, porque foi escolha de alguém. Em **Ecrãs**,
+  **Retomar** (ação `service` `remote-retry`) volta a abrir a partilha, sem mexer nos acordos. Com a autorização retirada, o sistema volta a perguntar.
 - Mudar de modo mantém o assunto e o nó abertos. Do rápido, o que precisa de mais espaço abre no último modo grande usado.
 - Um nó abre uma página com tudo o que é dele: ações, sessões, permissões, canais, lugar e, num telefone, câmara, micro e avisos.
 - Carregar num ficheiro, pasta ou pen abre-o; **Abrir pasta** está à vista ao lado. Um executável nunca se abre daqui: mostra-se a pasta.

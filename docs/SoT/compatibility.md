@@ -61,6 +61,8 @@ alteração parece alheia à rede:
 ## Histórico
 
 - 2027-01-02: o rato de outro computador aparece na projeção de um Windows (`bindnet-remote`): só a imagem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: «Retomar» a partilha que o GNOME parou (`bindnet-remote`, `bindnet-desktop`): pedido local `retry` e campo `stopped` no estado do
+  agente. Um painel anterior ignora o campo. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: recomeço do programa do Linux na sessão seguinte e modo rápido no canto do GNOME (`bindnet-desktop`): só neste computador.
   Uma extensão anterior deixa a janela onde o GNOME a puser. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: janela do código de emparelhamento redesenhada (`bindnet-frontend`, `bindnet-desktop`, `bindnet-android`): só aspeto, com o
