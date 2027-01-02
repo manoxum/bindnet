@@ -145,6 +145,10 @@ body { padding-bottom: 5rem; }
 .beads { display: flex; gap: .1rem; margin-top: .4rem; } .beads button { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; } .beads button::before { content: ""; width: .45rem; height: .45rem; border-radius: 9px; background: hsl(var(--dim) / .4); transition: .2s; } .beads [aria-current=true]::before { width: .95rem; background: hsl(var(--primary)); }
 .from-l { animation: from-l .32s cubic-bezier(.2, .8, .25, 1); } .from-r { animation: from-r .32s cubic-bezier(.2, .8, .25, 1); } @keyframes from-l { from { opacity: 0; transform: translateX(-2.2rem); } } @keyframes from-r { from { opacity: 0; transform: translateX(2.2rem); } } .fresh1 { animation: enter .3s; }
 @media (max-width: 560px) { .peek > .ic { display: none; } .peek .cut { max-width: 5rem; } .wheel { gap: .2rem; } .mid1 { min-width: 8rem; } }
+
+/* O nó do centro é um botão: abre a lista de todos. */
+.mid1 > .core1 { display: grid; justify-items: center; gap: .15rem; margin: 0; padding: .2rem 1.1rem .5rem; border-radius: 1.1rem; } .called { display: flex; align-items: center; gap: .4rem; max-width: 100%; min-width: 0; padding-left: 1.5rem; } .mid1 .menu.names { left: 50%; translate: -50% 0; text-align: left; max-height: min(22rem, 55vh); overflow: auto; scrollbar-width: thin; } .core1:hover .orb { box-shadow: 0 0 0 .5rem hsl(var(--primary) / .16); } .wheel:has(.names) { position: relative; z-index: 6; } .wheel:has(.names) .peek { opacity: .35; }
+@media (max-width: 560px) { .wheel:has(.core1) { grid-template-columns: 4.2rem minmax(0, 1fr) 4.2rem; } .wheel:has(.core1) .peek { padding: .4rem .1rem; } .wheel:has(.core1) .peek .cut { max-width: 4rem; } .core1 { max-width: 100%; } .mid1 > .core1 { padding-inline: .2rem; } .mid1:has(.core1) { min-width: 0; } }
 </style>
 <style>
 /* O orbe de hoje: disco claro com o logótipo, brilho e três ondas de 3,6 s. O disco é 60 % do tamanho. */
@@ -435,7 +439,7 @@ function begin(view) {
   try { document.documentElement.classList.toggle('light', localStorage.proposta === 'light'); } catch { /* sem memória */ }
   const here = document.title[9].toLowerCase();
   document.body.innerHTML = `<main id="page"></main><div class="veil" data-act="no"></div><div class="dialog" role="alertdialog" aria-modal="true"></div><div class="toasts"></div>
-    <div class="picker">${[...window.LETTERS ?? 'abcdefg'].map(x => `<a href="../index.html#${x}" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}"><span class="hide-sm">Proposta</span> ${x.toUpperCase()}</a>`).join('')}<button class="os" data-act="os"></button><button data-act="theme" aria-label="Claro ou escuro" title="Claro ou escuro">${ic('sun')}</button></div>`;
+    <div class="picker">${[...window.LETTERS ?? 'abcdefgh'].map(x => `<a href="../index.html#${x}" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}"><span class="hide-sm">Proposta</span> ${x.toUpperCase()}</a>`).join('')}<button class="os" data-act="os"></button><button data-act="theme" aria-label="Claro ou escuro" title="Claro ou escuro">${ic('sun')}</button></div>`;
   paint = (top = false) => {
     const at = top ? 0 : $('.body')?.scrollTop ?? 0, key = document.activeElement?.dataset ?? {};
     document.documentElement.classList.toggle('linux', N.os === 'linux'); document.documentElement.classList.toggle('windows', N.os === 'windows');
@@ -628,6 +632,10 @@ addEventListener('keydown', e => {
   const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (step && e.altKey && N.node && N.shown) { e.preventDefault(); swap(beside(N.node, step).id, step); }
   const line = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (line && N.names) { e.preventDefault(); const all = $$('.names button'); all[(all.indexOf(document.activeElement) + line + all.length) % all.length].focus(); }
 });
+// A roda com a lista no centro: os vizinhos ao lado, todos ao carregar no do meio.
+FORMS.pick = n => FORMS.wheel(n).replace(/<div class="mid1">([\s\S]*?)<h1>([\s\S]*?)<\/h1>([\s\S]*?<\/p>)/, (_, orb, name, rest) => `<div class="mid1 pickname"><button class="core1" data-act="names" aria-expanded="${!!N.names}" aria-haspopup="true" title="Ver todos os nós">${orb}<span class="called"><h1 class="cut">${name}</h1><span class="ic turnd">${ICONS.right}</span></span>${rest}</button>${N.names ? `<div class="menu names" role="menu">${N.nodes.map(x => `<button role="menuitem" data-act="swap" data-id="${x.id}" class="${x.id === n.id ? 'at' : ''}">${face(x.icon, x.live ? 'ok' : x.on ? 'blue' : '')}${two(x.name, state(x))}${x.id === n.id ? ic('check') : ''}</button>`).join('')}</div>` : ''}`)
+  // Com muitos nós, as bolinhas não cabem: diz-se só em qual se está.
+  .replace(/<p class="beads">[\s\S]*?<\/p>/, all => N.nodes.length > 7 ? `<p class="small dim">${N.nodes.indexOf(n) + 1} de ${N.nodes.length}</p>` : all);
 Object.assign(N, { mode: 'wide', last: 'wide', node: 'laptop', from: 'nodes', asks: [] });
 </script><script>
 begin(() => { fit(); return `<div class="scene"><div class="sysbar"><span class="dim">${N.os === 'linux' ? 'Atividades' : 'Iniciar'}</span><span class="grow">${N.os === 'linux' ? 'sex 1 jan 18:50' : ''}</span><button data-act="icon" aria-expanded="${N.shown || N.menu}" aria-label="Bindnet: ${told()}" title="Bindnet: ${told()}. Botão direito para o menu">${icon(now())}</button><span>${N.os === 'linux' ? '' : '18:50'}</span></div>${N.shown ? SHOW[N.mode]() : `<div class="hint"><h1>O Bindnet continua a funcionar</h1><p class="dim">Carregue no ícone, junto ao relógio, para o voltar a ver. O botão direito abre o menu.</p>${states()}<div class="row">${btn('menu', 'Ver o menu do ícone', '', 'sm')}</div></div>`}${N.menu ? tray() : ''}</div>`; });

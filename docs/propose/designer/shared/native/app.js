@@ -56,7 +56,7 @@ function begin(view) {
   try { document.documentElement.classList.toggle('light', localStorage.proposta === 'light'); } catch { /* sem memória */ }
   const here = document.title[9].toLowerCase();
   document.body.innerHTML = `<main id="page"></main><div class="veil" data-act="no"></div><div class="dialog" role="alertdialog" aria-modal="true"></div><div class="toasts"></div>
-    <div class="picker">${[...window.LETTERS ?? 'abcdefg'].map(x => `<a href="../index.html#${x}" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}"><span class="hide-sm">Proposta</span> ${x.toUpperCase()}</a>`).join('')}<button class="os" data-act="os"></button><button data-act="theme" aria-label="Claro ou escuro" title="Claro ou escuro">${ic('sun')}</button></div>`;
+    <div class="picker">${[...window.LETTERS ?? 'abcdefgh'].map(x => `<a href="../index.html#${x}" data-proposal="${x}" ${here === x ? 'aria-current="page"' : ''} aria-label="Proposta ${x.toUpperCase()}"><span class="hide-sm">Proposta</span> ${x.toUpperCase()}</a>`).join('')}<button class="os" data-act="os"></button><button data-act="theme" aria-label="Claro ou escuro" title="Claro ou escuro">${ic('sun')}</button></div>`;
   paint = (top = false) => {
     const at = top ? 0 : $('.body')?.scrollTop ?? 0, key = document.activeElement?.dataset ?? {};
     document.documentElement.classList.toggle('linux', N.os === 'linux'); document.documentElement.classList.toggle('windows', N.os === 'windows');

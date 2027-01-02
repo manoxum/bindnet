@@ -22,4 +22,8 @@ addEventListener('keydown', e => {
   const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (step && e.altKey && N.node && N.shown) { e.preventDefault(); swap(beside(N.node, step).id, step); }
   const line = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (line && N.names) { e.preventDefault(); const all = $$('.names button'); all[(all.indexOf(document.activeElement) + line + all.length) % all.length].focus(); }
 });
+// A roda com a lista no centro: os vizinhos ao lado, todos ao carregar no do meio.
+FORMS.pick = n => FORMS.wheel(n).replace(/<div class="mid1">([\s\S]*?)<h1>([\s\S]*?)<\/h1>([\s\S]*?<\/p>)/, (_, orb, name, rest) => `<div class="mid1 pickname"><button class="core1" data-act="names" aria-expanded="${!!N.names}" aria-haspopup="true" title="Ver todos os nós">${orb}<span class="called"><h1 class="cut">${name}</h1><span class="ic turnd">${ICONS.right}</span></span>${rest}</button>${N.names ? `<div class="menu names" role="menu">${N.nodes.map(x => `<button role="menuitem" data-act="swap" data-id="${x.id}" class="${x.id === n.id ? 'at' : ''}">${face(x.icon, x.live ? 'ok' : x.on ? 'blue' : '')}${two(x.name, state(x))}${x.id === n.id ? ic('check') : ''}</button>`).join('')}</div>` : ''}`)
+  // Com muitos nós, as bolinhas não cabem: diz-se só em qual se está.
+  .replace(/<p class="beads">[\s\S]*?<\/p>/, all => N.nodes.length > 7 ? `<p class="small dim">${N.nodes.indexOf(n) + 1} de ${N.nodes.length}</p>` : all);
 Object.assign(N, { mode: 'wide', last: 'wide', node: 'laptop', from: 'nodes', asks: [] });
