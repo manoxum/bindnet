@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Ligar «ver e responder ao UAC na projeção» (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`, ainda desligado): começa-se nos dois
+  computadores, quem vai ver mostra um código de 8 algarismos e a pessoa escreve-o numa janela de administrador do Windows. Só com o código certo
+  se grava alguma coisa. No Windows escolhe-se por onde cada nó pode ver: Não, Só na rede local ou Também pela internet. A doca ganha «Permitir daqui»
+  e «Autorizar outra vez». Só testes automáticos e ecrãs em ficheiro: nada correu como administrador nem com um UAC verdadeiro. Compatibilidade:
+  moldura nova 82 só para quem disser `shows_uac`, e ainda ninguém o diz; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Pedido de UAC na doca (`bindnet-remote`, Windows, ainda desligado): largar uma tecla com o Alt em baixo já não prende a seguinte; um clique espera
   também que o nome e o editor estejam quietos; a doca diz quando a imagem ainda mudava; o mínimo para responder daqui passa de 60 % para 80 % do
   tamanho; e o anel não recomeça se a ligação cair e voltar. Compatibilidade: só dentro do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

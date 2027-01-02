@@ -30,9 +30,12 @@ Windows onde o pedido aparece, para cada nó:
 - **São precisas as duas coisas: o acordo e a autorização do ajudante** (código escrito na janela elevada). O acordo, sozinho,
   não abre nada: quem chegasse ao painel do Windows ligava-o sem ninguém à frente. Escolher um dos dois últimos abre logo esse passo.
 - Vale em «Projetar» e em «Ver ecrã», mas só para quem também **pode controlar** aquele Windows. Quem só vê fica com o aviso.
-- O caminho confere-se no agente do Windows e em quem controla, antes de cada sessão. Se a ligação passar da rede local para
+- O caminho confere-se no agente do Windows, antes de cada sessão e várias vezes por segundo. Se a ligação passar da rede local para
   a internet a meio, com «Só na rede local», a sessão acaba e volta o aviso.
 - Mudar para «Não» fecha logo uma sessão aberta. A autorização do ajudante fica, e retira-se em «Retirar o acesso».
+- **Onde fica a escolha:** no próprio Windows (`uac/<nó>.view`, na pasta do agente), e não no acordo guardado no servidor: só diz respeito a ele e
+  assim não pede tabela nova nem resposta do outro. Por isso muda-se no Bindnet desse Windows e não no painel web, e quem vê não a confere.
+  «Rede local» é cabo, USB, Bluetooth ou um endereço da casa, na ligação que leva o controle.
 - O ajudante não sabe por onde vem a ligação: o limite à rede local protege de descuidos e de quem está longe, não de um
   programa que já tome conta do agente do Windows.
 - O item só aparece no painel quando houver código que o cumpra. Responder **pela borda** continua como está.
@@ -115,6 +118,17 @@ quando recusa, e distinguir «não existe» de «não se conseguiu ler»: só o 
 A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso cria outra e obriga a repetir isto.
 «Retirar o acesso» apaga também estas autorizações e a identidade. **Encerrar o acordo não as apaga**, como hoje.
 
+**Como está feito** (desligado, à espera do ensaio):
+
+- `uac/src/windows/setup/{talk,view,window}.rs`: a conversa, o registo e a janela. O canal `bindnet-uac-enrol` cria-se uma só vez e em nome dos
+  administradores; o agente não fala com outro. A subchave `View` é criada fechada a SYSTEM e administradores.
+- `src/hub/uac/enrol/`: moldura `UAC_ENROL` (82), com o passo no primeiro byte (0 saiu, 1 promessa, 2 resposta, 3 revelação, 4 resultado). Tanto faz
+  qual dos dois computadores começa. Cada espera dura 5 minutos, e uma queda da ligação obriga a recomeçar nos dois.
+- O resultado que chega a quem vai ver **não prova nada**, porque passa pelo agente do Windows. Quem confirma é a pessoa, depois de ler «Ligado» na
+  janela elevada; escolhe então a palavra, e só aí se fixa a identidade.
+- Na doca, «Permitir daqui» e «Autorizar outra vez» começam o pedido deste lado. O resto faz-se no Bindnet, porque no Windows é preciso responder
+  primeiro ao pedido que está à frente.
+
 ### O clique vale para o que se viu
 
 - Cada imagem tem um número. Um clique é **uma só mensagem** (premir e largar, sem arrasto), com a posição, a sessão e o
@@ -155,7 +169,7 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
 - **Não confirmado:** diz que a identidade mudou, e sai com «Respondo lá», quando o ecrã seguro acaba ou ao fim de 2 minutos.
 - **Sem resposta:** só quando a pessoa respondeu e o sinal parou, também se cair a ligação toda. Fica até «Percebi» ou até vir outro pedido.
 - **Sem permissão:** é o aviso de sempre, com «Abortar pedido» se este computador estiver autorizado lá.
-- Por fazer: «Permitir daqui» e «Autorizar outra vez» esperam pela ligação inicial, e no Linux não há janela.
+- Por fazer: no Linux não há janela.
 
 ### Como se sabe que é verdadeiro
 

@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: ligação inicial para ver o UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`), desligada: moldura nova `UAC_ENROL` (82),
+  só para nós que digam `shows_uac`, e ainda nenhum o diz; `UAC_LINK` (135) só entre o agente e a janela. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: barra dos escolhidos do explorador em janela estreita (`bindnet-desktop`): só aspeto. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: explorador de ficheiros novo no programa do computador (`bindnet-desktop`): página e motor locais sobre as partilhas de sempre.
   Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
