@@ -372,3 +372,22 @@ bin:
       native: false
       reason: container-service
       compose: docker-compose.services.yml
+
+# Backup rápido proposto pelo KXF antes de atualizar a stack; o utilizador pode alterar os componentes e as modalidades.
+# Os marcados com enabled: false são críticos mas podem ser grandes: ficam ao critério de quem atualiza.
+backup:
+  before_update:
+    enabled: true
+    stages: [test, prod]
+    components:
+      - service: postgres
+        methods: [pg_dump]
+      - volume: nginx_config
+      - volume: admin_data
+      - volume: cert_proxy_data
+      - volume: vpn_egress_data
+      - volume: vpn_snx_data
+      - volume: www_data
+        enabled: false
+      - volume: blob_data
+        enabled: false
