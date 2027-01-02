@@ -11,7 +11,7 @@
   Uma transferência a correr acaba primeiro; só uma parada há um minuto se corta.
   Ensaiado com um barramento à parte; falta ver numa saída verdadeira. Compatibilidade: só neste computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Modo rápido no canto também no GNOME (`bindnet-desktop`): a janela encosta ao canto de baixo à direita, como no Windows, e ao mudar de modo
-  volta ao meio. Arrastada, fica onde a puseram. Vindo de maximizada, já não fica larga. A extensão nova só entra na sessão seguinte.
+  volta ao meio. Arrastada, fica onde a puseram. As janelas dos outros programas não se movem. Vindo de maximizada, já não fica larga. A extensão nova só entra na sessão seguinte.
   Visto num GNOME à parte, com um monitor. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do código de emparelhamento (`bindnet-frontend`, `bindnet-desktop`, `bindnet-android`, proposta A): os dois nós com o fio entre eles,
   um visto em quem já confirmou, os 6 dígitos grandes e uma barra com o tempo que falta. «Ligado» e «recusado» têm agora o seu ecrã, com
