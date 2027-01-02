@@ -32,7 +32,7 @@ Windows onde o pedido aparece, para cada nó:
 - Vale em «Projetar» e em «Ver ecrã», mas só para quem também **pode controlar** aquele Windows. Quem só vê fica com o aviso.
 - O caminho confere-se no agente do Windows, antes de cada sessão e várias vezes por segundo. Se a ligação passar da rede local para
   a internet a meio, com «Só na rede local», a sessão acaba e volta o aviso.
-- Mudar para «Não» fecha logo uma sessão aberta. A autorização do ajudante fica, e retira-se em «Retirar o acesso».
+- Mudar para «Não» fecha logo uma sessão aberta. A autorização do ajudante fica até acabar o acordo ou até «Retirar o acesso».
 - **Onde fica a escolha:** no próprio Windows (`uac/<nó>.view`, na pasta do agente), e não no acordo guardado no servidor: só diz respeito a ele e
   assim não pede tabela nova nem resposta do outro. Por isso muda-se no Bindnet desse Windows e não no painel web, e quem vê não a confere.
   «Rede local» é cabo, USB, Bluetooth ou um endereço da casa, na ligação que leva o controle. **Uma VPN não conta**, mesmo com endereços de casa:
@@ -123,8 +123,16 @@ outra janela elevada não devolve tentativas. Guardada mas estragada, conta como
 quando recusa, e distinguir «não existe» de «não se conseguiu ler»: só o primeiro começa do zero.
 
 A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso cria outra e obriga a repetir isto.
-«Retirar o acesso» apaga também estas autorizações e a identidade. **Encerrar o acordo não as apaga**, como hoje; só apaga
-a escolha de por onde.
+«Retirar o acesso» apaga também estas autorizações e a identidade. **Encerrar o acordo retira a desse computador** (decisão do dono,
+2027-01-02), e mudar os termos ou acabar o prazo também, porque isso acaba um acordo: para voltar a ver é preciso outro código.
+
+- O agente guarda em que acordo se deu cada chave (`uac/<nó>.viewer`), antes de a pessoa escrever o código; sem o conseguir guardar, não começa.
+  Ao arrancar e a cada lista nova, pede ao serviço que retire as de acordos que já não existem, e insiste até ver que saíram de HKLM.
+- Só com a lista verdadeira do servidor (`listed`): sem sessão no Bindnet ou com o servidor fora não se retira nada. Acabado o último acordo, o
+  programa mantém o agente aberto, com a lista vazia, até isto ficar feito.
+- O serviço atende em `bindnet-uac-retire` uma só mensagem, «retirar esta chave», de quem está na sessão da consola. Não é assinada: um programa da
+  pessoa pode retirar, o que só obriga a repetir o código, mas nunca dar. Com o serviço parado a chave fica até ele voltar, e sem ele não serve.
+- **Um agente já tomado quando o acordo acaba pode não o pedir.** Nesse caso vale «Retirar o acesso». O que se deu pela borda não muda com isto.
 
 **Quem já tem `enable-windows` ou `enable-full` consegue fazer esta autorização toda à distância:** responde ao UAC pela borda e escreve o código na
 janela elevada. Não ganha com isso mais do que já tinha, mas «à frente do computador» só é verdade para quem não tem esses níveis.

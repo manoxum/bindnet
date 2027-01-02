@@ -78,7 +78,7 @@ Decisão do dono (2027-01-01): revoga-se a exclusão anterior do bloqueio. Mant�
    **todos**). A janela só diz de que nó se trata; a chave vem do agente **deste** computador. Nada se liga sozinho: é
    o `bindnet-uac` que pede elevação e pergunta.
 
-**Encerrar o acordo não retira a chave.** Ela fica em HKLM até «Retirar o acesso», `bindnet-uac disable` ou a
+**Encerrar o acordo não retira a chave dada pela borda** (a de ver na projeção sai: ver `uac-view.md`). Ela fica em HKLM até «Retirar o acesso», `bindnet-uac disable` ou a
 desinstalação. Sem acordo não há ligação e o agente não entrega gestos desse computador; mas o ajudante só confere a
 assinatura, não o acordo: quem ainda tenha a chave privada e um programa na conta da pessoa que lhe sirva de
 transporte continuaria a ser aceite. E se o mesmo computador voltar a emparelhar com a mesma chave, tem o acesso sem

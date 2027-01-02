@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: encerrar o acordo retira a autorização de ver o UAC (canal `bindnet-uac-retire` e campo `listed`, só dentro do mesmo computador).
+  `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: revisão da ligação inicial do UAC na projeção, desligada: só dentro do mesmo computador (`uacClear`, `uacAdmits.accepted` e `problem`, entre o
   programa e o agente, que se instalam juntos). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: ligação inicial para ver o UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`), desligada: moldura nova `UAC_ENROL` (82),

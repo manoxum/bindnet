@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Encerrar um acordo retira também a autorização desse computador para ver e responder aos UAC na projeção (`bindnet-uac`, `bindnet-remote`,
+  `bindnet-desktop`, ainda desligado), mesmo que tenha acabado com o Bindnet parado; mudar os termos conta como acabar. Um acordo novo volta a pedir o
+  código. O acesso dado pela borda do ecrã não muda. Só testes automáticos. Compatibilidade: só dentro do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Revisão de segurança da ligação inicial do UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`, ainda desligado): «Só na rede
   local» já não aceita uma VPN; a janela do código larga quem entra de outra sessão do Windows; o pedido de administrador só abre depois de o agente
   aceitar; nenhuma chave se grava sem o serviço criado, também no acesso pela borda; um «Não» que não se guarda já não volta atrás; e retirar o acesso
