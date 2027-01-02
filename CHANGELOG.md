@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Escolher um só ecrã de um computador ao ocupar uma célula da grelha (`bindnet-desktop`, `bindnet-frontend`): com um nó que tem vários
+  monitores, a janela «Célula» passa a ter o campo «Ecrã», com «Todos juntos» e cada monitor pelo nome e tamanho (por exemplo, o HDMI). Os
+  outros ficam onde o nó já estava. Antes só se separavam na página do nó, no fim da «Ligação». Igual no Linux, no Windows e no painel web.
+  Compatibilidade: usa as células por monitor que já existiam, sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - O menu da bandeja deixa de ter «UAC e ecrã bloqueado» (`bindnet-desktop`), a pedido do dono: o acesso vai passar todo para o acordo. Até lá,
   dar e retirar o acesso continua na janela do Bindnet, em «Nós» e em «Permissões». O que já estava autorizado não muda. Compatibilidade: só neste
   computador, sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
