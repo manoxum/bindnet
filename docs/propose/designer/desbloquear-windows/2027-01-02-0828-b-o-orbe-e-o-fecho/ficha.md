@@ -4,7 +4,7 @@ letra: B
 nome: O orbe é o fecho
 data: 2027-01-02 08:28
 base: C de «Projeção, Ver ecrã e UAC»
-estado: à espera de escolha
+estado: aprovada
 ---
 # Proposta B · O orbe é o fecho
 
@@ -26,4 +26,4 @@ Tudo: ver as [notas do ecrã](../README.md#o-que-é-novo).
 
 ## Decisão
 
-Por escolher.
+Aprovada em 2027-01-02. O código começa quando o teste do UAC passar na revisão.

@@ -4,7 +4,7 @@ letra: A
 nome: Teclado na doca
 data: 2027-01-02 08:28
 base: C de «Projeção, Ver ecrã e UAC»
-estado: à espera de escolha
+estado: não escolhida
 ---
 # Proposta A · Teclado na doca
 
@@ -25,4 +25,4 @@ Tudo: ver as [notas do ecrã](../README.md#o-que-é-novo).
 
 ## Decisão
 
-Por escolher.
+Escolheu-se a B em 2027-01-02.

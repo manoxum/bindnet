@@ -1,6 +1,6 @@
 # Desbloquear um Windows na projeção
 
-O utilizador escolheu em 2027-01-02 o «Botão com PIN», em vez de ver o ecrã bloqueado. Aqui escolhe-se o desenho.
+O utilizador escolheu em 2027-01-02 o «Botão com PIN», em vez de ver o ecrã bloqueado, e no mesmo dia o desenho **B, o orbe é o fecho**.
 Parte da doca aprovada em [Projeção, «Ver ecrã» e UAC](../projecao-e-ver-ecra/README.md).
 
 Abrir [index.html](index.html). Em baixo escolhe-se a cena e o sistema; «Ver tudo» passa por todas. O PIN `0000` mostra o erro.
