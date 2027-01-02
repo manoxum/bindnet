@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta A · Escolher no acordo</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/base/parts.css"><link rel="stylesheet" href="../../shared/allow/allow.css"></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/allow/state.js"></script><script src="../../shared/allow/parts.js"></script>
+<script>
+const NEXT = "Confirmar…", OK = "Autorizar";
+// Os interruptores estão no acordo. Ligar fica por confirmar; desligar vale logo.
+const more = () => Object.keys(ITEMS).some(k => S.want[k] && !S.given[k]) || S.given.uac && S.want.uac && S.want.scope === "internet" && S.given.scope === "local";
+const AGREE = () => Object.entries(ITEMS).map(([k, item]) => {
+  const on = S.want[k], given = S.given[k];
+  return `<div class="opt">${line(item.icon, item.name, on && !given ? "Falta confirmar" : item.note, `<button class="sw" role="switch" aria-checked="${on}" aria-label="${item.name}" data-act="${given ? "remove" : "want"}" data-key="${k}" ${S.step === "window" ? "disabled" : ""}></button>`, given ? "ok" : on ? "warn" : "")}${k === "uac" && on && S.step !== "window" ? scope(S.want) : ""}${on && !given ? risk(k) : ""}</div>`; }).join("") + again()
+  + (more() && S.step !== "window" ? `<div class="next"><div class="grow small dim">${S.step === "asked" ? `O Windows pede a sua autorização e depois o código que está em ${THERE}.` : `Comece em ${THERE}: lá, carregue em «Pedir».`}</div>${btn("open", NEXT, "main sm", S.step === "asked" ? "" : "disabled")}</div>` : S.step === "asked" ? `<div class="next small dim">${THERE} está a pedir. Ligue o que quer autorizar.</div>` : "");
+// A janela só repete o que se escolheu, e pede o código.
+const WINDOW = () => `<h2>Autorizar quem usar ${THERE} a:</h2>${Object.keys(ITEMS).filter(k => S.want[k]).map(k => `<div class="opt">${line(ITEMS[k].icon, ITEMS[k].name, k === "uac" ? where(S.want.scope) : "Só na rede local")}${risk(k)}</div>`).join("")}`;
+draw();
+</script></body></html>

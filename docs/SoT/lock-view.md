@@ -27,7 +27,7 @@ Quem projeta um Windows bloqueado vê um aviso com o botão «Desbloquear», esc
 - Chaves novas em cada tentativa. Uma oferta dura **10 s** e serve um só PIN: guardado pelo agente, não desbloqueia mais tarde.
 - Cada oferta responde a um número ao acaso de quem a pediu, que vale 10 s e uma só vez: o agente não pode mostrar uma antiga como se fosse de agora.
 - **3 tentativas por bloqueio e 6 falhas seguidas**, entre todos. Um desbloqueio normal repõe só as 3. As seguidas só
-  se repõem quando um PIN de longe abre, ou com «Voltar a permitir» à frente do computador.
+  se repõem com «Voltar a permitir» à frente do computador. Um PIN que abre não conta como falha, mas não apaga as de antes: pode ter sido a cara ou o dedo do dono.
 - **«Não tentei» devolve a tentativa**, só se o PIN nunca começou a ser escrito. A meio, na dúvida, ou se a devolução não se gravar, fica gasta.
   Quem controla pede outra oferta para mostrar quantas restam.
 - O serviço guarda-as em HKLM **antes** de se escrever o PIN. Ilegíveis valem por esgotadas; sem as conseguir gravar, não se escreve (fase 2).
@@ -63,7 +63,7 @@ Cada fase acaba com testes e revisão de segurança.
 2. No ajudante, desligado. **Escrita; com um ecrã de bloqueio verdadeiro, ainda não se provou.** Um ajudante à parte (`bindnet-uac unlock`), só com
    a sessão bloqueada e alguém na lista `Unlock` de HKLM, atende em `bindnet-uac-unlock`. Acorda o ecrã com um Backspace, espera 1,5 s,
    escreve pela fila de cima do teclado e, 0,9 s depois, se ainda estiver bloqueado, carrega uma vez no Enter. Ao fim de 8 s sem abrir, não abriu.
-   Um abrir em que alguém mexeu no computador não repõe as falhas seguidas. Ao desbloquear, o serviço repõe as do bloqueio.
+   Se alguém mexeu no computador nos 10 s antes de o PIN chegar, não se tenta. Ao desbloquear, o serviço repõe as do bloqueio.
    Quem controla fala com ele por `UNLOCK_PIN` (83) e `UNLOCK_TOLD` (84). O agente do Windows confere que o outro projeta, pode controlar e está
    na rede local, e entrega por ordem. Resposta vazia é «não aceite». Com o PIN já entregue e o canal fechado não responde: não se sabe.
    **A medir no ensaio:** se o Backspace acorda o ecrã, se 1,5 s chegam, se o Enter faz falta, e um teclado que não seja o português.

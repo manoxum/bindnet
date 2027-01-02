@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta B · Escolher na janela do Windows</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/base/parts.css"><link rel="stylesheet" href="../../shared/allow/allow.css"></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/allow/state.js"></script><script src="../../shared/allow/parts.js"></script>
+<script>
+const NEXT = "Autorizar…", OK = "Autorizar";
+// No acordo vê-se o que está dado, e retira-se. Dar faz-se num só sítio: a janela do Windows.
+const AGREE = () => { const given = any(S.given) && S.step !== "idle";
+  const rows = Object.entries(ITEMS).map(([k, item]) => line(item.icon, item.name, !S.given[k] ? "Não autorizado" : k === "uac" ? where(S.given.scope) : "Só na rede local", S.given[k] ? btn("remove", "Retirar", "sm quiet", `data-key="${k}" aria-label="Retirar: ${item.name}"`) : "", S.given[k] ? "ok" : "")).join("");
+  const next = S.step === "asked" ? [`${THERE} está a pedir. Escolhe o que autoriza na janela do Windows.`, ""] : S.step === "window" ? null : S.step === "linked" ? null : [given ? `Para mudar, comece em ${THERE}: lá, «Pedir outra vez».` : `Comece em ${THERE}: lá, carregue em «Pedir».`, "disabled"];
+  return rows + again() + (next ? `<div class="next"><div class="grow small dim">${next[0]}</div>${next[1] ? "" : btn("open", NEXT, "main sm")}</div>` : ""); };
+// O UAC vem marcado, porque foi o que se pediu; o PIN nunca vem.
+const check = k => `<div class="opt"><label class="line"><input class="box" type="checkbox" data-act="want" data-key="${k}" ${S.want[k] ? "checked" : ""}><span class="grow"><span style="display:block">${ITEMS[k].name}</span><span class="small dim">${ITEMS[k].note}</span></span></label>${k === "uac" && S.want.uac ? scope(S.want).replaceAll("<button ", '<button type="button" ') : ""}${S.want[k] ? risk(k) : ""}</div>`;
+const WINDOW = () => `<h2>O que pode fazer quem usar ${THERE}</h2>${check("uac")}${check("pin")}`;
+ACTS.open = (was => () => { was(); S.want = { ...S.given, uac: true }; })(ACTS.open);
+draw();
+</script></body></html>
