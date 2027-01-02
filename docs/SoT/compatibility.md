@@ -651,3 +651,4 @@ alteração parece alheia à rede:
 - 2027-01-01: pedido de UAC na doca da projeção, ainda desligado (molduras 133 e 134, só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
 - 2027-01-02: falhas de um pedido de UAC ditas na doca (só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
 - 2027-01-02: a janela da projeção prova ao agente que foi ele a abri-la (só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
+- 2027-01-02: o agente diz à janela da projeção há quanto tempo se vê um pedido de UAC (só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.

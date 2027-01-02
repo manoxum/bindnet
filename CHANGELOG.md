@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Pedido de UAC na doca (`bindnet-remote`, Windows, ainda desligado): largar uma tecla com o Alt em baixo já não prende a seguinte; um clique espera
+  também que o nome e o editor estejam quietos; a doca diz quando a imagem ainda mudava; o mínimo para responder daqui passa de 60 % para 80 % do
+  tamanho; e o anel não recomeça se a ligação cair e voltar. Compatibilidade: só dentro do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Pedido de UAC na doca (`bindnet-remote`, Windows, ainda desligado): «Respondo lá» já não acaba em «Não se sabe o resultado», e o pedido a seguir a
   uma falha começa com o anel do tempo cheio. Compatibilidade: sem mudança no protocolo; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Revisão de segurança do pedido de UAC na doca (`bindnet-remote`, Windows, ainda desligado): teclas e cliques só contam com o pedido à vista e

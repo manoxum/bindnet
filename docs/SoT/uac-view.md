@@ -139,17 +139,19 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
 
 `screen/win/show/notes/ask/`, na doca. A imagem vem em tamanho natural, ou mais pequena se não couber em metade do monitor.
 - «Vi» só se diz depois de a doca a pintar inteira. «Responder» larga primeiro o que estiver premido na projeção.
-- As esperas têm folga sobre as do ajudante: 1300 ms depois de «Responder», 700 ms depois de mudar o que está à volta do clique e entre
-  cliques. Cada resposta que lá não conta junta 400 ms à espera da imagem, até 1200. Uma tecla espera pela imagem toda, menos a Esc.
+- As esperas têm folga sobre as do ajudante: 1300 ms depois de «Responder», 700 ms depois de mudar o que está à volta do clique ou por
+  cima dele (o nome e o editor) e entre cliques. Cada resposta que lá não conta junta 400 ms à espera da imagem, até 1200; um pedido que acabe com a resposta
+  aceite tira 400. Uma tecla espera pela imagem toda, menos a Esc. O que não conta por a imagem mudar diz porquê.
 - **Conta o momento de carregar:** cedo demais não responde, mesmo que se largue tarde. Com Ctrl, Shift, Alt ou Windows também não.
 - **As teclas** só são do pedido com ele à vista e a resposta ativa. A que já vinha premida é do outro computador até se largar; a que foi premida
-  no pedido nunca segue para lá, mesmo que ele acabe.
-- Tapado pela contagem, volta a pedir «Responder». A menos de 60 % do tamanho não se lê: diz «O pedido não cabe aqui» e só se responde lá.
+  no pedido nunca segue para lá, mesmo que ele acabe ou que se largue com o Alt em baixo.
+- Tapado pela contagem, volta a pedir «Responder». A menos de 80 % do tamanho pode não se ler: diz «O pedido não cabe aqui» e só se responde lá.
+- Falta enviar a escala do outro computador: um a 200 % não cabe num monitor de 1920 × 1080, embora ainda se lesse.
 - Os botões não mudam de lugar ao ativar a resposta.
 - Só a janela que o agente abriu recebe pedidos: leva uma chave no ambiente do processo, que o navegador não tem.
 - Com «Responder» carregado, Enter, Esc e Tab são do pedido; mantida 3 s, a Esc continua a ser a saída da projeção.
 - «Respondo lá»: o mesmo pedido não volta a aparecer aqui, nem fica em «Não se sabe o resultado», mesmo que já se tivesse carregado nele.
-- Cada pedido tem os seus 2 minutos no anel, também depois de outro ter corrido mal.
+- Cada pedido tem os seus 2 minutos no anel, também depois de outro ter corrido mal. Se a ligação cair e voltar com o mesmo, não recomeçam.
 - **Não confirmado:** diz que a identidade mudou, e sai com «Respondo lá», quando o ecrã seguro acaba ou ao fim de 2 minutos.
 - **Sem resposta:** só quando a pessoa respondeu e o sinal parou, também se cair a ligação toda. Fica até «Percebi» ou até vir outro pedido.
 - **Sem permissão:** é o aviso de sempre, com «Abortar pedido» se este computador estiver autorizado lá.
