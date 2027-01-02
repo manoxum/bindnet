@@ -125,7 +125,7 @@ programa só partilha.
   <https://github.com/winfsp/winfsp>, e não for distribuído com software proprietário.
 - **O Bindnet não tem hoje ficheiro de licença**, por isso a exceção não se aplica a quem o distribuir.
   **Decisão por tomar**: escolher uma licença livre ou comprar a licença comercial do WinFsp (a exceção também
-  exclui distribuição junto com software proprietário: conferir o `vc_redist` e o instalador KaxaFirme).
+  exclui distribuição junto com software proprietário: conferir os ficheiros do Visual C++ da Microsoft e o instalador KaxaFirme).
 - O instalador traz o WinFsp 2.2.26323 (`winfsp-2.2.26323.msi` do GitHub, SHA-256
   `36ce01f9eedbbe6842b7fb4bedc79d7d4f71983e8aceb6877b46a07b331c7e19`), por pedido do dono a 2026-12-30.
   `BINDNET_BUNDLE_WINFSP=0` em `scripts/windows-payload.{sh,ps1}` deixa-o de fora. A instalação confere o SHA-256

@@ -33,7 +33,12 @@ cd services/bindnet-desktop
 # O programa de computador (icone e janela), com o agente remoto dentro, como no alvo «desktop».
 log "a compilar o programa de computador"
 ../../scripts/build/remote-agent.sh linux-amd64
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOWORK=off go build -trimpath \
+# As paginas dele, minificadas com o esbuild da imagem que acabou de compilar o painel.
+tools="$(docker build -q --target build ../bindnet-frontend)"
+docker run --rm --user "$(id -u):$(id -g)" -v "$(cd ../.. && pwd):$(cd ../.. && pwd):ro" -v "${work}:${work}" \
+  -w "$(cd ../.. && pwd)" --entrypoint node "${tools}" scripts/build/minify-pages.mjs /src/node_modules \
+  services/bindnet-desktop/internal/panel/static "${work}/pages"
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOWORK=off go build -trimpath -overlay "${work}/pages/overlay.json" \
   -ldflags "-s -w -X main.version=${VERSION}" -o "${work}/bindnet-desktop" ./cmd/bindnet-desktop
 mkdir -p "${work}/platform-tools"
 (cd ../.. && platform_tools linux "$cache" "$work")

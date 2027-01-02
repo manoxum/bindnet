@@ -42,6 +42,7 @@ pinned() { # pinned <amd64|arm64>: preenche PG_NAME, PG_SHA, SUBDIR e PACKAGES (
 }
 
 build_panel "$cache"
+minify_pages "$cache" "$stage/pages"
 log "a compilar o agente de controle remoto"
 wanted=()
 for arch in amd64 arm64; do
@@ -87,7 +88,7 @@ for arch in amd64 arm64; do
   go_build darwin "$arch" services/bindnet-backend ./cmd/backend "$app/bin/backend"
   go_build darwin "$arch" services/bindnet-worker/dns ./cmd/dns-provider "$app/bin/dns-provider"
   go_build darwin "$arch" services/bindnet-desktop ./cmd/bindnet-desktop "$app/desktop/bindnet-desktop" \
-    "-s -w -X main.version=$VERSION" notray
+    "-s -w -X main.version=$VERSION" notray "$stage/pages/overlay.json"
   platform_tools darwin "$cache" "$app/desktop"
   payload_files "$app" "$cache"
   output="$PWD/services/bindnet-desktop/internal/installer/mac/payload/$arch/bindnet.zip"

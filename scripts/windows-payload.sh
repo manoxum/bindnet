@@ -41,11 +41,16 @@ unzip -q "$cache/postgres.jar" -d "$stage/jar"
 tar -xJf "$stage"/jar/*.txz -C "$stage/app/postgres"
 # Sem uso: as bibliotecas graficas do StackBuilder, que nada importa, e as traducoes das mensagens
 # (a base cria-se com --no-locale, que as fixa em ingles).
-(cd "$stage/app/postgres" && rm -rf share/locale bin/wx*.dll bin/testplug.dll bin/libcurl.dll bin/icuio*.dll bin/icutu*.dll)
+(cd "$stage/app/postgres" && rm -rf share/locale bin/wx*.dll bin/testplug.dll bin/libcurl.dll bin/icuio*.dll bin/icutu*.dll &&
+  # Nem as bibliotecas para compilar contra o PostgreSQL (.lib) e os modulos dos testes dele.
+  rm -f lib/*.lib lib/test_*.dll lib/dummy_*.dll lib/regress.dll lib/worker_spi.dll lib/plsample.dll lib/delay_execution.dll)
 unzip -q "$cache/nginx.zip" -d "$stage/nginx"
 cp "$stage"/nginx/nginx-*/nginx.exe "$stage/app/nginx/"
 cp "$stage"/nginx/nginx-*/conf/mime.types "$stage/app/nginx/conf/"
-cp "$cache/vc_redist.x64.exe" "$stage/app/"
+# So os tres ficheiros que o PostgreSQL usa, ao lado dele: o instalador da Microsoft inteiro eram mais 25 MB.
+docker run --rm -v "$PWD/scripts/build:/scripts:ro" -v "$cache:/cache" node:22-alpine sh -c "apk add -q --no-cache libarchive-tools &&
+  node /scripts/vc-runtime.mjs /cache/vc_redist.x64.exe /cache/vc-runtime && chown -R $(id -u):$(id -g) /cache/vc-runtime"
+cp "$cache"/vc-runtime/*.dll "$stage/app/postgres/bin/"
 [ "${BINDNET_BUNDLE_WINFSP:-1}" = 0 ] || cp "$cache/winfsp.msi" "$stage/app/"
 # O OpenSSL do nginx le este, vazio, em vez do caminho de C:\ com que foi compilado.
 echo "# Bindnet" > "$stage/app/nginx/conf/openssl.cnf"
@@ -53,12 +58,15 @@ echo "# Bindnet" > "$stage/app/nginx/conf/openssl.cnf"
 go_build windows amd64 services/bindnet-backend ./cmd/backend "$stage/app/bin/backend.exe"
 go_build windows amd64 services/bindnet-worker/dns ./cmd/dns-provider "$stage/app/bin/dns-provider.exe"
 
+build_panel "$cache"
+minify_pages "$cache" "$stage/pages"
+
 log "a compilar o programa de computador (icone e janela)"
 # Os mesmos passos do alvo «desktop» do kaxf: o agente remoto e a janela WPF vao dentro dele.
 (cd services/bindnet-desktop &&
   ../../scripts/build/remote-agent.sh windows-amd64 &&
   docker build -q --output internal/window/bin native-window/windows >/dev/null &&
-  GOOS=windows GOARCH=amd64 CGO_ENABLED=0 GOWORK=off go build -trimpath \
+  GOOS=windows GOARCH=amd64 CGO_ENABLED=0 GOWORK=off go build -trimpath -overlay "$stage/pages/overlay.json" \
     -ldflags "-H windowsgui -s -w -X main.version=$VERSION" \
     -o "$stage/app/desktop/bindnet-desktop.exe" ./cmd/bindnet-desktop)
 # O ajudante dos ecrãs de UAC (desligado até «bindnet-uac enable»), em Program Files\Bindnet\app\bin.
@@ -67,10 +75,10 @@ platform_tools win "$cache" "$stage/app/desktop"
 # A janela da instalacao e a mesma do painel, noutro modo.
 cp services/bindnet-desktop/internal/window/bin/windows/bindnet-window.exe "$stage/app/setup-window.exe"
 
-build_panel "$cache"
 payload_files "$stage/app" "$cache"
 
-output="$PWD/services/bindnet-desktop/cmd/bindnet-native/payload-windows/bindnet.zip"
-rm -f "$output"
-(cd "$stage/app" && chmod -R u+rwX,go+rX . && zip -qr -6 "$output" .)
+output="$PWD/services/bindnet-desktop/cmd/bindnet-native/payload-windows/bindnet.tar.zst"
+# Tudo o que la estiver vai dentro do programa: nem o zip das versoes anteriores pode ficar.
+rm -f "${output%/*}"/bindnet.*
+(cd services/bindnet-desktop && GOWORK=off go run ./cmd/windows-pack -folder "$stage/app" -output "$output")
 log "pronto: $(du -h "$output" | cut -f1)"

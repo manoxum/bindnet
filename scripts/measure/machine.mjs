@@ -8,13 +8,22 @@ import { join } from "node:path";
 
 const SECONDS = 30;
 const minutes = Number(process.argv[2] ?? 60);
-const OURS = /^(bindnet|backend|dns-provider|postgres|nginx|worker)/;
+// Os nossos pelo nome. Os serviços têm nomes que outras aplicações também usam: contam se vierem de um programa nosso
+// e, num contentor do Linux, se não for o PostgreSQL nem o nginx, que lá não se distinguem dos de outros projetos.
+const OURS = /^(bindnet|kxf-bindnet)/;
+const SERVICE = /^(backend|worker|dns-provider|postgres|nginx)/;
+const ANYONES = /^(postgres|nginx)/;
 
-// Processador gasto (s) e memória (bytes) por processo.
+// Processador gasto (s) e memória própria (bytes) por processo; a partilhada contava-se repetida.
+// O Get-Process esconde o processador gasto pelos serviços a quem não é administrador; o WMI mostra-o.
 function windowsProcesses() {
-  const script = "Get-Process | Select-Object Id,Name,CPU,WS | ConvertTo-Json -Compress";
+  const fields = "ProcessId,ParentProcessId,Name,KernelModeTime,UserModeTime,PrivatePageCount";
+  const script = `Get-CimInstance Win32_Process -Property ${fields} | Select-Object ${fields} | ConvertTo-Json -Compress`;
   const list = JSON.parse(execFileSync("powershell.exe", ["-NoProfile", "-Command", script], { maxBuffer: 1 << 26 }));
-  return list.map((one) => ({ id: one.Id, name: one.Name, cpu: one.CPU ?? 0, memory: one.WS }));
+  return list.map((one) => ({
+    id: one.ProcessId, parent: one.ParentProcessId, name: one.Name.replace(/\.exe$/i, ""),
+    cpu: (one.KernelModeTime + one.UserModeTime) / 1e7, memory: one.PrivatePageCount,
+  }));
 }
 
 function linuxProcesses() {
@@ -24,7 +33,8 @@ function linuxProcesses() {
       const stat = readFileSync(`/proc/${id}/stat`, "utf8");
       const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
       const name = stat.slice(stat.indexOf("(") + 1, stat.lastIndexOf(")"));
-      found.push({ id, name, cpu: (Number(fields[11]) + Number(fields[12])) / 100, memory: Number(fields[21]) * 4096 });
+      const own = /^RssAnon:\s+(\d+)/m.exec(readFileSync(`/proc/${id}/status`, "utf8"))?.[1] ?? 0;
+      found.push({ id, parent: fields[1], name, cpu: (Number(fields[11]) + Number(fields[12])) / 100, memory: Number(own) * 1024 });
     } catch {
       // O processo acabou entretanto.
     }
@@ -36,6 +46,17 @@ const processes = platform() === "win32" ? windowsProcesses : linuxProcesses;
 // O nome do agente traz o resumo do ficheiro: sem ele, os números de duas versões comparam-se.
 const plain = (name) => name.replace(/-[0-9a-f]{12,}$/, "").replace(/-v\d.*$/, "");
 
+function counted(one, all) {
+  if (OURS.test(one.name)) return true;
+  if (!SERVICE.test(one.name)) return false;
+  let boxed = false;
+  for (let up = all.get(String(one.parent)), steps = 0; up && steps < 20; up = all.get(String(up.parent)), steps++) {
+    if (OURS.test(up.name)) return true;
+    boxed ||= up.name.startsWith("containerd-shim");
+  }
+  return boxed && !ANYONES.test(one.name);
+}
+
 async function usage() {
   const before = new Map(processes().map((one) => [one.id, one.cpu]));
   const began = Date.now();
@@ -43,11 +64,13 @@ async function usage() {
   const after = processes();
   const took = (Date.now() - began) / 1000;
   const total = new Map();
+  const byId = new Map(after.map((one) => [String(one.id), one]));
   let all = 0;
   for (const one of after) {
     const spent = Math.max(0, one.cpu - (before.get(one.id) ?? one.cpu));
-    all += spent;
-    if (!OURS.test(one.name)) continue;
+    // O processo 0 do Windows é o tempo parado.
+    if (String(one.id) !== "0") all += spent;
+    if (!counted(one, byId)) continue;
     const sum = total.get(plain(one.name)) ?? { count: 0, cpu: 0, memory: 0 };
     total.set(plain(one.name), { count: sum.count + 1, cpu: sum.cpu + spent, memory: sum.memory + one.memory });
   }

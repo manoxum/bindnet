@@ -43,22 +43,22 @@ platform_tools() {
   rm -rf "$from"
 }
 
-# go_build <os> <arch> <modulo> <pacote> <saida> [ldflags] [tags]
+# go_build <os> <arch> <modulo> <pacote> <saida> [ldflags] [tags] [overlay]
 go_build() {
   log "a compilar $(basename "$5") ($1-$2)"
-  (cd "$3" && GOOS="$1" GOARCH="$2" CGO_ENABLED=0 GOWORK=off go build -trimpath -tags "${7:-}" -ldflags "${6:--s -w}" -o "$5" "$4")
+  (cd "$3" && GOOS="$1" GOARCH="$2" CGO_ENABLED=0 GOWORK=off go build -trimpath ${8:+-overlay "$8"} -tags "${7:-}" -ldflags "${6:--s -w}" -o "$5" "$4")
 }
 
 # build_panel <cache>: numa copia limpa, a node_modules de quem programa pode estar atrasada e
 # nao se mexe nela. O resultado fica em <cache>/panel/dist. Sem nada mudado no painel reutiliza-se
 # o ultimo; com as mesmas dependencias nao se repete o «npm ci».
 build_panel() {
-  local src=services/bindnet-frontend panel="$1/panel" key deps
+  local src=services/bindnet-frontend panel="$1/panel" key deps maps
   deps="$( (node --version; cat "$src/package.json" "$src/package-lock.json") | sha256sum)"
   key="$( (node --version; env | grep '^VITE_' | sort || true
     cd "$src" && find . \( -name node_modules -o -name dist \) -prune -o -type f ! -name .git -print0 |
       LC_ALL=C sort -z | xargs -0 sha256sum) | sha256sum)"
-  if [ -f "$panel/dist/index.html" ] && [ "$(cat "$1/panel.key" 2>/dev/null)" = "$key" ]; then
+  if [ -f "$panel/dist/index.html" ] && [ -d "$panel/node_modules/esbuild" ] && [ "$(cat "$1/panel.key" 2>/dev/null)" = "$key" ]; then
     log "painel sem alteracoes: reutiliza-se o ja compilado"
     return 0
   fi
@@ -76,7 +76,18 @@ build_panel() {
     echo "$deps" > "$1/panel.deps"
   fi
   (cd "$panel" && npm run build >/dev/null)
+  # Os mapas do codigo nao se entregam; guardam-se os das ultimas 5 compilacoes, para traduzir um erro visto no navegador.
+  maps="$1/panel-maps/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$maps"
+  mv "$panel"/dist/assets/*.map "$maps/"
+  find "$1/panel-maps" -mindepth 1 -maxdepth 1 -type d | sort -r | tail -n +6 | while IFS= read -r old; do rm -rf "$old"; done
   echo "$key" > "$1/panel.key"
+}
+
+# minify_pages <cache> <saida>: o JavaScript e o CSS das paginas do programa de computador, para ele os levar
+# mais pequenos. Depois do build_panel, que traz o esbuild. Deixa <saida>/overlay.json, para o go build.
+minify_pages() {
+  node scripts/build/minify-pages.mjs "$1/panel/node_modules" services/bindnet-desktop/internal/panel/static "$2"
 }
 
 # vendor_list <cache> <destino>: a lista de fabricantes da IEEE, guardada por 7 dias (descarrega-la

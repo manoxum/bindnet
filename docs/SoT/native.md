@@ -176,7 +176,8 @@ instalou (fica se já cá estava, se foi atualizado por outro ou se outro progra
 do programa. De cada conta saem sempre o agente, os registos e a janela em `%APPDATA%\bindnet-desktop`.
 Quem desinstala sem o KaxaFirme é perguntado se apaga também os dados («Não» vem escolhido): com sim, ou com
 `--purge`, saem `C:\ProgramData\Bindnet`, a pasta `%APPDATA%\bindnet-desktop` de cada conta e a sessão no Gestor
-de Credenciais de quem desinstala. Ficam sempre os ficheiros recebidos e o Microsoft Visual C++, que é partilhado.
+de Credenciais de quem desinstala. Ficam sempre os ficheiros recebidos e, onde uma versão
+anterior o instalou, o Microsoft Visual C++, que é partilhado.
 
 A instalação e a remoção pelo KaxaFirme não têm configuração no `kaxf.yml`: o programa traz a marca
 `kxf-self-service/v1` (`cmd/bindnet-native/kxf.go`) e responde a `kxf-setup` e `kxf-remove`. Exige um `kaxf`
@@ -203,8 +204,22 @@ kaxf bin installer native --build -p windows-amd64
   `scripts/windows-payload.sh` junta tudo (`scripts/windows-payload.ps1` quando se compila num Windows). O Docker só
   serve para compilar.
 - Compila-se uma coisa de cada vez: nunca dois `kaxf bin` ao mesmo tempo.
-- Fora dos pacotes, por não terem uso: no Windows, as bibliotecas gráficas do PostgreSQL (StackBuilder) e as
-  traduções das suas mensagens (`initdb --no-locale`); no Linux, os módulos `-debug` do nginx e o yarn, o corepack
+- Num Windows, as etapas estão em `scripts/build/windows` e correm ao mesmo tempo, com prioridade baixa: compilar atrasava
+  a imagem de uma projeção em curso. Uma que falhe mostra o seu registo e para as outras; `BINDNET_BUILD_SERIAL=1`
+  corre-as uma a uma. O painel só se recompila quando muda, e o `npm ci` só quando mudam as dependências
+  (`%LOCALAPPDATA%\bindnet-windows\panel.key` e `panel.deps`).
+- O pacote é `payload-windows/bindnet.tar.zst`, feito por `cmd/windows-pack` e lido por `internal/winserver/pack`:
+  comprimido num só bloco, guarda uma vez o que os programas têm em comum. A janela da instalação vai à cabeça.
+- Do Visual C++ da Microsoft vão só os três ficheiros que o PostgreSQL usa, em `postgres\bin`. `scripts/build/vc-runtime.mjs`
+  tira-os do instalador oficial e confere o SHA-256. O agente e o ajudante do UAC levam-no dentro (`crt-static`). O Windows
+  Update não atualiza estas cópias: uma correção da Microsoft entra mudando os SHA-256 e compilando de novo.
+- Os mapas do código do painel não se entregam. Ficam os das últimas 5 compilações em `panel-maps`, na cache de quem
+  compila (`%LOCALAPPDATA%\bindnet-windows`), para traduzir um erro visto no navegador; nas imagens, na etapa `build`.
+- As páginas do programa de computador (`internal/panel/static`) vão minificadas: `scripts/build/minify-pages.mjs` faz
+  as cópias com o esbuild que o painel já traz e o `go build -overlay` troca-as, sem tocar nos originais. O alvo
+  `desktop` do `kaxf.yml`, sozinho, ainda leva os originais: é o `kaxf` que o compila.
+- Fora dos pacotes, por não terem uso: no Windows, as bibliotecas gráficas do PostgreSQL (StackBuilder), as
+  traduções das suas mensagens (`initdb --no-locale`), os `.lib` e os módulos dos testes dele; no Linux, os módulos `-debug` do nginx e o yarn, o corepack
   e os cabeçalhos do Node das migrações. O pacote de Linux comprime-se no nível máximo do zstd: demora cerca de
   40 s a mais e fica um quarto menor.
 - Quem compila e envia é só a sessão coordenadora, no Linux.

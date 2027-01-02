@@ -1,4 +1,4 @@
-# O que o windows-payload.ps1 descarrega para a cache. Usa o Log e o $cache dele.
+# O que a etapa das ferramentas descarrega para a cache. Usa o Log e o $cache do common.ps1.
 
 # Fetch <ficheiro na cache> <url> <sha256>: so descarrega se o ficheiro na cache nao bater com o SHA-256.
 function Fetch([string]$file, [string]$url, [string]$sha) {
