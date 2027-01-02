@@ -1,7 +1,8 @@
 # Desbloquear um Windows a partir da projeção (desenho)
 
-Estado (2027-01-02): **o dono escolheu o «Botão com PIN».** Está escrita só a parte comum e pura, num ramo próprio (`bindnet-remote`,
-`financas/bloqueio-pin`, `uac/src/lock`): **nada a usa ainda.** Vem depois do UAC na projeção ([`uac-view.md`](uac-view.md)). Pela borda do ecrã o
+Estado (2027-01-02): **o dono escolheu o «Botão com PIN».** E o desenho **B, o orbe é o fecho**. Estão escritas, em
+ramos do `bindnet-remote` e **desligadas**, a parte comum (`uac/src/lock`) e a de quem controla no Linux (`linux/ecra-seguro`:
+`src/hub/uac/lock` e `src/screen/native/bolt`). A do Windows está a ser escrita em `homex/ecra-seguro`. Nada disto foi ensaiado com um Windows verdadeiro. Vem depois do UAC na projeção ([`uac-view.md`](uac-view.md)). Pela borda do ecrã o
 bloqueio já se controla (`uac-control.md`), e isso não muda.
 
 ## O que passa a ser possível
@@ -10,7 +11,6 @@ Quem projeta um Windows bloqueado vê um aviso com o botão «Desbloquear», esc
 
 - **Fora, por escolha:** ver a imagem do ecrã bloqueado e mexer nele com o rato.
 - **Fora:** senhas (só PIN de algarismos), um UAC por cima, o celular e quem só vê. Nesses casos fica o aviso de hoje.
-- O desenho do botão e do teclado do PIN espera pelas propostas em `docs/propose/designer` e pela escolha do dono.
 
 ## Como funciona
 
@@ -41,7 +41,7 @@ Quem projeta um Windows bloqueado vê um aviso com o botão «Desbloquear», esc
 | Ler o PIN no agente, ou saber-lhe o tamanho | cifrado até ao ajudante, numa mensagem de tamanho fixo |
 | Guardar o PIN e usá-lo depois | oferta de 10 s, de um só uso, com chaves novas |
 | Ajudante falso a pedir o PIN | só se cifra para a identidade fixada ao ligar |
-| Campo de PIN falso desenhado na projeção | o campo é da janela de quem controla, nunca da imagem; por resolver no desenho do ecrã |
+| Campo de PIN falso desenhado na projeção | o orbe e os pontos ficam na doca, que a imagem nunca ocupa, com a palavra combinada |
 | Adivinhar o PIN de longe | 3 por bloqueio e 6 seguidas, e só chaves autorizadas |
 | Contar os algarismos pela hora da última tecla | por fazer no ajudante: o PIN todo num só `SendInput` |
 | Escrever o PIN na janela errada | por fazer no ajudante: conferir o bloqueio antes de cada tecla |
@@ -65,7 +65,8 @@ Cada fase acaba com testes e revisão de segurança.
    Guardar uma só oferta aberta, ou poucas, ganhando a mais recente; e não a deixar atrás do vídeo na fila. A medir: quanto
    tempo o campo demora a ficar pronto.
 3. Permissão, ligação inicial e «Voltar a permitir» no próprio computador.
-4. Na janela da projeção: botão e teclado do PIN, depois de o dono escolher o desenho.
+4. Na janela da projeção: o orbe e o PIN. **Escrita no Linux;** no Windows, por fazer. Enquanto se escreve, nenhuma tecla segue para o outro
+   computador; o PIN apaga-se ao enviar, ao cancelar e ao fim de um minuto parado.
 5. Um só ensaio: desbloquear, errar o PIN, cortar a rede a meio, mexer no próprio computador, UAC por cima.
 
 ## Por decidir

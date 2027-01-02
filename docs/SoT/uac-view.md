@@ -197,7 +197,8 @@ janela elevada. Não ganha com isso mais do que já tinha, mas «à frente do co
 - **Não confirmado:** diz que a identidade mudou, e sai com «Respondo lá», quando o ecrã seguro acaba ou ao fim de 2 minutos.
 - **Sem resposta:** só quando a pessoa respondeu e o sinal parou, também se cair a ligação toda. Fica até «Percebi» ou até vir outro pedido.
 - **Sem permissão:** é o aviso de sempre, com «Abortar pedido» se este computador estiver autorizado lá.
-- Por fazer: no Linux não há janela.
+- No Linux (`bindnet-remote`, ramo `linux/ecra-seguro`) a janela nativa já os mostra, com as mesmas esperas e os mesmos casos de teste da do
+  Windows. Ensaiada só com pedidos inventados, e desligada.
 
 ### Como se sabe que é verdadeiro
 
