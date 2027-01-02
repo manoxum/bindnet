@@ -305,15 +305,16 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
    janela em foco; fechado o primeiro, a secretária deixou de ser a segura durante 2,1 s, e só então apareceu a janela do segundo.
    Conta por isso o dono da janela em foco, e não o primeiro da lista.
    **Obrigatório antes de a resposta ir para o `main` ou para um instalador:** Ctrl+Alt+Del durante um pedido, e bloquear com um pendente. Medido
-   abaixo, por aprovar na revisão. A regra continua: na dúvida, não há imagem nem resposta.
+   abaixo, aceite com limites na revisão. A regra continua: na dúvida, não há imagem nem resposta.
    **Medido no Homex (2027-01-02, Windows 11 Pro 26H2, compilação 26300.10253, ensaio `2d4bea7`, teclado do próprio computador):**
    - *Bloquear com um pedido aberto:* **passou**, numa tentativa. A secretária deixou de ser a segura 23 ms depois de o bloqueio ser aceite, e com a
      sessão bloqueada o ajudante nunca captaria. O pedido fechou-se e não voltou ao desbloquear. Outra tentativa não contou (fechou-se antes).
-   - *Ctrl+Alt+Del durante um pedido:* **o pedido fecha-se e só depois aparece o menu**, nas duas tentativas (guião `1c77368`). A secretária deixou de
-     ser a segura, e o ajudante de captar, 1098 e 1067 ms antes de o `LogonUI.exe` aparecer, e não voltou a captar: **0 ms com o menu à vista**. O
-     pedido não sobrevive, por isso as três vezes num só pedido, que o guião pedia, não são possíveis. O programa não regista o Delete: deduz-se do menu.
-   - *O rato de um programa da pessoa, com o pedido à frente:* recusado em todas as 41 vezes da segunda tentativa e em todas as da primeira enquanto
-     a secretária foi a segura. A última entrada só mudou numa dessas linhas, ao mesmo tempo que a pessoa carregou em Alt.
+   - *Ctrl+Alt+Del durante um pedido* (aceite com limites: duas tentativas, um só computador): o pedido fecha-se e só depois aparece o menu. A
+     regra de captura passou a «não» cerca de 1,1 s antes de o menu aparecer e assim ficou. O menu por cima de um pedido vivo não se produziu,
+     logo não foi medido; o ajudante recusa-o enquanto houver `LogonUI.exe` na sessão.
+   - *Gestos de um programa da pessoa com o pedido à frente:* nenhum aceite enquanto a secretária foi a segura. A última entrada mudou a par de
+     teclas carregadas no próprio computador, salvo no instante em que o pedido se fechava, sem tecla registada (o programa não vê o Delete).
+   - *Por medir:* pedido com senha, vários ecrãs e o travão com o agente a injetar a partir da projeção.
    - *Ressalvas:* duas tentativas, um só computador. Corria um vigia nosso que abria programas de consola a cada segundo, sem janelas.
    - **Para o Finanças** (26300.10251) só vale quando tiver a mesma revisão do Windows, com as mesmas definições.
    - A janela do pedido nasce com 1920×1032 e só depois passa a 456×376: no primeiro tamanho não se capta (`covers`).
