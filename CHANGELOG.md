@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Rato invisível na projeção de um Windows (`bindnet-remote`): a imagem ia sem o rato, para quem vê desenhar o seu; quando era outro computador,
+  ou a pessoa sentada, a mexê-lo, ninguém o desenhava. Agora vai na imagem sempre que não é quem vê a mexê-lo. Visto a entrar e a sair de uma
+  captura verdadeira; **falta vê-lo numa projeção real**. Basta a versão nova no Windows projetado. Compatibilidade: sem mudança no protocolo
+  entre nós, e serve também visores antigos; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Programa do Linux depois de sair e voltar a entrar na sessão (`bindnet-desktop`): numa conta com serviços sempre ativos, o programa sobrevivia
   à sessão e ficava sem ícone na barra, preso ao ecrã antigo. Agora dá pelo fim dela, espera pela seguinte e recomeça lá, só com o ícone.
   Uma transferência a correr acaba primeiro; só uma parada há um minuto se corta.
