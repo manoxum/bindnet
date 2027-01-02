@@ -40,6 +40,7 @@ correspondente na mesma alteração.
 | [edge-crossing.md](edge-crossing.md) | travessias pela borda: matriz do que está suportado, por sistema, rato e carga |
 | [uac-control.md](uac-control.md) | ecrãs de UAC pelo controle remoto (desligado por omissão): ameaças, fluxo e limites |
 | [uac-view.md](uac-view.md) | ver e responder a um UAC dentro da projeção: só desenho, sem código |
+| [lock-view.md](lock-view.md) | ver e desbloquear um Windows dentro da projeção: só desenho, sem código |
 | [windows-virtual-monitor.md](windows-virtual-monitor.md) | monitor extra num Windows: desenho e decisões, por implementar |
 | [native.md](native.md) | Bindnet sem Docker: serviços no systemd, instalação e limites |
 | [operations.md](operations.md) | operação segura, ambientes e comandos de manutenção |

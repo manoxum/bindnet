@@ -339,3 +339,5 @@ fazê-lo é uma decisão do dono. Responder a um UAC não precisa dela.
    permissão própria de cada acordo, desligada, que só se confirma à frente do Windows; a que já vale pela borda não passa
    sozinha a valer aqui. Vem **depois** do UAC, com desenho e revisão próprios. Ecrã bloqueado, PIN e senhas ficam de fora.
 4. **A partir de um Windows:** só na janela nativa que o Homex está a fazer. Até lá, de Windows para Windows, fica o aviso.
+5. **Também o ecrã bloqueado dentro da projeção** (2027-01-02, no Finanças): revoga o «ficam de fora» do ponto 3 para o bloqueio e o PIN. Vem depois
+   do UAC, com permissão e revisão próprias: [`lock-view.md`](lock-view.md). Ainda não escrito. Senhas num UAC continuam de fora.
