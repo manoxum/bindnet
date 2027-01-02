@@ -142,7 +142,10 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
 - As esperas têm folga sobre as do ajudante: 950 ms depois de «Responder», 400 ms depois de a imagem mudar e entre cliques.
 - Com «Responder» carregado, Enter, Esc e Tab são do pedido; mantida 3 s, a Esc continua a ser a saída da projeção.
 - «Respondo lá»: o mesmo pedido não volta a aparecer aqui.
-- Por fazer: não confirmado e sem resposta ainda fecham o pedido sem dizer porquê, e no Linux não há janela.
+- **Não confirmado:** diz que a identidade mudou, e sai com «Respondo lá», quando o ecrã seguro acaba ou ao fim de 2 minutos.
+- **Sem resposta:** só quando a pessoa respondeu e o sinal parou, também se cair a ligação toda. Fica até «Percebi» ou até vir outro pedido.
+- **Sem permissão:** é o aviso de sempre, com «Abortar pedido» se este computador estiver autorizado lá.
+- Por fazer: «Permitir daqui» e «Autorizar outra vez» esperam pela ligação inicial, e no Linux não há janela.
 
 ### Como se sabe que é verdadeiro
 

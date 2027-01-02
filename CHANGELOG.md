@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Falhas de um pedido de UAC na doca (`bindnet-remote`, Windows): «Não dá para confirmar» quando a identidade do outro computador mudou, «Não se
+  sabe o resultado» quando o sinal para depois de responder, e «Responda no outro computador» sem permissão. As duas primeiras continuam
+  desligadas; a última muda o aviso de hoje, que passa também a escurecer a imagem. Uma ligação que cai tira o pedido da doca. «Permitir
+  daqui» e «Autorizar outra vez» esperam pela ligação inicial. Visto só em ficheiro. Compatibilidade: só texto e mensagens dentro do mesmo
+  computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Pedido de UAC na doca da projeção (`bindnet-remote`, Windows, ainda desligado): a doca mostra a imagem do pedido, a palavra de prova fora
   dela, «Responder» e «Respondo lá». Um clique só conta depois de «Responder» e da espera, sobre a imagem que está à vista e sem arrastar. As
   cenas viram-se desenhadas em ficheiro, com um pedido inventado; falta um UAC verdadeiro, a ligação inicial e as cenas de falha. Compatibilidade:
