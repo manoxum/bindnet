@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: janela do código de emparelhamento redesenhada (`bindnet-frontend`, `bindnet-desktop`, `bindnet-android`): só aspeto, com o
+  código, as rotas e o prazo de sempre. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: testes do programa do computador isolados da pasta pessoal e do Bindnet verdadeiro (só testes). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: menu do ícone no Windows que não se fecha (`bindnet-desktop`): só o menu. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: barra dos escolhidos do explorador em janela estreita (`bindnet-desktop`): só aspeto. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

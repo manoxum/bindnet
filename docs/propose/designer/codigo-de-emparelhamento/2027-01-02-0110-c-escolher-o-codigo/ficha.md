@@ -4,7 +4,7 @@ letra: C
 nome: Escolher o código
 data: 2027-01-02 01:10
 base: janela atual e página de um nó (D com o Acordo G)
-estado: à espera de escolha
+estado: não escolhida
 ---
 # Proposta C · Escolher o código
 
@@ -28,4 +28,4 @@ Em vez de «sim», a pessoa escolhe o código que o outro mostra. Obriga a olhar
 
 ## Decisão
 
-À espera de escolha.
+Não escolhida em 2027-01-02: ficou a A.

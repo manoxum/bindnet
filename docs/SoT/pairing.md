@@ -329,6 +329,11 @@ trânsito: a um par, cada nó só anuncia os seus próprios nomes oferecidos. O 
   pessoas comparam o código (por outro meio) e **confirmam, cada uma no seu lado**, em 10 minutos; só então o
   emparelhamento fica ativo. Um nó que não saiba este protocolo é recusado. O celular com QR não compara código
   (o segredo do QR prova os dois lados); sem QR, revela o seu número em `POST .../{id}/reveal`.
+- **Janela do código**, igual no painel, nas janelas do Linux e do Windows, na página local e no app: mostra os dois nós e quem já confirmou.
+  Fica aberta até ao fim e diz «ligado», «recusado» ou «terminado» (por este lado) ou «não ficou confirmado» (recusa do outro ou prazo). Fechada
+  sem responder, não volta a abrir sozinha: o pedido continua na lista. O app não mostra o prazo nem o ecrã final.
+  Os botões esperam 0,8 s quando aparecem e 1,5 s depois de confirmar: um duplo clique em «É igual» não termina o emparelhamento. No painel só há
+  uma destas janelas de cada vez.
 - **Token preso à ligação** (`X-Bindnet-Bound`, entre computadores): `<id>.<HMAC-SHA256(chave,
   "bound-token-v1\n<id>\n<sha256 do certificado de quem liga, em DER>")>`. Quem liga mostra no TLS um
   certificado seu, feito a cada arranque; copiado para outra ligação, o token dá 401.

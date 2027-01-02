@@ -4,7 +4,7 @@ letra: B
 nome: Dois ecrãs
 data: 2027-01-02 01:10
 base: janela atual e página de um nó (D com o Acordo G)
-estado: à espera de escolha
+estado: não escolhida
 ---
 # Proposta B · Dois ecrãs
 
@@ -26,4 +26,4 @@ Os dois ecrãs lado a lado: o de cá mostra o código, o de lá pergunta se é o
 
 ## Decisão
 
-À espera de escolha.
+Não escolhida em 2027-01-02: ficou a A.

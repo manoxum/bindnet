@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Janela do código de emparelhamento (`bindnet-frontend`, `bindnet-desktop`, `bindnet-android`, proposta A): os dois nós com o fio entre eles,
+  um visto em quem já confirmou, os 6 dígitos grandes e uma barra com o tempo que falta. «Ligado» e «recusado» têm agora o seu ecrã, com
+  «Abrir o nó» e «Tentar de novo»; antes a janela só se fechava. Os botões esperam um instante quando mudam, para um duplo clique não confirmar nem
+  terminar sem querer. Visto com dados inventados no painel, na janela do Linux e na página local;
+  a do Windows falta compilar e ver, e a do Android só se compilou. Compatibilidade: o mesmo código, as mesmas rotas e o mesmo prazo;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Testes do programa do computador (`bindnet-desktop`): num computador com o Bindnet instalado, gravavam nos Downloads de quem testava e
   falavam com o Bindnet verdadeiro. Agora usam só pastas temporárias e um servidor falso. Compatibilidade: só testes; `MIN_COMPATIBLE`
   mantém-se em `v1.0.1.0`.
