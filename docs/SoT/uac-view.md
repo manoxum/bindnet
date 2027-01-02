@@ -345,4 +345,7 @@ fazê-lo é uma decisão do dono. Responder a um UAC não precisa dela.
    itens do mesmo acordo, e não há outro sítio onde os ligar. Ao permitir, o Windows pede **uma só confirmação** à frente dele, com o código, para
    todos os itens escolhidos de uma vez; depois disso não se volta a pedir nada, até o acordo acabar ou se escolher mais um item.
    Essa confirmação mantém-se: sem ela, um programa qualquer na conta da pessoa mudava o acordo e passava a administrador.
-   Por escrever: hoje a confirmação liga só o UAC, e o acesso pela borda ainda se liga na bandeja e em «Nós».
+   Por escrever: hoje a confirmação liga só o UAC, e o acesso pela borda ainda se liga em «Nós».
+7. **Nada disto se configura na bandeja** (2027-01-02, no Finanças): permitido no acordo, aquele utilizador remoto usa o rato nesse ecrã, sem mais
+   passos do lado dele. Disse «tela de login»: o ecrã bloqueado está em `lock-view.md`. O de entrada, depois de reiniciar, não tem agente a
+   correr e pede outro desenho; por confirmar com ele se também o quer.
