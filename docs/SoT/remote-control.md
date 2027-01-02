@@ -91,6 +91,8 @@ pede a sessão se ainda não existir; arrastar move ou troca.
   (`screens`: nome do monitor → célula; coluna `screen_cells`). O agente anuncia-os
   no `HELLO` (`screens`) e o `ENTER` leva um 4.º byte opcional com o índice do
   monitor, só enviado a quem os anunciou. No Windows os monitores também contam um a um.
+  Ao ocupar uma célula, o campo «Ecrã» deixa escolher só um monitor do nó; os outros ficam onde o nó estava, sem
+  irem para cima de nenhum outro ladrilho (`lib/displays/grid/single.ts`, `screens/cell/single.py`, `screens/cell/Single.cs`).
 - **Monitores deste computador**: o principal fica em `(0, 0)` e os outros
   arrastam-se (`PUT /remote-control/screens`); no GNOME a disposição é aplicada ao
   sistema de forma temporária, e só enquanto nenhum monitor extra tiver saído nesta sessão.

@@ -67,6 +67,9 @@ alteração parece alheia à rede:
   programa e o agente, que se instalam juntos). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: ligação inicial para ver o UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`), desligada: moldura nova `UAC_ENROL` (82),
   só para nós que digam `shows_uac`, e ainda nenhum o diz; `UAC_LINK` (135) só entre o agente e a janela. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: mudar de nó sem sair dos detalhes, nas janelas do Linux e do Windows (`bindnet-desktop`): só apresentação, sem moldura, rota nem campo novo. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: caminho final das pastas no Windows (`bindnet-desktop`): só neste computador, sem molduras nem rotas novas. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: escolher um só ecrã de um nó ao ocupar uma célula da grelha (`bindnet-desktop`, `bindnet-frontend`): grava as células por monitor (`screens`) que já existiam, sem moldura nem rota nova. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: o menu da bandeja deixa de ter o UAC e o ecrã bloqueado (`bindnet-desktop`): só neste computador, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: backup proposto ao KXF antes de atualizar (`kaxf.yml`): só neste computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: o rato de outro computador aparece na projeção de um Windows (`bindnet-remote`): só a imagem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

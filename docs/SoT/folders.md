@@ -215,6 +215,8 @@ Programa → backend → canal direto (rede local ou internet direta) → backen
 ## Segurança
 
 - Só se abre pela raiz (`os.Root`): `..`, ligações simbólicas para fora e trocas a meio não saem da pasta.
+- **Caminho final:** o que se confere é o sítio onde a pasta fica mesmo, dito pelo sistema (`internal/folders/final`, o único sítio que o pergunta), e
+  confirma-se outra vez com ela já aberta. Se o Windows não o souber dizer, recusa-se. Uma pasta deste computador pedida como pasta de rede também.
 - Nunca passam setuid, setgid nem sticky. Só leitura é imposta pelo dono, não por quem recebe.
 - **Nunca se partilham** (salvo a raiz de um volume que não seja do sistema, acima): o disco do sistema, a pasta pessoal inteira, as do sistema, as de configuração (tudo o que na
   pasta pessoal começa por ponto), as de chaves e a instalação do Bindnet. Dentro de uma pasta partilhada, os
