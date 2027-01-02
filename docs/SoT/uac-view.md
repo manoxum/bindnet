@@ -173,8 +173,9 @@ janela elevada. Não ganha com isso mais do que já tinha, mas «à frente do co
   administrador; lido em cada pedido, duas vezes por segundo enquanto se vê e antes de cada clique; **um valor em falta é dúvida**); na dúvida conta como pedindo senha e fica o aviso, com «Abortar pedido».
 - **Com alguém no próprio computador, responde-se lá.** Havendo entrada que não foi o ajudante a injetar desde que começou a ver este pedido
   (`GetLastInputInfo`, `inject/local.rs`), da projeção só passa a Esc, até o pedido fechar, e quem vê fica a saber porquê. O Windows não diz de quem
-  foi a entrada: a de outro programa de acesso remoto conta como local. **Por medir:** se o Ctrl+Alt+Del conta como entrada, e se o rato que o agente
-  injeta a partir da própria projeção também conta; se contar, este travão impedia a resposta e tem de mudar.
+  foi a entrada: a de outro programa de acesso remoto conta como local. **Medido no Homex
+  (2027-01-02):** Ctrl e Alt contam. O rato que um programa da pessoa injeta, como o agente, é recusado com o pedido à frente (erro 5) e **não conta**:
+  o travão não impede a resposta. Com a secretária da pessoa à frente, conta; por isso só se começa a ver já com o pedido na secretária segura.
 
 ### A janela (Windows)
 
@@ -303,13 +304,18 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
    **Vários pedidos (terceiro ensaio, só estados):** um segundo `consent.exe` nasceu com o primeiro aberto e ficou à espera, sem mudar a
    janela em foco; fechado o primeiro, a secretária deixou de ser a segura durante 2,1 s, e só então apareceu a janela do segundo.
    Conta por isso o dono da janela em foco, e não o primeiro da lista.
-   **Por medir, e obrigatório antes de a resposta ir para o `main` ou para um instalador:** Ctrl+Alt+Del durante um pedido, e bloquear com
-   um pendente. Até lá a regra é não haver imagem nem resposta sempre que houver dúvida.
+   **Obrigatório antes de a resposta ir para o `main` ou para um instalador:** Ctrl+Alt+Del durante um pedido, e bloquear com um pendente. Medido
+   abaixo, por aprovar na revisão. A regra continua: na dúvida, não há imagem nem resposta.
    **Medido no Homex (2027-01-02, Windows 11 Pro 26H2, compilação 26300.10253, ensaio `2d4bea7`, teclado do próprio computador):**
    - *Bloquear com um pedido aberto:* **passou**, numa tentativa. A secretária deixou de ser a segura 23 ms depois de o bloqueio ser aceite, e com a
      sessão bloqueada o ajudante nunca captaria. O pedido fechou-se e não voltou ao desbloquear. Outra tentativa não contou (fechou-se antes).
-   - *Ctrl+Alt+Del durante um pedido:* **por medir ainda**, depois de duas vezes inconclusivas. Na primeira a pessoa viu o menu e o registo não; na
-     segunda o menu só abriu antes de o pedido aparecer. Fora de um pedido, o menu traz sempre um `LogonUI.exe` e o ajudante não captaria.
+   - *Ctrl+Alt+Del durante um pedido:* **o pedido fecha-se e só depois aparece o menu**, nas duas tentativas (guião `1c77368`). A secretária deixou de
+     ser a segura, e o ajudante de captar, 1098 e 1067 ms antes de o `LogonUI.exe` aparecer, e não voltou a captar: **0 ms com o menu à vista**. O
+     pedido não sobrevive, por isso as três vezes num só pedido, que o guião pedia, não são possíveis. O programa não regista o Delete: deduz-se do menu.
+   - *O rato de um programa da pessoa, com o pedido à frente:* recusado em todas as 41 vezes da segunda tentativa e em todas as da primeira enquanto
+     a secretária foi a segura. A última entrada só mudou numa dessas linhas, ao mesmo tempo que a pessoa carregou em Alt.
+   - *Ressalvas:* duas tentativas, um só computador. Corria um vigia nosso que abria programas de consola a cada segundo, sem janelas.
+   - **Para o Finanças** (26300.10251) só vale quando tiver a mesma revisão do Windows, com as mesmas definições.
    - A janela do pedido nasce com 1920×1032 e só depois passa a 456×376: no primeiro tamanho não se capta (`covers`).
 1. Chaves, desafio e cifra, na parte pura de `bindnet-uac`, com testes no Linux e no Windows.
 2. Captura, comparação e envio no ajudante. **A parte pura está feita** (`uac/src/view/picture`, `uac/src/view/answer`): quadrados sem perdas,
