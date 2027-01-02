@@ -71,9 +71,9 @@ Decisão do dono (2027-01-01): revoga-se a exclusão anterior do bloqueio. Mant�
    se o acordo o deixar mexer aqui.
 2. O programa de computador mostra, por nó, as impressões: no controlador, «Para este computador mexer em X,
    autorize lá»; no Windows controlado, «Permitir que X responda ao UAC e ao ecrã bloqueado DESTE computador…», ou que X já
-   está autorizado (só com a chave nas três listas). Está no menu da bandeja (Windows; no Linux só
-   a impressão), na janela local («Nós») e na janela nativa do Windows. Não está no painel web. «Retirar o acesso»
-   aparece nos três sítios enquanto HKLM tiver alguma chave, mesmo sem nenhum nó ligado.
+   está autorizado (só com a chave nas três listas). Está na janela local («Nós»;
+   no Linux só a impressão) e na janela nativa do Windows. Não está no menu da bandeja nem no painel web. «Retirar o acesso»
+   aparece nos dois sítios enquanto HKLM tiver alguma chave, mesmo sem nenhum nó ligado.
 3. O programa lança `%ProgramFiles%\Bindnet\app\bin\bindnet-uac.exe enable-full <chave>` (ou `disable`, que retira
    **todos**). A janela só diz de que nó se trata; a chave vem do agente **deste** computador. Nada se liga sozinho: é
    o `bindnet-uac` que pede elevação e pergunta.

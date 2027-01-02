@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- O menu da bandeja deixa de ter «UAC e ecrã bloqueado» (`bindnet-desktop`), a pedido do dono: o acesso vai passar todo para o acordo. Até lá,
+  dar e retirar o acesso continua na janela do Bindnet, em «Nós» e em «Permissões». O que já estava autorizado não muda. Compatibilidade: só neste
+  computador, sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Backup antes de atualizar (`kaxf.yml`): propõe ao KXF guardar o PostgreSQL e os volumes de configuração, certificados e VPN antes de atualizar
   teste ou produção. `www_data` e `blob_data` ficam indicados, mas desligados, porque podem ser grandes. Compatibilidade: sem impacto no
   protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

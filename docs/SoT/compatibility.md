@@ -60,6 +60,7 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: o menu da bandeja deixa de ter o UAC e o ecrã bloqueado (`bindnet-desktop`): só neste computador, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: backup proposto ao KXF antes de atualizar (`kaxf.yml`): só neste computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: o rato de outro computador aparece na projeção de um Windows (`bindnet-remote`): só a imagem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: levar um ficheiro de dentro da projeção para o ecrã seguinte (`bindnet-remote`): reutiliza `BACK`, `GHOST`, `SEND` e `CANCEL`; capacidade
