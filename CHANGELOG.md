@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Menu do ícone no Windows (`bindnet-desktop`): podia fechar-se sozinho ao expandir uma opção. O Windows fecha o menu inteiro quando uma
+  linha muda, e uma mudança já começada ainda apanhava o menu a abrir. Agora as mudanças e o menu aberto excluem-se. Ensaiado num menu à parte,
+  com mudanças pedidas sem parar: não se fechou; falta o uso real. Compatibilidade: só o menu; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - «Abortar pedido» e autorização do UAC (`bindnet-remote`, `bindnet-desktop`): o botão aparecia também a quem não estava autorizado naquele
   Windows, e carregar nele não fazia nada. Agora só aparece a quem foi autorizado lá antes de o pedido aparecer; aos outros a
   faixa diz para autorizar lá este computador. O menu e as janelas dizem em que computador se autoriza e quem já está autorizado, porque era

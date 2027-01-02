@@ -123,7 +123,7 @@ Se o programa fechar (por exemplo numa reinstalação), a janela antiga fecha-se
 de 4 s: o programa novo atende noutra porta.
 
 O menu do ícone só mexe numa linha quando ela muda (`internal/tray/row`) e, no Windows, nada muda enquanto estiver aberto: o que
-chegar entretanto aparece ao fechá-lo. Antes, cada volta de 5 s refazia todas as linhas e o menu podia fechar-se sozinho. A
+chegar entretanto aparece ao fechá-lo, e o menu só abre antes ou depois de uma mudança, nunca a meio. Antes, cada volta de 5 s refazia todas as linhas e o menu podia fechar-se sozinho. A
 passagem das configurações do ícone para os painéis está por desenhar (proposta primeiro).
 
 A aba **Som** projeta o som deste computador para outras saídas e outros nós (no Windows e no
