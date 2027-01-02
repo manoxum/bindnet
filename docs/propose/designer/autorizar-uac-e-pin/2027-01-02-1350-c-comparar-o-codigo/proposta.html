@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proposta C · Comparar o código</title>
+<link rel="stylesheet" href="../../shared/base/base.css"><link rel="stylesheet" href="../../shared/base/parts.css"><link rel="stylesheet" href="../../shared/allow/allow.css"></head>
+<body><script src="../../shared/base/icons.js"></script><script src="../../shared/allow/state.js"></script><script src="../../shared/allow/parts.js"></script>
+<script>
+const START = "Iniciar autorização", WORDS = ["girassol", "moinho", "laranja", "farol", "andorinha", "castelo"];
+// yes: quem já confirmou que o código é igual. Só com os dois fica feito.
+let yes = { here: false, there: false }, renaming = false;
+const begin = () => { S.step = "window"; yes = { here: false, there: false }; code = fresh(); S.want = { uac: true, pin: true, scope: S.given.scope }; };
+const shown = () => `<div class="digits" aria-label="Código ${code}">${[...code].map(d => `<b>${d}</b>`).join("")}</div>`;
+const pairOf = side => `<div class="ends">${btn("no", "Não é igual", "", 'type="button"')}${btn("yes", "É igual", "main", `type="button" data-key="${side}" ${side === "here" && !any(S.want) ? "disabled" : ""}`)}</div>`;
+const failed = `<div class="pad">${line("close", "Nada ficou autorizado", "O código não era igual nos dois, por isso a ligação não é de confiança.", "", "warn")}</div>`;
+
+const AGREE = () => Object.entries(ITEMS).map(([k, item]) => line(item.icon, item.name, !S.given[k] ? "Não autorizado" : k === "uac" ? where(S.given.scope) : "Só na rede local", S.given[k] ? btn("remove", "Retirar", "sm quiet", `data-key="${k}" aria-label="Retirar: ${item.name}"`) : "", S.given[k] ? "ok" : "")).join("") + again()
+  + (S.step === "window" ? `<div class="next"><div class="small dim">${yes.here ? `Confirme também em ${THERE}.` : "Confirme na janela do Windows."}</div></div>` : `<div class="next"><div class="grow small dim">${off ? "Sem ligação agora." : any(S.given) ? "Para mudar o que pode, comece outra vez." : `Vai aparecer o mesmo código aqui e em ${THERE}.`}</div>${btn("start", any(S.given) ? "Mudar…" : START, any(S.given) ? "sm" : "main", off ? "disabled" : "")}</div>`);
+
+const check = k => `<div class="opt"><label class="line"><input class="box" type="checkbox" data-act="want" data-key="${k}" ${S.want[k] ? "checked" : ""}><span class="grow"><span style="display:block">${ITEMS[k].name}</span>${S.want[k] ? `<span class="small" style="color:hsl(var(--warn))">${ITEMS[k].risk}</span>` : ""}</span></label>${k === "uac" && S.want.uac ? scope(S.want).replaceAll("<button ", '<button type="button" ') : ""}</div>`;
+const windowHere = () => yes.here ? "" : `<section class="admin ${opening ? "new" : ""}" role="dialog" aria-label="Janela de administrador do Windows"><header>${ic("shield")}<span class="grow">Bindnet: autorizar ${THERE}</span>${btn("cancel", ic("close"), "icon sm quiet", 'aria-label="Fechar"')}</header><div class="in"><h2>O código é igual em ${THERE}?</h2>${shown()}${check("uac")}${check("pin")}${pairOf("here")}</div></section>`;
+
+control = () => {
+  if (S.step === "failed") return failed;
+  if (S.step === "window") return yes.there ? line("check", "Já confirmou aqui", `Falta confirmar na janela do Windows, em ${HERE}.`, btn("cancel", "Desistir", "sm quiet"), "ok")
+    : `<div class="pad"><div class="say" style="padding:0"><h2>O código é igual em ${HERE}?</h2><div class="small dim">${HERE} quer deixar este computador responder ao UAC e desbloqueá-lo.</div></div>${shown()}${pairOf("there")}</div>`;
+  const rows = Object.keys(ITEMS).map(k => line(ITEMS[k].icon, k === "uac" ? `Responder ao UAC de ${HERE}` : `Desbloquear ${HERE} com o PIN`, !S.given[k] ? "Não autorizado" : k === "pin" && blocked ? `Parado: 6 PIN errados. Só se volta a permitir em ${HERE}.` : k === "uac" ? where(S.given.scope) : "Só na rede local", "", !S.given[k] ? "" : k === "pin" && blocked ? "warn" : "ok")).join("");
+  if (!any(S.given)) return rows + `<div class="next"><div class="small dim">Comece em ${HERE}: lá, carregue em «${START}».</div></div>`;
+  if (renaming) return rows + `<form class="next" data-word><label class="field grow"><input name="word" maxlength="20" value="${S.word}" aria-label="Palavra" autocomplete="off"></label><button class="btn main sm">Guardar</button></form>`;
+  return rows + `<div class="next"><div class="grow small dim">Cada pedido verdadeiro traz a palavra <span class="word">${S.word}</span></div>${btn("rename", "Mudar", "sm quiet", 'aria-label="Mudar a palavra"')}</div>`;
+};
+Object.assign(ACTS, {
+  start: () => { begin(); opening = true; toast("O Windows pediu a autorização de administrador"); },
+  cancel: () => { S.step = any(S.given) ? "done" : "idle"; toast("Nada mudou"); },
+  no: () => { S.given = none(); S.step = "failed"; },
+  yes: b => { yes[b.dataset.key] = true; if (!yes.here || !yes.there) return; S.given = { ...S.want }; S.step = "done"; blocked = false; S.word ||= WORDS[Math.floor(Math.random() * WORDS.length)]; toast("Autorizado nos dois computadores"); },
+  rename: () => renaming = true,
+});
+for (const k of ["pedido", "codigo"]) delete SCENES[k];
+const rest = Object.entries(SCENES); for (const [k] of rest) delete SCENES[k];
+SCENES.inicio = rest[0][1]; SCENES.codigo = ["Código", () => { reset("idle"); begin(); }]; SCENES.metade = ["Falta um lado", () => { reset("idle"); begin(); yes.here = true; }]; SCENES.errado = ["Não é igual", () => reset("failed")];
+for (const [k, scene] of rest.slice(1)) SCENES[k] = scene;
+const before = draw;
+draw = () => { const held = document.activeElement?.dataset?.act, key = document.activeElement?.dataset?.key; const mine = S.step !== "window" || !yes.here, was = S.step; if (was !== "done") renaming = false;
+  const at = opening; S.step = was === "window" ? "compare" : was; before(); S.step = was; opening = at;
+  $("main").innerHTML = `<div class="both"><div>${place("server", HERE, "Windows, o que vai ser controlado", mine)}${was === "window" ? windowHere() : ""}<section class="card set">${was === "failed" ? failed : ""}${AGREE()}</section></div><div>${place("monitor", THERE, "Linux, de onde se controla", was === "window" && !yes.there)}<section class="card set">${control()}</section></div></div>`;
+  if (held) $(`[data-act="${held}"]${key ? `[data-key="${key}"]` : ""}`)?.focus(); opening = false; if (renaming) $("[name=word]").focus(); };
+document.addEventListener("submit", () => renaming = false, true);
+draw();
+</script></body></html>
