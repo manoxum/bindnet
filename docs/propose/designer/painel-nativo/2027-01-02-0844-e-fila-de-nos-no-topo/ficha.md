@@ -4,7 +4,7 @@ letra: E
 nome: Fila de nós no topo
 data: 2027-01-02 08:44
 base: D
-estado: à espera de escolha
+estado: não escolhida
 ---
 # Proposta E · Fila de nós no topo
 
@@ -25,4 +25,4 @@ Ver todos os nós de uma vez e mudar com um só clique.
 
 ## Decisão
 
-Pedido em 2027-01-02: «quando estou em detalhes de um ecran, deve ter uma estrategia para conseguir alternar para outro sem precisar sair». Por escolher.
+Pedido em 2027-01-02: «quando estou em detalhes de um ecran, deve ter uma estrategia para conseguir alternar para outro sem precisar sair». Escolheu-se a H em 2027-01-02.

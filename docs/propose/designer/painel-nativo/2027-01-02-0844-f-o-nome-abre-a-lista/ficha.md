@@ -4,7 +4,7 @@ letra: F
 nome: O nome abre a lista
 data: 2027-01-02 08:44
 base: D
-estado: à espera de escolha
+estado: parte usada na H
 ---
 # Proposta F · O nome abre a lista
 
@@ -25,4 +25,4 @@ Mudar de nó sem gastar espaço: a página fica igual à de hoje.
 
 ## Decisão
 
-Pedido em 2027-01-02: «quando estou em detalhes de um ecran, deve ter uma estrategia para conseguir alternar para outro sem precisar sair». Por escolher.
+Pedido em 2027-01-02: «quando estou em detalhes de um ecran, deve ter uma estrategia para conseguir alternar para outro sem precisar sair». Juntou-se à H em 2027-01-02.

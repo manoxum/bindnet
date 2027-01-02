@@ -79,6 +79,8 @@ estado e pára ou inicia o Bindnet.
   **Retomar** (ação `service` `remote-retry`) volta a abrir a partilha, sem mexer nos acordos. Com a autorização retirada, o sistema volta a perguntar.
 - Mudar de modo mantém o assunto e o nó abertos. Do rápido, o que precisa de mais espaço abre no último modo grande usado.
 - Um nó abre uma página com tudo o que é dele: ações, sessões, permissões, canais, lugar e, num telefone, câmara, micro e avisos.
+  O topo mostra-o ao centro, com o anterior e o seguinte aos lados; carregar no do centro abre a lista de todos. Alt+← e Alt+→ fazem o
+  mesmo, e fica-se na mesma parte da página (`topics/around/` no Linux, `pages/nodes/NodeWheel.cs` no Windows).
 - Carregar num ficheiro, pasta ou pen abre-o; **Abrir pasta** está à vista ao lado. Um executável nunca se abre daqui: mostra-se a pasta.
 - «Como quero ver», em **Este computador**, escolhe o modo, o que o ícone abre e o «Não incomodar».
 

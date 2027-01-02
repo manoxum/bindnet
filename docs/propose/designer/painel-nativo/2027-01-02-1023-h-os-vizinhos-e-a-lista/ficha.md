@@ -4,7 +4,7 @@ letra: H
 nome: Os vizinhos e a lista
 data: 2027-01-02 10:23
 base: G e F
-estado: à espera de escolha
+estado: aprovada
 ---
 # Proposta H · Os vizinhos e a lista
 
@@ -25,4 +25,4 @@ A G, e carregar no nó do centro abre a lista de todos, como na F: com muitos n�
 
 ## Decisão
 
-Pedido em 2027-01-02: «O G é mais elegante», com uma lista como a da F ao carregar no centro. Por confirmar.
+Pedido em 2027-01-02: «O G é mais elegante», com uma lista como a da F ao carregar no centro. Aprovada em 2027-01-02.

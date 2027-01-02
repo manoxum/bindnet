@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Mudar de nó sem sair dos detalhes (`bindnet-desktop`, janelas do Linux e do Windows, desenho H de `painel-nativo`): o topo da página de um
+  nó mostra-o ao centro, com o anterior e o seguinte aos lados. Carregar no do centro abre a lista de todos, com o estado de cada um, e as
+  bolinhas dizem quantos há («3 de 12» com mais de sete). Alt+← e Alt+→ fazem o mesmo. Fica-se na mesma parte da página.
+  Compatibilidade: só a apresentação de dados que já lá estavam, sem impacto entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Escolher um só ecrã de um computador ao ocupar uma célula da grelha (`bindnet-desktop`, `bindnet-frontend`): com um nó que tem vários
   monitores, a janela «Célula» passa a ter o campo «Ecrã», com «Todos juntos» e cada monitor pelo nome e tamanho (por exemplo, o HDMI). Os
   outros ficam onde o nó já estava. Antes só se separavam na página do nó, no fim da «Ligação». Igual no Linux, no Windows e no painel web.

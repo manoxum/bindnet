@@ -4,7 +4,7 @@ letra: G
 nome: Os vizinhos ao lado
 data: 2027-01-02 08:44
 base: D
-estado: à espera de escolha
+estado: parte usada na H
 ---
 # Proposta G · Os vizinhos ao lado
 
@@ -26,4 +26,4 @@ O nó ao meio, com os vizinhos à espreita: carrega-se num e ele vem para o cent
 
 ## Decisão
 
-Pedido em 2027-01-02: «quando estou em detalhes de um ecran, deve ter uma estrategia para conseguir alternar para outro sem precisar sair». Por escolher.
+Pedido em 2027-01-02: «quando estou em detalhes de um ecran, deve ter uma estrategia para conseguir alternar para outro sem precisar sair». Juntou-se à H em 2027-01-02.
