@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Testes do programa do computador (`bindnet-desktop`): num computador com o Bindnet instalado, gravavam nos Downloads de quem testava e
+  falavam com o Bindnet verdadeiro. Agora usam só pastas temporárias e um servidor falso. Compatibilidade: só testes; `MIN_COMPATIBLE`
+  mantém-se em `v1.0.1.0`.
+
 - Menu do ícone no Windows (`bindnet-desktop`): podia fechar-se sozinho ao expandir uma opção. O Windows fecha o menu inteiro quando uma
   linha muda, e uma mudança já começada ainda apanhava o menu a abrir. Agora as mudanças e o menu aberto excluem-se. Ensaiado num menu à parte,
   com mudanças pedidas sem parar: não se fechou; falta o uso real. Compatibilidade: só o menu; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
