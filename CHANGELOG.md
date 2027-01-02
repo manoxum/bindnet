@@ -8,7 +8,7 @@
   entre nós, e serve também visores antigos; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - «Retomar» em vez de só um aviso (`bindnet-remote`, `bindnet-desktop`): quando o GNOME pára a partilha, retira a autorização ou a pergunta é
   recusada, a página Ecrãs mostra um botão que a volta a abrir, sem mexer nos acordos, e diz a razão uma só vez. O Windows não pára a partilha
-  desta forma e não mostra o botão. Visto com dados inventados; falta ver com uma paragem verdadeira. Compatibilidade: pedido `retry` e campo
+  desta forma e não mostra o botão. Também aparece se a autorização sair com o ecrã bloqueado. Visto com dados inventados; falta ver com uma paragem verdadeira. Compatibilidade: pedido `retry` e campo
   `stopped`, só entre o programa e o agente do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Programa do Linux depois de sair e voltar a entrar na sessão (`bindnet-desktop`): numa conta com serviços sempre ativos, o programa sobrevivia
   à sessão e ficava sem ícone na barra, preso ao ecrã antigo. Agora dá pelo fim dela, espera pela seguinte e recomeça lá, só com o ícone.
