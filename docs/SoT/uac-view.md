@@ -305,6 +305,12 @@ Cada fase acaba com os testes, a revisão de segurança e um ensaio. Falhando um
    Conta por isso o dono da janela em foco, e não o primeiro da lista.
    **Por medir, e obrigatório antes de a resposta ir para o `main` ou para um instalador:** Ctrl+Alt+Del durante um pedido, e bloquear com
    um pendente. Até lá a regra é não haver imagem nem resposta sempre que houver dúvida.
+   **Medido no Homex (2027-01-02, Windows 11 Pro 26H2, compilação 26300.10253, ensaio `2d4bea7`, teclado do próprio computador):**
+   - *Bloquear com um pedido aberto:* **passou**, numa tentativa. A secretária deixou de ser a segura 23 ms depois de o bloqueio ser aceite, e com a
+     sessão bloqueada o ajudante nunca captaria. O pedido fechou-se e não voltou ao desbloquear. Outra tentativa não contou (fechou-se antes).
+   - *Ctrl+Alt+Del durante um pedido:* **por medir ainda**, depois de duas vezes inconclusivas. Na primeira a pessoa viu o menu e o registo não; na
+     segunda o menu só abriu antes de o pedido aparecer. Fora de um pedido, o menu traz sempre um `LogonUI.exe` e o ajudante não captaria.
+   - A janela do pedido nasce com 1920×1032 e só depois passa a 456×376: no primeiro tamanho não se capta (`covers`).
 1. Chaves, desafio e cifra, na parte pura de `bindnet-uac`, com testes no Linux e no Windows.
 2. Captura, comparação e envio no ajudante. **A parte pura está feita** (`uac/src/view/picture`, `uac/src/view/answer`): quadrados sem perdas,
    uma imagem de cada vez, e um clique só vale para o pedido (processo, hora a que nasceu e janela) e para a imagem que se viram.
