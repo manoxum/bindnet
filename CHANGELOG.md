@@ -9,7 +9,8 @@
 - Programa do Linux depois de sair e voltar a entrar na sessão (`bindnet-desktop`): numa conta com serviços sempre ativos, o programa sobrevivia
   à sessão e ficava sem ícone na barra, preso ao ecrã antigo. Agora dá pelo fim dela, espera pela seguinte e recomeça lá, só com o ícone.
   Uma transferência a correr acaba primeiro; só uma parada há um minuto se corta.
-  Ensaiado com um barramento à parte; falta ver numa saída verdadeira. Compatibilidade: só neste computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+  Dá pelo fim quando o ecrã fecha, e não só pelo barramento, que o GNOME nem sempre reinicia (falhou assim numa saída verdadeira).
+  Visto com um GNOME à parte; falta repetir numa saída verdadeira. Compatibilidade: só neste computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Modo rápido no canto também no GNOME (`bindnet-desktop`): a janela encosta ao canto de baixo à direita, como no Windows, e ao mudar de modo
   volta ao meio. Arrastada, fica onde a puseram. As janelas dos outros programas não se movem. Vindo de maximizada, já não fica larga. A extensão nova só entra na sessão seguinte.
   Visto num GNOME à parte, com um monitor. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
