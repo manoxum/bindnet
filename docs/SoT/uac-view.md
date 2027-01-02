@@ -30,7 +30,7 @@ sua escolha, e **dá-se só na janela de administrador**:
 - **O que vale é o que a janela gravou em HKLM:** as listas `View`, `Far` (também pela internet) e `Unlock`. Autorizar outra vez substitui as três para
   esse computador, e tira antes de dar. O agente lê-as duas vezes por segundo.
 - **«Retirar» vale logo**, antes de o serviço o tirar de HKLM. Com o serviço parado o agente insiste de 3 em 3 segundos e diz que falta a confirmação; a
-  recusa do agente não passa de um reinício do computador, mas aí o serviço também volta.
+  recusa fica guardada, também depois de reiniciar.
 - Vale em «Projetar» e em «Ver ecrã», mas só para quem também **pode controlar** aquele Windows. Quem só vê fica com o aviso.
 - O caminho confere-se no agente do Windows, antes de cada sessão e várias vezes por segundo. Se a ligação passar da rede local para
   a internet a meio, com «Só na rede local», a sessão acaba e volta o aviso.
@@ -122,6 +122,8 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
 2027-01-02), e mudar os termos ou acabar o prazo também, porque isso acaba um acordo: para voltar a ver é preciso outro código.
 
 - O agente guarda em que acordo se deu cada chave (`uac/<nó>.viewer`), antes de a pessoa escrever o código; sem o conseguir guardar, não começa.
+  A mesma linha guarda o que se retirou: vale para todas as chaves desse nó, também desligado, e continua depois de o Bindnet reiniciar com o
+  serviço parado. Só a janela elevada o devolve. Uma linha que não se percebe conta como tudo retirado.
   Ao arrancar e a cada lista nova, pede ao serviço que retire as de acordos que já não existem, e insiste até ver que saíram de HKLM.
 - Só com a lista verdadeira do servidor (`listed`): sem sessão no Bindnet, com o servidor fora ou depois de «Parar tudo» não se retira nada. Acabado o último acordo, o
   programa mantém o agente aberto, com a lista vazia, até isto ficar feito.
