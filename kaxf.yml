@@ -379,6 +379,7 @@ backup:
   before_update:
     enabled: true
     stages: [test, prod]
+    compression: medium # feita na origem, antes da rede
     components:
       - service: postgres
         methods: [pg_dump]
