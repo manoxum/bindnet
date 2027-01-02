@@ -18,34 +18,29 @@ Depois de aprovado, o programa pode abrir uma janela de administrador. Essa cont
 
 ## Permissão no acordo
 
-Item novo na árvore de [permissões](pairing.md#permissões-por-item), em «Controle e ecrã», só para computadores. Decide o
-Windows onde o pedido aparece, para cada nó:
+O dono escolheu o **desenho B, «Escolher na janela do Windows»** (2027-01-02). O mesmo código de 8 algarismos serve para duas coisas, cada uma com a
+sua escolha, e **dá-se só na janela de administrador**:
 
-| «Ver e responder a pedidos de administrador» | O que o outro nó pode |
-| --- | --- |
-| **Não** (por omissão) | só o aviso sobre a imagem |
-| **Só na rede local** | ver e responder por cabo, USB, hotspot ou a mesma rede |
-| **Também pela internet** | o mesmo, mais internet direta e gateway |
+| Escolha na janela | Como vem | O que o outro nó pode |
+| --- | --- | --- |
+| **Responder a pedidos de administrador (UAC)** | marcada | ver e responder; **só na rede local** ou **também pela internet** |
+| **Desbloquear o ecrã com o PIN** ([`lock-view.md`](lock-view.md)) | desmarcada | escrever o PIN em quem projeta; sempre só na rede local |
 
-- **São precisas as duas coisas: o acordo e a autorização do ajudante** (código escrito na janela elevada). O acordo, sozinho,
-  não abre nada: quem chegasse ao painel do Windows ligava-o sem ninguém à frente. Escolher um dos dois últimos abre logo esse passo.
+- No acordo, em «O que ele faz aqui», vê-se o que está dado e **retira-se cada uma**. Não há lá como dar: quem chegasse ao painel ligava-o sem ninguém à frente.
+- **O que vale é o que a janela gravou em HKLM:** as listas `View`, `Far` (também pela internet) e `Unlock`. Autorizar outra vez substitui as três para
+  esse computador, e tira antes de dar. O agente lê-as duas vezes por segundo.
+- **«Retirar» vale logo**, antes de o serviço o tirar de HKLM. Com o serviço parado o agente insiste de 3 em 3 segundos e diz que falta a confirmação; a
+  recusa do agente não passa de um reinício do computador, mas aí o serviço também volta.
 - Vale em «Projetar» e em «Ver ecrã», mas só para quem também **pode controlar** aquele Windows. Quem só vê fica com o aviso.
 - O caminho confere-se no agente do Windows, antes de cada sessão e várias vezes por segundo. Se a ligação passar da rede local para
   a internet a meio, com «Só na rede local», a sessão acaba e volta o aviso.
-- Mudar para «Não» fecha logo uma sessão aberta. A autorização do ajudante fica até acabar o acordo ou até «Retirar o acesso».
-- **Onde fica a escolha:** no próprio Windows (`uac/<nó>.view`, na pasta do agente), e não no acordo guardado no servidor: só diz respeito a ele e
-  assim não pede tabela nova nem resposta do outro. Por isso muda-se no Bindnet desse Windows e não no painel web, e quem vê não a confere.
   «Rede local» é cabo, USB, Bluetooth ou um endereço da casa, na ligação que leva o controle. **Uma VPN não conta**, mesmo com endereços de casa:
   vê-se por que placa se sai, e no Windows uma placa sem aparelho por trás conta como VPN (menos o hotspot e o comutador do Hyper-V); na dúvida, não é
   perto. Uma VPN feita no router não se distingue da rede da casa.
-- Uma escolha que não se consiga guardar apaga a anterior, vale «Não» e diz-se no painel. «Retirar o acesso» e encerrar o acordo apagam-na.
-  Guarda-se com uma marca do acordo em que se fez: se ele acabar com o agente parado e se fizer outro com o mesmo nó, não vale.
-  Mudar os termos de um acordo cria outro, e por isso também volta a «Não». O servidor recusa o identificador de um acordo já acabado. Ao retirar,
-  apaga-se logo, mesmo que depois não se aprove o pedido de administrador; pela linha de comandos (`bindnet-uac disable`) não se apaga, mas sem a
-  autorização do ajudante não serve para nada.
+- Uma chave de um acordo que já acabou não vale no seguinte, mesmo que ainda não tenha saído de HKLM. Mudar os termos cria outro acordo.
 - O ajudante não sabe por onde vem a ligação: o limite à rede local protege de descuidos e de quem está longe, não de um
   programa que já tome conta do agente do Windows.
-- O item só aparece no painel quando houver código que o cumpra. Responder **pela borda** continua como está.
+- Responder **pela borda** continua como está.
 
 ## Porque não basta mandar a imagem
 
@@ -102,8 +97,8 @@ Enquanto alguém responde pela projeção, o ajudante recusa gestos pela borda: 
 
 ### Ligar
 
-`bindnet-uac enable-view`, ou «Permitir ver e responder ao UAC na projeção…» no menu. Ver é uma **marca à parte**: não dá nem
-retira janelas de administrador ou ecrã bloqueado, e `enable`, `enable-windows` e `enable-full` dizem se a mantêm.
+Em quem controla carrega-se em «Pedir»; no Windows, em «Autorizar…», que abre `bindnet-uac enable-view`. É **à parte** do acesso pela borda: não dá nem
+retira janelas de administrador ou o ecrã bloqueado de `enable-full`, e estes não mexem nela.
 
 1. A pessoa começa nos dois computadores. Quem controla só fixa uma identidade num pedido que ele próprio começou.
 2. As duas chaves trocam-se **com compromisso prévio**: quem controla compromete-se com a sua chave e um número ao acaso
@@ -130,7 +125,7 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
   Ao arrancar e a cada lista nova, pede ao serviço que retire as de acordos que já não existem, e insiste até ver que saíram de HKLM.
 - Só com a lista verdadeira do servidor (`listed`): sem sessão no Bindnet, com o servidor fora ou depois de «Parar tudo» não se retira nada. Acabado o último acordo, o
   programa mantém o agente aberto, com a lista vazia, até isto ficar feito.
-- O serviço atende em `bindnet-uac-retire` uma só mensagem, «retirar esta chave», de quem está na sessão da consola. Não é assinada: um programa da
+- O serviço atende em `bindnet-uac-retire` só três pedidos, retirar a esta chave tudo, o UAC ou o PIN, de quem está na sessão da consola. Não é assinada: um programa da
   pessoa pode retirar, o que só obriga a repetir o código, mas nunca dar. Com o serviço parado a chave fica até ele voltar, e sem ele não serve.
   Dar, retirar uma e retirar tudo passam pelo mesmo trinco (`Global\BindnetUacView`, só de SYSTEM e administradores), com a leitura lá dentro.
 - Uma chave dada antes de isto existir não tem acordo guardado e não sai sozinha: só com «Retirar o acesso».
@@ -144,9 +139,13 @@ janela elevada. Não ganha com isso mais do que já tinha, mas «à frente do co
 - `uac/src/windows/setup/{talk,view,window}.rs`: a conversa, o registo e a janela. O canal `bindnet-uac-enrol` cria-se uma só vez e em nome dos
   administradores; o agente não fala com outro, e ela larga quem entrar de outra sessão do Windows. O serviço cria-se antes de gravar a chave: se não
   se criar, nada fica autorizado (também nos outros `enable`). A subchave `View` é criada fechada a SYSTEM e administradores.
-- `src/hub/uac/enrol/`: moldura `UAC_ENROL` (82), com o passo no primeiro byte (0 saiu, 1 promessa, 2 resposta, 3 revelação, 4 resultado). Tanto faz
+- `src/hub/uac/enrol/`: moldura `UAC_ENROL` (82), com o passo no primeiro byte (0 saiu, 1 promessa, 2 resposta, 3 revelação, 4 resultado, 5 o que está autorizado). Tanto faz
   qual dos dois computadores começa. Cada espera dura 5 minutos, e uma queda da ligação obriga a recomeçar nos dois.
 - O Bindnet só abre o pedido de administrador depois de o agente aceitar (`uacAdmits.accepted` sobe), e a um nó trancado não se oferece nada.
+- O resultado (4) e o que está autorizado (5) levam um byte: 1 UAC, 2 PIN, 4 UAC também pela internet, 8 parado por PIN errados; 0 é código errado, ou nada
+  autorizado. O 5 vai a cada ligação e a cada mudança. Quem controla mostra-o, e guarda-o só até fechar o programa.
+- A janela não diz o nome do outro computador: quem a abre só lhe passa palavras fixas, e um nome podia enganar. Com um código errado ela acaba, e recomeça-se nos
+  dois; o desenho mostrava logo outro código.
 - O resultado que chega a quem vai ver **não prova nada**, porque passa pelo agente do Windows. Quem confirma é a pessoa, depois de ler «Ligado» na
   janela elevada; escolhe então a palavra, e só aí se fixa a identidade.
 - Na doca, «Permitir daqui» e «Autorizar outra vez» começam o pedido deste lado. O resto faz-se no Bindnet, porque no Windows é preciso responder

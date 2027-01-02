@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: autorizar o UAC e o PIN na projeção, desligado: na `UAC_ENROL` (82), o resultado diz o que ficou e há o passo 5. Nenhuma versão anterior a tem ligada.
+  Entre o agente e o programa, `uacScope` passa a `uacTake`. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: UAC na projeção, ainda desligado: aviso novo (6) na conversa cifrada e (5) do agente à janela, quando alguém mexe no próprio computador. Nenhuma versão anterior tem a função ligada. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: encerrar o acordo retira a autorização de ver o UAC (canal `bindnet-uac-retire` e campo `listed`, só dentro do mesmo computador).
   `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

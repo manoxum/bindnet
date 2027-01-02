@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+- Autorizar o UAC e o PIN na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`, ainda desligado), com o desenho B: em quem controla carrega-se em
+  «Pedir», e no Windows escolhe-se cada coisa numa janela de administrador, com um só código. O PIN nunca vem marcado. No acordo vê-se o que está dado dos
+  dois lados, retira-se cada uma com efeito imediato, e «Voltar a permitir» repõe o PIN depois de 6 errados. Só testes automáticos e ecrãs em ficheiro: falta
+  o ensaio. Compatibilidade: passo novo (5) e resultado com mais valores na moldura 82, que nenhuma versão tem ligada; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Desbloquear um Windows com o PIN escrito em quem o projeta (`bindnet-uac`, `bindnet-remote`, ainda desligado): está escrito o lado do Windows. Um
   ajudante à parte confere que a sessão está mesmo bloqueada, guarda a tentativa antes de escrever, escreve o PIN de uma só vez e para se alguém
-  mexer no computador. Não há ainda por onde o autorizar. Só testes automáticos, com um Windows a fingir. Compatibilidade: molduras novas 83 e 84, só
+  mexer no computador. Autoriza-se como se diz acima. Só testes automáticos, com um Windows a fingir. Compatibilidade: molduras novas 83 e 84, só
   para quem disser `unlocks`, e ainda ninguém o diz; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - UAC na projeção quando há alguém no próprio computador (`bindnet-uac`, `bindnet-remote`, ainda desligado): se o rato ou o teclado de lá mexerem
   com o pedido aberto, da projeção só se pode recusar, com a Esc, e a doca diz «Responda no outro computador». Também não há imagem nem resposta

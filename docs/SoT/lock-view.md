@@ -2,7 +2,7 @@
 
 Estado (2027-01-02): **o dono escolheu o «Botão com PIN».** E o desenho **B, o orbe é o fecho**. Estão escritas, em
 ramos do `bindnet-remote` e **desligadas**, a parte comum (`uac/src/lock`) e a de quem controla no Linux (`linux/ecra-seguro`:
-`src/hub/uac/lock` e `src/screen/native/bolt`). A do Windows está em `homex/ecra-seguro`, que junta as duas: **não há ainda maneira de o autorizar, e nenhum computador o oferece.** Nada disto foi ensaiado com um Windows verdadeiro. Vem depois do UAC na projeção ([`uac-view.md`](uac-view.md)). Pela borda do ecrã o
+`src/hub/uac/lock` e `src/screen/native/bolt`). A do Windows está em `homex/ecra-seguro`, que junta as duas e já tem por onde o autorizar: **falta o ensaio, e até lá nenhum computador o oferece.** Nada disto foi ensaiado com um Windows verdadeiro. Vem depois do UAC na projeção ([`uac-view.md`](uac-view.md)). Pela borda do ecrã o
 bloqueio já se controla (`uac-control.md`), e isso não muda.
 
 ## O que passa a ser possível
@@ -52,8 +52,12 @@ desbloqueado à vista de quem estiver ao pé dele. Não se guarda nem se preench
 
 ## Permissão
 
-Própria e **desligada por omissão**; nem o acesso pela borda (`enable-full`) nem o do UAC na projeção a dão. Primeiro **só na rede local**. Acabar
-o acordo ou «Retirar o acesso» retira-a. Onde e como se liga (decisões 5 e 6 de `uac-view.md`) está **por confirmar com o dono**.
+Própria e **desligada por omissão**; nem o acesso pela borda (`enable-full`) nem o do UAC na projeção a dão. Escolhe-se na mesma janela de
+administrador e com o mesmo código do UAC, mas **nunca vem marcada** ([«Permissão no acordo»](uac-view.md#permissão-no-acordo)). Só na rede local. Acabar o acordo,
+«Retirar» ou «Retirar o acesso» tiram-na.
+
+**«Voltar a permitir»** (`bindnet-uac allow-pin`) aparece no acordo ao fim de 6 PIN errados. Pede a autorização de administrador e uma confirmação, esquece os
+errados e não autoriza ninguém. O valor `Stopped`, em HKLM, é só para se mostrar; as contas ficam na subchave fechada.
 
 ## Por fases
 
@@ -65,14 +69,15 @@ Cada fase acaba com testes e revisão de segurança.
    escreve pela fila de cima do teclado e, 0,9 s depois, se ainda estiver bloqueado, carrega uma vez no Enter. Ao fim de 8 s sem abrir, não abriu.
    Se alguém mexeu no computador nos 10 s antes de o PIN chegar, não se tenta.
    O rato que o ajudante da borda moveu não é ninguém: di-lo ao do PIN por uma memória comum só do SYSTEM (`inject/moves.rs`). Um clique ou uma
-   tecla pela borda contam. Limite: uma tecla de alguém cá, a menos de 32 ms de um desses movimentos, pode passar despercebida. Ao desbloquear, o serviço repõe as do bloqueio.
+   tecla pela borda contam. Limite: uma tecla de alguém cá, a menos de 32 ms de um desses movimentos, pode passar despercebida. **Falha conhecida, a fechar antes do `main`:** com o rato remoto sempre a mexer, não se vê quem esteja cá, e não só
+   nesses 32 ms. Ao desbloquear, o serviço repõe as do bloqueio.
    Quem controla fala com ele por `UNLOCK_PIN` (83) e `UNLOCK_TOLD` (84). O agente do Windows confere que o outro projeta, pode controlar e está
    na rede local, e entrega por ordem. Resposta vazia é «não aceite». Com o PIN já entregue e o canal fechado não responde: não se sabe.
    **A medir no ensaio:** se o Backspace acorda o ecrã, se 1,5 s chegam, se o Enter faz falta, e um teclado que não seja o português.
-   **Antes de chegar a utilizadores:** «Voltar a permitir» e não escrever no campo da senha.
+   **Antes de chegar a utilizadores:** não escrever no campo da senha.
    **Limites conhecidos:** se o Windows estiver a pedir a senha em vez do PIN, os algarismos vão para lá e a tentativa gasta-se; e uma cara ou um dedo
    reconhecido nesses 8 s conta como se fosse o PIN a abrir.
-3. Permissão, ligação inicial e «Voltar a permitir» no próprio computador.
+3. Permissão, ligação inicial e «Voltar a permitir» no próprio computador. **Escrita**, por ensaiar.
 4. Na janela da projeção: o orbe e o PIN. **Escrita no Linux;** no Windows, por fazer. Enquanto se escreve, nenhuma tecla segue para o outro
    computador; o PIN apaga-se ao enviar, ao cancelar e ao fim de um minuto parado.
 5. Um só ensaio: desbloquear, errar o PIN, cortar a rede a meio, mexer no próprio computador, UAC por cima.
