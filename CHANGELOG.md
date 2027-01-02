@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pedido de UAC na doca (`bindnet-remote`, Windows, ainda desligado): «Respondo lá» já não acaba em «Não se sabe o resultado», e o pedido a seguir a
+  uma falha começa com o anel do tempo cheio. Compatibilidade: sem mudança no protocolo; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Revisão de segurança do pedido de UAC na doca (`bindnet-remote`, Windows, ainda desligado): teclas e cliques só contam com o pedido à vista e
   premidos já depois da espera; nenhuma tecla fica presa no outro computador; os botões não saltam; um pedido ilegível não se responde daqui; e só
   a janela aberta pelo agente os recebe. Compatibilidade: só dentro do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

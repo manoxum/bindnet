@@ -148,7 +148,8 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
 - Os botões não mudam de lugar ao ativar a resposta.
 - Só a janela que o agente abriu recebe pedidos: leva uma chave no ambiente do processo, que o navegador não tem.
 - Com «Responder» carregado, Enter, Esc e Tab são do pedido; mantida 3 s, a Esc continua a ser a saída da projeção.
-- «Respondo lá»: o mesmo pedido não volta a aparecer aqui.
+- «Respondo lá»: o mesmo pedido não volta a aparecer aqui, nem fica em «Não se sabe o resultado», mesmo que já se tivesse carregado nele.
+- Cada pedido tem os seus 2 minutos no anel, também depois de outro ter corrido mal.
 - **Não confirmado:** diz que a identidade mudou, e sai com «Respondo lá», quando o ecrã seguro acaba ou ao fim de 2 minutos.
 - **Sem resposta:** só quando a pessoa respondeu e o sinal parou, também se cair a ligação toda. Fica até «Percebi» ou até vir outro pedido.
 - **Sem permissão:** é o aviso de sempre, com «Abortar pedido» se este computador estiver autorizado lá.
