@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Responder a um UAC pela borda só quando o gesto é para o pedido (`bindnet-uac`, Windows): um clique só entra se debaixo do cursor estiver a
+  janela do pedido, e Enter, Tab ou Esc só se ela estiver em foco. Com o Ctrl+Alt+Del ou o bloqueio por cima do pedido, nada se carrega. Mexer o rato e
+  largar continuam a passar. Só testes automáticos: **falta vê-lo com um UAC verdadeiro**. Compatibilidade: só dentro do mesmo computador, sem
+  mudança no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Backup antes de atualizar (`kaxf.yml`): propõe ao KXF guardar o PostgreSQL e os volumes de configuração, certificados e VPN antes de atualizar
   teste ou produção. `www_data` e `blob_data` ficam indicados, mas desligados, porque podem ser grandes. Compatibilidade: sem impacto no
   protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.

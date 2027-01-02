@@ -101,6 +101,7 @@ abrir a sessão.
 | Usar num computador o gesto feito para outro | o controlador tem uma chave por computador controlado |
 | Um clique a caminho quando o ecrã muda | nos primeiros 800 ms (UAC) ou 200 ms nada se carrega |
 | Usar o ajudante fora do seu ecrã | condições conferidas antes de cada gesto (no bloqueio, o estado é visto há menos de 50 ms; a secretária, sempre) |
+| Outra janela por cima do pedido de UAC (Ctrl+Alt+Del, bloqueio) | um clique exige a janela do pedido debaixo do cursor, e uma tecla exige-a em foco (`observe/aim.rs`); mexer o rato e largar passam sempre |
 | Chave hostil vinda do outro nó | só 64 hex, reescrita a partir dos bytes, e impressão a comparar |
 | Nó trancado pelo PIN do Bindnet, ou que só vê | os gestos assinados dele são recusados |
 | Atacar o ajudante (corre como SYSTEM) | mensagens de tamanho fixo, sem chave privada, só `ring`; 16 erradas fecham |
