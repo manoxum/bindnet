@@ -71,6 +71,10 @@ estado e pára ou inicia o Bindnet.
 | **Completo** | janela larga, menu e orbe ao lado | Nós, Ecrãs, Ficheiros, Som, Permissões, Este computador |
 
 - O rápido fecha-se com Escape, ou ao passar para outro programa; um diálogo dele não o fecha. Um envio a meio acaba primeiro.
+- No GNOME é a extensão que encosta o rápido ao canto de baixo à direita: no Wayland um programa não escolhe o próprio sítio. Reconhece-o pela
+  classe e pelo título da janela («Bindnet (rápido)»). Arrastado, fica onde o puserem até mudar de modo.
+- Se a sessão do Linux acabar e o programa continuar (serviços da pessoa sempre ativos), espera pela sessão seguinte e recomeça nela, só com o ícone.
+  Antes acaba as transferências a correr (uma parada há um minuto não conta) e espera que o agente antigo termine.
 - Mudar de modo mantém o assunto e o nó abertos. Do rápido, o que precisa de mais espaço abre no último modo grande usado.
 - Um nó abre uma página com tudo o que é dele: ações, sessões, permissões, canais, lugar e, num telefone, câmara, micro e avisos.
 - Carregar num ficheiro, pasta ou pen abre-o; **Abrir pasta** está à vista ao lado. Um executável nunca se abre daqui: mostra-se a pasta.

@@ -60,6 +60,8 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: recomeço do programa do Linux na sessão seguinte e modo rápido no canto do GNOME (`bindnet-desktop`): só neste computador.
+  Uma extensão anterior deixa a janela onde o GNOME a puser. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: janela do código de emparelhamento redesenhada (`bindnet-frontend`, `bindnet-desktop`, `bindnet-android`): só aspeto, com o
   código, as rotas e o prazo de sempre. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: testes do programa do computador isolados da pasta pessoal e do Bindnet verdadeiro (só testes). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

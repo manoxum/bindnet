@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Programa do Linux depois de sair e voltar a entrar na sessão (`bindnet-desktop`): numa conta com serviços sempre ativos, o programa sobrevivia
+  à sessão e ficava sem ícone na barra, preso ao ecrã antigo. Agora dá pelo fim dela, espera pela seguinte e recomeça lá, só com o ícone.
+  Uma transferência a correr acaba primeiro; só uma parada há um minuto se corta.
+  Ensaiado com um barramento à parte; falta ver numa saída verdadeira. Compatibilidade: só neste computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Modo rápido no canto também no GNOME (`bindnet-desktop`): a janela encosta ao canto de baixo à direita, como no Windows, e ao mudar de modo
+  volta ao meio. Arrastada, fica onde a puseram. Vindo de maximizada, já não fica larga. A extensão nova só entra na sessão seguinte.
+  Visto num GNOME à parte, com um monitor. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Janela do código de emparelhamento (`bindnet-frontend`, `bindnet-desktop`, `bindnet-android`, proposta A): os dois nós com o fio entre eles,
   um visto em quem já confirmou, os 6 dígitos grandes e uma barra com o tempo que falta. «Ligado» e «recusado» têm agora o seu ecrã, com
   «Abrir o nó» e «Tentar de novo»; antes a janela só se fechava. Os botões esperam um instante quando mudam, para um duplo clique não confirmar nem
