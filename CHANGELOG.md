@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Revisão de segurança do pedido de UAC na doca (`bindnet-remote`, Windows, ainda desligado): teclas e cliques só contam com o pedido à vista e
+  premidos já depois da espera; nenhuma tecla fica presa no outro computador; os botões não saltam; um pedido ilegível não se responde daqui; e só
+  a janela aberta pelo agente os recebe. Compatibilidade: só dentro do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Falhas de um pedido de UAC na doca (`bindnet-remote`, Windows): «Não dá para confirmar» quando a identidade do outro computador mudou, «Não se
   sabe o resultado» quando o sinal para depois de responder, e «Responda no outro computador» sem permissão. As duas primeiras continuam
   desligadas; a última muda o aviso de hoje, que passa também a escurecer a imagem. Uma ligação que cai tira o pedido da doca. «Permitir

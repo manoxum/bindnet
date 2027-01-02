@@ -650,3 +650,4 @@ alteração parece alheia à rede:
 - 2027-01-01: «Abortar pedido» só oferecido a quem está autorizado naquele Windows, e textos da autorização do UAC (sem moldura nem campo novo). `MIN_COMPATIBLE` mantido.
 - 2027-01-01: pedido de UAC na doca da projeção, ainda desligado (molduras 133 e 134, só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
 - 2027-01-02: falhas de um pedido de UAC ditas na doca (só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
+- 2027-01-02: a janela da projeção prova ao agente que foi ele a abri-la (só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
