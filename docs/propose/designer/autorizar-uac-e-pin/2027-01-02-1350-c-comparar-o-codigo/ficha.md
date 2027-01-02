@@ -4,7 +4,7 @@ letra: C
 nome: Comparar o código
 data: 2027-01-02 13:50
 base: B, com a confirmação do emparelhamento
-estado: proposta
+estado: aprovada
 ---
 # Proposta C · Comparar o código
 
@@ -36,4 +36,4 @@ Começar num só sítio e confirmar com um toque em cada computador, como no emp
 
 ## Decisão
 
-Por decidir.
+Aprovada pelo utilizador em 2027-01-02, com o UAC e o PIN já marcados e só na rede local.

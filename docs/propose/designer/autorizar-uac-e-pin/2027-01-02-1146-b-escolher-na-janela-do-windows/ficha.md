@@ -4,7 +4,7 @@ letra: B
 nome: Escolher na janela do Windows
 data: 2027-01-02 11:46
 base: Acordo da página de um nó (G)
-estado: aprovada
+estado: substituída pela C
 ---
 # Proposta B · Escolher na janela do Windows
 
