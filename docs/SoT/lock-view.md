@@ -65,7 +65,9 @@ Cada fase acaba com testes e revisão de segurança.
 
 1. Parte pura: domínio, envelope, contadores e limite. **Escrita e revista uma vez;** os pontos da revisão estão fechados, por confirmar.
 2. No ajudante, desligado. **Escrita; com um ecrã de bloqueio verdadeiro, ainda não se provou.** Um ajudante à parte (`bindnet-uac unlock`), só com
-   a sessão bloqueada e alguém na lista `Unlock` de HKLM, atende em `bindnet-uac-unlock`. Acorda o ecrã com um Backspace, espera 1,5 s,
+   a sessão bloqueada e alguém na lista `Unlock` de HKLM, atende em `bindnet-uac-unlock`. Se o relógio do
+   Windows estiver por cima, está na secretária comum: primeiro tira-o da frente (Ctrl, Backspace e espaço, um de cada vez, até 3 s), a conferir
+   sempre o bloqueio, que não há um UAC e que ninguém mexe. O PIN só se escreve na secretária segura. Acorda o campo com um Backspace, espera 1,5 s,
    escreve pela fila de cima do teclado e, 0,9 s depois, se ainda estiver bloqueado, carrega uma vez no Enter. Ao fim de 8 s sem abrir, não abriu.
    Se alguém mexeu no computador nos 10 s antes de o PIN chegar, não se tenta.
    O rato que o ajudante da borda moveu não é ninguém: di-lo ao do PIN por uma memória comum só do SYSTEM (`inject/moves.rs`). Um clique ou uma
@@ -73,7 +75,8 @@ Cada fase acaba com testes e revisão de segurança.
    nesses 32 ms. Ao desbloquear, o serviço repõe as do bloqueio.
    Quem controla fala com ele por `UNLOCK_PIN` (83) e `UNLOCK_TOLD` (84). O agente do Windows confere que o outro projeta, pode controlar e está
    na rede local, e entrega por ordem. Resposta vazia é «não aceite». Com o PIN já entregue e o canal fechado não responde: não se sabe.
-   **A medir no ensaio:** se o Backspace acorda o ecrã, se 1,5 s chegam, se o Enter faz falta, e um teclado que não seja o português.
+   **Ensaio de 2027-01-02:** com o relógio por cima não se escreveu nada, e nenhuma tentativa se gastou; foi o que levou a tirá-lo da frente.
+   **A medir no ensaio:** que tecla tira o relógio, se o Backspace acorda o campo, se 1,5 s chegam, se o Enter faz falta, e um teclado que não seja o português.
    **Antes de chegar a utilizadores:** não escrever no campo da senha.
    **Limites conhecidos:** se o Windows estiver a pedir a senha em vez do PIN, os algarismos vão para lá e a tentativa gasta-se; e uma cara ou um dedo
    reconhecido nesses 8 s conta como se fosse o PIN a abrir.
