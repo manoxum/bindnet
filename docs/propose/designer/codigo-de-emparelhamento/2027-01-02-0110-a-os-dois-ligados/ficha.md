@@ -4,7 +4,7 @@ letra: A
 nome: Os dois ligados
 data: 2027-01-02 01:10
 base: janela atual e página de um nó (D com o Acordo G)
-estado: à espera de escolha
+estado: aprovada
 ---
 # Proposta A · Os dois ligados
 
@@ -26,4 +26,11 @@ O fio entre os dois nós, com o orbe do lado de cá, e o código grande por baix
 
 ## Decisão
 
-À espera de escolha.
+Aprovada pelo utilizador em 2027-01-02, para todos os sistemas.
+
+## Como ficou no código
+
+- «Tentar de novo» abre o sítio onde se emparelha; na página local não há esse sítio, por isso só tem «Fechar».
+- Há um terceiro fim, «Não ficou confirmado», para quando foi o outro lado a recusar ou o prazo acabou.
+- No telefone não há barra de tempo nem ecrã final: o app segue para a página seguinte.
+- O texto da recusa diz para fazer um pedido novo.

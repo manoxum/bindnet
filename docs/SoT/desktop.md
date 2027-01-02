@@ -71,6 +71,12 @@ estado e pára ou inicia o Bindnet.
 | **Completo** | janela larga, menu e orbe ao lado | Nós, Ecrãs, Ficheiros, Som, Permissões, Este computador |
 
 - O rápido fecha-se com Escape, ou ao passar para outro programa; um diálogo dele não o fecha. Um envio a meio acaba primeiro.
+- No GNOME é a extensão que encosta o rápido ao canto de baixo à direita: no Wayland um programa não escolhe o próprio sítio. Reconhece-o pela
+  classe e pelo título da janela («Bindnet (rápido)»). Arrastado, fica onde o puserem até mudar de modo.
+- Se a sessão do Linux acabar e o programa continuar (serviços da pessoa sempre ativos), espera pela sessão seguinte e recomeça nela, só com o ícone.
+  Antes acaba as transferências a correr (uma parada há um minuto não conta) e espera que o agente antigo termine.
+- Se o GNOME parar a partilha, retirar a autorização ou a pergunta for recusada, nada volta sozinho, porque foi escolha de alguém. Em **Ecrãs**,
+  **Retomar** (ação `service` `remote-retry`) volta a abrir a partilha, sem mexer nos acordos. Com a autorização retirada, o sistema volta a perguntar.
 - Mudar de modo mantém o assunto e o nó abertos. Do rápido, o que precisa de mais espaço abre no último modo grande usado.
 - Um nó abre uma página com tudo o que é dele: ações, sessões, permissões, canais, lugar e, num telefone, câmara, micro e avisos.
 - Carregar num ficheiro, pasta ou pen abre-o; **Abrir pasta** está à vista ao lado. Um executável nunca se abre daqui: mostra-se a pasta.
@@ -123,7 +129,7 @@ Se o programa fechar (por exemplo numa reinstalação), a janela antiga fecha-se
 de 4 s: o programa novo atende noutra porta.
 
 O menu do ícone só mexe numa linha quando ela muda (`internal/tray/row`) e, no Windows, nada muda enquanto estiver aberto: o que
-chegar entretanto aparece ao fechá-lo. Antes, cada volta de 5 s refazia todas as linhas e o menu podia fechar-se sozinho. A
+chegar entretanto aparece ao fechá-lo, e o menu só abre antes ou depois de uma mudança, nunca a meio. Antes, cada volta de 5 s refazia todas as linhas e o menu podia fechar-se sozinho. A
 passagem das configurações do ícone para os painéis está por desenhar (proposta primeiro).
 
 A aba **Som** projeta o som deste computador para outras saídas e outros nós (no Windows e no

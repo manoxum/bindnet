@@ -1550,6 +1550,8 @@ como antes**, sem árbitro nem cursores desenhados.
 - **Celular controlado por adb**: só o controla o computador que tem o cabo, com um rato virtual. Um segundo rato
   `hid` move o mesmo ponteiro do Android, por isso não há várias pessoas.
 - **No ecrã controlado** só se vê o ponteiro verdadeiro.
+- **Num Windows visto de fora** a imagem só leva o ponteiro quando não é quem vê a mexê-lo (`src/screen/win/whose.rs`): outro computador, a
+  pessoa sentada ou outro programa. Com o rato de quem vê sobre a imagem, desenha-o ele, e a imagem vai sem ele.
 - **Nada fica preso**: tudo o que está premido no sistema pertence sempre a alguém presente, e «largar» nunca se perde
   (`hub/crowd/tests/stress.rs` confirma-o com milhares de gestos ao acaso, saídas e pausas).
 - **Se a captura partilhada falhar**, todos os que a viam recebem o motivo; quem vê outra qualidade não dá por isso.

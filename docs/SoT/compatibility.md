@@ -60,8 +60,19 @@ alteração parece alheia à rede:
 
 ## Histórico
 
+- 2027-01-02: revisão da ligação inicial do UAC na projeção, desligada: só dentro do mesmo computador (`uacClear`, `uacAdmits.accepted` e `problem`, entre o
+  programa e o agente, que se instalam juntos). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: ligação inicial para ver o UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`), desligada: moldura nova `UAC_ENROL` (82),
   só para nós que digam `shows_uac`, e ainda nenhum o diz; `UAC_LINK` (135) só entre o agente e a janela. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: o rato de outro computador aparece na projeção de um Windows (`bindnet-remote`): só a imagem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: «Retomar» a partilha que o GNOME parou (`bindnet-remote`, `bindnet-desktop`): pedido local `retry` e campo `stopped` no estado do
+  agente. Um painel anterior ignora o campo. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: recomeço do programa do Linux na sessão seguinte e modo rápido no canto do GNOME (`bindnet-desktop`): só neste computador.
+  Uma extensão anterior deixa a janela onde o GNOME a puser. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: janela do código de emparelhamento redesenhada (`bindnet-frontend`, `bindnet-desktop`, `bindnet-android`): só aspeto, com o
+  código, as rotas e o prazo de sempre. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: testes do programa do computador isolados da pasta pessoal e do Bindnet verdadeiro (só testes). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: menu do ícone no Windows que não se fecha (`bindnet-desktop`): só o menu. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: barra dos escolhidos do explorador em janela estreita (`bindnet-desktop`): só aspeto. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-01: explorador de ficheiros novo no programa do computador (`bindnet-desktop`): página e motor locais sobre as partilhas de sempre.
   Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.

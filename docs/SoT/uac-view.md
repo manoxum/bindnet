@@ -35,7 +35,12 @@ Windows onde o pedido aparece, para cada nó:
 - Mudar para «Não» fecha logo uma sessão aberta. A autorização do ajudante fica, e retira-se em «Retirar o acesso».
 - **Onde fica a escolha:** no próprio Windows (`uac/<nó>.view`, na pasta do agente), e não no acordo guardado no servidor: só diz respeito a ele e
   assim não pede tabela nova nem resposta do outro. Por isso muda-se no Bindnet desse Windows e não no painel web, e quem vê não a confere.
-  «Rede local» é cabo, USB, Bluetooth ou um endereço da casa, na ligação que leva o controle.
+  «Rede local» é cabo, USB, Bluetooth ou um endereço da casa, na ligação que leva o controle. **Uma VPN não conta**, mesmo com endereços de casa:
+  vê-se por que placa se sai, e no Windows uma placa sem aparelho por trás conta como VPN (menos o hotspot e o comutador do Hyper-V); na dúvida, não é
+  perto. Uma VPN feita no router não se distingue da rede da casa.
+- Uma escolha que não se consiga guardar apaga a anterior, vale «Não» e diz-se no painel. «Retirar o acesso» e encerrar o acordo apagam-na. Ao retirar,
+  apaga-se logo, mesmo que depois não se aprove o pedido de administrador; pela linha de comandos (`bindnet-uac disable`) não se apaga, mas sem a
+  autorização do ajudante não serve para nada.
 - O ajudante não sabe por onde vem a ligação: o limite à rede local protege de descuidos e de quem está longe, não de um
   programa que já tome conta do agente do Windows.
 - O item só aparece no painel quando houver código que o cumpra. Responder **pela borda** continua como está.
@@ -116,14 +121,20 @@ outra janela elevada não devolve tentativas. Guardada mas estragada, conta como
 quando recusa, e distinguir «não existe» de «não se conseguiu ler»: só o primeiro começa do zero.
 
 A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso cria outra e obriga a repetir isto.
-«Retirar o acesso» apaga também estas autorizações e a identidade. **Encerrar o acordo não as apaga**, como hoje.
+«Retirar o acesso» apaga também estas autorizações e a identidade. **Encerrar o acordo não as apaga**, como hoje; só apaga
+a escolha de por onde.
+
+**Quem já tem `enable-windows` ou `enable-full` consegue fazer esta autorização toda à distância:** responde ao UAC pela borda e escreve o código na
+janela elevada. Não ganha com isso mais do que já tinha, mas «à frente do computador» só é verdade para quem não tem esses níveis.
 
 **Como está feito** (desligado, à espera do ensaio):
 
 - `uac/src/windows/setup/{talk,view,window}.rs`: a conversa, o registo e a janela. O canal `bindnet-uac-enrol` cria-se uma só vez e em nome dos
-  administradores; o agente não fala com outro. A subchave `View` é criada fechada a SYSTEM e administradores.
+  administradores; o agente não fala com outro, e ela larga quem entrar de outra sessão do Windows. O serviço cria-se antes de gravar a chave: se não
+  se criar, nada fica autorizado (também nos outros `enable`). A subchave `View` é criada fechada a SYSTEM e administradores.
 - `src/hub/uac/enrol/`: moldura `UAC_ENROL` (82), com o passo no primeiro byte (0 saiu, 1 promessa, 2 resposta, 3 revelação, 4 resultado). Tanto faz
   qual dos dois computadores começa. Cada espera dura 5 minutos, e uma queda da ligação obriga a recomeçar nos dois.
+- O Bindnet só abre o pedido de administrador depois de o agente aceitar (`uacAdmits.accepted` sobe), e a um nó trancado não se oferece nada.
 - O resultado que chega a quem vai ver **não prova nada**, porque passa pelo agente do Windows. Quem confirma é a pessoa, depois de ler «Ligado» na
   janela elevada; escolhe então a palavra, e só aí se fixa a identidade.
 - Na doca, «Permitir daqui» e «Autorizar outra vez» começam o pedido deste lado. O resto faz-se no Bindnet, porque no Windows é preciso responder

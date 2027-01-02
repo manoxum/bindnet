@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Revisão de segurança da ligação inicial do UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`, ainda desligado): «Só na rede
+  local» já não aceita uma VPN; a janela do código larga quem entra de outra sessão do Windows; o pedido de administrador só abre depois de o agente
+  aceitar; nenhuma chave se grava sem o serviço criado, também no acesso pela borda; um «Não» que não se guarda já não volta atrás; e retirar o acesso
+  ou encerrar o acordo apaga a escolha. O depurador usa a mesma regra para saber o que está perto. Só testes automáticos. Compatibilidade: sem mudança
+  entre computadores; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Ligar «ver e responder ao UAC na projeção» (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`, ainda desligado): começa-se nos dois
   computadores, quem vai ver mostra um código de 8 algarismos e a pessoa escreve-o numa janela de administrador do Windows. Só com o código certo
   se grava alguma coisa. No Windows escolhe-se por onde cada nó pode ver: Não, Só na rede local ou Também pela internet. A doca ganha «Permitir daqui»
@@ -27,6 +32,35 @@
 - Ver e responder ao UAC na projeção (`bindnet-uac`): escrita a parte que capta o pedido, o leva cifrado ao outro computador e só
   carrega se ele ainda for o que se viu. Está desligada: ainda não há como a ligar nem onde a ver. Compatibilidade: mensagens 80 e 81, só para quem
   disser `shows_uac`, e ainda ninguém o diz; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Rato invisível na projeção de um Windows (`bindnet-remote`): a imagem ia sem o rato, para quem vê desenhar o seu; quando era outro computador,
+  ou a pessoa sentada, a mexê-lo, ninguém o desenhava. Agora vai na imagem sempre que não é quem vê a mexê-lo. Visto a entrar e a sair de uma
+  captura verdadeira; **falta vê-lo numa projeção real**. Basta a versão nova no Windows projetado. Compatibilidade: sem mudança no protocolo
+  entre nós, e serve também visores antigos; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- «Retomar» em vez de só um aviso (`bindnet-remote`, `bindnet-desktop`): quando o GNOME pára a partilha, retira a autorização ou a pergunta é
+  recusada, a página Ecrãs mostra um botão que a volta a abrir, sem mexer nos acordos, e diz a razão uma só vez. O Windows não pára a partilha
+  desta forma e não mostra o botão. Também aparece se a autorização sair com o ecrã bloqueado. Visto com dados inventados; falta ver com uma paragem verdadeira. Compatibilidade: pedido `retry` e campo
+  `stopped`, só entre o programa e o agente do mesmo computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Programa do Linux depois de sair e voltar a entrar na sessão (`bindnet-desktop`): numa conta com serviços sempre ativos, o programa sobrevivia
+  à sessão e ficava sem ícone na barra, preso ao ecrã antigo. Agora dá pelo fim dela, espera pela seguinte e recomeça lá, só com o ícone.
+  Uma transferência a correr acaba primeiro; só uma parada há um minuto se corta.
+  Dá pelo fim quando o ecrã fecha, e não só pelo barramento, que o GNOME nem sempre reinicia (falhou assim numa saída verdadeira).
+  Visto com um GNOME à parte; falta repetir numa saída verdadeira. Compatibilidade: só neste computador; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Modo rápido no canto também no GNOME (`bindnet-desktop`): a janela encosta ao canto de baixo à direita, como no Windows, e ao mudar de modo
+  volta ao meio. Arrastada, fica onde a puseram. As janelas dos outros programas não se movem. Vindo de maximizada, já não fica larga. A extensão nova só entra na sessão seguinte.
+  Visto num GNOME à parte, com um monitor. Compatibilidade: só aspeto; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Janela do código de emparelhamento (`bindnet-frontend`, `bindnet-desktop`, `bindnet-android`, proposta A): os dois nós com o fio entre eles,
+  um visto em quem já confirmou, os 6 dígitos grandes e uma barra com o tempo que falta. «Ligado» e «recusado» têm agora o seu ecrã, com
+  «Abrir o nó» e «Tentar de novo»; antes a janela só se fechava. Os botões esperam um instante quando mudam, para um duplo clique não confirmar nem
+  terminar sem querer. Visto com dados inventados no painel, na janela do Linux e na página local;
+  a do Windows falta compilar e ver, e a do Android só se compilou. Compatibilidade: o mesmo código, as mesmas rotas e o mesmo prazo;
+  `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Testes do programa do computador (`bindnet-desktop`): num computador com o Bindnet instalado, gravavam nos Downloads de quem testava e
+  falavam com o Bindnet verdadeiro. Agora usam só pastas temporárias e um servidor falso. Compatibilidade: só testes; `MIN_COMPATIBLE`
+  mantém-se em `v1.0.1.0`.
+
+- Menu do ícone no Windows (`bindnet-desktop`): podia fechar-se sozinho ao expandir uma opção. O Windows fecha o menu inteiro quando uma
+  linha muda, e uma mudança já começada ainda apanhava o menu a abrir. Agora as mudanças e o menu aberto excluem-se. Ensaiado num menu à parte,
+  com mudanças pedidas sem parar: não se fechou; falta o uso real. Compatibilidade: só o menu; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - «Abortar pedido» e autorização do UAC (`bindnet-remote`, `bindnet-desktop`): o botão aparecia também a quem não estava autorizado naquele
   Windows, e carregar nele não fazia nada. Agora só aparece a quem foi autorizado lá antes de o pedido aparecer; aos outros a
   faixa diz para autorizar lá este computador. O menu e as janelas dizem em que computador se autoriza e quem já está autorizado, porque era
