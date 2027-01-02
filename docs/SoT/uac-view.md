@@ -39,7 +39,8 @@ Windows onde o pedido aparece, para cada nó:
   vê-se por que placa se sai, e no Windows uma placa sem aparelho por trás conta como VPN (menos o hotspot e o comutador do Hyper-V); na dúvida, não é
   perto. Uma VPN feita no router não se distingue da rede da casa.
 - Uma escolha que não se consiga guardar apaga a anterior, vale «Não» e diz-se no painel. «Retirar o acesso» e encerrar o acordo apagam-na.
-  Guarda-se com uma marca do acordo em que se fez: se ele acabar com o agente parado e se fizer outro com o mesmo nó, não vale. Ao retirar,
+  Guarda-se com uma marca do acordo em que se fez: se ele acabar com o agente parado e se fizer outro com o mesmo nó, não vale.
+  Mudar os termos de um acordo cria outro, e por isso também volta a «Não». O servidor recusa o identificador de um acordo já acabado. Ao retirar,
   apaga-se logo, mesmo que depois não se aprove o pedido de administrador; pela linha de comandos (`bindnet-uac disable`) não se apaga, mas sem a
   autorização do ajudante não serve para nada.
 - O ajudante não sabe por onde vem a ligação: o limite à rede local protege de descuidos e de quem está longe, não de um

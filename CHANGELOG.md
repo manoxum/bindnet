@@ -5,7 +5,8 @@
 - Revisão de segurança da ligação inicial do UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`, ainda desligado): «Só na rede
   local» já não aceita uma VPN; a janela do código larga quem entra de outra sessão do Windows; o pedido de administrador só abre depois de o agente
   aceitar; nenhuma chave se grava sem o serviço criado, também no acesso pela borda; um «Não» que não se guarda já não volta atrás; e retirar o acesso
-  ou encerrar o acordo apaga a escolha, e um acordo novo nunca herda a do anterior. O depurador usa a mesma regra para saber o que está perto. Só testes automáticos. Compatibilidade: sem mudança
+  ou encerrar o acordo apaga a escolha, e um acordo novo nunca herda a do anterior; o backend
+  (`bindnet-backend`) recusa que um computador volte a pedir com o identificador de um acordo acabado. O depurador usa a mesma regra para saber o que está perto. Só testes automáticos. Compatibilidade: sem mudança
   entre computadores; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Ligar «ver e responder ao UAC na projeção» (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`, ainda desligado): começa-se nos dois
   computadores, quem vai ver mostra um código de 8 algarismos e a pessoa escreve-o numa janela de administrador do Windows. Só com o código certo
