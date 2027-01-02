@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-<<<<<<< HEAD
 - UAC na projeção quando há alguém no próprio computador (`bindnet-uac`, `bindnet-remote`, ainda desligado): se o rato ou o teclado de lá mexerem
   com o pedido aberto, da projeção só se pode recusar, com a Esc, e a doca diz «Responda no outro computador». Também não há imagem nem resposta
   enquanto o ecrã do Ctrl+Alt+Del ou do bloqueio estiver a correr, nem com uma janela do tamanho do ecrã à frente. Só testes automáticos.
@@ -41,14 +40,12 @@
 - Ver e responder ao UAC na projeção (`bindnet-uac`): escrita a parte que capta o pedido, o leva cifrado ao outro computador e só
   carrega se ele ainda for o que se viu. Está desligada: ainda não há como a ligar nem onde a ver. Compatibilidade: mensagens 80 e 81, só para quem
   disser `shows_uac`, e ainda ninguém o diz; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
-=======
 - O menu da bandeja deixa de ter «UAC e ecrã bloqueado» (`bindnet-desktop`), a pedido do dono: o acesso vai passar todo para o acordo. Até lá,
   dar e retirar o acesso continua na janela do Bindnet, em «Nós» e em «Permissões». O que já estava autorizado não muda. Compatibilidade: só neste
   computador, sem impacto no protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - Backup antes de atualizar (`kaxf.yml`): propõe ao KXF guardar o PostgreSQL e os volumes de configuração, certificados e VPN antes de atualizar
   teste ou produção. `www_data` e `blob_data` ficam indicados, mas desligados, porque podem ser grandes. Compatibilidade: sem impacto no
   protocolo entre nós; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
->>>>>>> origin/main
 - Rato invisível na projeção de um Windows (`bindnet-remote`): a imagem ia sem o rato, para quem vê desenhar o seu; quando era outro computador,
   ou a pessoa sentada, a mexê-lo, ninguém o desenhava. Agora vai na imagem sempre que não é quem vê a mexê-lo. Visto a entrar e a sair de uma
   captura verdadeira; **falta vê-lo numa projeção real**. Basta a versão nova no Windows projetado. Compatibilidade: sem mudança no protocolo

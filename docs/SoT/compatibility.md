@@ -60,7 +60,6 @@ alteração parece alheia à rede:
 
 ## Histórico
 
-<<<<<<< HEAD
 - 2027-01-02: UAC na projeção, ainda desligado: aviso novo (6) na conversa cifrada e (5) do agente à janela, quando alguém mexe no próprio computador. Nenhuma versão anterior tem a função ligada. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: encerrar o acordo retira a autorização de ver o UAC (canal `bindnet-uac-retire` e campo `listed`, só dentro do mesmo computador).
   `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
@@ -68,10 +67,8 @@ alteração parece alheia à rede:
   programa e o agente, que se instalam juntos). `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: ligação inicial para ver o UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`), desligada: moldura nova `UAC_ENROL` (82),
   só para nós que digam `shows_uac`, e ainda nenhum o diz; `UAC_LINK` (135) só entre o agente e a janela. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
-=======
 - 2027-01-02: o menu da bandeja deixa de ter o UAC e o ecrã bloqueado (`bindnet-desktop`): só neste computador, sem impacto no protocolo entre nós. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: backup proposto ao KXF antes de atualizar (`kaxf.yml`): só neste computador. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
->>>>>>> origin/main
 - 2027-01-02: o rato de outro computador aparece na projeção de um Windows (`bindnet-remote`): só a imagem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: levar um ficheiro de dentro da projeção para o ecrã seguinte (`bindnet-remote`): reutiliza `BACK`, `GHOST`, `SEND` e `CANCEL`; capacidade
   nova `takes_out` no `HELLO`. A quem não a anuncia, larga-se só na porta, como antes.
