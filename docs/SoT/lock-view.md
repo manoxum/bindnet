@@ -14,7 +14,7 @@ Quem projeta um Windows bloqueado vê o ecrã de bloqueio na própria janela, me
 
 - **Própria, desligada por omissão**, separada da do UAC: «Ver e desbloquear este computador». Nem o acesso pela borda (`enable-full`) nem o do UAC
   na projeção a dão. Liga-se à frente desse Windows, com UAC e com o código escrito na janela elevada.
-- No acordo, as mesmas três escolhas: «Não», «Só na rede local», «Também pela internet».
+- **Liga-se no acordo**, com os outros itens e numa só confirmação no Windows (decisão 6 de `uac-view.md`). As mesmas três escolhas: «Não», «Só na rede local», «Também pela internet».
 - Acabar o acordo ou «Retirar o acesso» retira-a.
 
 ## Como funciona

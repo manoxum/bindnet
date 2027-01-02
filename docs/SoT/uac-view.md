@@ -341,3 +341,8 @@ fazê-lo é uma decisão do dono. Responder a um UAC não precisa dela.
 4. **A partir de um Windows:** só na janela nativa que o Homex está a fazer. Até lá, de Windows para Windows, fica o aviso.
 5. **Também o ecrã bloqueado dentro da projeção** (2027-01-02, no Finanças): revoga o «ficam de fora» do ponto 3 para o bloqueio e o PIN. Vem depois
    do UAC, com permissão e revisão próprias: [`lock-view.md`](lock-view.md). Ainda não escrito. Senhas num UAC continuam de fora.
+6. **Tudo se configura no acordo** (2027-01-02, no Finanças): o que o acordo permitir, o rato faz. UAC, ecrã bloqueado e janelas de administrador são
+   itens do mesmo acordo, e não há outro sítio onde os ligar. Ao permitir, o Windows pede **uma só confirmação** à frente dele, com o código, para
+   todos os itens escolhidos de uma vez; depois disso não se volta a pedir nada, até o acordo acabar ou se escolher mais um item.
+   Essa confirmação mantém-se: sem ela, um programa qualquer na conta da pessoa mudava o acordo e passava a administrador.
+   Por escrever: hoje a confirmação liga só o UAC, e o acesso pela borda ainda se liga na bandeja e em «Nós».
