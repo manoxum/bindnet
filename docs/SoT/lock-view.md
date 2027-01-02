@@ -66,8 +66,8 @@ Cada fase acaba com testes e revisão de segurança.
 1. Parte pura: domínio, envelope, contadores e limite. **Escrita e revista uma vez;** os pontos da revisão estão fechados, por confirmar.
 2. No ajudante, desligado. **Escrita; com um ecrã de bloqueio verdadeiro, ainda não se provou.** Um ajudante à parte (`bindnet-uac unlock`), só com
    a sessão bloqueada e alguém na lista `Unlock` de HKLM, atende em `bindnet-uac-unlock`. Se o relógio do
-   Windows estiver por cima, está na secretária comum: primeiro tira-o da frente (Ctrl, Backspace e espaço, um de cada vez, até 3 s), a conferir
-   sempre o bloqueio, que não há um UAC e que ninguém mexe. O PIN só se escreve na secretária segura. Acorda o campo com um Backspace, espera 1,5 s,
+   Windows estiver por cima, está na secretária comum: primeiro tira-o da frente (Ctrl, Backspace e espaço, um de cada vez, até 3 s; se a janela
+   em foco não for a do relógio, só o Ctrl, que num programa aberto por baixo não faz nada), a conferir sempre o bloqueio, que não há um UAC e que ninguém mexe. O PIN só se escreve na secretária segura. Acorda o campo com um Backspace, espera 1,5 s,
    escreve pela fila de cima do teclado e, 0,9 s depois, se ainda estiver bloqueado, carrega uma vez no Enter. Ao fim de 8 s sem abrir, não abriu.
    Se alguém mexeu no computador nos 10 s antes de o PIN chegar, não se tenta.
    O rato que o ajudante da borda moveu não é ninguém: di-lo ao do PIN por uma memória comum só do SYSTEM (`inject/moves.rs`). Um clique ou uma
