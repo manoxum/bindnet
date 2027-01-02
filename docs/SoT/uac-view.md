@@ -128,10 +128,12 @@ A chave fixada nunca se troca sozinha. Reinstalar o Windows ou retirar o acesso 
 
 - O agente guarda em que acordo se deu cada chave (`uac/<nó>.viewer`), antes de a pessoa escrever o código; sem o conseguir guardar, não começa.
   Ao arrancar e a cada lista nova, pede ao serviço que retire as de acordos que já não existem, e insiste até ver que saíram de HKLM.
-- Só com a lista verdadeira do servidor (`listed`): sem sessão no Bindnet ou com o servidor fora não se retira nada. Acabado o último acordo, o
+- Só com a lista verdadeira do servidor (`listed`): sem sessão no Bindnet, com o servidor fora ou depois de «Parar tudo» não se retira nada. Acabado o último acordo, o
   programa mantém o agente aberto, com a lista vazia, até isto ficar feito.
 - O serviço atende em `bindnet-uac-retire` uma só mensagem, «retirar esta chave», de quem está na sessão da consola. Não é assinada: um programa da
   pessoa pode retirar, o que só obriga a repetir o código, mas nunca dar. Com o serviço parado a chave fica até ele voltar, e sem ele não serve.
+  Dar, retirar uma e retirar tudo passam pelo mesmo trinco (`Global\BindnetUacView`, só de SYSTEM e administradores), com a leitura lá dentro.
+- Uma chave dada antes de isto existir não tem acordo guardado e não sai sozinha: só com «Retirar o acesso».
 - **Um agente já tomado quando o acordo acaba pode não o pedir.** Nesse caso vale «Retirar o acesso». O que se deu pela borda não muda com isto.
 
 **Quem já tem `enable-windows` ou `enable-full` consegue fazer esta autorização toda à distância:** responde ao UAC pela borda e escreve o código na
