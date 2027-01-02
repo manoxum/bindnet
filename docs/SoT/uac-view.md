@@ -340,14 +340,15 @@ fazê-lo é uma decisão do dono. Responder a um UAC não precisa dela.
    sozinha a valer aqui. Vem **depois** do UAC, com desenho e revisão próprios. Ecrã bloqueado, PIN e senhas ficam de fora.
 4. **A partir de um Windows:** só na janela nativa que o Homex está a fazer. Até lá, de Windows para Windows, fica o aviso.
 5. **Também o ecrã bloqueado dentro da projeção** (2027-01-02, no Finanças): revoga o «ficam de fora» do ponto 3 para o bloqueio e o PIN. Vem depois
-   do UAC, com permissão e revisão próprias: [`lock-view.md`](lock-view.md). Ainda não escrito. Senhas num UAC continuam de fora.
+   do UAC, com permissão e revisão próprias: [`lock-view.md`](lock-view.md). Senhas num UAC continuam de fora.
+   **Escolheu o «Botão com PIN»** (2027-01-02, no Linux): escreve-se o PIN em quem controla, sem ver a imagem do ecrã bloqueado.
 6. **Tudo se configura no acordo** (2027-01-02, no Finanças): o que o acordo permitir, o rato faz. UAC, ecrã bloqueado e janelas de administrador são
    itens do mesmo acordo, e não há outro sítio onde os ligar. Ao permitir, o Windows pede **uma só confirmação** à frente dele, com o código, para
    todos os itens escolhidos de uma vez; depois disso não se volta a pedir nada, até o acordo acabar ou se escolher mais um item.
    Essa confirmação mantém-se: sem ela, um programa qualquer na conta da pessoa mudava o acordo e passava a administrador.
    Por escrever: hoje a confirmação liga só o UAC, e o acesso pela borda ainda se liga em «Nós».
 7. **Nada disto se configura na bandeja** (2027-01-02, no Finanças): permitido no acordo, aquele utilizador remoto usa o rato nesse ecrã, sem mais
-   passos do lado dele. Disse «tela de login»: o ecrã bloqueado está em `lock-view.md`, com o caminho por escolher.
+   passos do lado dele. Disse «tela de login»: o ecrã bloqueado está em `lock-view.md`.
    - **Depois de reiniciar, até alguém entrar, não há acesso.** Não há sessão nem agente, e era preciso um serviço SYSTEM a falar com a rede antes de
      alguém entrar. Hoje ele não toca na rede, e isso é uma defesa.
    - **Ao Windows prova-se o computador, e não a pessoa.** O ajudante só confere a chave do nó. O utilizador remoto só estreita, no agente, e isso não
