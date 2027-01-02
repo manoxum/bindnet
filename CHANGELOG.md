@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Desbloquear um Windows com o PIN escrito em quem o projeta (`bindnet-uac`, `bindnet-remote`, ainda desligado): está escrito o lado do Windows. Um
+  ajudante à parte confere que a sessão está mesmo bloqueada, guarda a tentativa antes de escrever, escreve o PIN de uma só vez e para se alguém
+  mexer no computador. Não há ainda por onde o autorizar. Só testes automáticos, com um Windows a fingir. Compatibilidade: molduras novas 83 e 84, só
+  para quem disser `unlocks`, e ainda ninguém o diz; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - UAC na projeção quando há alguém no próprio computador (`bindnet-uac`, `bindnet-remote`, ainda desligado): se o rato ou o teclado de lá mexerem
   com o pedido aberto, da projeção só se pode recusar, com a Esc, e a doca diz «Responda no outro computador». Também não há imagem nem resposta
   enquanto o ecrã do Ctrl+Alt+Del ou do bloqueio estiver a correr, nem com uma janela do tamanho do ecrã à frente. Só testes automáticos.

@@ -674,3 +674,4 @@ alteração parece alheia à rede:
 - 2027-01-02: falhas de um pedido de UAC ditas na doca (só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
 - 2027-01-02: a janela da projeção prova ao agente que foi ele a abri-la (só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
 - 2027-01-02: o agente diz à janela da projeção há quanto tempo se vê um pedido de UAC (só dentro do mesmo computador). `MIN_COMPATIBLE` mantido.
+- 2027-01-02 — desbloquear um Windows com o PIN a partir da projeção (desligado): molduras novas `UNLOCK_PIN` (83) e `UNLOCK_TOLD` (84) e capacidade `unlocks`, que nenhuma versão anuncia. Um nó antigo não as recebe e fica com o aviso de hoje. `MIN_COMPATIBLE` mantido em `v1.0.1.0`

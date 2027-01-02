@@ -2,7 +2,7 @@
 
 Estado (2027-01-02): **o dono escolheu o «Botão com PIN».** E o desenho **B, o orbe é o fecho**. Estão escritas, em
 ramos do `bindnet-remote` e **desligadas**, a parte comum (`uac/src/lock`) e a de quem controla no Linux (`linux/ecra-seguro`:
-`src/hub/uac/lock` e `src/screen/native/bolt`). A do Windows está a ser escrita em `homex/ecra-seguro`. Nada disto foi ensaiado com um Windows verdadeiro. Vem depois do UAC na projeção ([`uac-view.md`](uac-view.md)). Pela borda do ecrã o
+`src/hub/uac/lock` e `src/screen/native/bolt`). A do Windows está em `homex/ecra-seguro`, que junta as duas: **não há ainda maneira de o autorizar, e nenhum computador o oferece.** Nada disto foi ensaiado com um Windows verdadeiro. Vem depois do UAC na projeção ([`uac-view.md`](uac-view.md)). Pela borda do ecrã o
 bloqueio já se controla (`uac-control.md`), e isso não muda.
 
 ## O que passa a ser possível
@@ -43,9 +43,9 @@ Quem projeta um Windows bloqueado vê um aviso com o botão «Desbloquear», esc
 | Ajudante falso a pedir o PIN | só se cifra para a identidade fixada ao ligar |
 | Campo de PIN falso desenhado na projeção | o orbe e os pontos ficam na doca, que a imagem nunca ocupa, com a palavra combinada |
 | Adivinhar o PIN de longe | 3 por bloqueio e 6 seguidas, e só chaves autorizadas |
-| Contar os algarismos pela hora da última tecla | por fazer no ajudante: o PIN todo num só `SendInput` |
-| Escrever o PIN na janela errada | por fazer no ajudante: conferir o bloqueio antes de cada tecla |
-| Alguém sentado no próprio computador | por fazer no ajudante: ao primeiro sinal local, parar |
+| Contar os algarismos pela hora da última tecla | o PIN vai todo num só `SendInput` |
+| Escrever o PIN na janela errada | o bloqueio pergunta-se ao Windows (estado da sessão, nunca só por haver `LogonUI.exe`) várias vezes enquanto o ecrã acorda, e logo antes de escrever |
+| Alguém sentado no próprio computador | ao primeiro sinal local depois de o PIN chegar, não se escreve, nem se carrega no Enter |
 
 **Riscos que só o dono pode aceitar:** quem controlar o computador autorizado pode abrir este Windows de longe, se souber o PIN; e o Windows fica
 desbloqueado à vista de quem estiver ao pé dele. Não se guarda nem se preenche o PIN por ninguém.
@@ -60,10 +60,15 @@ o acordo ou «Retirar o acesso» retira-a. Onde e como se liga (decisões 5 e 6 
 Cada fase acaba com testes e revisão de segurança.
 
 1. Parte pura: domínio, envelope, contadores e limite. **Escrita e revista uma vez;** os pontos da revisão estão fechados, por confirmar.
-2. No ajudante, desligado: conferir o bloqueio, acordar o ecrã, escrever e saber se abriu. Escreve-se pela fila de
-   cima do teclado, fora do caminho dos gestos, e apaga-se o vetor. Repor as tentativas só com a sessão desbloqueada com certeza.
-   Guardar uma só oferta aberta, ou poucas, ganhando a mais recente; e não a deixar atrás do vídeo na fila. A medir: quanto
-   tempo o campo demora a ficar pronto.
+2. No ajudante, desligado. **Escrita; com um ecrã de bloqueio verdadeiro, ainda não se provou.** Um ajudante à parte (`bindnet-uac unlock`), só com
+   a sessão bloqueada e alguém na lista `Unlock` de HKLM, atende em `bindnet-uac-unlock`. Acorda o ecrã com um Backspace, espera 1,5 s,
+   escreve pela fila de cima do teclado e, 0,9 s depois, se ainda estiver bloqueado, carrega uma vez no Enter. Ao fim de 8 s sem abrir, não abriu.
+   Um abrir em que alguém mexeu no computador não repõe as falhas seguidas. Ao desbloquear, o serviço repõe as do bloqueio.
+   Quem controla fala com ele por `UNLOCK_PIN` (83) e `UNLOCK_TOLD` (84). O agente do Windows confere que o outro projeta, pode controlar e está
+   na rede local, e entrega por ordem. Resposta vazia é «não aceite». Com o PIN já entregue e o canal fechado não responde: não se sabe.
+   **A medir no ensaio:** se o Backspace acorda o ecrã, se 1,5 s chegam, se o Enter faz falta, e um teclado que não seja o português.
+   **Limites conhecidos:** se o Windows estiver a pedir a senha em vez do PIN, os algarismos vão para lá e a tentativa gasta-se; e uma cara ou um dedo
+   reconhecido nesses 8 s conta como se fosse o PIN a abrir.
 3. Permissão, ligação inicial e «Voltar a permitir» no próprio computador.
 4. Na janela da projeção: o orbe e o PIN. **Escrita no Linux;** no Windows, por fazer. Enquanto se escreve, nenhuma tecla segue para o outro
    computador; o PIN apaga-se ao enviar, ao cancelar e ao fim de um minuto parado.
