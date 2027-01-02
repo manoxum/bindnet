@@ -347,5 +347,12 @@ fazê-lo é uma decisão do dono. Responder a um UAC não precisa dela.
    Essa confirmação mantém-se: sem ela, um programa qualquer na conta da pessoa mudava o acordo e passava a administrador.
    Por escrever: hoje a confirmação liga só o UAC, e o acesso pela borda ainda se liga em «Nós».
 7. **Nada disto se configura na bandeja** (2027-01-02, no Finanças): permitido no acordo, aquele utilizador remoto usa o rato nesse ecrã, sem mais
-   passos do lado dele. Disse «tela de login»: o ecrã bloqueado está em `lock-view.md`. O de entrada, depois de reiniciar, não tem agente a
-   correr e pede outro desenho; por confirmar com ele se também o quer.
+   passos do lado dele. Disse «tela de login»: o ecrã bloqueado está em `lock-view.md`, com o caminho por escolher.
+   - **Depois de reiniciar, até alguém entrar, não há acesso.** Não há sessão nem agente, e era preciso um serviço SYSTEM a falar com a rede antes de
+     alguém entrar. Hoje ele não toca na rede, e isso é uma defesa.
+   - **Ao Windows prova-se o computador, e não a pessoa.** O ajudante só confere a chave do nó. O utilizador remoto só estreita, no agente, e isso não
+     trava um agente tomado. Por isso a janela elevada diz «quem usar o computador X pode», e quem entra de vários precisa de uma confirmação em cada.
+     Uma permissão por pessoa a sério pede uma chave dela conferida pelo ajudante: outro desenho.
+   - O painel web pode escolher ou estreitar, e nunca conceder. Retirar o acesso sem servidor mantém-se na janela do programa e na linha de comandos.
+   - A confirmação única mostra cada item, o que permite, o alcance e a impressão, com os pesados por marcar; em HKLM grava-se só o que ela mostrou.
+     Tirar um item é imediato e sai de HKLM; alargar o alcance pede nova confirmação; um acordo novo volta a «Não». O alcance passa para HKLM.
