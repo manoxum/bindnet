@@ -48,7 +48,14 @@ quer dizer que há caminho no código; os resultados reais registam-se no painel
   borda, 120 de fundo, mais 4 de folga), no tamanho de ecrã que o nó diz, contado como 720 no mínimo. O arrasto tem de começar fora
   dela. Se começou a 36 píxeis ou menos da borda, tem também de ter passado mais para dentro do que ela: pode ser uma barra de
   deslocamento. A Esc anula-o. Um lote que o vizinho não receba fica nas Transferências de quem mostra. Com o rato preso à janela (movimento relativo) não
-  se sabe onde largou, e é recusado. Passar a borda com o botão premido, lá de dentro, não leva o ficheiro.
+  se sabe onde largou, e é recusado.
+- **Passar a porta com o botão premido, de dentro da projeção** (`land/{beyond,fetch}.rs`): o computador mostrado apanha o arrasto na porta
+  e manda `BACK`; quem mostra só o aceita se o seu rato o levou mesmo até lá. A partir daí a referência segue o ponteiro de quem mostra e
+  vale o sítio onde o rato está: outro computador da grelha, um monitor daqui (encostado ou não) ou a porta, como antes. Até o `BACK` chegar
+  (cerca de 0,1 s) o rato não sai dali: pode ser uma janela ou texto. Ao largar pede-se `SEND` e o lote passa por quem mostra; se demorar mais
+  de 25 s a chegar, fica nas Transferências do destino. Levá-lo de volta à janela e largá-lo longe de uma porta não faz nada: o arrasto não
+  recomeça lá. O computador mostrado só o apanha nas portas da grelha de quem mostra se este disser `takes_out`. Não há portas com um Linux
+  mostrado. **Por ver em máquinas reais.**
 - **Efeito de regresso** («A voltar de»): só o pede `offer/home.rs:40`. Sai no regresso com o rato de A e no do
   esqueleto de janela. No regresso de **ficheiros** com o rato de B não sai (`offer/resume.rs:62-71` abre um arrasto
   real e não chama `returning`).

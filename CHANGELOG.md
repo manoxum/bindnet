@@ -37,6 +37,10 @@
   ou a pessoa sentada, a mexê-lo, ninguém o desenhava. Agora vai na imagem sempre que não é quem vê a mexê-lo. Visto a entrar e a sair de uma
   captura verdadeira; **falta vê-lo numa projeção real**. Basta a versão nova no Windows projetado. Compatibilidade: sem mudança no protocolo
   entre nós, e serve também visores antigos; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
+- Um ficheiro arrastado dentro da projeção passa com o rato (`bindnet-remote`): pela porta da borda, segue para o computador ou monitor ao
+  lado e guarda-se onde se largar. Só sai do computador projetado depois de largado. Antes o rato voltava para trás e só dava para largar na
+  porta. Vale para um Windows projetado; com um Linux projetado ainda não há portas. Testado com computadores a fingir; falta ver com os
+  verdadeiros. Compatibilidade: capacidade nova `takes_out`; `MIN_COMPATIBLE` mantém-se em `v1.0.1.0`.
 - «Retomar» em vez de só um aviso (`bindnet-remote`, `bindnet-desktop`): quando o GNOME pára a partilha, retira a autorização ou a pergunta é
   recusada, a página Ecrãs mostra um botão que a volta a abrir, sem mexer nos acordos, e diz a razão uma só vez. O Windows não pára a partilha
   desta forma e não mostra o botão. Também aparece se a autorização sair com o ecrã bloqueado. Visto com dados inventados; falta ver com uma paragem verdadeira. Compatibilidade: pedido `retry` e campo

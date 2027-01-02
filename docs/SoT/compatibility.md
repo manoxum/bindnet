@@ -65,6 +65,10 @@ alteração parece alheia à rede:
 - 2027-01-02: ligação inicial para ver o UAC na projeção (`bindnet-uac`, `bindnet-remote`, `bindnet-desktop`), desligada: moldura nova `UAC_ENROL` (82),
   só para nós que digam `shows_uac`, e ainda nenhum o diz; `UAC_LINK` (135) só entre o agente e a janela. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: o rato de outro computador aparece na projeção de um Windows (`bindnet-remote`): só a imagem. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
+- 2027-01-02: levar um ficheiro de dentro da projeção para o ecrã seguinte (`bindnet-remote`): reutiliza `BACK`, `GHOST`, `SEND` e `CANCEL`; capacidade
+  nova `takes_out` no `HELLO`. A quem não a anuncia, larga-se só na porta, como antes.
+  Um computador projetado com versão anterior só o apanha nas bordas onde a grelha dele também tem quem o mostra; nas outras, larga-se na porta,
+  como antes. `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: «Retomar» a partilha que o GNOME parou (`bindnet-remote`, `bindnet-desktop`): pedido local `retry` e campo `stopped` no estado do
   agente. Um painel anterior ignora o campo. Sem impacto no protocolo entre nós: `MIN_COMPATIBLE` mantido em `v1.0.1.0`.
 - 2027-01-02: recomeço do programa do Linux na sessão seguinte e modo rápido no canto do GNOME (`bindnet-desktop`): só neste computador.
