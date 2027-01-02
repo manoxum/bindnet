@@ -14,17 +14,20 @@ Quem projeta um Windows bloqueado vê um aviso com o botão «Desbloquear», esc
 
 ## Como funciona
 
-1. O Windows bloqueia-se. Ao pedir para desbloquear, o ajudante manda uma **oferta assinada**, com o número da tentativa.
-2. Quem controla confere a identidade que fixou ao ligar. Só então cifra o PIN, **numa só mensagem de tamanho fixo**, até ao ajudante: nem o
+1. Ao carregar em «Desbloquear», quem controla pede uma **oferta assinada**, feita na hora, com as tentativas que restam. Confere a identidade
+   que fixou ao ligar e só então mostra «confirmado», com a palavra combinada, e deixa escrever. Sem tentativas, é a oferta que o diz.
+2. Ao enviar, pede outra oferta, confere-a e cifra o PIN, **numa só mensagem de tamanho fixo**, até ao ajudante: nem o
    agente do Windows nem o de um nó pelo meio o leem, nem ficam a saber quantos algarismos tem.
 3. O ajudante confere quem pediu, conta a tentativa, confirma que é mesmo o ecrã de bloqueio, acorda-o e escreve o PIN.
-4. Responde só «desbloqueado» ou «não», também cifrado e sempre do mesmo tamanho. Sem resposta em 20 s, diz-se que não se sabe.
+4. Responde, cifrado e sempre do mesmo tamanho: **abriu**, **tentei e não abriu** ou **não tentei**. Sem resposta em 20 s, diz-se que não se sabe.
 
 ## Regras da parte já escrita
 
 - Canal, domínio de assinatura, chaves e marcas próprios: uma autorização de ver um UAC ou de controlar pela borda não serve aqui.
 - Chaves novas em cada tentativa. Uma oferta dura **10 s** e serve um só PIN: guardado pelo agente, não desbloqueia mais tarde.
-- **3 tentativas por bloqueio**, entre todos. Contam antes de se escrever o PIN. Guarda-as o serviço: relançar o ajudante não dá mais.
+- Cada oferta responde a um número ao acaso de quem a pediu: o agente não pode mostrar uma antiga como se fosse de agora.
+- **3 tentativas por bloqueio e 6 falhas seguidas**, entre todos. As seguidas só se repõem quando o Windows abre, de longe ou à frente dele.
+- O serviço guarda-as em HKLM **antes** de se escrever o PIN. Ilegíveis valem por esgotadas; sem as conseguir gravar, não se escreve (fase 2).
 - Um pedido mexido, repetido ou de quem não está autorizado não gasta tentativas; ao fim de 16 maus a oferta acaba.
 - O PIN vive num só sítio da memória, apaga-se ao largar e não tem forma de ir para um registo.
 
@@ -36,7 +39,8 @@ Quem projeta um Windows bloqueado vê um aviso com o botão «Desbloquear», esc
 | Guardar o PIN e usá-lo depois | oferta de 10 s, de um só uso, com chaves novas |
 | Ajudante falso a pedir o PIN | só se cifra para a identidade fixada ao ligar |
 | Campo de PIN falso desenhado na projeção | o campo é da janela de quem controla, nunca da imagem; por resolver no desenho do ecrã |
-| Adivinhar o PIN de longe | 3 por bloqueio, abaixo do travão do Windows, e só chaves autorizadas |
+| Adivinhar o PIN de longe | 3 por bloqueio e 6 seguidas, e só chaves autorizadas |
+| Contar os algarismos pela hora da última tecla | por fazer no ajudante: o PIN todo num só `SendInput` |
 | Escrever o PIN na janela errada | por fazer no ajudante: conferir o bloqueio antes de cada tecla |
 | Alguém sentado no próprio computador | por fazer no ajudante: ao primeiro sinal local, parar |
 
@@ -52,8 +56,10 @@ o acordo ou «Retirar o acesso» retira-a. Onde e como se liga (decisões 5 e 6 
 
 Cada fase acaba com testes e revisão de segurança.
 
-1. Parte pura: domínio, envelope, contadores e limite. **Escrita, por rever.**
-2. No ajudante, desligado: conferir o bloqueio, acordar o ecrã, escrever e saber se abriu. A medir: quanto tempo o campo demora a ficar pronto.
+1. Parte pura: domínio, envelope, contadores e limite. **Escrita e revista uma vez;** os pontos da revisão estão fechados, por confirmar.
+2. No ajudante, desligado: conferir o bloqueio, acordar o ecrã, escrever e saber se abriu. Escreve-se pela fila de
+   cima do teclado, fora do caminho dos gestos, e apaga-se o vetor. Repor as tentativas só com a sessão desbloqueada com certeza. A medir: quanto
+   tempo o campo demora a ficar pronto.
 3. Permissão e ligação inicial.
 4. Na janela da projeção: botão e teclado do PIN, depois de o dono escolher o desenho.
 5. Um só ensaio: desbloquear, errar o PIN, cortar a rede a meio, mexer no próprio computador, UAC por cima.
